@@ -36,7 +36,7 @@ body.hasnav main{padding-bottom:calc(94px + env(safe-area-inset-bottom))}body.ty
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 0 8px}.head h2{margin:0}.head span{color:#a9c2ee}
 @media(pointer:coarse){html{scrollbar-width:none}html::-webkit-scrollbar{display:none}}
 .card,.opt,#acform,#joinf,#shbox,#ios,.lens,.long,#peers .pr,#rest div,#riv div{--pale:var(--in)}.card small,.opt small,.sw small,.lens p,.vr>span,.vb>span{color:#bcd0f5!important}.vr+.vr{border-color:#2f5293!important}
-.tvb{display:flex;align-items:center;gap:9px;background:var(--box);border-radius:18px;padding:9px 9px 9px 14px;margin:16px 0 0;font-weight:700}.tvb label,.tvb>b{flex:1;display:flex;align-items:center;gap:9px;margin:0;white-space:nowrap}.tvb input{width:92px;min-height:46px;text-align:center;letter-spacing:.14em;font-weight:700;padding:8px}.tvb input::placeholder{font-weight:500}.tvb button{background:var(--in);padding:8px 14px}#tvon{box-shadow:0 0 0 3px var(--good)}#tvon b{color:var(--good)}#tvd summary svg{color:var(--mc);width:27px;flex:none}#tvd summary span{flex:1}#tvd summary::after{margin-right:4px}#tvd .tip{margin:10px 0 0;background:#132a54;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.4;color:#d7e4fb;text-align:left}#tvd .tip:empty{display:none}#tvd .tip b{color:#fff;overflow-wrap:anywhere}#tvd .err{box-shadow:inset 0 0 0 2px #ff6b7d}#castb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;background:var(--in);font-size:17px}#tvd .or{display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:#bcd0f5;font-size:14px}#tvd .or::before,#tvd .or::after{content:'';flex:1;height:2px;background:#35568c;border-radius:2px}#tvf{display:flex;align-items:center;gap:9px}#tvf label{flex:1;margin:0}#tvf input{width:104px;min-height:46px;text-align:center;letter-spacing:.14em;font-weight:700;padding:8px;background:#0f2549}#tvf button{background:var(--in)}
+.tvb{display:flex;align-items:center;gap:9px;background:var(--box);border-radius:18px;padding:9px 9px 9px 14px;margin:16px 0 0;font-weight:700}.tvb label,.tvb>b{flex:1;display:flex;align-items:center;gap:9px;margin:0;white-space:nowrap}.tvb input{width:92px;min-height:46px;text-align:center;letter-spacing:.14em;font-weight:700;padding:8px}.tvb input::placeholder{font-weight:500}.tvb button{background:var(--in);padding:8px 14px}#tvon{box-shadow:0 0 0 3px var(--good)}#tvon b{color:var(--good)}#tvd summary svg{color:var(--mc);width:27px;flex:none}#tvd summary span{flex:1}#tvd summary::after{margin-right:4px}#tvd .tip{margin:10px 0 0;background:#132a54;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.4;color:#d7e4fb;text-align:left}#tvd .tip:empty{display:none}#tvd .tip b{color:#fff;overflow-wrap:anywhere}#castmsg{overflow-wrap:anywhere}#tvd .err{box-shadow:inset 0 0 0 2px #ff6b7d}#castb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;background:var(--in);font-size:17px}#tvd .or{display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:#bcd0f5;font-size:14px}#tvd .or::before,#tvd .or::after{content:'';flex:1;height:2px;background:#35568c;border-radius:2px}#tvf{display:flex;align-items:center;gap:9px}#tvf label{flex:1;margin:0}#tvf input{width:104px;min-height:46px;text-align:center;letter-spacing:.14em;font-weight:700;padding:8px;background:#0f2549}#tvf button{background:var(--in)}
 #look{display:none;text-align:center;padding-top:16vh;color:var(--ink)}#look>svg{color:var(--sun);display:block;margin:0 auto 14px}#look h1{font-size:40px}#look p{font-size:18px}#look .ends{margin-top:9vh}#lookskip{margin-top:9vh}#reveal.tvon>*:not(#look):not(style){display:none!important}#reveal.tvon #look{display:block}
 body.tv>*:not(#tv):not(#conf){display:none!important}body.tv{overflow:hidden}
 #tv{position:fixed;inset:0;background:radial-gradient(circle at 0 0,#5b2fb0aa,transparent 45%),radial-gradient(circle at 104% 45%,#1f8f7499,transparent 40%),radial-gradient(circle at 10% 106%,#1a56c4bb,transparent 48%),#0a1a38}#tvs{position:absolute;left:50%;top:50%;width:1280px;height:720px;font-size:26px;line-height:1.3}#tvb{height:100%}#tv h1,#tv h2,#tv h3,#tv strong{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0}#tv p{margin:0}
@@ -322,7 +322,7 @@ body.tv>*:not(#tv):not(#conf){display:none!important}body.tv{overflow:hidden}
 </script>
 <script>
 {
-const VER=55;                                            // raise this and version.txt together with every update
+const VER=56;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -424,8 +424,8 @@ function open_(code,onChange){
     c.on('connect',()=>{c.subscribe(topic,()=>{send({hi:1});onChange()})});c.on('close',()=>onChange());c.on('error',()=>{});
     c.on('message',(t,buf)=>{if(dead||buf.length>20000)return;let m;try{m=JSON.parse(buf.toString())}catch{return}
       if(!m||typeof m!=='object')return;
-      if(m.stop){if(TV&&m.stop===tvid)tvReset();return}
-      if(m.tv){if(TV||!/^\d{4}$/.test(m.tv)||!/^[a-z2-7]{8}$/.test(m.id)||tvGone.includes(m.id))return;if(m.bye)delete tvs[m.id];else tvs[m.id]={id:m.id,r:m.r,w:m.w,dn:m.dn?1:0,snd:m.snd?1:0,at:Date.now()};if(m.hi)send();onChange();return}
+      if(m.stop){if(TV&&m.stop===tvid)tvReset('stop');return}
+      if(m.tv){if(TV||!/^\d{4}$/.test(m.tv)||!/^[a-z2-7]{8}$/.test(m.id)||tvGone.includes(m.id))return;if(m.bye){delete tvs[m.id];if(m.y==='stop'||m.y==='host')tvWas=null;else if(tvWas)tvWas.y=m.y||'bye'}else tvs[m.id]={id:m.id,d:String(m.d||'').slice(0,200),r:m.r,w:m.w,dn:m.dn?1:0,snd:m.snd?1:0,at:Date.now()};if(m.hi)send();onChange();return}
       if(!/^[a-z0-9]{6}$/.test(m.pid)||m.pid===S.pid||!Number.isFinite(m.now))return;
       const o=seen[m.pid]||={off:Infinity,now:0};
       o.off=Math.min(o.off,Date.now()-m.now);            // clock difference between the two phones
@@ -1000,7 +1000,7 @@ function goHome(all){unsheet();S.act=null;clearInterval(tick);rv=null;$('make').
 // A host who leaves can hand over to someone first, or end the game for everyone.
 $('leave').onclick=()=>{const f=awake(),h=hostNow()===S.pid;if(!h||!f.length){goHome(h);return}
   sheet('Who should be host?',[el('p','','Pick someone to take over and the game carries on without you.'),...f.map(q=>{const b=btn('','who2',()=>{if(!passHost(q.pid)){$('leave').onclick();return}unsheet();goHome(false);scrollTo(0,0)});b.append(face(q.pid,clean(q.name)),el('span','',clean(q.name)));return b}),btn('End the game for everyone','end',()=>{unsheet();goHome(true);scrollTo(0,0)}),btn('Stay','',unsheet)])};
-function hostLeft(){if(TV){tvReset();return}goHome(false);$('homemsg').textContent='The host left, so the game has ended.';scrollTo(0,0)}
+function hostLeft(){if(TV){tvReset('host');return}goHome(false);$('homemsg').textContent='The host left, so the game has ended.';scrollTo(0,0)}
 $('finish').onclick=()=>{const b=$('finish'),alone=!friends().length||S.solo;if(!alone&&hostNow()!==S.pid)return;
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=alone?'Tap again to finish':'Tap again to end it for everyone';setTimeout(()=>{b.dataset.sure='';if(S.act)rivals()},3000);return}
   b.dataset.sure='';if(alone){if(!S.solo)P.g={...P.g,e:1};finish();return}P.g={...P.g,e:1};finish()};$('next').onclick=e=>{if(S.daily){shareDaily(e.target);return}allOpen=false;startSolo()};$('back').onclick=()=>{allOpen=false;quitSolo()};
@@ -1019,7 +1019,9 @@ const tvTiles=(w,z,c)=>{const d=el('div','tl'+(c?' '+c:''),'');d.append(...[...w
 const tvEl=(c,...k)=>{const d=el('div',c,'');d.append(...k);return d};
 const tvAv=(id,n,z)=>{const a=face(id,n);if(z)a.style.setProperty('--z',z+'px');return a};
 const tvNext=(what='round')=>{const h=friends().find(q=>q.pid===hostNow());return h?`${clean(h.name)} starts the ${what} on their phone`:''};
-function tvSay(){room?.set({tv:tv4||'0000',id:tvid,v:VER,r:S.view==='lobby'?0:S.round,w:S.view,dn:S.view==='reveal'&&rv?.done?1:0,snd:ac?.state==='running'&&!document.hidden?1:0})}
+function tvSay(){room?.set({tv:tv4||'0000',id:tvid,v:VER,r:S.view==='lobby'?0:S.round,w:S.view,dn:S.view==='reveal'&&rv?.done?1:0,snd:ac?.state==='running'&&!document.hidden?1:0,y:tvWhy,d:`u${Math.round(performance.now()/1000)} m${Math.round((performance.memory?.usedJSHeapSize||0)/1048576)} f${friends().length} r${room.on()?1:0} ${castLog}`.slice(0,200)})}
+let tvWhy='',castLog='';
+addEventListener('error',e=>{if(TV)castLog+=' e:'+String(e.message).slice(0,60)});addEventListener('unhandledrejection',e=>{if(TV)castLog+=' p:'+String(e.reason?.message||e.reason).slice(0,60)});
 function tvFit(){$('tvs').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`}
 function tvBoot(){document.body.classList.add('tv');$('tv').hidden=false;S.pid='zzzzzz';S.name='TV';S.set.snd=S.set.mus=1;S.view='lobby';tvFit();addEventListener('resize',tvFit);addEventListener('pagehide',()=>room?.close());addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   let was='';try{was=sessionStorage.getItem('ow-tv')||''}catch{}
@@ -1031,7 +1033,7 @@ function tvBoot(){document.body.classList.add('tv');$('tv').hidden=false;S.pid='
 async function tvWake(){try{await navigator.wakeLock?.request('screen')}catch{}}
 function tvBar(){$('tvok').hidden=CAST||S.view==='play'||S.view==='reveal'||ac?.state==='running'}
 // Back to showing a TV code. If another TV is already using the same one, it says so and we pick again.
-function tvReset(){if(CAST&&S.code){room?.close();S.code='';castEnd();return}clearInterval(tick);clearInterval(rt);rv=null;room?.close();room=null;S.code='';S.act=null;S.view='lobby';try{sessionStorage.removeItem('ow-tv')}catch{}if(CAST){tvk='';tvDraw()}else tvPair()}
+function tvReset(why=''){if(CAST&&S.code){tvWhy=why;tvSay();room?.close();S.code='';castEnd();return}clearInterval(tick);clearInterval(rt);rv=null;room?.close();room=null;S.code='';S.act=null;S.view='lobby';try{sessionStorage.removeItem('ow-tv')}catch{}if(CAST){tvk='';tvDraw()}else tvPair()}
 function tvPair(){tvp?.();tv4=String(1000+rnd(9000));const mine=tv4,t=TVT+tv4;let dead=false;const cs=RELAYS.map(u=>{const c=mqtt.connect(u,{reconnectPeriod:2500,connectTimeout:8000,keepalive:20,clean:true}),say=x=>c.publish(t,JSON.stringify({id:tvid,...x}));
     c.on('connect',()=>c.subscribe(t,()=>{if(!dead)say({new:1})}));c.on('error',()=>{});
     c.on('message',(_,b)=>{if(dead||b.length>500||tv4!==mine)return;let m;try{m=JSON.parse(b.toString())}catch{return}if(!m||m.id===tvid)return;
@@ -1040,13 +1042,20 @@ function tvPair(){tvp?.();tv4=String(1000+rnd(9000));const mine=tv4,t=TVT+tv4;le
 // On a Chromecast the phone sends the game code straight to this page, so there's no TV code. Closing the game closes the page.
 const CASTID='E4BC3A98',CASTNS='urn:x-cast:outworded';let castAt=Date.now(),castR=null;
 const addJs=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});
-async function castReceive(){try{await addJs('https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js');const F=cast.framework,o=new F.CastReceiverOptions();castR=F.CastReceiverContext.getInstance();
+async function castReceive(){try{await addJs('https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js');const F=cast.framework,o=new F.CastReceiverOptions();document.body.append(document.createElement('cast-media-player'));castR=F.CastReceiverContext.getInstance();
     castR.addCustomMessageListener(CASTNS,e=>{let d=e.data;if(typeof d==='string')try{d=JSON.parse(d)}catch{}const c=dec(d?.code);if(c&&c.code!==S.code)tvJoin(c.code)});
-    o.disableIdleTimeout=true;o.skipPlayersLoad=true;o.customNamespaces={[CASTNS]:F.system.MessageType.JSON};castR.start(o);unlock()}catch(e){console.error(e)}}
+    o.disableIdleTimeout=true;o.maxInactivity=3600;o.skipPlayersLoad=true;o.customNamespaces={[CASTNS]:F.system.MessageType.JSON};const E=F.system.EventType;castR.addEventListener(E.SENDER_DISCONNECTED,e=>castLog+=' d:'+e.reason);castR.addEventListener(E.SHUTDOWN,()=>{tvWhy=tvWhy||'shutdown';tvSay();room?.close()});
+    castR.start(o);unlock();castStay();setInterval(castStay,240000)}catch(e){castLog+=' c:'+String(e?.message||e).slice(0,60);console.error(e)}}
+// Some TVs go back to their own screen when no media has been opened for a few minutes, whatever the options say. Opening a
+// small picture in the player, which stays hidden, counts as media.
+function castStay(){try{const M=cast.framework.messages,q=new M.LoadRequestData();q.autoplay=true;q.requestId=0;q.media=new M.MediaInformation();q.media.contentId=HOME.replace(/[^/]*$/,'')+'icon-ow-192.png';q.media.contentType='image/png';q.media.streamType=M.StreamType.NONE;q.media.metadata=new M.GenericMediaMetadata();q.media.metadata.title='Outworded';
+    Promise.resolve(castR.getPlayerManager().load(q)).catch(e=>castLog+=' l:'+String(e?.message||e).slice(0,40))}catch(e){castLog+=' l:'+String(e?.message||e).slice(0,40)}}
 function castEnd(){if(castR)castR.stop();else window.close()}
 function tvJoin(code){tvp?.();clearInterval(tick);clearInterval(rt);rv=null;Object.assign(S,{code,ko:{},tm:{},rset:{},mt:{},res:{},cf:null,cr:'',hv:0,kick:[],ta:{},wr:'',round:1,view:'lobby',act:null});calm=hostSeen=Date.now();tvSeen=Date.now()+15000;tvk='';try{sessionStorage.setItem('ow-tv',code)}catch{}connect();tvDraw()}
 // If everyone has gone, the TV goes back to its code.
-function tvCheck(){if(!S.code){if(CAST&&Date.now()-castAt>120000)castEnd();tvBar();return}if(friends().length)tvSeen=Math.max(tvSeen,Date.now());else if(!S.act&&Date.now()-tvSeen>20000){tvReset();return}if(peersIn().some(q=>q.v>VER))checkVersion();if(S.view==='lobby')tvDraw();tvBar()}
+let tvTryAt=0;
+function tvCheck(){if(!S.code){if(CAST&&Date.now()-castAt>120000)castEnd();tvBar();return}const now=Date.now();if(awake().length)tvSeen=Math.max(tvSeen,now);else if(now-tvSeen>(CAST?600000:120000)&&!S.act){tvReset('empty');return}else if(now-tvSeen>8000&&now-tvTryAt>12000){tvTryAt=now;castLog+=' re'+Math.round(performance.now()/1000);connect()}      // heard nothing for a while: try the connection again
+  if(peersIn().some(q=>q.v>VER))checkVersion();if(S.view==='lobby')tvDraw();tvBar()}
 function tvShow(...k){$('tvb').replaceChildren(...k)}
 function tvDraw(){music();if(S.view!=='reveal')confetti(false);tvBar();if(S.code)tvSay();if(!S.code)tvCode();else if(S.view==='play')tvPlay();else if(S.view==='reveal')tvReveal();else tvLobby()}
 function tvCode(){if(tvk==='code'+tv4)return;tvk='code'+tv4;const l=document.importNode($('logo'),true);l.removeAttribute('id');if(CAST){tvShow(tvEl('start one',l,el('p','','Connecting…')));return}const c=tvEl('card',el('h2','','TV code'),tvTiles(tv4,104),el('p','','Type this into “Show on TV” in your lobby'));tvShow(tvEl('start',l,c))}
@@ -1116,7 +1125,8 @@ const tvOn=()=>!TV&&room?Object.values(tvs).filter(t=>Date.now()-t.at<10000).sor
 const tvLoud=()=>!!tvOn()?.snd;                       // the TV can only play sound once someone has pressed OK on its remote
 const atTV=()=>{const t=S.view==='reveal'&&tvOn();return t&&t.w!=='lobby'&&t.r===S.round?t:null};
 let tvTry=0;
-function tvRow(){if(TV)return;castSetup();const t=tvOn();$('castb').hidden=!castC;$('castx').textContent=castC?castOk?'For Chromecast and TVs with Google Cast. Your phone needs to be on the same Wi-Fi.':'No Chromecast found yet. Check that it’s on and uses the same Wi-Fi as your phone.':'Casting works from the app or Chrome on Android phones, and from Chrome on computers.';$('tvd').hidden=!!t;$('tvon').hidden=!t;if(t){clearInterval(tvTry);tvTry=0;$('tvmsg').textContent=$('castmsg').textContent='';$('tvd').open=false;$('tvc').value='';$('tvj').disabled=false;$('tvj').textContent='Join'}}
+let tvWas=null,castEndd='';                              // the TV we had, so the lobby can say if it went off by itself
+function tvRow(){if(TV)return;castSetup();const t=tvOn();if(t){castEndd='';tvWas={c:S.code,d:t.d,y:'',at:tvWas?.c===S.code?tvWas.at:Date.now()}}else if(tvWas&&room){const w=tvWas;tvWas=null;if(w.c===S.code){const s=Math.round((Date.now()-w.at)/1000);$('castmsg').textContent=`The TV stopped after ${s/60|0} min ${s%60} s. You can cast again. (${[w.y,castEndd,w.d].filter(Boolean).join(', ')})`;$('tvd').open=true}}$('castb').hidden=!castC;$('castx').textContent=castC?castOk?'For Chromecast and TVs with Google Cast. Your phone needs to be on the same Wi-Fi.':'No Chromecast found yet. Check that it’s on and uses the same Wi-Fi as your phone.':'Casting works from the app or Chrome on Android phones, and from Chrome on computers.';$('tvd').hidden=!!t;$('tvon').hidden=!t;if(t){clearInterval(tvTry);tvTry=0;$('tvmsg').textContent=$('castmsg').textContent='';$('tvd').open=false;$('tvc').value='';$('tvj').disabled=false;$('tvj').textContent='Join'}}
 function tvLook(){if(TV)return;const t=atTV();$('reveal').classList.toggle('tvon',!!t);if(!t)return;confetti(false);const m=mineAt(S.round);$('lookn').textContent=m&&D?`You found ${plural(unmask(board(S.code,S.round),m.m).length,'word')}.`:'';$('lookskip').hidden=!!t.dn||hostNow()!==S.pid||!rv?.go
   if(t.dn&&rv?.go&&!rv.left&&rv.r===S.round)rv.go=Date.now()-rv.end}         // keep the phone's own count level with the TV's
 $('tvf').onsubmit=e=>{e.preventDefault();const c=$('tvc').value.trim();if(!/^\d{4}$/.test(c)){$('tvmsg').textContent='The TV code is 4 numbers.';return}$('tvc').blur();$('tvmsg').textContent='';$('tvj').disabled=true;$('tvj').textContent='Joining…';let n=0;clearInterval(tvTry);
@@ -1125,7 +1135,7 @@ $('tvf').onsubmit=e=>{e.preventDefault();const c=$('tvc').value.trim();if(!/^\d{
 // Only Chrome on Android and computers can cast from a web page. The button always shows there, as Chrome looks for TVs again when it's tapped.
 let castOk=false,castC=null,castT=0,castAsked=false;
 function castSetup(){if(castAsked||TV||!/Chrome\//.test(navigator.userAgent))return;castAsked=true;window.__onGCastApiAvailable=ok=>{if(!ok)return;const F=cast.framework;castC=F.CastContext.getInstance();castC.setOptions({receiverApplicationId:CASTID,autoJoinPolicy:chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});
-    const see=()=>{castOk=castC.getCastState()!==F.CastState.NO_DEVICES_AVAILABLE;tvRow()};castC.addEventListener(F.CastContextEventType.CAST_STATE_CHANGED,see);see()};
+    const see=()=>{castOk=castC.getCastState()!==F.CastState.NO_DEVICES_AVAILABLE;tvRow()};castC.addEventListener(F.CastContextEventType.CAST_STATE_CHANGED,see);castC.addEventListener(F.CastContextEventType.SESSION_STATE_CHANGED,e=>{if(/END|FAIL/.test(e.sessionState))castEndd=e.sessionState+(e.errorCode?' '+e.errorCode:'')});see()};
   addJs('https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1').catch(()=>{castAsked=false})}
 const castBtn=x=>{$('castb').disabled=!!x;$('castb').lastChild.textContent=x||'Cast to TV'};
 const castWhy={receiver_unavailable:'No TV found that can show Outworded.',timeout:'The TV took too long to answer.',session_error:'The TV couldn’t open Outworded.',api_not_initialized:'Casting isn’t ready yet.'};
@@ -1133,7 +1143,7 @@ $('castb').onclick=async()=>{$('castmsg').textContent='';try{if(!castC.getCurren
   if(!castC.getCurrentSession())return;castBtn('Connecting…');let n=0;clearInterval(castT);
   const go=()=>{const on=tvOn();if(on||S.view!=='lobby'||n++>19){clearInterval(castT);castBtn('');if(!on&&S.view==='lobby')$('castmsg').textContent='The TV opened but didn’t join the game. Try again.';return}try{Promise.resolve(castC.getCurrentSession()?.sendMessage(CASTNS,{code:S.code})).catch(()=>{})}catch{}};castT=setInterval(go,1500);go()};
 $('tvc').oninput=()=>{$('tvc').value=$('tvc').value.replace(/\D/g,'');$('tvmsg').textContent=''};
-$('tvstop').onclick=()=>{try{if(castC?.getCurrentSession())castC.endCurrentSession(true)}catch{}const ids=Object.keys(tvs),c=S.code;let n=0;const go=()=>{for(const id of ids)room?.raw('letter-rattle-7qx2/v1/'+c,{stop:id})};go();const i=setInterval(()=>{go();if(++n>2)clearInterval(i)},500);tvs={};tvGone=ids;setTimeout(()=>tvGone=[],6000);draw()};
+$('tvstop').onclick=()=>{try{if(castC?.getCurrentSession())castC.endCurrentSession(true)}catch{}const ids=Object.keys(tvs),c=S.code;let n=0;const go=()=>{for(const id of ids)room?.raw('letter-rattle-7qx2/v1/'+c,{stop:id})};go();const i=setInterval(()=>{go();if(++n>2)clearInterval(i)},500);tvs={};tvWas=null;tvGone=ids;setTimeout(()=>tvGone=[],6000);draw()};
 $('lookskip').onclick=()=>{$('lookskip').hidden=true;tell({sk:S.round})};
 
 function boot(h){if(TV){tvBoot();return}try{const s=JSON.parse(localStorage.getItem('rattle')||'null');if(s){if(!s.v){s.v=2;s.hist={};}S={...S,...s,set:{...S.set,...s.set}};const v=S.set;if(!(s.set?.vl>=0))v.vl=s.set?.vib===0?0:3;v.vl=VX[v.vl]===undefined?3:v.vl;delete v.vib}}catch{}if(h&&h.pid)S={...S,...h};
