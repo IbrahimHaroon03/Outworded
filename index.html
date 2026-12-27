@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Letter Rattle</title>
-<meta name="claude:search" content="Letter Rattle is a word-hunt party game for phones, similar to Boggle. Everyone with the same game code joins one live lobby and gets the same tray of letters, swipes to find words before a shared timer ends, sees scores live, then watches every word counted up on a leaderboard. A knockouts mode drops the lowest scorer each round, and a solo time challenge keeps high scores. Keeps personal stats such as highest score and longest words. Dark navy page with a bright blue tray of pale letter tiles.">
+<title>Outworded</title>
+<meta name="claude:search" content="Outworded is a word-hunt party game for phones, similar to Boggle. Everyone with the same game code joins one live lobby and gets the same tray of letters, swipes to find words before a shared timer ends, sees scores live, then watches every word counted up on a leaderboard. A knockouts mode drops the lowest scorer each round, and a solo time challenge keeps high scores. Keeps personal stats such as highest score and longest words. Dark navy page with a bright blue tray of pale letter tiles.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -29,15 +29,13 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 
 <section id="home">
 <style>
-.show{background:var(--tray);border-radius:28px;padding:16px;margin:0 0 18px;box-shadow:inset 0 0 0 6px var(--deep),0 8px 0 var(--shade);display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
-.show i{color:var(--dark);font:400 clamp(24px,8vw,38px)/1 "Lilita One",Rubik,sans-serif;aspect-ratio:1;display:grid;place-items:center;background:var(--tile);border-radius:22%;box-shadow:0 4px 0 var(--edge)}
-.show i:nth-child(3n){transform:rotate(7deg)}.show i:nth-child(4n+1){transform:rotate(-6deg)}.show i:nth-child(5n){transform:translateY(-6px) rotate(3deg);background:var(--sun);box-shadow:0 4px 0 var(--sunk)}
+#logo{display:block;width:100%;height:auto;margin:10px 0 22px}
 .seg{display:flex;background:var(--pale);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;background:none;padding:6px 4px;line-height:1.2;border-radius:10px}.seg button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 #hbest{background:var(--tray);border-radius:18px;padding:14px 16px;margin-top:16px}#hbest .big{font-size:30px;margin-top:2px}
 #joinf{margin-top:22px;padding-top:12px;border-top:3px dotted #4a6ea8}
 #code{text-transform:uppercase;letter-spacing:.12em}
 </style>
-<div class="show" role="img" aria-label="Letter Rattle"><i>L</i><i>E</i><i>T</i><i>T</i><i>E</i><i>R</i><i>R</i><i>A</i><i>T</i><i>T</i><i>L</i><i>E</i></div>
+<svg id="logo" viewBox="0 0 346 74" role="img" aria-label="Outworded"><defs><path id="lo" d="M47.4 62.5Q40.3 62.5 36.7 57.9Q33.1 53.2 34.7 44.4Q36.3 35.5 41.6 30.9Q46.9 26.3 54.1 26.3Q61.2 26.3 64.7 30.8Q68.3 35.3 66.7 44.5Q65 53.6 59.7 58.1Q54.5 62.5 47.4 62.5ZM52.2 36Q49.8 36 47.7 38.2Q45.7 40.4 45 44.4Q44.3 48.4 45.4 50.6Q46.6 52.7 49.2 52.7Q51.7 52.7 53.7 50.5Q55.6 48.4 56.4 44.3Q57.1 40.3 55.9 38.2Q54.6 36 52.2 36ZM90.9 27.8Q91.1 26.8 96.6 26.8Q102 26.8 101.9 27.8L97.7 50.9Q96.8 56 92.5 59.3Q88.3 62.5 81.8 62.5Q75.3 62.5 71.9 59.2Q68.4 55.8 69.5 50.1L73.5 27.8Q73.7 26.8 79.1 26.8Q84.6 26.8 84.4 27.8L80.3 50.5Q80.1 51.5 81.1 52.1Q82.1 52.7 83.3 52.7Q84.5 52.7 85.6 52.2Q86.7 51.6 86.9 50.5ZM116 61.2Q115.8 62.2 110.9 62.2Q105.9 62.2 106.1 61.2L110.6 35.9H104.6Q103.7 35.9 103.8 33.6Q103.8 32.5 104 31.4Q104.2 30.2 104.6 29.1Q105.4 26.8 106.2 26.8H128.1Q129 26.8 128.9 29.1Q128.8 30.2 128.6 31.4Q128.4 32.5 128.1 33.6Q127.3 35.9 126.5 35.9H120.6Z"/><path id="lw" d="M133.9 27.3Q133.8 26.7 139 26.7Q144.8 26.7 144.8 27.7L143.4 48.9L152.6 27.4Q153 26.7 156.7 26.7Q160.4 26.7 160.5 27.4L161.8 49L168.6 27.6Q168.8 27 171.1 26.8Q173.3 26.6 174.7 26.6Q180 26.6 179.7 27.3L167.6 60.7Q167.2 61.4 164.5 61.8Q161.8 62.2 160.1 62.2Q153.9 62.2 153.8 60.7L152.9 46.9L146.7 60.7Q146.3 61.6 142.9 62Q141.2 62.2 139.5 62.2L136.3 62Q133 61.6 133 60.7ZM192.7 62.5Q185.6 62.5 182 57.9Q178.4 53.2 180 44.4Q181.6 35.5 186.9 30.9Q192.2 26.3 199.4 26.3Q206.5 26.3 210 30.8Q213.6 35.3 212 44.5Q210.3 53.6 205 58.1Q199.8 62.5 192.7 62.5ZM197.5 36Q195.1 36 193 38.2Q191 40.4 190.3 44.4Q189.6 48.4 190.7 50.6Q191.9 52.7 194.5 52.7Q197 52.7 199 50.5Q200.9 48.4 201.7 44.3Q202.4 40.3 201.1 38.2Q199.9 36 197.5 36ZM223.4 61.3Q223.2 62.1 218.4 62.1Q213.6 62.1 213.8 61.3L219.7 28.5Q220 26.8 221.8 26.8H231.4Q244.7 26.8 242.8 37.1Q242.3 40.2 240.6 42.8Q238.9 45.3 236.4 46.8L240.9 57.4Q240.3 58.6 237.8 60.1Q234.4 62.3 232.4 62.3Q230.4 62.3 229.7 60.9L227 49.9H225.4ZM228 35.7 226.6 43.2H226.9Q231.7 43.2 232.4 39.3Q232.7 37.4 231.9 36.6Q231.1 35.7 229 35.7ZM244.5 59.7 250 29.5Q250.2 28.2 251 27.5Q251.7 26.8 252.7 26.8H261.1Q269.1 26.8 272.6 30.8Q276 34.8 274.4 43.5Q271.1 62 255.3 62H246.7Q244.1 62 244.5 59.7ZM258.4 36.3 255.7 51.4Q255.5 52.4 255.6 52.7Q255.7 53 256.5 53Q259.2 53 261 50.9Q262.8 48.9 263.7 44.1Q264.6 39.3 263.3 37.8Q262.1 36.3 258.9 36.3ZM296.1 40.8Q297 40.8 296.4 44.3Q296.2 45.3 295.7 46.8Q295.3 48.2 294.6 48.2H288.3L287.4 53.2H296.6Q297.5 53.2 297.4 55.5Q297.3 56.4 297.2 57.5Q297 58.6 296.3 60.3Q295.7 62 295 62H277.8Q275.9 62 276.2 60.4L282 28.1Q282.3 26.8 283.4 26.8H301.4Q302.5 26.8 301.7 31.2Q300.9 35.7 299.8 35.7H290.5L289.6 40.8ZM301.9 59.7 307.4 29.5Q307.6 28.2 308.4 27.5Q309.1 26.8 310.1 26.8H318.5Q326.5 26.8 330 30.8Q333.4 34.8 331.8 43.5Q328.5 62 312.7 62H304.1Q301.5 62 301.9 59.7ZM315.8 36.3 313.1 51.4Q312.9 52.4 313 52.7Q313.1 53 313.9 53Q316.6 53 318.4 50.9Q320.2 48.9 321.1 44.1Q322 39.3 320.7 37.8Q319.5 36.3 316.3 36.3Z"/></defs><use href="#lo" y="8" fill="#7b4fc0"/><use href="#lw" y="8" fill="#1f9c6b"/><use href="#lo" y="7" fill="#7b4fc0"/><use href="#lw" y="7" fill="#1f9c6b"/><use href="#lo" y="6" fill="#7b4fc0"/><use href="#lw" y="6" fill="#1f9c6b"/><use href="#lo" y="5" fill="#7b4fc0"/><use href="#lw" y="5" fill="#1f9c6b"/><use href="#lo" y="4" fill="#7b4fc0"/><use href="#lw" y="4" fill="#1f9c6b"/><use href="#lo" y="3" fill="#7b4fc0"/><use href="#lw" y="3" fill="#1f9c6b"/><use href="#lo" y="2" fill="#7b4fc0"/><use href="#lw" y="2" fill="#1f9c6b"/><use href="#lo" y="1" fill="#7b4fc0"/><use href="#lw" y="1" fill="#1f9c6b"/><use href="#lo" fill="#c08cff"/><use href="#lw" fill="#4be3a4"/><g stroke-linecap="round" stroke-width="6"><path d="M12 30h15" stroke="#c08cff"/><path d="M4 44h18" stroke="#86b8d2"/><path d="M10 58h9" stroke="#4be3a4"/></g></svg>
 <div id="modebox"><label>Game mode</label><div class="seg" data-k="solo"><button data-v="0">Default</button><button data-v="2">Knockouts</button><button data-v="1">Time challenge</button></div>
 <p id="mdesc"></p></div>
 <div id="namebox"><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="nickname" placeholder="What friends call you"></div>
@@ -206,7 +204,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 </script>
 <script>
 {
-const VER=9;                                             // raise this and version.txt together with every update
+const VER=10;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -518,14 +516,14 @@ function named(){const n=$('name').value.trim();if(!n){$('homemsg').textContent=
 document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const v=e.target.dataset?.v;if(v&&s.dataset.l)setLobby(s.dataset.l,+v);else if(v){S.set[s.dataset.k]=+v;save();draw()}});
 $('create').onclick=()=>S.set.solo===1?startSolo():named()&&enter(enc(S.set),true);
 $('joinf').onsubmit=e=>{e.preventDefault();if(!named())return;const d=dec($('code').value);if(d)enter(d.code);else $('homemsg').textContent='That code doesn’t look right. It’s five letters with no vowels.'};
-$('invite').onclick=async e=>{const t=`Play Letter Rattle with me! ${URL_}#${S.code}`;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(x){if(x.name==='AbortError')return}}copy(e.target,t)};
+$('invite').onclick=async e=>{const t=`Play Outworded with me! ${URL_}#${S.code}`;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(x){if(x.name==='AbortError')return}}copy(e.target,t)};
 $('start').onclick=startGame;
 $('leave').onclick=()=>{rv=null;$('make').hidden=$('modebox').hidden=false;$('homemsg').textContent='';room?.close();room=null;for(const k in P)delete P[k];S.code='';S.view='home';try{history.replaceState(null,'','#')}catch{}save();$('code').value='';draw()};
 for(const b of document.querySelectorAll('.gohome'))b.onclick=()=>{$('leave').onclick();scrollTo(0,0)};
 $('finish').onclick=()=>{const b=$('finish');if(!friends().length||S.solo){finish();return}if(hostNow()!==S.pid)return;
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to end it for everyone';setTimeout(()=>{b.dataset.sure='';rivals()},3000);return}
   b.dataset.sure='';P.g={...P.g,e:1};finish()};$('next').onclick=startSolo;$('back').onclick=quitSolo;
-$('copyres').onclick=e=>copy(e.target,`Letter Rattle round ${S.round}: ${S.name}’s result\n${token(S.round)}`);
+$('copyres').onclick=e=>copy(e.target,`Outworded round ${S.round}: ${S.name}’s result\n${token(S.round)}`);
 $('add').onclick=()=>{const{n,other}=take($('paste').value);$('addmsg').textContent=n?`Added ${n} result${n>1?'s':''}.`:other?'That result is from a different game code.':'No new results found. Paste the whole message, including the part starting LR-.';if(n)$('paste').value='';draw()};
 function hash(){const d=dec(location.hash.slice(1));if(!d||d.code===S.code||S.act&&!S.solo)return;S.act=null;S.set.solo=0;$('code').value=d.code;if(S.name)enter(d.code);else{S.view='home';draw();$('make').hidden=$('modebox').hidden=true;$('homemsg').textContent='You’ve been invited. Add your name, then tap Join.'}}
 addEventListener('hashchange',hash);

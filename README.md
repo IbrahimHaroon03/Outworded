@@ -1,4 +1,4 @@
-# Letter Rattle
+# Outworded
 
 A live multiplayer word-hunt game for phones. Everyone in a lobby gets the same letters and the same timer.
 
