@@ -59,6 +59,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <label>Board</label><div class="seg" data-k="size"><button data-v="4">4 × 4</button><button data-v="5">5 × 5</button><button data-v="6">6 × 6</button></div>
 <label>Time</label><div class="seg" data-k="min"><button data-v="1">1 min</button><button data-v="2">2 min</button><button data-v="3">3 min</button><button data-v="5">5 min</button></div>
 <div id="nbox"><label>Number of rounds</label><div class="seg" data-k="n"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button><button data-v="0">No limit</button></div></div>
+<label>Rotate button</label><div class="seg" data-k="rot"><button data-v="1">On</button><button data-v="0">Off</button></div><p style="font-size:14px;margin:8px 0 0">Turns the grid during a round, on your phone only.</p>
 </details>
 <div id="hbest"><span></span><div class="big"></div></div>
 <button class="go" id="create">Make a game</button>
@@ -75,8 +76,8 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 .ticket button{background:var(--ice);color:var(--dark);padding:8px}.ticket #copylink{background:var(--pale);color:var(--ink)}.ticket .row{flex-wrap:wrap}.ticket textarea{flex-basis:100%}
 #change{min-height:44px;margin:-10px 0;padding:0 2px;background:none;color:var(--sun)}
 #lset span{padding:7px 12px}#edit summary{display:none}#edit[open]{margin-top:12px;border:3px solid var(--mc);background:var(--mb);border-radius:20px;padding:0 14px 8px}#edit .seg{background:var(--bg)}
-#peers>div{display:flex;align-items:center;gap:10px;background:#132a54;border-radius:18px;padding:9px 12px;margin-top:8px}#peers b{flex:1;font-size:17px;overflow-wrap:anywhere}#peers i{font-style:normal;font-size:14px;font-weight:700;background:var(--pale);border-radius:10px;padding:4px 10px}#peers .h{background:#ffd84a;color:var(--dark)}#peers .x{background:#ff6b7d;color:var(--dark)}#peers button{min-height:44px;margin:-6px -4px -6px 0;padding:0 12px;font-size:14px;border-radius:12px}#peers button.sure{background:#ff6b7d;color:var(--dark)}
-#start{margin-top:22px}
+#peers>div{display:flex;align-items:center;gap:10px;background:#132a54;border-radius:18px;padding:9px 12px;margin-top:8px}#peers b{font-size:17px;overflow-wrap:anywhere}#peers i{flex:none}#peers i{font-style:normal;font-size:14px;font-weight:700;background:var(--pale);border-radius:10px;padding:4px 10px}#peers .h{background:#ffd84a;color:var(--dark)}#peers .x{background:#ff6b7d;color:var(--dark)}#peers button{flex:none;min-height:44px;margin:-6px -4px -6px auto;padding:0 12px;font-size:14px;border-radius:12px}#peers button.sure{background:#ff6b7d;color:var(--dark)}
+#start{margin-top:22px}#yours{display:flex;align-items:center;gap:12px;margin-top:22px;background:#132a54;border-radius:18px;padding:10px 12px}#yours>div:first-child{flex:1}#yours b,#yours span{display:block}#yours span{font-size:14px;line-height:1.3;color:#a9c2ee}#yours .seg{flex:0 0 112px;background:var(--bg)}#yours .seg button{min-height:44px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:var(--pale);border-radius:10px;padding:4px 10px}
 .chips .me{background:var(--sun);color:var(--dark)}
 </style>
@@ -90,6 +91,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <div id="lnbox"><label>Number of rounds</label><div class="seg" data-l="n"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button><button data-v="0">No limit</button></div></div>
 <p style="font-size:14px">Changes show in everyone’s lobby and apply from the next round.</p></details>
 <div id="here"><div class="head"><h2>Players</h2><span id="net" role="status"></span></div><div id="peers"></div></div>
+<div id="yours"><div><b>Rotate button</b><span>Turns the grid during a round, on your phone only.</span></div><div class="seg" data-k="rot"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
 <button class="go" id="start">Start</button>
 <p id="lhint" style="text-align:center"></p>
 <button class="wide" id="leave">Leave and go home</button>
@@ -101,15 +103,15 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 .top{display:flex;justify-content:space-between;align-items:end}.top .big{font-size:38px;font-variant-numeric:tabular-nums}.top>div:last-child{text-align:right}
 .bar{height:10px;border-radius:9px;background:var(--pale);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--sun)}
 #play .bar{height:14px;margin:8px 0 12px}#play .bar i{background:var(--good);transition:background .4s}#low.half .bar i{background:#ffd84a}#low.low .bar i{background:#ff4d62}#low.low #clock{color:#ff4d62}
-#word{height:46px;display:grid;place-items:center;font:400 30px/1 "Lilita One",Rubik,sans-serif;text-transform:uppercase;white-space:nowrap}
+#wrow{position:relative}#turn{position:absolute;right:0;top:-1px;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:14px}#turn:disabled{opacity:.4}#tray{transition:transform .25s ease-out}#word{position:relative;z-index:1;pointer-events:none;height:46px;display:grid;place-items:center;font:400 30px/1 "Lilita One",Rubik,sans-serif;text-transform:uppercase;white-space:nowrap}
 #word span{padding:7px 14px;border-radius:12px;background:#234b8c;color:#fff}#word .ok{background:var(--good);color:var(--dark)}#word .dup{background:#ffd23f;color:var(--dark)}#word .no{background:#ff5d70;color:var(--dark)}
 #tray{position:relative;touch-action:none;max-width:min(100%,54vh);margin:0 auto 22px;cursor:pointer}
-.grid{--m:5px;display:grid;margin:calc(var(--m)*-1)}.grid.s5{--m:4px}.grid.s6{--m:3.5px}
-.grid b{color:var(--dark);aspect-ratio:1;margin:var(--m);display:grid;place-items:center;background:linear-gradient(#fff,#dce9ff);border-radius:22%;box-shadow:0 5px 0 #8fb0e6;font:400 clamp(24px,9vw,46px)/1 "Lilita One",Rubik,sans-serif}
+.grid{--m:5px;--sx:0;--sy:1;display:grid;margin:calc(var(--m)*-1)}.grid.s5{--m:4px}.grid.s6{--m:3.5px}
+.grid b{color:var(--dark);aspect-ratio:1;margin:var(--m);display:grid;place-items:center;background:linear-gradient(#fff,#dce9ff);border-radius:22%;box-shadow:calc(var(--sx)*5px) calc(var(--sy)*5px) 0 #8fb0e6;font:400 clamp(24px,9vw,46px)/1 "Lilita One",Rubik,sans-serif}
 .grid.s6 b{font-size:clamp(17px,5.8vw,30px)}
-.grid b.fok{background:var(--good);box-shadow:0 5px 0 #1f9c6b}.grid b.fdup{background:#ffd23f;box-shadow:0 5px 0 #b98a00}.grid b.fno{background:#ff5d70;box-shadow:0 5px 0 #a8283a}
+.grid b.fok{background:var(--good);box-shadow:calc(var(--sx)*5px) calc(var(--sy)*5px) 0 #1f9c6b}.grid b.fdup{background:#ffd23f;box-shadow:calc(var(--sx)*5px) calc(var(--sy)*5px) 0 #b98a00}.grid b.fno{background:#ff5d70;box-shadow:calc(var(--sx)*5px) calc(var(--sy)*5px) 0 #a8283a}
 .grid.s5 b{font-size:clamp(20px,7vw,36px)}
-.grid b.on{background:#234b8c;color:#fff;box-shadow:0 2px 0 #142f5c;transform:translateY(3px)}
+.grid b.on{background:#234b8c;color:#fff;box-shadow:calc(var(--sx)*2px) calc(var(--sy)*2px) 0 #142f5c;transform:translate(calc(var(--sx)*3px),calc(var(--sy)*3px))}
 #line{--m:5px;position:absolute;inset:calc(var(--m)*-1);width:calc(100% + var(--m)*2);height:calc(100% + var(--m)*2);pointer-events:none}
 #grid.s5+#line{--m:4px}#grid.s6+#line{--m:3.5px}
 #line polyline{fill:none;stroke:#d9ebff;stroke-opacity:.35;stroke-width:.13;stroke-linecap:round;stroke-linejoin:round}
@@ -120,7 +122,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 #found{max-height:112px;overflow-y:auto}
 </style>
 <div id="low"><div class="top"><div><span id="pround"></span><div class="big" id="clock"></div></div><div><span id="pn"></span><div class="big" id="pscore"></div></div></div><div class="bar"><i id="fill"></i></div></div>
-<div id="word" role="status"></div>
+<div id="wrow"><div id="word" role="status"></div><button id="turn" aria-label="Rotate the grid"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></svg></button></div>
 <div id="tray"><div id="grid" class="grid"></div><svg id="line" aria-hidden="true"><polyline/></svg><div id="count" class="big" hidden></div></div>
 <div id="riv"></div>
 <div class="chips" id="found"></div>
@@ -232,13 +234,13 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 </script>
 <script>
 {
-const VER=23;                                            // raise this and version.txt together with every update
+const VER=24;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
 
 // ---------- saved state ----------
-let S={pid:'',name:'',v:2,solo:false,ko:{},rset:{},mt:{},cf:null,cr:'',kwon:{},kick:[],se:'',away:0,wr:'',best:{},set:{size:4,min:3,solo:0,n:3},code:'',round:1,view:'home',act:null,res:{},hist:{},from:'home'};
+let S={pid:'',name:'',v:2,solo:false,ko:{},rset:{},mt:{},cf:null,cr:'',kwon:{},kick:[],se:'',away:0,wr:'',best:{},set:{size:4,min:3,solo:0,n:3,rot:1},code:'',round:1,view:'home',act:null,res:{},hist:{},from:'home'};
 const save=()=>{try{localStorage.setItem('rattle',JSON.stringify(S))}catch{}};
 
 // ---------- game code: first letter holds the settings ----------
@@ -408,11 +410,11 @@ function finish(){const a=S.act;if(!a||!D)return;calm=Date.now();
   B=board(S.code,a.r);if(S.solo)endSolo(a.f);const m=mask(B,a.f);put(S.code,a.r,S.pid,S.name,m);S.act=null;S.round=a.r;S.view=S.ko[koKey(a.r)]||friends().some(q=>q.g?.r===a.r)||score(a.r).length>1?'reveal':'results';rv=null;note(S.code,a.r);save();tell({});clearInterval(tick);draw();scrollTo(0,0);if(S.solo&&S.last?.top&&S.last.old)confetti(true)}
 function clock(){const a=S.act;if(!a)return;const T=cfg().min*6e4,now=Date.now(),l=a.t+T-now;
   if(l<=0||a.w&&S.ko[koKey(a.r)]?.p.every(x=>S.res[S.code]?.[a.r]?.[x[0]])){finish();return}
-  const pre=a.t-now,c=$('count');c.hidden=pre<=0&&!!D;c.textContent=D?Math.max(1,Math.ceil(pre/1000)):'…';
+  const pre=a.t-now,c=$('count');c.hidden=pre<=0&&!!D;$('turn').disabled=!c.hidden;c.textContent=D?Math.max(1,Math.ceil(pre/1000)):'…';
   const s=Math.ceil(Math.min(l,T)/1000);$('clock').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');$('fill').style.width=Math.min(100,l/T*100)+'%';$('low').className=s<=10?'low':l<=T/2?'half':''}
 function drawPlay(){const a=S.act,c=cfg();const k=S.ko[koKey(a.r)];if(!S.solo)$('pround').textContent=k?`Round ${a.r-k.s+1}, ${k.p.length} left`:roundName(a.r,S.mt[koKey(a.r)]||[a.r,0]);$('tip').textContent=a.w?'You’re not in this round, so you’re watching. See who gets knocked out next.':'Swipe across touching letters to make a word.';
   if(D){B=board(S.code,a.r);const g=$('grid');g.className='grid s'+c.size;g.style.gridTemplateColumns=`repeat(${c.size},1fr)`;g.replaceChildren(...B.g.map(x=>el('b','',x==='q'?'Qu':x.toUpperCase())));$('line').setAttribute('viewBox',`0 0 ${c.size} ${c.size}`)}
-  trail=[];typed='';paint();list();rivals();clearInterval(tick);tick=setInterval(clock,200);clock()}
+  $('turn').hidden=!S.set.rot;$('tray').style.transition='none';face4();trail=[];typed='';paint();list();rivals();clearInterval(tick);tick=setInterval(clock,200);clock()}
 function list(){const f=S.act.f;$('found').replaceChildren(...[...f].reverse().map(w=>el('span',lc(w),w)));$('pscore').textContent=f.length;$('pn').textContent='Your words';$('tip').hidden=f.length>0;rivals();if(S.solo)soloLabel();if(S.act.w){$('pn').textContent='Watching';$('pscore').textContent='–'}}
 function rivals(){const a=S.act;if(!a)return;const all=friends(),f=all.filter(q=>q.g?.r===a.r&&!q.g.w).map(q=>({n:clean(q.name),w:Math.max(0,+q.n||0),id:q.pid}));
   for(const x of f){const v=S.res[S.code]?.[a.r]?.[x.id];if(v&&D)x.w=unmask(board(S.code,a.r),v.m).length}
@@ -425,8 +427,12 @@ function paint(){[...$('grid').children].forEach((e,i)=>{e.classList.toggle('on'
 const spell2=()=>trail.length?spell():'';
 function submit(w){const at=trail.length?trail:path(B.g,B.n,w)||[];trail=[];typed='';let k='no',t=w;if(S.act.f.includes(w))k='dup';else if(w.length>2&&B.set.has(w)){k='ok';S.act.f.push(w);save();list();tell({})}
   clearTimeout(flash);flash=setTimeout(()=>{flash=0;paint()},180);paint();$('word').replaceChildren(el('span',k,t));$('word').firstChild.setAttribute('aria-label',w+{ok:', found',dup:', already found',no:', not accepted'}[k]);[...$('grid').children].forEach((e,i)=>at.includes(i)&&e.classList.add('f'+k))}
-const live=()=>S.act&&!S.act.w&&D&&B&&Date.now()>=S.act.t;
-function at(x,y,first){const r=$('grid').getBoundingClientRect(),n=B.n,c=r.width/n,gx=(x-r.left)/c,gy=(y-r.top)/c,i=Math.floor(gx),j=Math.floor(gy);if(i<0||j<0||i>=n||j>=n)return-1;return first||Math.hypot(gx-i-.5,gy-j-.5)<.4?j*n+i:-1}
+const live=()=>S.act&&!S.act.w&&D&&B&&Date.now()>=S.act.t&&Date.now()>=turning;
+// The grid can be turned a quarter at a time. `S.act.q` counts the turns this round; the shadows still fall downwards.
+let turning=0;
+function face4(){const q=S.act?.q||0,g=$('grid').style,[x,y]=[[0,1],[1,0],[0,-1],[-1,0]][q%4];$('tray').style.transform=q?`rotate(${q*90}deg)`:'';g.setProperty('--sx',x);g.setProperty('--sy',y)}
+$('turn').onclick=()=>{if(!S.act||!D||Date.now()<S.act.t)return;drag=false;trail=[];typed='';paint();S.act.q=(S.act.q||0)+1;turning=Date.now()+260;$('tray').style.transition='';face4();save()};
+function at(x,y,first){const r=$('grid').getBoundingClientRect(),n=B.n,c=r.width/n,px=(x-r.left)/c,py=(y-r.top)/c,[gx,gy]=[[px,py],[py,n-px],[n-px,n-py],[n-py,px]][(S.act.q||0)%4],i=Math.floor(gx),j=Math.floor(gy);if(i<0||j<0||i>=n||j>=n)return-1;return first||Math.hypot(gx-i-.5,gy-j-.5)<.4?j*n+i:-1}
 function step(i){if(i<0||i===trail.at(-1))return;if(i===trail.at(-2)&&drag&&moved){trail.pop();paint();return}if(!trail.includes(i)&&nb(B.n)[trail.at(-1)].includes(i)){trail.push(i);moved=true;paint()}}
 $('tray').addEventListener('pointerdown',e=>{if(!live()||!e.isPrimary)return;e.preventDefault();const i=at(e.clientX,e.clientY,true);if(i<0)return;clearTimeout(flash);flash=0;typed='';$('tray').setPointerCapture(e.pointerId);drag=true;moved=false;last=[e.clientX,e.clientY];
   trail=[i];paint()});
@@ -602,7 +608,7 @@ function ends(){for(const e of document.querySelectorAll('.ends')){const show=!S
 function drawLobby(){const{c,f,on,H,me,busy,K,go,G,old,txt,off,hint}=startState();
   $('lobby').dataset.mode=c.ko?'ko':'';$('lcode').replaceChildren(...[...S.code].map(x=>el('b','',x)));$('lset').replaceChildren(...[c.ko?'Knockouts':'Default',`${c.size} × ${c.size}`,`${c.min} min`,...(c.ko?[]:[c.n?plural(c.n,'round'):'No round limit'])].map(x=>el('span','',x)));
   $('net').textContent=!on?'Connecting…':f.length?`${f.length+1} in the lobby`:'Waiting for friends…';
-  $('edit').hidden=$('change').hidden=!me;$('change').textContent=$('edit').open?'Done':'Change';press('#edit',k=>c[k.l]);$('lnbox').hidden=!!c.ko;
+  $('edit').hidden=$('change').hidden=!me;$('change').textContent=$('edit').open?'Done':'Change';press('#edit',k=>c[k.l]);press('#yours',k=>S.set[k.k]);$('lnbox').hidden=!!c.ko;
   $('lround').textContent=c.ko?go?`Round ${lastRound()+2-K.s}, ${v2(K)} left`:'':lastRound()?roundName(liveRound(),G):'';
   $('start').textContent=txt;$('start').disabled=off;$('lhint').textContent=hint;
   const row=(id,n,old,q)=>{const d=el('div','',''),t=koTag(id);d.append(face(id,n),el('b','',n));if(old)d.append(el('i','x','Needs to update'));else if(q&&!q.up)d.append(el('i','','Away'));if(id===H)d.append(el('i','h','Host'));if(t==='Out')outName(d.children[1],n);else if(t)d.append(el('i','h',t));if(busy.some(x=>x.pid===id))d.append(el('i','','Playing'));if(me&&q){const k=el('button',sure===q.pid?'sure':'',sure===q.pid?'Tap again':'Remove');k.setAttribute('aria-label',(sure===q.pid?'Tap again to remove ':'Remove ')+n);k.onclick=()=>remove(q);d.append(k)}return d};
