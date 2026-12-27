@@ -322,7 +322,7 @@ body.tv>*:not(#tv):not(#conf){display:none!important}body.tv{overflow:hidden}
 </script>
 <script>
 {
-const VER=56;                                            // raise this and version.txt together with every update
+const VER=57;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -581,7 +581,8 @@ const FX={ok:(t,n)=>{for(let i=0;i<Math.min(6,Math.max(2,n-1));i++)tone(hz(UP[i]
   tick:t=>tone(hz(84),t,.05,'square',.09,sg),beep:t=>tone(hz(67),t,.14,'triangle',.3,sg),go:t=>tone(hz(79),t,.35,'triangle',.34,sg),end:t=>{for(const[i,n]of[79,76,72].entries())tone(hz(n),t+i*.14,.3,'triangle',.3,sg)},
   pop:(t,n)=>tone(hz([60,62,64,67,69,72,74,76,79,81,84][Math.min(10,n)]),t,.11,'sine',.28,sg),win:t=>{for(const[i,n]of[67,72,76,79,84].entries())tone(hz(n),t+i*.11,i===4?.8:.2,'triangle',.3,sg);tone(hz(76),t+.44,.8,'triangle',.16,sg)}};
 function fx(k,n){if(S.set.snd&&ac?.state==='running'&&!document.hidden&&!(tvLoud()&&(atTV()||['beep','go','tick','end'].includes(k))))FX[k](ac.currentTime+.005,n)}
-const buzz=p=>{const x=VX[S.set.vl];if(x&&!document.hidden)try{navigator.vibrate?.([p].flat().map((n,i)=>i%2?n:Math.max(8,Math.round(n*x))))}catch{}};
+// Never on a TV: a Chromecast can shut the whole page down when it asks for hardware that isn't there.
+const buzz=p=>{const x=TV?0:VX[S.set.vl];if(x&&!document.hidden)try{navigator.vibrate?.([p].flat().map((n,i)=>i%2?n:Math.max(8,Math.round(n*x))))}catch{}};
 // Three short loops of our own: a quick one for rounds, a tense one for counting the words, and a calm one for everywhere else. Each step is a semiquaver.
 const TUNE={count:{bpm:132,ch:[[38,62,65,69],[34,58,62,65],[36,60,64,67],[33,57,61,64]],mel:[74,0,74,0,77,0,74,0,81,0,0,79,77,0,76,0, 74,0,74,0,77,0,74,0,82,0,0,81,77,0,74,0, 76,0,76,0,79,0,76,0,84,0,0,82,79,0,76,0, 73,0,76,0,81,0,76,0,85,0,81,0,88,0,85,0]},
   calm:{bpm:82,ch:[[48,64,67,71],[45,60,64,67],[50,65,69,72],[43,62,65,71]],mel:[79,0,0,76,0,0,74,0,72,0,0,0,74,0,0,0, 76,0,0,72,0,0,69,0,72,0,0,0,0,0,0,0, 77,0,0,74,0,0,72,0,69,0,0,0,72,0,0,0, 74,0,0,71,0,0,67,0,71,0,0,0,0,0,0,0]},
@@ -1019,18 +1020,20 @@ const tvTiles=(w,z,c)=>{const d=el('div','tl'+(c?' '+c:''),'');d.append(...[...w
 const tvEl=(c,...k)=>{const d=el('div',c,'');d.append(...k);return d};
 const tvAv=(id,n,z)=>{const a=face(id,n);if(z)a.style.setProperty('--z',z+'px');return a};
 const tvNext=(what='round')=>{const h=friends().find(q=>q.pid===hostNow());return h?`${clean(h.name)} starts the ${what} on their phone`:''};
-function tvSay(){room?.set({tv:tv4||'0000',id:tvid,v:VER,r:S.view==='lobby'?0:S.round,w:S.view,dn:S.view==='reveal'&&rv?.done?1:0,snd:ac?.state==='running'&&!document.hidden?1:0,y:tvWhy,d:`u${Math.round(performance.now()/1000)} m${Math.round((performance.memory?.usedJSHeapSize||0)/1048576)} f${friends().length} r${room.on()?1:0} ${castLog}`.slice(0,200)})}
-let tvWhy='',castLog='';
+function tvSay(){room?.set({tv:tv4||'0000',id:tvid,v:VER,r:S.view==='lobby'?0:S.round,w:S.view,dn:S.view==='reveal'&&rv?.done?1:0,snd:ac?.state==='running'&&!document.hidden?1:0,y:tvWhy,d:`u${Math.round(performance.now()/1000)} m${Math.round((performance.memory?.usedJSHeapSize||0)/1048576)} f${friends().length} r${room.on()?1:0} k:${tvStep} p:${tvPrev} ${castLog}`.slice(0,200)})}
+// On a Chromecast the last thing it did is written down as it goes, so if the page dies the next one can say where.
+let tvWhy='',castLog='',tvStep='',tvPrev='';if(CAST)try{tvPrev=localStorage.getItem('ow-step')||''}catch{}
+function tvMark(x){tvStep=x;if(CAST)try{localStorage.setItem('ow-step',x+'@'+Math.round(performance.now()/1000))}catch{}}
 addEventListener('error',e=>{if(TV)castLog+=' e:'+String(e.message).slice(0,60)});addEventListener('unhandledrejection',e=>{if(TV)castLog+=' p:'+String(e.reason?.message||e.reason).slice(0,60)});
 function tvFit(){$('tvs').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`}
 function tvBoot(){document.body.classList.add('tv');$('tv').hidden=false;S.pid='zzzzzz';S.name='TV';S.set.snd=S.set.mus=1;S.view='lobby';tvFit();addEventListener('resize',tvFit);addEventListener('pagehide',()=>room?.close());addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   let was='';try{was=sessionStorage.getItem('ow-tv')||''}catch{}
   // The remote's OK button is the only thing a TV can press: it allows sound and fills the screen.
-  const ok=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});tvWake();setTimeout(()=>{tvBar();tvSay()},400)};addEventListener('click',ok);addEventListener('keydown',e=>{if(e.key==='Enter')ok()});
+  const ok=()=>{if(!CAST&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});tvWake();setTimeout(()=>{tvBar();tvSay()},400)};addEventListener('click',ok);addEventListener('keydown',e=>{if(e.key==='Enter')ok()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)tvWake()});
   import(HOME.replace(/[^/]*$/,'')+'qr.js?v='+VER).then(m=>{qrm=m;tvk='';tvDraw()}).catch(()=>{});
   if(CAST){castReceive();if(!/[?&]v=/.test(location.search))was=''}setInterval(tvCheck,1000);if(dec(was))tvJoin(dec(was).code);else tvReset();tvWake();checkVersion()}
-async function tvWake(){try{await navigator.wakeLock?.request('screen')}catch{}}
+async function tvWake(){if(CAST)return;try{await navigator.wakeLock?.request('screen')}catch{}}
 function tvBar(){$('tvok').hidden=CAST||S.view==='play'||S.view==='reveal'||ac?.state==='running'}
 // Back to showing a TV code. If another TV is already using the same one, it says so and we pick again.
 function tvReset(why=''){if(CAST&&S.code){tvWhy=why;tvSay();room?.close();S.code='';castEnd();return}clearInterval(tick);clearInterval(rt);rv=null;room?.close();room=null;S.code='';S.act=null;S.view='lobby';try{sessionStorage.removeItem('ow-tv')}catch{}if(CAST){tvk='';tvDraw()}else tvPair()}
@@ -1055,13 +1058,13 @@ function tvJoin(code){tvp?.();clearInterval(tick);clearInterval(rt);rv=null;Obje
 // If everyone has gone, the TV goes back to its code.
 let tvTryAt=0;
 function tvCheck(){if(!S.code){if(CAST&&Date.now()-castAt>120000)castEnd();tvBar();return}const now=Date.now();if(awake().length)tvSeen=Math.max(tvSeen,now);else if(now-tvSeen>(CAST?600000:120000)&&!S.act){tvReset('empty');return}else if(now-tvSeen>8000&&now-tvTryAt>12000){tvTryAt=now;castLog+=' re'+Math.round(performance.now()/1000);connect()}      // heard nothing for a while: try the connection again
-  if(peersIn().some(q=>q.v>VER))checkVersion();if(S.view==='lobby')tvDraw();tvBar()}
+  if(peersIn().some(q=>q.v>VER))checkVersion();if(S.view==='lobby')tvDraw();else if(now%4000<1000)tvSay();tvBar()}
 function tvShow(...k){$('tvb').replaceChildren(...k)}
 function tvDraw(){music();if(S.view!=='reveal')confetti(false);tvBar();if(S.code)tvSay();if(!S.code)tvCode();else if(S.view==='play')tvPlay();else if(S.view==='reveal')tvReveal();else tvLobby()}
 function tvCode(){if(tvk==='code'+tv4)return;tvk='code'+tv4;const l=document.importNode($('logo'),true);l.removeAttribute('id');if(CAST){tvShow(tvEl('start one',l,el('p','','Connecting…')));return}const c=tvEl('card',el('h2','','TV code'),tvTiles(tv4,104),el('p','','Type this into “Show on TV” in your lobby'));tvShow(tvEl('start',l,c))}
 function tvQr(url,light,dark){if(!qrm)return'';const q=qrm.qr(url),n=q.n,m=2;let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.on(x,y)){let w=1;while(x+w<n&&q.on(x+w,y))w++;d+=`M${x+m} ${y+m}h${w}v1h-${w}z`;x+=w-1}
   return`<svg viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges" role="img" aria-label="Scan to join"><path fill="${light}" d="M0 0h${n+2*m}v${n+2*m}H0z"/><path fill="${dark}" d="${d}"/></svg>`}
-function tvLobby(){const c=lob(),f=friends(),H=hostNow(),lm=c.ko?2:c.tm?3:0,M=MODE[lm],now=Date.now(),K=c.ko?koPrev():null,V=K&&verdict(K.r),go=V&&!V.win&&inLeft(V).length>1,later=liveRound()>1;
+function tvLobby(){if(tvStep!=='lobby')tvMark('lobby');const c=lob(),f=friends(),H=hostNow(),lm=c.ko?2:c.tm?3:0,M=MODE[lm],now=Date.now(),K=c.ko?koPrev():null,V=K&&verdict(K.r),go=V&&!V.win&&inLeft(V).length>1,later=liveRound()>1;
   const L=f.map(q=>({id:q.pid,n:clean(q.name),up:q.up,h:q.pid===H,t:koTag(q.pid),tm:c.tm?S.ta[q.pid]:undefined,b:q.up&&q.g&&!q.g.w&&!q.rs?.[q.g.r]&&q.g.t+unpack(q.g.i).min*6e4>now})).sort((a,b)=>b.h-a.h||(a.id<b.id?-1:1));
   const need=c.ko&&!go?3-f.length:c.tm?c.tm-f.length:0,foot=!f.length?'':L.some(x=>x.b)?'The round has already started':need>0?`${c.ko?'Knockouts needs 3 players':c.tm+' teams need '+c.tm+' players'}. ${need} more to go`:tvNext(later?'next round':'round');
   const k=JSON.stringify(['lobby',S.code,c,L,foot,!!qrm,go&&K.s]);if(k===tvk)return;tvk=k;
@@ -1081,9 +1084,9 @@ function tvPlay(){const a=S.act;if(!a)return;const k=S.ko[koKey(a.r)],c=cfg(),W=
   if(key!==tvk){tvk=key;tvN={};const n=all.length,per=n<7?n:n<13?Math.ceil(n/2):6,g=tvEl('cards'+(n>12?' c3':n>6?' c2':''),...all.map(x=>{const d=tvEl('pc',tvAv(x.id,x.n,0),el('b','',x.n),el('strong','',x.w),el('small','','words'));d.style.setProperty('--c',x.t===undefined?tint(x.id):TC[x.t]);d.dataset.id=x.id;return d}));g.style.gridTemplateColumns=`repeat(${Math.max(1,per)},minmax(0,${n<4?300:n<7?230:400}px))`;
     const bar=tvEl('tbar',el('i','',''));tvShow(tvEl('play',tvEl('top',tvEl('',el('span','',(k?`Round ${a.r-k.s+1}, ${k.p.length} left`:roundName(a.r,S.mt[koKey(a.r)]||[a.r,0]))),el('h2','',c.ml>3?`Find words with ${c.ml} letters or more`:'Find as many words as you can')),el('div','clk','')),bar,g),el('div','cd',''));tvClock()}
   for(const x of all){const d=$('tvb').querySelector(`[data-id="${x.id}"]`);if(!d)continue;if(tvN[x.id]!==undefined&&x.w>tvN[x.id]){d.classList.remove('glow');d.offsetWidth;d.classList.add('glow')}if(tvN[x.id]!==x.w){tvN[x.id]=x.w;d.querySelector('strong').textContent=x.w;d.querySelector('small').textContent=x.w===1?'word':'words'}}}
-function tvClock(){const a=S.act,k=$('tvb').querySelector('.clk');if(!a||!k)return;k.textContent=$('clock').textContent;const f=$('tvb').querySelector('.tbar');f.firstChild.style.width=$('fill').style.width;f.className='tbar '+$('low').className;k.classList.toggle('low',$('low').className==='low');const cd=$('tvb').querySelector('.cd'),h=$('count').hidden;cd.hidden=h;$('tvb').querySelector('.play').classList.toggle('wait',!h);if(!h&&cd.textContent!==$('count').textContent)cd.textContent=$('count').textContent}
+function tvClock(){const a=S.act,k=$('tvb').querySelector('.clk');if(!a||!k)return;if(k.textContent!==$('clock').textContent)tvMark('t'+$('clock').textContent);k.textContent=$('clock').textContent;const f=$('tvb').querySelector('.tbar');f.firstChild.style.width=$('fill').style.width;f.className='tbar '+$('low').className;k.classList.toggle('low',$('low').className==='low');const cd=$('tvb').querySelector('.cd'),h=$('count').hidden;cd.hidden=h;$('tvb').querySelector('.play').classList.toggle('wait',!h);if(!h&&cd.textContent!==$('count').textContent)cd.textContent=$('count').textContent}
 // The count and the podium, laid out for a big screen. The order and timing come from plan(), the same as on a phone.
-async function tvReveal(){await ready;if(S.view!=='reveal'||rv&&rv.r===S.round)return;tvk='reveal';clearInterval(rt);rv={r:S.round,b:board(S.code,S.round),at:Date.now(),go:0,i:0};
+async function tvReveal(){tvMark('reveal');await ready;if(S.view!=='reveal'||rv&&rv.r===S.round)return;tvk='reveal';clearInterval(rt);rv={r:S.round,b:board(S.code,S.round),at:Date.now(),go:0,i:0};
   tvShow(tvEl('cwrap',tvEl('cnt',el('h1','ch1',''),tvEl('wd'),tvEl('by'),tvEl('cols')),tvEl('cg')));tvGrid('');rt=setInterval(tvCount,80);tvCount()}
 const tvQ=s=>$('tvb').querySelector(s);
 function tvHead(x,u){const h=tvQ('.ch1');if(h.textContent===x)return;h.textContent=x;h.classList.toggle('u',!!u);h.classList.remove('arrive');h.offsetWidth;h.classList.add('arrive')}
@@ -1094,7 +1097,7 @@ function tvCount(){if(S.view!=='reveal'||!rv){clearInterval(rt);rv=null;return}c
     if(k&&!verdict(r)){const n=k.p.filter(x=>!S.res[S.code]?.[r]?.[x[0]]).map(x=>x[1]);tvHead(n.length?'Waiting for '+both(n)+'…':'Time’s up!');rv.at=now;return}
     const o=sides(r);if(o.length<2){tvHead('Time’s up!');if(now-rv.at<(o.length?1500:6000))return;if(!o.length){clearInterval(rt);rv=null;S.view='lobby';tvDraw();return}}
     if(now-rv.at<700){tvHead('Time’s up!');return}
-    plan(o);rv.go=now;rv.pl=score(r);if(o.length<2)rv.go=now-rv.end;
+    tvMark('plan');plan(o);rv.go=now;rv.pl=score(r);if(o.length<2)rv.go=now-rv.end;
     tvHead(rv.L.length&&rv.uAt>900?'Counting the words':'Get ready…');const n=o.length;tvQ('.cols').className='cols'+(n>6?' many':'');
     tvQ('.cols').replaceChildren(...o.map(x=>{const c=tvEl('col',el('div','pop',''),tvAv(x.p,x.n,n>6?56:88),tvEl('pil',el('b','','0')),el('div','nm',x.n));c.style.setProperty('--c',tint(x.p));return c}));tvCols()}
   if(friends().some(q=>q.pid===hostNow()&&q.sk===r)&&!rv.done)rv.go=Math.min(rv.go,now-rv.end);
@@ -1104,7 +1107,7 @@ function tvCount(){if(S.view!=='reveal'||!rv){clearInterval(rt);rv=null;return}c
   if(rv.i>from&&e<rv.end){fx('pop',Math.floor(rv.i/rv.L.length*10));const w=rv.L[rv.i-1],by=rv.pl.filter(x=>x.w.includes(w)),p=by[0].pt[w],z=Math.min(80,Math.floor(610/(w.length*1.12))),W=tvQ('.wd');
     W.className='wd '+lc(w);W.replaceChildren(tvTiles(w.toUpperCase(),z),el('span','','+'+p));const u=by.length===1&&by[0].uq.has(w);
     tvQ('.by').replaceChildren(...by.slice(0,5).map(x=>tvAv(x.p,x.n,40)),el('span','',u?`Only ${by[0].n} found it, so it counts double`:by.length>3?`${by.length} players found it`:both(by.map(x=>x.n))+' found it'));tvGrid(w);tvCols(w)}
-  if(e>=rv.end){clearInterval(rt);rv.done=true;tvPodium()}}
+  if(e>=rv.end){clearInterval(rt);rv.done=true;tvMark('podium');tvPodium();setTimeout(()=>{if(S.view==='reveal')tvMark('podium ok')},4000)}}
 function tvCols(w){const big=rv.o.length>6?56:88;[...tvQ('.cols').children].forEach((c,k)=>{const x=rv.o[k],t=rv.tot[k];c.children[2].style.height=big*.5+70+215*t/rv.max+'px';c.querySelector('.pil b').textContent=t;const p=c.children[0];p.className='pop '+(w?lc(w):'');p.replaceChildren(...(w&&x.w.includes(w)?[el('span','','+'+x.pt[w])]:[]))})}
 function tvPodium(){tvSay();const r=rv.r,o=rv.o,K=S.ko[koKey(r)],V=K&&verdict(r),L=[...o].sort((a,b)=>b.s-a.s||(a.p<b.p?-1:1)),rank=x=>1+o.filter(y=>y.s>x.s).length,m=L[0].s,win=L.filter(x=>x.s===m),tm=!!o[0].mem,ov=K?null:overall(r),out=x=>V?.out.includes(x.p),solo=o.length<2;
   const head=K?koLine(r,V):ov.fin?(ov.T[0].s===ov.T[1].s?'The game is a tie!':ov.T[0].n+' wins the game!'):solo?`${o[0].n} scored ${o[0].s}`:win.length>1?'The round is a tie!':win[0].n+' wins the round!',M=S.mt[koKey(r)]||[r,0];
@@ -1126,7 +1129,7 @@ const tvLoud=()=>!!tvOn()?.snd;                       // the TV can only play so
 const atTV=()=>{const t=S.view==='reveal'&&tvOn();return t&&t.w!=='lobby'&&t.r===S.round?t:null};
 let tvTry=0;
 let tvWas=null,castEndd='';                              // the TV we had, so the lobby can say if it went off by itself
-function tvRow(){if(TV)return;castSetup();const t=tvOn();if(t){castEndd='';tvWas={c:S.code,d:t.d,y:'',at:tvWas?.c===S.code?tvWas.at:Date.now()}}else if(tvWas&&room){const w=tvWas;tvWas=null;if(w.c===S.code){const s=Math.round((Date.now()-w.at)/1000);$('castmsg').textContent=`The TV stopped after ${s/60|0} min ${s%60} s. You can cast again. (${[w.y,castEndd,w.d].filter(Boolean).join(', ')})`;$('tvd').open=true}}$('castb').hidden=!castC;$('castx').textContent=castC?castOk?'For Chromecast and TVs with Google Cast. Your phone needs to be on the same Wi-Fi.':'No Chromecast found yet. Check that it’s on and uses the same Wi-Fi as your phone.':'Casting works from the app or Chrome on Android phones, and from Chrome on computers.';$('tvd').hidden=!!t;$('tvon').hidden=!t;if(t){clearInterval(tvTry);tvTry=0;$('tvmsg').textContent=$('castmsg').textContent='';$('tvd').open=false;$('tvc').value='';$('tvj').disabled=false;$('tvj').textContent='Join'}}
+function tvRow(){if(TV)return;castSetup();const t=tvOn();if(t){if(!tvWas)castEndd='';tvWas={c:S.code,d:t.d,y:'',at:tvWas?.c===S.code?tvWas.at:Date.now()}}else if(tvWas&&room){const w=tvWas;tvWas=null;if(w.c===S.code){const s=Math.round((Date.now()-w.at)/1000);$('castmsg').textContent=`The TV stopped after ${s/60|0} min ${s%60} s. You can cast again. (${[w.y,castEndd,w.d].filter(Boolean).join(', ')})`;$('tvd').open=true}}$('castb').hidden=!castC;$('castx').textContent=castC?castOk?'For Chromecast and TVs with Google Cast. Your phone needs to be on the same Wi-Fi.':'No Chromecast found yet. Check that it’s on and uses the same Wi-Fi as your phone.':'Casting works from the app or Chrome on Android phones, and from Chrome on computers.';$('tvd').hidden=!!t;$('tvon').hidden=!t;if(t){clearInterval(tvTry);tvTry=0;$('tvmsg').textContent=$('castmsg').textContent='';$('tvd').open=false;$('tvc').value='';$('tvj').disabled=false;$('tvj').textContent='Join'}}
 function tvLook(){if(TV)return;const t=atTV();$('reveal').classList.toggle('tvon',!!t);if(!t)return;confetti(false);const m=mineAt(S.round);$('lookn').textContent=m&&D?`You found ${plural(unmask(board(S.code,S.round),m.m).length,'word')}.`:'';$('lookskip').hidden=!!t.dn||hostNow()!==S.pid||!rv?.go
   if(t.dn&&rv?.go&&!rv.left&&rv.r===S.round)rv.go=Date.now()-rv.end}         // keep the phone's own count level with the TV's
 $('tvf').onsubmit=e=>{e.preventDefault();const c=$('tvc').value.trim();if(!/^\d{4}$/.test(c)){$('tvmsg').textContent='The TV code is 4 numbers.';return}$('tvc').blur();$('tvmsg').textContent='';$('tvj').disabled=true;$('tvj').textContent='Joining…';let n=0;clearInterval(tvTry);
