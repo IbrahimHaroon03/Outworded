@@ -230,7 +230,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 </script>
 <script>
 {
-const VER=14;                                            // raise this and version.txt together with every update
+const VER=15;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -312,14 +312,14 @@ function open_(code,onChange){
       if(!m||typeof m!=='object'||!/^[a-z0-9]{6}$/.test(m.pid)||m.pid===S.pid||!Number.isFinite(m.now))return;
       const o=seen[m.pid]||={off:Infinity,now:0};
       o.off=Math.min(o.off,Date.now()-m.now);            // clock difference between the two phones
-      if(m.bye){if(m.pid===S.cr)hostSeen=0;delete seen[m.pid];onChange();return}
+      if(m.bye){if(m.close&&m.pid===hostNow()){hostLeft();return}if(m.pid===S.cr)hostSeen=0;delete seen[m.pid];onChange();return}
       if(m.now<o.now)return;const fresh=!o.at;o.now=m.now;o.at=Date.now();o.m=m;if(m.hi||fresh)send();onChange()});
     return c});
   const beat=setInterval(()=>{send();onChange()},2000);
   return{set(x){mine={...x};send()},on:()=>cs.some(c=>c.connected),
     peers:()=>Object.values(seen).filter(o=>o.m&&Date.now()-o.at<9000).map(o=>({...o.m,g:o.m.g&&Number.isFinite(o.m.g.t)?{r:o.m.g.r,t:o.m.g.t+o.off,w:o.m.g.w?1:0,i:isSet(o.m.g.i)?o.m.g.i:0,e:o.m.g.e?1:0,m:gameOk(o.m.g.m)?o.m.g.m:null}:null})),
     wake(){for(const c of cs)if(!c.connected)c.reconnect();send({hi:1})},
-    close(){send({bye:1});dead=true;clearInterval(beat);setTimeout(()=>cs.forEach(c=>c.end(true)),300)}}}
+    close(all){const bye=()=>{for(const c of cs)if(mine&&c.connected)c.publish(topic,pack(all?{bye:1,close:1}:{bye:1}))};bye();dead=true;clearInterval(beat);if(all)for(const t of[250,600])setTimeout(bye,t);setTimeout(()=>cs.forEach(c=>c.end(true)),all?900:300)}}}
 const gameOk=m=>Array.isArray(m)&&m.length===2&&Number.isInteger(m[0])&&m[0]>0&&m[0]<1000&&isN(m[1]);
 function connect(){room?.close();room=null;shown='';for(const k in P)delete P[k];if(!S.code||S.solo)return;room=open_(S.code,heard);
   Object.assign(P,{g:S.act?{r:S.act.r,t:S.act.t,w:S.act.w,i:pack(rcf(S.act.r)),m:S.mt[koKey(S.act.r)]||null}:null});tell({})}
@@ -575,7 +575,9 @@ $('copylink').onclick=e=>copy(e.target,`${URL_}#${S.code}`);
 $('invite').onclick=async e=>{const t=`Play Outworded with me! ${URL_}#${S.code}`;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(x){if(x.name==='AbortError')return}}copy(e.target,t)};
 $('start').onclick=startGame;
 $('change').onclick=()=>{$('edit').open=!$('edit').open;drawLobby()};
-$('leave').onclick=()=>{rv=null;$('make').hidden=$('modebox').hidden=false;$('homemsg').textContent='';room?.close();room=null;for(const k in P)delete P[k];S.code='';S.view='home';try{history.replaceState(null,'','#')}catch{}save();$('code').value='';draw()};
+function goHome(all){S.act=null;clearInterval(tick);rv=null;$('make').hidden=$('modebox').hidden=false;$('homemsg').textContent='';room?.close(all);room=null;for(const k in P)delete P[k];S.code='';S.view='home';try{history.replaceState(null,'','#')}catch{}save();$('code').value='';draw()}
+$('leave').onclick=()=>goHome(hostNow()===S.pid);
+function hostLeft(){goHome(false);$('homemsg').textContent='The host left, so the game has ended.';scrollTo(0,0)}
 $('finish').onclick=()=>{const b=$('finish');if(!friends().length||S.solo){finish();return}if(hostNow()!==S.pid)return;
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to end it for everyone';setTimeout(()=>{b.dataset.sure='';rivals()},3000);return}
   b.dataset.sure='';P.g={...P.g,e:1};finish()};$('next').onclick=startSolo;$('back').onclick=quitSolo;
