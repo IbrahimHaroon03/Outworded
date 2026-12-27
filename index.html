@@ -513,16 +513,16 @@ function backfill(){if(S.fixed)return;for(const c in S.res)for(const r in S.res[
 async function drawStats(){await ready;backfill();for(const c in S.res)for(const r in S.res[c])note(c,+r);save();
   const H=Object.entries(S.hist).map(([k,v])=>({...v,c:unpack(v.i??L.indexOf(k[0]))})),n=H.length;$('nostats').hidden=n>0;$('statbody').hidden=!n;if(!n)return;
   const hi=H.reduce((a,b)=>b.s>a.s?b:a),mw=Math.max(...H.map(x=>x.n)),all=[...new Set(H.flatMap(x=>x.w))].sort((a,b)=>b.length-a.length||(a<b?-1:1)),vs=H.filter(x=>x.p>1),av=x=>Math.round(x/n*10)/10;
-  const T=[['Highest score',hi.s,`${hi.solo?'Time challenge':hi.c.ko?'Knockouts':'Default'}, ${hi.n} words on a ${hi.c.size} × ${hi.c.size} board, ${hi.c.min} min`],['Longest word',all[0]||'None yet',all[0]?all[0].length+' letters':''],['Most words in a round',mw,''],['Average score',av(H.reduce((a,x)=>a+x.s,0)),''],['Rounds played',n,''],['Words found',H.reduce((a,x)=>a+x.n,0),'']];
+  const T=[['Highest score',hi.s,`${hi.solo?'Time challenge':hi.c.ko?'Knockouts':'Default'}, ${hi.n} words on a ${hi.c.size} × ${hi.c.size} board, ${hi.c.min} min`],['Longest word',all[0]||'None yet',all[0]?all[0].length+' letters':''],['Most words in a round',mw,''],['Average score',av(H.reduce((a,x)=>a+x.s,0)),''],['Rounds played',n,''],['Words found',H.reduce((a,x)=>a+x.n,0),''],['Knockouts won',Object.keys(S.kwon).length,'']];
   tileRow('tiles',T,0);
   const bs=[4,5,6].flatMap(z=>MINS.map(m=>[z,m,S.best[z+'-'+m]])).filter(x=>x[2]);$('hs').replaceChildren(...(bs.length?bs.map(([z,m,b])=>{const d=el('div','','');d.append(el('b','',`${z} × ${z}, ${m} min`),el('span','',wp(b)));return d}):[el('p','','None yet. Pick Time challenge on the home screen to set one.')]));
   $('lw').replaceChildren(...all.slice(0,5).map(w=>{const d=el('div','','');d.append(el('b','',w),el('span','',w.length+' letters'));return d}));
   // Against friends. A place only means something next to how many were playing, so each one is put on the same
   // scale (first = 0, last = 1), averaged, then turned back into a place in an average-sized game.
-  const W=vs.filter(x=>x.won).length,dr=vs.filter(x=>x.tie).length,lo=vs.length-W-dr,K=Object.keys(S.kwon).length,pl=vs.map(x=>({p:x.p,at:x.pos||(x.won?1:x.p===2?2:0)})).filter(x=>x.at),
+  const W=vs.filter(x=>x.won).length,dr=vs.filter(x=>x.tie).length,lo=vs.length-W-dr,pl=vs.map(x=>({p:x.p,at:x.pos||(x.won?1:x.p===2?2:0)})).filter(x=>x.at),
     q=pl.reduce((a,x)=>a+(x.at-1)/(x.p-1),0)/(pl.length||1),ap=pl.reduce((a,x)=>a+x.p,0)/(pl.length||1),d1=x=>String(Math.round(x*10)/10);
   const F=vs.length?[['Win rate',Math.round(W/vs.length*100)+'%',`${W} of ${plural(vs.length,'round')}`],['Record',`${W}–${lo}`+(dr?`–${dr}`:''),dr?'Wins, losses, draws':'Wins, losses'],
-    ['Average position',pl.length?d1(1+q*(ap-1)):'None yet',pl.length?`out of ${d1(ap)} players. You finish ahead of ${Math.round((1-q)*100)}% of opponents.`:''],['Knockouts won',K,'']]:[];
+    ['Average position',pl.length?d1(1+q*(ap-1)):'None yet',pl.length?`out of ${d1(ap)} players. You finish ahead of ${Math.round((1-q)*100)}% of opponents.`:'']]:[];
   $('novs').hidden=F.length>0;$('vs').hidden=!F.length;tileRow('vs',F,2)}
 document.querySelectorAll('.tostats').forEach(b=>b.onclick=()=>{S.from=S.view;S.view='stats';save();draw();scrollTo(0,0)});
 $('sback').onclick=()=>{S.view=S.from==='results'&&S.code?'results':S.from==='lobby'&&S.code?'lobby':'home';save();draw();scrollTo(0,0)};
