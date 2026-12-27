@@ -146,7 +146,10 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 .st .f{background:var(--pale);border-radius:0 0 14px 14px;padding:6px 4px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st small{display:block;font-size:14px;font-weight:500;color:#a9c2ee}.st em,#rest em{font-style:normal;background:#ff6b7d;color:var(--dark);border-radius:8px;padding:0 7px;font-weight:700;font-size:14px}
 #rest div{display:flex;align-items:center;gap:10px;background:#132a54;border-radius:16px;padding:6px 12px;margin-top:7px;animation:slide .4s ease-out backwards 1s}#rest .av{width:32px;height:32px;font-size:17px}#rest>div>b:first-child{width:32px;color:#a9c2ee}#rest .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rest small{font-size:14px;color:#a9c2ee}#rest .p{font:400 24px/1 "Lilita One",Rubik,sans-serif;min-width:34px;text-align:right}
 @keyframes slide{from{opacity:0;transform:translateX(-30px)}}
-#facts{display:flex;justify-content:space-around;gap:8px;text-align:center;background:#132a54;border-radius:18px;padding:10px 12px;margin-top:12px}#facts span{display:block;font-size:14px;color:#a9c2ee}#facts b{font:400 23px/1.15 "Lilita One",Rubik,sans-serif;overflow-wrap:anywhere}
+
+.lens{background:#132a54;border-radius:18px;padding:10px 14px;margin:10px 0}.lens>div{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:8px;margin:4px 0;font-size:14px}.lens i{display:block;height:15px;border-radius:8px;background:var(--lc);min-width:15px}.lens i.none{background:var(--pale);min-width:0;width:15px}.lens b{font-size:16px;min-width:22px;text-align:right}.lens p{margin:8px 0 2px;font-size:14px;color:#a9c2ee}
+.facts{display:flex;justify-content:space-around;gap:8px;text-align:center;background:#132a54;border-radius:18px;padding:10px 12px;margin-top:12px}.facts span{display:block;font-size:14px;color:#a9c2ee}.facts b{font:400 23px/1.15 "Lilita One",Rubik,sans-serif;overflow-wrap:anywhere}
+#solo{text-align:center}#solo>p{margin:0;font-weight:700}#sset{color:var(--sun)}#solo h1{font-size:36px;margin:2px 0 8px}#ring{position:relative;width:204px;margin:0 auto 8px}#ring svg{display:block}#ring .in{position:absolute;inset:0;display:grid;place-content:center}#ring .big{font-size:66px;line-height:.95}#ring small{font-size:14px;color:#a9c2ee}#scr{height:36px;margin-bottom:-2px}#solo .lens{text-align:left}#solo .row button{padding:8px 6px}#solo .row{margin-top:16px}
 #rtot{text-align:center;font-weight:700}#rtot:empty{display:none}.ends .row{margin-top:16px}.ends .row button{padding:8px 6px}
 #rcount{display:flex;justify-content:space-between;font-size:14px}
 #cols{display:flex;justify-content:center;gap:10px;height:222px;margin-top:2px}
@@ -171,7 +174,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <button class="wide" id="rnext">Skip to the end</button>
 </div>
 <div id="podium" hidden><div id="stand"></div><div id="rest"></div>
-<div id="facts"><div><span>Best word</span><b></b></div><div><span>Found</span><b></b></div><div><span>Possible</span><b></b></div></div>
+<div id="facts" class="facts"><div><span>Best word</span><b></b></div><div><span>Found</span><b></b></div><div><span>Possible</span><b></b></div></div>
 <p id="rtot" role="status"></p><div class="ends"></div></div>
 </section>
 
@@ -184,33 +187,35 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 .rank div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--pale);border-radius:14px;padding:10px 14px;margin:6px 0}
 .rank div:first-child{background:var(--sun);color:var(--dark)}.rank .big{font-size:28px;min-width:36px;text-align:right}.rank small{font-size:14px}
 </style>
+<div id="solo" hidden><p id="sset"></p><h1 id="stitle"></h1><div id="scr"><svg width="46" height="36" viewBox="0 0 30 24" fill="#ffd84a" aria-hidden="true"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg></div>
+<div id="ring"><svg width="204" height="204" viewBox="0 0 204 204" aria-hidden="true"><circle cx="102" cy="102" r="91" fill="none" stroke="#1c3764" stroke-width="20"/><circle id="arc" cx="102" cy="102" r="91" fill="none" stroke-width="20" stroke-linecap="round" pathLength="100" transform="rotate(-90 102 102)"/></svg><div class="in"><div class="big" id="spts"></div><b id="spl"></b><small id="swn"></small></div></div>
+<p id="smsg"></p><div id="sfacts" class="facts"><div><span>Best word</span><b></b></div><div><span>High score</span><b></b></div><div><span>Possible words</span><b></b></div></div><div id="slens" class="lens"></div>
+<button class="go" id="next">Play again</button><div class="row"><button id="sall" aria-expanded="false">All words</button><button class="tostats">My stats</button><button id="back">Home</button></div></div>
 <h1 id="rtitle" style="font-size:36px"></h1>
-<div id="rank" class="rank"></div><div id="totbox"><h2 id="toth"></h2><div id="tot" class="rank"></div></div><div id="send" class="duo"></div><p id="wait" role="status"></p>
+<div id="rank" class="rank"></div><div id="totbox"><h2 id="toth"></h2><div id="tot" class="rank"></div></div><p id="wait" role="status"></p>
 <div class="ends"></div>
-<button class="go" id="next">Play again</button><button class="wide" id="back">Home</button>
-<div id="poss"><div class="big"></div><span></span></div>
+<div id="det"><div id="poss"><div class="big"></div><span></span></div>
 <button id="replay" style="width:100%;margin-top:4px">Watch the count again</button>
 <div id="uqbox"><h2 id="ut"></h2><p id="un"></p><div class="chips" id="uq"></div></div>
-<h2 id="mt"></h2><div class="chips" id="mine"></div>
+<div id="mlens" class="lens"></div><h2 id="mt"></h2><div class="chips" id="mine"></div>
 <div id="others"></div>
 <h2>Good ones you missed</h2><div class="chips" id="missed"></div>
-<button class="tostats" style="width:100%;margin-top:22px">My stats</button>
-
+<button class="tostats" id="dstats" style="width:100%;margin-top:22px">My stats</button></div>
 </section>
 
 <section id="stats" hidden>
 <style>
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.duo>div{background:var(--pale);border-radius:18px;padding:14px}
-.duo .top1{grid-column:1/-1;background:var(--tray);padding:20px}.duo .big{font-size:34px;overflow-wrap:anywhere}.duo .top1 .big{font-size:52px}#vs .top1{padding:14px 20px}#send .big{font-size:24px}#send .top1 .big{font-size:36px}
+.duo .top1{grid-column:1/-1;background:var(--tray);padding:20px}.duo .big{font-size:34px;overflow-wrap:anywhere}.duo .top1 .big{font-size:52px}.duo .row1{grid-column:1/-1}.duo .row1 .big{font-size:40px}
 .rows div{display:grid;align-items:center;gap:10px;margin:7px 0}.rows div{grid-template-columns:minmax(0,1fr) auto;background:var(--pale);border-radius:12px;padding:8px 14px}
 </style>
 <h1 style="font-size:36px;margin-bottom:14px">My stats</h1>
 <p id="nostats">Nothing here yet. Play a round and your best scores and longest words will show up.</p>
 <div id="statbody"><div class="duo" id="tiles"></div>
-<h2>Against friends</h2><p id="novs">Play a round with friends to see your win rate here.</p><div class="duo" id="vs"></div>
+<h2>Words by length</h2><div id="alens" class="lens"></div>
 <h2>Time challenge high scores</h2><div id="hs" class="rows"></div>
 <h2>Longest words</h2><div id="lw" class="rows"></div>
-<p style="font-size:14px">Each round against friends counts as one win or loss, by points. Doubles only count in games with friends. Stats are kept on this device only.</p></div>
+<p style="font-size:14px">Doubles only count in games with friends. Stats are kept on this device only.</p></div>
 <button class="go" id="sback">Back</button>
 </section>
 </main>
@@ -230,7 +235,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 </script>
 <script>
 {
-const VER=17;                                            // raise this and version.txt together with every update
+const VER=18;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -431,6 +436,19 @@ const words=(x,l=x.w)=>[...l].sort((a,b)=>b.length-a.length||(a<b?-1:1)).map(w=>
 // Scores added up over the rounds of this game so far.
 function overall(r){const K=S.ko[koKey(r)],M=S.mt[koKey(r)]||[r,0],tot={};for(const k of Object.keys(S.res[S.code]||{}))if(+k>=M[0]&&+k<=r&&S.mt[koKey(k)]?.[0]===M[0])for(const x of score(k)){const t=(tot[x.p]||={p:x.p,n:x.n,s:0});t.s+=x.s;t.n=x.n}
   const T=Object.values(tot).sort((a,b)=>b.s-a.s),nth=r-M[0]+1;return{M,T,nth,fin:!K&&!S.solo&&M[1]>1&&nth>=M[1]&&T.length>1,wait:still(r).length>0}}
+// ---------- how many words of each length ----------
+const lens=w=>{const c={};for(const x of w)c[x.length]=(c[x.length]||0)+1;return c};
+function lenBars(id,c,note){const top=Math.max(6,...Object.keys(c).filter(k=>c[k])),mx=Math.max(1,...Object.values(c)),a=[];for(let n=3;n<=top;n++){const v=c[n]||0,d=el('div','l'+Math.min(8,n),''),t=el('span','',''),i=el('i',v?'':'none','');if(v)i.style.width=v/mx*100+'%';t.append(i);d.append(el('span','',n+' letters'),t,el('b','',v.toLocaleString('en-GB')));a.push(d)}if(note)a.push(el('p','',note));$(id).replaceChildren(...a)}
+// The end of a Time challenge: a ring that fills towards your high score, and turns gold when you beat it.
+let allOpen=false,rung='';
+function soloEnd(me,possible){const c=cfg(),best=S.best[bkey(c)],l=S.last||{s:me.s,n:me.w.length,old:best?.s||0,top:false},won=l.top,same=!won&&l.old&&l.s===l.old,f=won?1:l.old?l.s/l.old:0,need=(best?.s||0)+1-l.s,A=$('arc');
+  $('sset').textContent=`Time challenge, ${c.size} × ${c.size}, ${c.min} min`;$('stitle').textContent=won?l.old?'New high score!':'First high score!':same?'You matched your best!':f>=.75?'So close!':'Round over';
+  $('scr').hidden=!won;$('smsg').textContent=won?l.old?`You beat your old best by ${plural(l.s-l.old,'point')}`:'That’s the score to beat next time':l.old?`${need} more ${need===1?'point':'points'} for a new high score`:'Find a word to set your first high score';
+  $('spl').textContent=l.s===1?'point':'points';$('swn').textContent=plural(l.n,'word');const F=$('sfacts').querySelectorAll('b'),w=[...me.w].sort((a,b)=>b.length-a.length||(a<b?-1:1))[0];F[0].textContent=w||'None';$('sfacts').querySelectorAll('span')[1].textContent=won&&l.old?'Old best':'High score';F[1].textContent=won&&l.old?l.old:best?.s||'None yet';F[2].textContent=possible;lenBars('slens',lens(me.w));
+  $('sall').textContent=allOpen?'Hide words':'All words';$('sall').setAttribute('aria-expanded',allOpen);
+  A.setAttribute('stroke',won?'#ffd84a':'#5cc8ff');const put=k=>{const v=Math.min(1,f)*k*100;A.style.visibility=v>.2?'':'hidden';A.setAttribute('stroke-dasharray',v>=99.9?'none':`${v} 100`);$('spts').textContent=Math.round(l.s*k)};
+  const key=S.code+S.round;if(rung===key||matchMedia('(prefers-reduced-motion:reduce)').matches){if(rung!==key||!soloEnd.on)put(1);rung=key;return}
+  rung=key;soloEnd.on=true;const t0=performance.now(),go=now=>{if(rung!==key)return;const x=Math.min(1,Math.max(0,(now-t0)/900));put(1-(1-x)**3);if(x<1)requestAnimationFrame(go);else soloEnd.on=false};put(0);requestAnimationFrame(go)}
 async function drawResults(){await ready;if(S.view!=='results')return;const r=S.round,o=score(r),me=o.find(x=>x.p===S.pid),K=S.ko[koKey(r)],V=K&&verdict(r);if(!me&&!K){if(S.solo)quitSolo();else{S.view='lobby';draw()}return}
   note(S.code,r,true);save();const{M,T,nth,fin,wait}=overall(r);
   $('totbox').hidden=!!K||S.solo||M[1]===1||nth<2||T.length<2;$('toth').textContent=fin?`Final scores after ${nth} rounds`:M[1]?`Overall after ${nth} of ${M[1]} rounds`:`Overall after ${nth} rounds`;
@@ -439,16 +457,13 @@ async function drawResults(){await ready;if(S.view!=='results')return;const r=S.
   $('rank').replaceChildren(...o.map(x=>{const d=el('div',V?.out.includes(x.p)?'out':'','');d.append(el('span','',x.n+(x.p===S.pid?' (you)':'')),el('small','',K?`${x.w.length} word${x.w.length===1?"":"s"}${V?.out.includes(x.p)?', out':''}`:`${x.w.length} word${x.w.length===1?"":"s"}`),el('span','big',x.s));return d}));
   const w=friends().filter(q=>q.g?.r===r&&!q.g.w&&!q.rs?.[r]).map(q=>clean(q.name));$('wait').textContent=w.length?'Still playing: '+w.join(', '):'';
   const PW=board(S.code,r).words.length;$('poss').children[0].textContent=PW;$('poss').children[1].textContent=`possible words on this board. ${me?`You found ${me.w.length}.`:''}`;
-  $('next').hidden=$('back').hidden=!S.solo;ends();const many=o.length>1;$('replay').hidden=!many;$('uqbox').hidden=!many||!me;$('mt').hidden=$('mine').hidden=!me;if(me){
+  $('solo').hidden=!S.solo;$('rtitle').hidden=S.solo;$('det').hidden=S.solo&&!allOpen;$('dstats').hidden=S.solo;$('mlens').hidden=S.solo||!me;if(me&&!S.solo)lenBars('mlens',lens(me.w));ends();const many=o.length>1;$('replay').hidden=!many;$('uqbox').hidden=!many||!me;$('mt').hidden=$('mine').hidden=!me;if(me){
   const sh=me.w.filter(w=>!me.uq.has(w)),up=[...me.uq].reduce((a,w)=>a+me.pt[w],0);
   $('ut').textContent=`Your unique words (${me.uq.size})`;$('un').textContent=me.uq.size?`Only you found these. They earned you ${up} point${up===1?'':'s'}${me.dbl?', with every word counting double':''}.`:'None this round. Someone else found every word you did.';$('uq').replaceChildren(...words(me,me.uq));
   $('mt').textContent=many?`Words you shared (${sh.length})`:`Your words (round ${r})`;
   $('mine').replaceChildren(...((many?sh:me.w).length?words(me,many?sh:me.w):[el('p','','None this time.')]));}
   $('others').replaceChildren(...o.filter(x=>x!==me).flatMap(x=>{const c=el('div','chips','');c.append(...words(x));return[el('h2','',x.n+'’s words'),...(x.uq.size?[el('p','',`${x.uq.size} unique, shown in bright blue`)]:[]),c]}));
-  $('rank').hidden=S.solo;$('send').hidden=!S.solo;
-  if(S.solo){const l=S.last||{s:me.s,n:me.w.length,old:0,top:false},c=cfg(),b=S.best[bkey(c)];$('rtitle').textContent=l.top?(l.old?'New high score!':'First high score set!'):l.old&&l.s===l.old?'You matched your best!':'Time’s up!';
-    $('send').replaceChildren(...[['You got',wp(l),`${c.size} × ${c.size}, ${c.min} min`],[l.top&&l.old?'Old high score':'High score',l.top&&l.old?wp({n:l.oldn,s:l.old}):b?wp(b):'None yet'],[l.top&&l.old?'You beat it by':'To beat it you need',plural(l.top&&l.old?l.s-l.old:(b?.s||0)+1,'point')]].map((t,i)=>{const d=el('div',i?'':'top1','');d.append(el('div','',t[0]),el('div','big',t[1]));if(t[2])d.append(el('div','',t[2]));return d}));
-    $('wait').textContent='';$('mt').textContent='Your words'}
+  $('rank').hidden=S.solo;if(S.solo){$('wait').textContent='';$('mt').textContent='Your words';soloEnd(me,PW)}
   const got=new Set(o.flatMap(x=>x.w)),Bd=board(S.code,r);if(!Bd.good){Bd.good=[];const s=Bd.set;D.w.forEach((w,i)=>{if(D.c[i]&&s.has(w))Bd.good.push(w)});Bd.good.sort((a,b)=>b.length-a.length||(a<b?-1:1))}
   $('missed').replaceChildren(...Bd.good.filter(w=>!got.has(w)).slice(0,16).map(w=>el('span','',w)))}
 // ---------- the count: every word in turn, with everyone's points climbing ----------
@@ -506,24 +521,21 @@ async function copy(b,t){const o=b.dataset.t||=b.textContent;try{await navigator
 
 // ---------- personal stats: one small record per round played ----------
 function note(c,r,again){const k=c+'-'+r;if(!S.res[c]?.[r]?.[S.pid]||S.hist[k]&&!again)return;const o=score(r,c),me=o.find(x=>x.p===S.pid);
-  S.hist[k]={i:pack(rcf(r,c)),s:me.s,n:me.w.length,w:[...me.w].sort((a,b)=>b.length-a.length).slice(0,10),solo:S.solo&&c===S.code?1:0,p:o.length,won:o.length>1&&o[0].p===S.pid&&o[0].s>o[1].s?1:0,pos:1+o.filter(x=>x.s>me.s).length,tie:o.length>1&&me.s===o[0].s&&o[1].s===o[0].s?1:0}}
-// Rounds saved before places were kept: work them out again from the results still on this phone.
-function tileRow(id,T,big){$(id).replaceChildren(...T.map((t,i)=>{const d=el('div',i===big?'top1':'','');d.append(el('div','',t[0]),el('div','big',t[1]));if(t[2])d.append(el('div','',t[2]));return d}))}
-function backfill(){if(S.fixed)return;for(const c in S.res)for(const r in S.res[c]){const k=c+'-'+r,v=S.hist[k];if(!v||v.solo||v.pos||S.act&&c===S.code)continue;if(v.i!==undefined)S.rset[k]??=v.i;note(c,+r,true)}S.fixed=1}
+  S.hist[k]={i:pack(rcf(r,c)),s:me.s,n:me.w.length,ln:lens(me.w),w:[...me.w].sort((a,b)=>b.length-a.length).slice(0,10),solo:S.solo&&c===S.code?1:0,p:o.length,won:o.length>1&&o[0].p===S.pid&&o[0].s>o[1].s?1:0,pos:1+o.filter(x=>x.s>me.s).length,tie:o.length>1&&me.s===o[0].s&&o[1].s===o[0].s?1:0}}
+function tileRow(id,T){$(id).replaceChildren(...T.map(t=>{const d=el('div',t[3]||'','');d.append(el('div','',t[0]),el('div','big',t[1]));if(t[2])d.append(el('div','',t[2]));return d}))}
+// Rounds saved before word lengths were kept: count them from the results still on this phone. Failing that, work them
+// out from the ten longest words and the score, and record how many words can't be placed (`lx`).
+function backfill(){for(const k in S.hist){const v=S.hist[k];if(v.ln)continue;const[c,r,old]=k.split('-');
+  if(!old&&S.res[c]?.[r]?.[S.pid]){if(v.i!==undefined)S.rset[k]??=v.i;const me=score(+r,c).find(x=>x.p===S.pid);if(me&&me.w.length===v.n){v.ln=lens(me.w);continue}}
+  const w=v.w||[],m=Math.max(0,v.n-w.length),low=w.length?Math.min(...w.map(x=>x.length)):0,left=v.s-w.reduce((a,x)=>a+x.length-2,0),alone=v.solo||v.p===1,c4=left-m;v.ln=lens(w);if(!m)continue;
+  if(low===3||alone&&left===m)v.ln[3]=(v.ln[3]||0)+m;else if(alone&&low===4&&c4>=0&&c4<=m){v.ln[4]+=c4;v.ln[3]=(v.ln[3]||0)+m-c4}else v.lx=m}}
 async function drawStats(){await ready;backfill();for(const c in S.res)for(const r in S.res[c])note(c,+r);save();
   const H=Object.entries(S.hist).map(([k,v])=>({...v,c:unpack(v.i??L.indexOf(k[0]))})),n=H.length;$('nostats').hidden=n>0;$('statbody').hidden=!n;if(!n)return;
-  const hi=H.reduce((a,b)=>b.s>a.s?b:a),mw=Math.max(...H.map(x=>x.n)),all=[...new Set(H.flatMap(x=>x.w))].sort((a,b)=>b.length-a.length||(a<b?-1:1)),vs=H.filter(x=>x.p>1),av=x=>Math.round(x/n*10)/10;
-  const T=[['Highest score',hi.s,`${hi.solo?'Time challenge':hi.c.ko?'Knockouts':'Default'}, ${hi.n} words on a ${hi.c.size} × ${hi.c.size} board, ${hi.c.min} min`],['Longest word',all[0]||'None yet',all[0]?all[0].length+' letters':''],['Most words in a round',mw,''],['Average score',av(H.reduce((a,x)=>a+x.s,0)),''],['Rounds played',n,''],['Words found',H.reduce((a,x)=>a+x.n,0),''],['Knockouts won',Object.keys(S.kwon).length,'']];
-  tileRow('tiles',T,0);
+  const hi=H.reduce((a,b)=>b.s>a.s?b:a),mw=Math.max(...H.map(x=>x.n)),all=[...new Set(H.flatMap(x=>x.w))].sort((a,b)=>b.length-a.length||(a<b?-1:1)),av=x=>Math.round(x/n*10)/10;
+  const T=[['Highest score',hi.s,`${hi.solo?'Time challenge':hi.c.ko?'Knockouts':'Default'}, ${hi.n} words on a ${hi.c.size} × ${hi.c.size} board, ${hi.c.min} min`,'top1'],['Longest word',all[0]||'None yet',all[0]?all[0].length+' letters':'','row1'],['Most words in a round',mw,''],['Average score',av(H.reduce((a,x)=>a+x.s,0)),''],['Rounds played',n,''],['Words found',H.reduce((a,x)=>a+x.n,0),''],['Knockouts won',Object.keys(S.kwon).length,'','row1']];
+  tileRow('tiles',T);const ln={},lx=H.reduce((a,x)=>a+(x.lx||0),0);for(const x of H)for(const k in x.ln)ln[k]=(ln[k]||0)+x.ln[k];lenBars('alens',ln,lx?`${plural(lx,'word')} from older rounds ${lx===1?'isn’t':'aren’t'} shown, because ${lx===1?'its length wasn’t':'their lengths weren’t'} saved.`:'');
   const bs=[4,5,6].flatMap(z=>MINS.map(m=>[z,m,S.best[z+'-'+m]])).filter(x=>x[2]);$('hs').replaceChildren(...(bs.length?bs.map(([z,m,b])=>{const d=el('div','','');d.append(el('b','',`${z} × ${z}, ${m} min`),el('span','',wp(b)));return d}):[el('p','','None yet. Pick Time challenge on the home screen to set one.')]));
-  $('lw').replaceChildren(...all.slice(0,5).map(w=>{const d=el('div','','');d.append(el('b','',w),el('span','',w.length+' letters'));return d}));
-  // Against friends. A place only means something next to how many were playing, so each one is put on the same
-  // scale (first = 0, last = 1), averaged, then turned back into a place in an average-sized game.
-  const W=vs.filter(x=>x.won).length,dr=vs.filter(x=>x.tie).length,lo=vs.length-W-dr,pl=vs.map(x=>({p:x.p,at:x.pos||(x.won?1:x.p===2?2:0)})).filter(x=>x.at),
-    q=pl.reduce((a,x)=>a+(x.at-1)/(x.p-1),0)/(pl.length||1),ap=pl.reduce((a,x)=>a+x.p,0)/(pl.length||1),d1=x=>String(Math.round(x*10)/10);
-  const F=vs.length?[['Win rate',Math.round(W/vs.length*100)+'%',`${W} of ${plural(vs.length,'round')}`],['Record',`${W}–${lo}`+(dr?`–${dr}`:''),dr?'Wins, losses, draws':'Wins, losses'],
-    ['Average position',pl.length?d1(1+q*(ap-1)):'None yet',pl.length?`out of ${d1(ap)} players. You finish ahead of ${Math.round((1-q)*100)}% of opponents.`:'']]:[];
-  $('novs').hidden=F.length>0;$('vs').hidden=!F.length;tileRow('vs',F,2)}
+  $('lw').replaceChildren(...all.slice(0,5).map(w=>{const d=el('div','','');d.append(el('b','',w),el('span','',w.length+' letters'));return d}));}
 document.querySelectorAll('.tostats').forEach(b=>b.onclick=()=>{S.from=S.view;S.view='stats';save();draw();scrollTo(0,0)});
 $('sback').onclick=()=>{S.view=S.from==='results'&&S.code?'results':S.from==='lobby'&&S.code?'lobby':'home';save();draw();scrollTo(0,0)};
 
@@ -589,7 +601,8 @@ $('leave').onclick=()=>goHome(hostNow()===S.pid);
 function hostLeft(){goHome(false);$('homemsg').textContent='The host left, so the game has ended.';scrollTo(0,0)}
 $('finish').onclick=()=>{const b=$('finish');if(!friends().length||S.solo){finish();return}if(hostNow()!==S.pid)return;
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to end it for everyone';setTimeout(()=>{b.dataset.sure='';rivals()},3000);return}
-  b.dataset.sure='';P.g={...P.g,e:1};finish()};$('next').onclick=startSolo;$('back').onclick=quitSolo;
+  b.dataset.sure='';P.g={...P.g,e:1};finish()};$('next').onclick=()=>{allOpen=false;startSolo()};$('back').onclick=()=>{allOpen=false;quitSolo()};
+$('sall').onclick=()=>{allOpen=!allOpen;draw();if(allOpen)setTimeout(()=>$('sall').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),60)};
 function hash(){const d=dec(location.hash.slice(1));if(!d||d.code===S.code||S.act&&!S.solo)return;S.act=null;S.set.solo=0;$('code').value=d.code;if(S.name)enter(d.code);else{S.view='home';draw();$('make').hidden=$('modebox').hidden=true;$('homemsg').textContent='You’ve been invited. Add your name, then tap Join game.'}}
 addEventListener('hashchange',hash);
 
