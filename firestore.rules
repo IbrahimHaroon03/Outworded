@@ -8,7 +8,7 @@ service cloud.firestore {
       return d.name is string && d.name.size() > 0 && d.name.size() <= 16;
     }
 
-    // Your own stats and friends list. Nobody else can see these.
+    // Your saved games and requests. Nobody else can see these.
     match /users/{uid} {
       allow read, write: if me(uid);
 
@@ -28,6 +28,13 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['name'])
           && (me(uid) || (me(friend) && (resource != null
             || exists(/databases/$(database)/documents/users/$(friend)/inbox/$(uid)))));
+      }
+
+      // A summary of your stats, for you and your friends.
+      match /stats/{part} {
+        allow read: if me(uid) || (request.auth != null
+          && exists(/databases/$(database)/documents/users/$(uid)/friends/$(request.auth.uid)));
+        allow write: if me(uid);
       }
     }
 
