@@ -143,7 +143,7 @@ body.tv>*:not(#tv):not(#conf){display:none!important}body.tv{overflow:hidden}
 .top{display:flex;justify-content:space-between;align-items:end}.top .big{font-size:38px;font-variant-numeric:tabular-nums}.top>div:last-child{text-align:right}
 .bar{height:10px;border-radius:9px;background:var(--pale);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--sun)}
 #play .bar{height:14px;margin:8px 0 12px}#play .bar i{background:var(--good);transition:background .4s}#low.half .bar i{background:#ffd84a}#low.low .bar i{background:#ff4d62}#low.low #clock{color:#ff4d62}
-#pbtns{display:flex;justify-content:center;gap:10px;margin:0 0 16px}#mbtn{display:grid;place-items:center;width:48px;min-height:44px;padding:0}#mbtn[aria-pressed=false]{color:#a9c2ee}#mbtn[aria-pressed=true] .off{display:none}#turn{display:flex;align-items:center;gap:8px;padding:0 18px;min-height:44px;border-radius:14px}#turn:disabled{opacity:.4}#tray.spin,#tray.spin .grid b{transition:transform .25s ease-out}@media(prefers-reduced-motion:reduce){#tray.spin,#tray.spin .grid b{transition:none}}#word{height:46px;display:grid;place-items:center;font:400 30px/1 "Lilita One",Rubik,sans-serif;text-transform:uppercase;white-space:nowrap}
+#pbtns{display:flex;justify-content:center;gap:10px;margin:0 0 16px}#mbtn,#vbtn{display:grid;place-items:center;width:48px;min-height:44px;padding:0}#pbtns [aria-pressed=false]{color:#a9c2ee}#pbtns [aria-pressed=true] .off{display:none}#turn{display:flex;align-items:center;gap:8px;padding:0 18px;min-height:44px;border-radius:14px}#turn:disabled{opacity:.4}#tray.spin,#tray.spin .grid b{transition:transform .25s ease-out}@media(prefers-reduced-motion:reduce){#tray.spin,#tray.spin .grid b{transition:none}}#word{height:46px;display:grid;place-items:center;font:400 30px/1 "Lilita One",Rubik,sans-serif;text-transform:uppercase;white-space:nowrap}
 #word span{padding:7px 14px;border-radius:12px;background:#234b8c;color:#fff}#word .ok{background:var(--good);color:var(--dark)}#word .dup{background:#ffd23f;color:var(--dark)}#word .no{background:#ff5d70;color:var(--dark)}
 #tray{position:relative;touch-action:none;max-width:min(100%,54vh);margin:0 auto 22px;cursor:pointer}
 .grid{--m:5px;--r:0deg;display:grid;margin:calc(var(--m)*-1)}.grid.s5{--m:4px}.grid.s6{--m:3.5px}
@@ -164,7 +164,7 @@ body.tv>*:not(#tv):not(#conf){display:none!important}body.tv{overflow:hidden}
 <div id="low"><div class="top"><div><span id="pround"></span><div class="big" id="clock"></div></div><div><span id="pn"></span><div class="big" id="pscore"></div></div></div><div class="bar"><i id="fill"></i></div></div>
 <div id="word" role="status"></div>
 <div id="tray"><div id="grid" class="grid"></div><svg id="line" aria-hidden="true"><polyline/></svg><div id="count" class="big" hidden></div></div>
-<div id="pbtns"><button id="turn" aria-label="Rotate the grid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></svg>Rotate</button><button id="mbtn" aria-label="Music"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="off" d="M3 3l18 18" stroke="#ff6b7d" stroke-width="3"/></svg></button></div>
+<div id="pbtns"><button id="vbtn" aria-label="Vibration" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.500 8.500v7M1.500 10.500v3M19.500 8.500v7M22.500 10.500v3"/><path class="off" d="M3 3l18 18" stroke="#ff6b7d" stroke-width="3"/></svg></button><button id="turn" aria-label="Rotate the grid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></svg>Rotate</button><button id="mbtn" aria-label="Music"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="off" d="M3 3l18 18" stroke="#ff6b7d" stroke-width="3"/></svg></button></div>
 <div id="riv"></div>
 <div class="chips" id="found"></div>
 <p id="tip">Swipe across touching letters to make a word.</p>
@@ -317,7 +317,7 @@ body.tv>*:not(#tv):not(#conf){display:none!important}body.tv{overflow:hidden}
 </script>
 <script>
 {
-const VER=51;                                            // raise this and version.txt together with every update
+const VER=52;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -525,7 +525,7 @@ function clock(){const a=S.act;if(!a)return;const T=cfg().min*6e4,now=Date.now()
   $('clock').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');$('fill').style.width=Math.min(100,l/T*100)+'%';$('low').className=s<=10?'low':l<=T/2?'half':'';if(TV)tvClock()}
 function drawPlay(){if(TV){tvPlay();clearInterval(tick);tick=setInterval(clock,200);clock();return}const a=S.act,c=cfg();const k=S.ko[koKey(a.r)];if(!S.solo)$('pround').textContent=k?`Round ${a.r-k.s+1}, ${k.p.length} left`:roundName(a.r,S.mt[koKey(a.r)]||[a.r,0]);if(!S.solo&&c.ml>3)$('pround').textContent+=`, ${c.ml}+ letters`;$('tip').textContent=a.w?k?'You’re not in this round, so you’re watching. See who gets knocked out next.':'This round has already started, so you’re watching. You can play in the next one.':c.ml>3?`Swipe across touching letters to make a word of ${c.ml} letters or more.`:'Swipe across touching letters to make a word.';
   if(D){B=board(S.code,a.r);const g=$('grid');g.className='grid s'+c.size;g.style.gridTemplateColumns=`repeat(${c.size},1fr)`;g.replaceChildren(...B.g.map(x=>el('b','',x==='q'?'Qu':x.toUpperCase())));$('line').setAttribute('viewBox',`0 0 ${c.size} ${c.size}`)}
-  $('turn').hidden=!S.set.rot;$('mbtn').setAttribute('aria-pressed',!!S.set.mus);$('tray').classList.remove('spin');face4();trail=[];typed='';paint();list();rivals();clearInterval(tick);tick=setInterval(clock,200);clock()}
+  $('turn').hidden=!S.set.rot;$('vbtn').hidden=!navigator.vibrate;$('vbtn').setAttribute('aria-pressed',S.set.vl>0);$('mbtn').setAttribute('aria-pressed',!!S.set.mus);$('tray').classList.remove('spin');face4();trail=[];typed='';paint();list();rivals();clearInterval(tick);tick=setInterval(clock,200);clock()}
 function list(){const f=S.act.f;$('found').replaceChildren(...[...f].reverse().map(w=>el('span',lc(w),w)));$('pscore').textContent=f.length;$('pn').textContent='Your words';$('tip').hidden=f.length>0;rivals();if(S.solo)soloLabel();if(S.act.w){$('pn').textContent='Watching';$('pscore').textContent='–'}}
 function rivals(){if(TV){tvPlay();return}const a=S.act;if(!a)return;const all=friends(),f=all.filter(q=>q.g?.r===a.r&&!q.g.w).map(q=>({n:clean(q.name),w:Math.max(0,+q.n||0),id:q.pid}));
   for(const x of f){const v=S.res[S.code]?.[a.r]?.[x.id];if(v&&D)x.w=unmask(board(S.code,a.r),v.m).length}
@@ -593,6 +593,8 @@ setInterval(music,120);
 function unlock(){if(!S.set.snd&&!S.set.mus)return;if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}ac=new A();outs();ac.onstatechange=()=>music()}if(ac.state!=='running')ac.resume().then(music,()=>{});else music()}
 for(const e of['pointerdown','touchend','pointerup','click','keydown'])addEventListener(e,unlock,true);
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})});
+// Turning vibration back on goes back to the strength it was at (`vp`).
+$('vbtn').onclick=()=>{const v=S.set;if(v.vl){v.vp=v.vl;v.vl=0}else v.vl=VX[v.vp]?v.vp:3;$('vbtn').setAttribute('aria-pressed',v.vl>0);save();buzz(80)};
 $('mbtn').onclick=()=>{S.set.mus=S.set.mus?0:1;$('mbtn').setAttribute('aria-pressed',!!S.set.mus);save();unlock();music()};
 
 // ---------- the panel that slides up ----------
