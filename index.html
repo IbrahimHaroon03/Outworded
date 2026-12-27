@@ -57,6 +57,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <div id="mrow"><div id="mico" aria-hidden="true"></div><p id="mdesc"></p></div></div>
 <div id="namebox"><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="nickname" placeholder="What friends call you"><p id="namemsg" role="status"></p></div>
 <button class="go" id="joinnow" hidden>Join game</button>
+<button class="wide" id="useapp2" hidden>Use the app instead</button>
 <div id="make">
 <details id="opts"><summary><span>Game settings</span><small id="osum"></small></summary>
 <label>Board</label><div class="seg" data-k="size"><button data-v="4">4 × 4</button><button data-v="5">5 × 5</button><button data-v="6">6 × 6</button></div>
@@ -99,6 +100,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <div id="yours"><div><b>Rotate button</b><span>Turns the grid during a round, on your phone only.</span></div><div class="seg" data-k="rot"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
 <button class="go" id="start">Start</button>
 <p id="lhint" style="text-align:center"></p>
+<button class="wide" id="useapp" hidden>Use the app instead</button>
 <button class="wide" id="leave">Leave and go home</button>
 </section>
 
@@ -240,7 +242,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 </script>
 <script>
 {
-const VER=26;                                            // raise this and version.txt together with every update
+const VER=27;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -309,9 +311,10 @@ setInterval(()=>{if(!document.hidden&&S.view!=='reveal')checkVersion()},60000);
 
 // ---------- installing it as an app ----------
 // Android offers its own install box, which the button opens. iPhones have no such box, so the button shows the steps.
+let iosWeb=false;
 {const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone,iph=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,b=$('install');let ask=null;
   if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-  b.hidden=app||!iph;
+  b.hidden=app||!iph;iosWeb=iph&&!app;
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=app});addEventListener('appinstalled',()=>{ask=null;b.hidden=true});
   b.onclick=async()=>{if(iph){$('ios').hidden=!$('ios').hidden;if(!$('ios').hidden)$('ios').scrollIntoView({block:'nearest'});return}if(!ask)return;const a=ask;ask=null;b.hidden=true;a.prompt();await a.userChoice}}
 
@@ -595,9 +598,9 @@ let mode=null;
 function draw(){if(S.view!=='reveal'&&S.view!=='results')confetti(false);
   for(const v of['home','lobby','play','reveal','results','stats'])$(v).hidden=S.view!==v;
   if(S.view==='home'){const so=S.set.solo===1,b=S.best[bkey(S.set)];$('mdesc').textContent=so?'Play on your own against the clock. New letters every time. Can you beat your high score?':S.set.solo===2?'Play live with friends. The lowest score each round is knocked out, until one player is left.':'Play live with friends. Words that only you find score double.';
-    $('home').dataset.mode=so?'solo':S.set.solo===2?'ko':'';$('mico').innerHTML=ICON[S.set.solo];if(mode!==null&&mode!==S.set.solo){const m=$('mrow');m.classList.remove('swap');m.offsetWidth;m.classList.add('swap')}mode=S.set.solo;$('osum').textContent=[`${S.set.size} × ${S.set.size}`,`${S.set.min} min`,...(S.set.solo?[]:[S.set.n?plural(S.set.n,'round'):'No limit'])].join(', ');$('namebox').hidden=so;$('joinnow').hidden=!$('make').hidden;$('hbest').hidden=!so;$('nbox').hidden=S.set.solo!==0;$('hbest').children[0].textContent='High score';$('hbest').children[1].textContent=b?wp(b):'None yet';$('create').textContent=so?'Start challenge':'Make a game';
+    $('home').dataset.mode=so?'solo':S.set.solo===2?'ko':'';$('mico').innerHTML=ICON[S.set.solo];if(mode!==null&&mode!==S.set.solo){const m=$('mrow');m.classList.remove('swap');m.offsetWidth;m.classList.add('swap')}mode=S.set.solo;$('osum').textContent=[`${S.set.size} × ${S.set.size}`,`${S.set.min} min`,...(S.set.solo?[]:[S.set.n?plural(S.set.n,'round'):'No limit'])].join(', ');$('namebox').hidden=so;$('joinnow').hidden=!$('make').hidden;$('useapp2').hidden=!iosWeb||$('joinnow').hidden;$('hbest').hidden=!so;$('nbox').hidden=S.set.solo!==0;$('hbest').children[0].textContent='High score';$('hbest').children[1].textContent=b?wp(b):'None yet';$('create').textContent=so?'Start challenge':'Make a game';
     press('#home',k=>S.set[k.k])}
-  if(S.view==='lobby')drawLobby();
+  if(S.view==='lobby'){$('useapp').hidden=!iosWeb||S.cr===S.pid;drawLobby()}
   if(S.view==='play')drawPlay();if(S.view==='results')drawResults();if(S.view==='stats')drawStats();if(S.view==='reveal')drawReveal()}
 function startState(){const c=lob(),f=friends(),on=room?.on(),H=hostNow(),me=H===S.pid,q=f.find(x=>x.pid===H),host=q?clean(q.name):'the host',now=Date.now();
   const busy=f.filter(x=>x.up&&x.g&&!x.g.w&&!x.rs?.[x.g.r]&&x.g.t+unpack(x.g.i).min*6e4>now),K=c.ko?koPrev():null,v=K&&verdict(K.r),go=v&&!v.win&&inLeft(v).length>1,G=gameNext(),old=outdated().map(x=>clean(x.name)),short=c.ko&&!go?2-f.length:0;
@@ -634,6 +637,9 @@ function enter(c,made){if(S.solo){delete S.res[S.code];S.solo=false}S.code=c;S.k
 function named(){const n=$('name').value.trim();$('namemsg').textContent='';if(!n){if(S.set.solo===1){S.set.solo=0;draw()}$('namemsg').textContent='Add your name first.';$('name').focus();return false}S.name=clean(n);return true}
 document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const v=e.target.dataset?.v;if(v&&s.dataset.l)setLobby(s.dataset.l,+v);else if(v){S.set[s.dataset.k]=+v;save();draw()}});
 $('create').onclick=()=>S.set.solo===1?startSolo():named()&&enter(enc(S.set),true);
+// iPhones always open links in the browser, so this hands the game code over to the installed app.
+$('useapp').onclick=$('useapp2').onclick=async()=>{const c=S.code||$('code').value;let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch{}
+  goHome(false);$('code').value='';$('homemsg').textContent=`${ok?'Code copied: ':'Your code is '}${c}. Open Outworded from your Home Screen, ${ok?'paste':'type'} it into the code box and tap Join.`;scrollTo(0,0)};
 $('joinnow').onclick=()=>$('joinf').requestSubmit();
 $('joinf').onsubmit=e=>{e.preventDefault();$('homemsg').textContent='';if(dec($('code').value)&&!named())return;const d=dec($('code').value);if(d)enter(d.code);else $('homemsg').textContent='That code doesn’t look right. It’s five letters with no vowels.'};
 $('copylink').onclick=e=>copy(e.target,`${URL_}#${S.code}`);
