@@ -2,7 +2,7 @@
 
 A live multiplayer word-hunt game for phones. Everyone in a lobby gets the same letters and the same timer.
 
-Modes: **Default** (live with friends, unique words score double), **Knockouts** (live, lowest score each round is out), **Teams** (live, two teams) and **Time challenge** (solo, beat your high score). There is also a **Daily challenge**: one grid a day, the same for everyone.
+Modes: **Default** (live with friends, unique words score double), **Knockouts** (live, lowest score each round is out), **Teams** (live, two to five teams) and **Time challenge** (solo, beat your high score). There is also a **Daily challenge**: one grid a day, the same for everyone.
 
 Play: https://ibrahimharoon03.github.io/Outworded/
 
