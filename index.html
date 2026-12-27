@@ -8,7 +8,7 @@
 :root{color-scheme:dark;--bg:#0a1a38;--ink:#eaf2ff;--dark:#081630;--tray:#1a56c4;--deep:#123f96;--tile:#eef4ff;--edge:#9db8e6;--sun:#5cc8ff;--sunk:#1f7fb5;--good:#4be3a4;--pale:#1c3764;--shade:#040c1c;--me:#c08cff;--ice:#d9ebff;--mc:#c08cff;--mb:#231d55}
 [data-mode=ko]{--mc:#ffd84a;--mb:#3a3220}[data-mode=solo]{--mc:#5cc8ff;--mb:#12375a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
+[hidden]{display:none!important}.outn{color:#ff6b7d}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
 main{max-width:480px;margin:auto;padding:16px 16px 40px}
@@ -143,7 +143,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 #stand{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:376px}#stand.six{height:288px}
 .st{flex:1;max-width:130px;text-align:center}.st svg{display:block;margin:0 auto;opacity:0;transform:translateY(-46px) rotate(-24deg)}.st.crowned svg{opacity:1;transform:none;transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .15s}
 .st .av{position:relative;width:50px;height:50px;font-size:26px;margin-bottom:-24px;box-shadow:0 0 0 4px var(--bg)}.st .b{background:var(--c);color:var(--dark);border-radius:18px 18px 0 0;padding-top:30px;overflow:hidden;font-weight:700;font-size:15px;height:40px}.st .b b{display:block;font:400 44px/1 "Lilita One",Rubik,sans-serif}.six .st .b b{font-size:34px}
-.st .f{background:var(--pale);border-radius:0 0 14px 14px;padding:6px 4px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st small{display:block;font-size:14px;font-weight:500;color:#a9c2ee}.st em,#rest em{font-style:normal;background:#ff6b7d;color:var(--dark);border-radius:8px;padding:0 7px;font-weight:700;font-size:14px}
+.st .f{background:var(--pale);border-radius:0 0 14px 14px;padding:6px 4px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st small{display:block;font-size:14px;font-weight:500;color:#a9c2ee}
 #rest div{display:flex;align-items:center;gap:10px;background:#132a54;border-radius:16px;padding:6px 12px;margin-top:7px;animation:slide .4s ease-out backwards 1s}#rest .av{width:32px;height:32px;font-size:17px}#rest>div>b:first-child{width:32px;color:#a9c2ee}#rest .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rest small{font-size:14px;color:#a9c2ee}#rest .p{font:400 24px/1 "Lilita One",Rubik,sans-serif;min-width:34px;text-align:right}
 @keyframes slide{from{opacity:0;transform:translateX(-30px)}}
 
@@ -232,13 +232,13 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 </script>
 <script>
 {
-const VER=22;                                            // raise this and version.txt together with every update
+const VER=23;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
 
 // ---------- saved state ----------
-let S={pid:'',name:'',v:2,solo:false,ko:{},rset:{},mt:{},cf:null,cr:'',kwon:{},kick:[],se:'',wr:'',best:{},set:{size:4,min:3,solo:0,n:3},code:'',round:1,view:'home',act:null,res:{},hist:{},from:'home'};
+let S={pid:'',name:'',v:2,solo:false,ko:{},rset:{},mt:{},cf:null,cr:'',kwon:{},kick:[],se:'',away:0,wr:'',best:{},set:{size:4,min:3,solo:0,n:3},code:'',round:1,view:'home',act:null,res:{},hist:{},from:'home'};
 const save=()=>{try{localStorage.setItem('rattle',JSON.stringify(S))}catch{}};
 
 // ---------- game code: first letter holds the settings ----------
@@ -303,6 +303,7 @@ setInterval(()=>{if(!document.hidden&&S.view!=='reveal')checkVersion()},60000);
 // Every phone sends its small public state (name, round start, score, results) to everyone with the same
 // game code, through free public message relays. All relays are used at once, so one being down is fine.
 const RELAYS=window.RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
+const AWAY=window.AWAY||120000;                          // how long someone can be off the page before they leave the lobby
 let room=null,shown='';const P={};
 function open_(code,onChange){
   const topic='letter-rattle-7qx2/v1/'+code,seen={};let mine=null,dead=false;
@@ -319,7 +320,7 @@ function open_(code,onChange){
     return c});
   const beat=setInterval(()=>{send();onChange()},2000);
   return{set(x){mine={...x};send()},on:()=>cs.some(c=>c.connected),
-    peers:()=>Object.values(seen).filter(o=>o.m&&Date.now()-o.at<9000).map(o=>({...o.m,g:o.m.g&&Number.isFinite(o.m.g.t)?{r:o.m.g.r,t:o.m.g.t+o.off,w:o.m.g.w?1:0,i:isSet(o.m.g.i)?o.m.g.i:0,e:o.m.g.e?1:0,m:gameOk(o.m.g.m)?o.m.g.m:null}:null})),
+    peers:()=>Object.values(seen).filter(o=>o.m&&Date.now()-o.at<AWAY).map(o=>({...o.m,up:Date.now()-o.at<9000,g:o.m.g&&Number.isFinite(o.m.g.t)?{r:o.m.g.r,t:o.m.g.t+o.off,w:o.m.g.w?1:0,i:isSet(o.m.g.i)?o.m.g.i:0,e:o.m.g.e?1:0,m:gameOk(o.m.g.m)?o.m.g.m:null}:null})),
     wake(){for(const c of cs)if(!c.connected)c.reconnect();send({hi:1})},
     close(all){const bye=()=>{for(const c of cs)if(mine&&c.connected)c.publish(topic,pack(all?{bye:1,close:1}:{bye:1}))};bye();dead=true;clearInterval(beat);if(all)for(const t of[250,600])setTimeout(bye,t);setTimeout(()=>cs.forEach(c=>c.end(true)),all?900:300)}}}
 const gameOk=m=>Array.isArray(m)&&m.length===2&&Number.isInteger(m[0])&&m[0]>0&&m[0]<1000&&isN(m[1]);
@@ -331,7 +332,8 @@ function tell(x){Object.assign(P,x);if(!room)return;const rs={},rc={};for(const 
 const kicked=q=>S.kick.some(x=>x[0]===q.pid&&x[1]===(q.se||''));
 const peersIn=()=>room?room.peers().filter(q=>!kicked(q)):[];
 const friends=()=>peersIn().filter(q=>q.v===VER);
-const outdated=()=>peersIn().filter(q=>q.v!==VER);
+const awake=()=>friends().filter(q=>q.up);              // on the page right now, not just still in the lobby
+const outdated=()=>peersIn().filter(q=>q.v!==VER&&q.up);
 const absent=id=>S.kick.some(x=>x[0]===id)&&id!==S.pid&&!friends().some(q=>q.pid===id);
 const inLeft=v=>v.left.filter(x=>!absent(x[0]));       // still in the knockout and not removed
 const isKick=k=>Array.isArray(k)&&k.length<=30&&k.every(x=>Array.isArray(x)&&/^[a-z0-9]{6}$/.test(x[0])&&/^[a-z0-9]{0,6}$/.test(x[1]));
@@ -352,16 +354,24 @@ function heard(){if(!S.code)return;let ch=false;const fs=friends();for(const q o
     const g=q.g,now=Date.now();if(g?.e&&q.pid===hostNow()&&S.act?.r===g.r&&D){finish();continue}
     if(g&&!g.e&&!over(g.r)&&Number.isInteger(g.r)&&g.r>0&&g.r<1000&&g.t<now+15000&&g.t+unpack(g.i).min*6e4>now+3000&&!mineAt(g.r)&&S.wr!==koKey(g.r)&&(!unpack(g.i).ko||k?.r===g.r)&&(!S.act||S.act.r===g.r&&g.t<S.act.t-700&&S.act.t>now))begin(g.r,g.t,g.i,unpack(g.i).ko?k:null,g.m)}
   if(ch)save();
-  const sig=JSON.stringify([room?.on(),fs.map(q=>[q.pid,q.name,q.lr,q.n,q.s,q.g?.r]),S.act?0:verdict(lastRound()),S.cf,hostNow(),outdated().map(q=>q.pid)]);if(sig===shown&&!ch)return;shown=sig;
+  const sig=JSON.stringify([room?.on(),fs.map(q=>[q.pid,q.name,q.lr,q.n,q.s,q.g?.r,q.up]),S.act?0:verdict(lastRound()),S.cf,hostNow(),outdated().map(q=>q.pid)]);if(sig===shown&&!ch)return;shown=sig;
   if(S.view==='play'&&S.act)rivals();else if(S.view==='reveal'){if(!rv)draw();else ends()}else if(S.view!=='stats'&&S.view!=='home'){if(S.view==='lobby')S.round=liveRound();draw()}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){calm=hostSeen=Date.now();room?.wake();checkVersion()}});
-addEventListener('pagehide',()=>room?.wake&&save());
+// Off the page for two minutes means you've left. A round in progress is always finished first. The host is dropped from
+// everyone's lobby too, but goes straight back in as host when they return, so the game isn't lost.
+function awayCheck(){if(!S.away||!S.code||S.solo)return;const now=Date.now();if(now-S.away<AWAY)return;
+  if(S.act){if(now-S.act.t-unpack(S.rset[koKey(S.act.r)]).min*6e4<AWAY)return;if(D)finish()}
+  if(S.cr===S.pid){if(document.hidden){room?.close();room=null}return}
+  const c=S.code;goHome(false);S.away=0;save();$('code').value=c;$('homemsg').textContent='You were away for more than 2 minutes, so you left the game. Tap Join to go back in.';scrollTo(0,0)}
+const gone=()=>{if(!S.away){S.away=Date.now();save()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){gone();return}awayCheck();S.away=0;save();calm=hostSeen=Date.now();if(!room&&S.code&&!S.solo)connect();else room?.wake();checkVersion()});
+addEventListener('pagehide',gone);addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden){awayCheck();S.away=0;save();room?.wake()}});
+setInterval(()=>{if(document.hidden)awayCheck()},5000);
 
 // ---------- host ----------
-// Whoever made the lobby is the host. If they leave, or are gone for a minute, someone else stands in until they're back.
+// Whoever made the lobby is the host. If they leave, or are gone for two minutes, someone else stands in until they're back.
 let hostSeen=Date.now();
 function hostNow(){if(S.cr===S.pid)return S.pid;if(!S.cr&&Date.now()-calm<5000)return'';const f=friends();
-  if(S.cr&&(f.some(q=>q.pid===S.cr)||Date.now()-hostSeen<60000))return S.cr;return[S.pid,...f.map(q=>q.pid)].sort()[0]}
+  if(S.cr&&(f.some(q=>q.pid===S.cr)||Date.now()-hostSeen<AWAY))return S.cr;return[S.pid,...f.map(q=>q.pid)].sort()[0]}
 function setLobby(k,v){if(hostNow()!==S.pid)return;const c={...lob(),[k]:v};S.cf={v:(S.cf?.v||0)+1,i:pack(c),n:c.n};save();tell({});draw()}
 
 // Which game the next Default round belongs to: carry on with the last one unless it's finished.
@@ -469,7 +479,7 @@ async function drawResults(){await ready;if(S.view!=='results')return;const r=S.
   const PW=board(S.code,r).words.length,pod=o.length>1,c=cfg();           // without a podium, this page has to give the result itself
   $('rtitle').textContent=S.solo||pod?'Round recap':K?koLine(r,V):`You scored ${me.s}`;
   $('rsub').textContent=S.solo?`Time challenge, ${c.size} × ${c.size}, ${c.min} min`:(K?`Knockouts, round ${r-K.s+1}`:roundName(r,M))+(pod||!me?'':`. You found ${plural(me.w.length,'word')} out of ${PW} possible.`);longest('long',board(S.code,r));
-  const w=friends().filter(q=>q.g?.r===r&&!q.g.w&&!q.rs?.[r]).map(q=>clean(q.name));$('wait').textContent=w.length?'Still playing: '+w.join(', '):'';
+  const w=awake().filter(q=>q.g?.r===r&&!q.g.w&&!q.rs?.[r]).map(q=>clean(q.name));$('wait').textContent=w.length?'Still playing: '+w.join(', '):'';
   $('solo').hidden=!S.solo||allOpen;$('rtitle').hidden=$('rsub').hidden=$('det').hidden=S.solo&&!allOpen;$('sends').hidden=!S.solo;$('mlens').hidden=S.solo||!me;if(me&&!S.solo)lenBars('mlens',lens(me.w));ends();const many=o.length>1;$('uqbox').hidden=!many||!me;$('mt').hidden=$('mine').hidden=!me;if(me){
   const sh=me.w.filter(w=>!me.uq.has(w)),up=[...me.uq].reduce((a,w)=>a+me.pt[w],0);
   $('ut').textContent=`Your unique words (${me.uq.size})`;$('un').textContent=me.uq.size?`Only you found these. They earned you ${up} point${up===1?'':'s'}${me.dbl?', with every word counting double':''}.`:'None this round. Someone else found every word you did.';$('uq').replaceChildren(...words(me,me.uq));
@@ -481,7 +491,7 @@ async function drawResults(){await ready;if(S.view!=='results')return;const r=S.
   $('missed').replaceChildren(...Gd.filter(w=>!got.has(w)).slice(0,16).map(w=>el('span','',w)))}
 // ---------- the count: every word in turn, with everyone's points climbing ----------
 let rv=null,rt=0;
-const still=r=>friends().filter(q=>q.g?.r===r&&!q.g.w&&!q.rs?.[r]).map(q=>clean(q.name));
+const still=r=>awake().filter(q=>q.g?.r===r&&!q.g.w&&!q.rs?.[r]).map(q=>clean(q.name));
 const lc=w=>'l'+Math.min(8,w.length);                       // colour class for a word's length
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 async function drawReveal(){await ready;if(S.view!=='reveal'||rv)return;
@@ -517,9 +527,9 @@ function toResults(){confetti(false);S.view='results';save();draw();scrollTo(0,0
 function podium(o,v){note(S.code,rv.r,true);save();const L=[...o].sort((a,b)=>b.s-a.s||(a.p<b.p?-1:1)),rank=x=>1+o.filter(y=>y.s>x.s).length,six=L.length>3,T=L.slice(0,3),H=six?[164,128,98]:[250,184,128];
   $('counting').hidden=true;$('podium').hidden=false;$('stand').className=six?'six':'';scrollTo(0,0);
   const who=x=>x.p===S.pid?'You':x.n,out=x=>v?.out.includes(x.p),cr='<svg width="44" height="34" viewBox="0 0 30 24" fill="#ffd84a"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg>';
-  const S3=T.map((x,i)=>{const d=el('div','st',''),b=el('div','b',''),f=el('div','f',who(x)+' '),n=el('b','','0');d.style.setProperty('--c',tint(x.p));if(rank(x)===1&&x.s>0)d.innerHTML=cr;b.append(n,x.s===1?'point':'points');if(out(x))f.append(el('em','','OUT'));f.append(el('small','',plural(x.w.length,'word')));d.append(face(x.p,x.n),b,f);return{d,b,n,x,i,h:H[Math.min(rank(x),3)-1]}});
+  const S3=T.map((x,i)=>{const d=el('div','st',''),b=el('div','b',''),f=el('div','f',''),nm=el('span','',who(x)),n=el('b','','0');d.style.setProperty('--c',tint(x.p));if(rank(x)===1&&x.s>0)d.innerHTML=cr;b.append(n,x.s===1?'point':'points');f.append(nm);if(out(x))outName(nm,who(x));f.append(el('small','',plural(x.w.length,'word')));d.append(face(x.p,x.n),b,f);return{d,b,n,x,i,h:H[Math.min(rank(x),3)-1]}});
   $('stand').replaceChildren(...(S3.length>2?[1,0,2]:S3.length>1?[1,0]:[0]).map(i=>S3[i].d));
-  $('rest').replaceChildren(...L.slice(3).map((x,i)=>{const d=el('div','','');d.style.animationDelay=1+i*.12+'s';d.append(el('b','',ord(rank(x))),face(x.p,x.n),el('span','n',who(x)));if(out(x))d.append(el('em','','OUT'));d.append(el('small','',plural(x.w.length,'word')),el('span','p',x.s));return d}));
+  $('rest').replaceChildren(...L.slice(3).map((x,i)=>{const d=el('div','','');d.style.animationDelay=1+i*.12+'s';d.append(el('b','',ord(rank(x))),face(x.p,x.n),el('span','n',who(x)));if(out(x))outName(d.children[2],who(x));d.append(el('small','',plural(x.w.length,'word')),el('span','p',x.s));return d}));
   const all=[...new Set(o.flatMap(x=>x.w))],F=$('facts').querySelectorAll('b');F[0].textContent=all.length;F[1].textContent=rv.b.words.length;
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now()-(still?9999:0),me=rv;let crowned=false;
   const run=now=>{if(rv!==me||S.view!=='reveal')return;const t=(now-t0)/1000;for(const s of S3){const k=1-(1-Math.min(1,Math.max(0,(t-(S3.length-1-s.i)*.3)/.7)))**3;s.b.style.height=40+(s.h-40)*k+'px';s.n.textContent=Math.round(s.x.s*k)}
@@ -570,7 +580,7 @@ function draw(){if(S.view!=='reveal'&&S.view!=='results')confetti(false);
   if(S.view==='lobby')drawLobby();
   if(S.view==='play')drawPlay();if(S.view==='results')drawResults();if(S.view==='stats')drawStats();if(S.view==='reveal')drawReveal()}
 function startState(){const c=lob(),f=friends(),on=room?.on(),H=hostNow(),me=H===S.pid,q=f.find(x=>x.pid===H),host=q?clean(q.name):'the host',now=Date.now();
-  const busy=f.filter(x=>x.g&&!x.g.w&&!x.rs?.[x.g.r]&&x.g.t+unpack(x.g.i).min*6e4>now),K=c.ko?koPrev():null,v=K&&verdict(K.r),go=v&&!v.win&&inLeft(v).length>1,G=gameNext(),old=outdated().map(x=>clean(x.name)),short=c.ko&&!go?2-f.length:0;
+  const busy=f.filter(x=>x.up&&x.g&&!x.g.w&&!x.rs?.[x.g.r]&&x.g.t+unpack(x.g.i).min*6e4>now),K=c.ko?koPrev():null,v=K&&verdict(K.r),go=v&&!v.win&&inLeft(v).length>1,G=gameNext(),old=outdated().map(x=>clean(x.name)),short=c.ko&&!go?2-f.length:0;
   const later=lastRound()>0,fresh=G[0]===liveRound();
   let txt=c.ko?go?'Start next round':K?'Start a new knockout':'Start knockouts':later?fresh?'Start a new game':'Start next round':'Start round 1',off=false,hint;
   const last=v?.win?koLine(K.r,v)+' ':'';
@@ -595,9 +605,10 @@ function drawLobby(){const{c,f,on,H,me,busy,K,go,G,old,txt,off,hint}=startState(
   $('edit').hidden=$('change').hidden=!me;$('change').textContent=$('edit').open?'Done':'Change';press('#edit',k=>c[k.l]);$('lnbox').hidden=!!c.ko;
   $('lround').textContent=c.ko?go?`Round ${lastRound()+2-K.s}, ${v2(K)} left`:'':lastRound()?roundName(liveRound(),G):'';
   $('start').textContent=txt;$('start').disabled=off;$('lhint').textContent=hint;
-  const row=(id,n,old,q)=>{const d=el('div','',''),t=koTag(id);d.append(face(id,n),el('b','',n));if(old)d.append(el('i','x','Needs to update'));if(id===H)d.append(el('i','h','Host'));if(t)d.append(el('i',t==='Out'?'x':'h',t));if(busy.some(x=>x.pid===id))d.append(el('i','','Playing'));if(me&&q){const k=el('button',sure===q.pid?'sure':'',sure===q.pid?'Tap again':'Remove');k.setAttribute('aria-label',(sure===q.pid?'Tap again to remove ':'Remove ')+n);k.onclick=()=>remove(q);d.append(k)}return d};
+  const row=(id,n,old,q)=>{const d=el('div','',''),t=koTag(id);d.append(face(id,n),el('b','',n));if(old)d.append(el('i','x','Needs to update'));else if(q&&!q.up)d.append(el('i','','Away'));if(id===H)d.append(el('i','h','Host'));if(t==='Out')outName(d.children[1],n);else if(t)d.append(el('i','h',t));if(busy.some(x=>x.pid===id))d.append(el('i','','Playing'));if(me&&q){const k=el('button',sure===q.pid?'sure':'',sure===q.pid?'Tap again':'Remove');k.setAttribute('aria-label',(sure===q.pid?'Tap again to remove ':'Remove ')+n);k.onclick=()=>remove(q);d.append(k)}return d};
   $('peers').replaceChildren(row(S.pid,S.name),...f.map(x=>row(x.pid,clean(x.name),0,x)),...outdated().map(x=>row('',clean(x.name),1,x)))}
 const v2=K=>{const v=verdict(K.r);return v?inLeft(v).length:0};
+const outName=(e,n)=>{e.classList.add('outn');e.setAttribute('aria-label',n+', out')};    // red, and still read aloud as out
 function koTag(id){const L=lob().ko&&koPrev(),v=L&&verdict(L.r);return!v?'':v.win?(v.win[0]===id?'Winner':''):v.left.some(x=>x[0]===id)?'':'Out'}
 function enter(c,made){if(S.solo){delete S.res[S.code];S.solo=false}S.code=c;S.kick=[];S.se=Array.from({length:6},()=>B32[rnd(32)]).join('');S.cr=made?S.pid:'';S.cf=made?{v:1,i:pack({...S.set,ko:S.set.solo===2}),n:isN(S.set.n)?S.set.n:3}:null;calm=hostSeen=Date.now();$('edit').open=false;checkVersion();for(const o of[S.ko,S.rset,S.mt])for(const k in o)if(!k.startsWith(c+'-'))delete o[k];S.round=lastRound()+1;S.view='lobby';try{location.hash=c}catch{}save();draw();scrollTo(0,0);connect()}
 function named(){const n=$('name').value.trim();$('namemsg').textContent='';if(!n){if(S.set.solo===1){S.set.solo=0;draw()}$('namemsg').textContent='Add your name first.';$('name').focus();return false}S.name=clean(n);return true}
@@ -622,7 +633,8 @@ addEventListener('hashchange',hash);
 function boot(h){try{const s=JSON.parse(localStorage.getItem('rattle')||'null');if(s){if(!s.v){s.v=2;s.hist={};}S={...S,...s,set:{...S.set,...s.set}}}}catch{}if(h&&h.pid)S={...S,...h};
   if(S.dict!==8){if(S.dict!==undefined||S.pid){S.hist=Object.fromEntries(Object.entries(S.hist).map(([k,v])=>[k+'-old',v]));S.res={};S.act=null;S.ko={};S.rset={};S.mt={};S.wr='';S.round=1;if(S.solo){S.solo=false;S.code=''}S.view=S.code?'lobby':'home'}S.dict=8}
   if(!/^[a-z0-9]{6}$/.test(S.pid))S.pid=Array.from({length:6},()=>B32[rnd(32)]).join('');if(S.code&&!dec(S.code)){S.code='';S.view='home';S.act=null}if(S.view==='play'&&!S.act)S.view=S.solo?'home':'lobby';
-  $('ver').textContent='Version '+VER;$('name').value=S.name;hash();draw();if(!S.se)S.se=Array.from({length:6},()=>B32[rnd(32)]).join('');if(S.code)connect();checkVersion();
+  $('ver').textContent='Version '+VER;$('name').value=S.name;
+  const link=performance.getEntriesByType('navigation')[0]?.type==='navigate'&&dec(location.hash.slice(1));if(!link)awayCheck();if(!document.hidden)S.away=0;save();hash();draw();if(!S.se)S.se=Array.from({length:6},()=>B32[rnd(32)]).join('');if(S.code)connect();checkVersion();
   ready.then(()=>{if(S.view==='play')draw()},()=>{$('homemsg').textContent=$('lhint').textContent='The word list didn’t load. Check your connection and reopen the page.';$('start').disabled=true})}
 boot();
 }
