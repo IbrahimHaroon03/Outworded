@@ -103,15 +103,15 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 .top{display:flex;justify-content:space-between;align-items:end}.top .big{font-size:38px;font-variant-numeric:tabular-nums}.top>div:last-child{text-align:right}
 .bar{height:10px;border-radius:9px;background:var(--pale);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--sun)}
 #play .bar{height:14px;margin:8px 0 12px}#play .bar i{background:var(--good);transition:background .4s}#low.half .bar i{background:#ffd84a}#low.low .bar i{background:#ff4d62}#low.low #clock{color:#ff4d62}
-#wrow{position:relative}#turn{position:absolute;right:0;top:-1px;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:14px}#turn:disabled{opacity:.4}#tray{transition:transform .25s ease-out}#word{position:relative;z-index:1;pointer-events:none;height:46px;display:grid;place-items:center;font:400 30px/1 "Lilita One",Rubik,sans-serif;text-transform:uppercase;white-space:nowrap}
+#turn{display:flex;align-items:center;gap:8px;margin:0 auto 16px;padding:0 18px;min-height:44px;border-radius:14px}#turn:disabled{opacity:.4}#tray.spin,#tray.spin .grid b{transition:transform .25s ease-out}@media(prefers-reduced-motion:reduce){#tray.spin,#tray.spin .grid b{transition:none}}#word{height:46px;display:grid;place-items:center;font:400 30px/1 "Lilita One",Rubik,sans-serif;text-transform:uppercase;white-space:nowrap}
 #word span{padding:7px 14px;border-radius:12px;background:#234b8c;color:#fff}#word .ok{background:var(--good);color:var(--dark)}#word .dup{background:#ffd23f;color:var(--dark)}#word .no{background:#ff5d70;color:var(--dark)}
 #tray{position:relative;touch-action:none;max-width:min(100%,54vh);margin:0 auto 22px;cursor:pointer}
-.grid{--m:5px;--sx:0;--sy:1;display:grid;margin:calc(var(--m)*-1)}.grid.s5{--m:4px}.grid.s6{--m:3.5px}
-.grid b{color:var(--dark);aspect-ratio:1;margin:var(--m);display:grid;place-items:center;background:linear-gradient(#fff,#dce9ff);border-radius:22%;box-shadow:calc(var(--sx)*5px) calc(var(--sy)*5px) 0 #8fb0e6;font:400 clamp(24px,9vw,46px)/1 "Lilita One",Rubik,sans-serif}
+.grid{--m:5px;--r:0deg;display:grid;margin:calc(var(--m)*-1)}.grid.s5{--m:4px}.grid.s6{--m:3.5px}
+.grid b{transform:rotate(var(--r));color:var(--dark);aspect-ratio:1;margin:var(--m);display:grid;place-items:center;background:linear-gradient(#fff,#dce9ff);border-radius:22%;box-shadow:0 5px 0 #8fb0e6;font:400 clamp(24px,9vw,46px)/1 "Lilita One",Rubik,sans-serif}
 .grid.s6 b{font-size:clamp(17px,5.8vw,30px)}
-.grid b.fok{background:var(--good);box-shadow:calc(var(--sx)*5px) calc(var(--sy)*5px) 0 #1f9c6b}.grid b.fdup{background:#ffd23f;box-shadow:calc(var(--sx)*5px) calc(var(--sy)*5px) 0 #b98a00}.grid b.fno{background:#ff5d70;box-shadow:calc(var(--sx)*5px) calc(var(--sy)*5px) 0 #a8283a}
+.grid b.fok{background:var(--good);box-shadow:0 5px 0 #1f9c6b}.grid b.fdup{background:#ffd23f;box-shadow:0 5px 0 #b98a00}.grid b.fno{background:#ff5d70;box-shadow:0 5px 0 #a8283a}
 .grid.s5 b{font-size:clamp(20px,7vw,36px)}
-.grid b.on{background:#234b8c;color:#fff;box-shadow:calc(var(--sx)*2px) calc(var(--sy)*2px) 0 #142f5c;transform:translate(calc(var(--sx)*3px),calc(var(--sy)*3px))}
+.grid b.on{background:#234b8c;color:#fff;box-shadow:0 2px 0 #142f5c;transform:rotate(var(--r)) translateY(3px)}
 #line{--m:5px;position:absolute;inset:calc(var(--m)*-1);width:calc(100% + var(--m)*2);height:calc(100% + var(--m)*2);pointer-events:none}
 #grid.s5+#line{--m:4px}#grid.s6+#line{--m:3.5px}
 #line polyline{fill:none;stroke:#d9ebff;stroke-opacity:.35;stroke-width:.13;stroke-linecap:round;stroke-linejoin:round}
@@ -122,8 +122,9 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 #found{max-height:112px;overflow-y:auto}
 </style>
 <div id="low"><div class="top"><div><span id="pround"></span><div class="big" id="clock"></div></div><div><span id="pn"></span><div class="big" id="pscore"></div></div></div><div class="bar"><i id="fill"></i></div></div>
-<div id="wrow"><div id="word" role="status"></div><button id="turn" aria-label="Rotate the grid"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></svg></button></div>
+<div id="word" role="status"></div>
 <div id="tray"><div id="grid" class="grid"></div><svg id="line" aria-hidden="true"><polyline/></svg><div id="count" class="big" hidden></div></div>
+<button id="turn" aria-label="Rotate the grid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></svg>Rotate</button>
 <div id="riv"></div>
 <div class="chips" id="found"></div>
 <p id="tip">Swipe across touching letters to make a word.</p>
@@ -234,7 +235,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 </script>
 <script>
 {
-const VER=24;                                            // raise this and version.txt together with every update
+const VER=25;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -414,7 +415,7 @@ function clock(){const a=S.act;if(!a)return;const T=cfg().min*6e4,now=Date.now()
   const s=Math.ceil(Math.min(l,T)/1000);$('clock').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');$('fill').style.width=Math.min(100,l/T*100)+'%';$('low').className=s<=10?'low':l<=T/2?'half':''}
 function drawPlay(){const a=S.act,c=cfg();const k=S.ko[koKey(a.r)];if(!S.solo)$('pround').textContent=k?`Round ${a.r-k.s+1}, ${k.p.length} left`:roundName(a.r,S.mt[koKey(a.r)]||[a.r,0]);$('tip').textContent=a.w?'You’re not in this round, so you’re watching. See who gets knocked out next.':'Swipe across touching letters to make a word.';
   if(D){B=board(S.code,a.r);const g=$('grid');g.className='grid s'+c.size;g.style.gridTemplateColumns=`repeat(${c.size},1fr)`;g.replaceChildren(...B.g.map(x=>el('b','',x==='q'?'Qu':x.toUpperCase())));$('line').setAttribute('viewBox',`0 0 ${c.size} ${c.size}`)}
-  $('turn').hidden=!S.set.rot;$('tray').style.transition='none';face4();trail=[];typed='';paint();list();rivals();clearInterval(tick);tick=setInterval(clock,200);clock()}
+  $('turn').hidden=!S.set.rot;$('tray').classList.remove('spin');face4();trail=[];typed='';paint();list();rivals();clearInterval(tick);tick=setInterval(clock,200);clock()}
 function list(){const f=S.act.f;$('found').replaceChildren(...[...f].reverse().map(w=>el('span',lc(w),w)));$('pscore').textContent=f.length;$('pn').textContent='Your words';$('tip').hidden=f.length>0;rivals();if(S.solo)soloLabel();if(S.act.w){$('pn').textContent='Watching';$('pscore').textContent='–'}}
 function rivals(){const a=S.act;if(!a)return;const all=friends(),f=all.filter(q=>q.g?.r===a.r&&!q.g.w).map(q=>({n:clean(q.name),w:Math.max(0,+q.n||0),id:q.pid}));
   for(const x of f){const v=S.res[S.code]?.[a.r]?.[x.id];if(v&&D)x.w=unmask(board(S.code,a.r),v.m).length}
@@ -428,10 +429,10 @@ const spell2=()=>trail.length?spell():'';
 function submit(w){const at=trail.length?trail:path(B.g,B.n,w)||[];trail=[];typed='';let k='no',t=w;if(S.act.f.includes(w))k='dup';else if(w.length>2&&B.set.has(w)){k='ok';S.act.f.push(w);save();list();tell({})}
   clearTimeout(flash);flash=setTimeout(()=>{flash=0;paint()},180);paint();$('word').replaceChildren(el('span',k,t));$('word').firstChild.setAttribute('aria-label',w+{ok:', found',dup:', already found',no:', not accepted'}[k]);[...$('grid').children].forEach((e,i)=>at.includes(i)&&e.classList.add('f'+k))}
 const live=()=>S.act&&!S.act.w&&D&&B&&Date.now()>=S.act.t&&Date.now()>=turning;
-// The grid can be turned a quarter at a time. `S.act.q` counts the turns this round; the shadows still fall downwards.
+// The grid can be turned a quarter at a time. `S.act.q` counts the turns this round; the letters stay the right way up.
 let turning=0;
-function face4(){const q=S.act?.q||0,g=$('grid').style,[x,y]=[[0,1],[1,0],[0,-1],[-1,0]][q%4];$('tray').style.transform=q?`rotate(${q*90}deg)`:'';g.setProperty('--sx',x);g.setProperty('--sy',y)}
-$('turn').onclick=()=>{if(!S.act||!D||Date.now()<S.act.t)return;drag=false;trail=[];typed='';paint();S.act.q=(S.act.q||0)+1;turning=Date.now()+260;$('tray').style.transition='';face4();save()};
+function face4(){const q=S.act?.q||0;$('tray').style.transform=q?`rotate(${q*90}deg)`:'';$('grid').style.setProperty('--r',-q*90+'deg')}   // tiles turn back by the same amount, so letters stay upright
+$('turn').onclick=()=>{if(!S.act||!D||Date.now()<S.act.t)return;drag=false;trail=[];typed='';paint();S.act.q=(S.act.q||0)+1;turning=Date.now()+260;$('tray').classList.add('spin');face4();save()};
 function at(x,y,first){const r=$('grid').getBoundingClientRect(),n=B.n,c=r.width/n,px=(x-r.left)/c,py=(y-r.top)/c,[gx,gy]=[[px,py],[py,n-px],[n-px,n-py],[n-py,px]][(S.act.q||0)%4],i=Math.floor(gx),j=Math.floor(gy);if(i<0||j<0||i>=n||j>=n)return-1;return first||Math.hypot(gx-i-.5,gy-j-.5)<.4?j*n+i:-1}
 function step(i){if(i<0||i===trail.at(-1))return;if(i===trail.at(-2)&&drag&&moved){trail.pop();paint();return}if(!trail.includes(i)&&nb(B.n)[trail.at(-1)].includes(i)){trail.push(i);moved=true;paint()}}
 $('tray').addEventListener('pointerdown',e=>{if(!live()||!e.isPrimary)return;e.preventDefault();const i=at(e.clientX,e.clientY,true);if(i<0)return;clearTimeout(flash);flash=0;typed='';$('tray').setPointerCapture(e.pointerId);drag=true;moved=false;last=[e.clientX,e.clientY];
