@@ -76,7 +76,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <div id="hbest"><span></span><div class="big"></div></div>
 <button class="go" id="create">Make a game</button>
 </div>
-<button class="wide tostats" style="margin-top:14px">My stats</button>
+<div class="row" style="margin-top:14px"><button class="tostats">My stats</button><button id="toacc"></button></div>
 <button class="wide" id="install" hidden>Install app</button>
 <div id="ios" hidden><b>To put Outworded on your Home Screen:</b><ol><li>Tap <b>Share</b>. On newer iPhones it’s in the <b>•••</b> menu.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol></div>
 <p style="font-size:14px;text-align:center;color:#a9c2ee">3 letters is 1 point, then 1 more for each extra letter.</p>
@@ -208,7 +208,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 </style>
 <div id="solo" hidden><p id="sset"></p><h1 id="stitle"></h1><div id="scr"><svg width="46" height="36" viewBox="0 0 30 24" fill="#ffd84a" aria-hidden="true"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg></div>
 <div id="ring"><svg width="204" height="204" viewBox="0 0 204 204" aria-hidden="true"><circle cx="102" cy="102" r="91" fill="none" stroke="#1c3764" stroke-width="20"/><circle id="arc" cx="102" cy="102" r="91" fill="none" stroke-width="20" stroke-linecap="round" pathLength="100" transform="rotate(-90 102 102)"/></svg><div class="in"><div class="big" id="spts"></div><b id="spl"></b><small id="swn"></small></div></div>
-<p id="smsg"></p><div id="sfacts" class="facts"><div><span>High score</span><b></b></div><div><span>Possible</span><b></b></div></div><div id="slens" class="lens"></div>
+<p id="smsg"></p><div id="board" class="card" hidden></div><div id="sfacts" class="facts"><div><span>High score</span><b></b></div><div><span>Possible</span><b></b></div></div><div id="slens" class="lens"></div>
 <button class="go" id="next">Play again</button><div class="row"><button id="sall">Breakdown</button><button id="back">Home</button></div></div>
 <h1 id="rtitle" style="font-size:36px"></h1><p id="rsub" style="margin:4px 0 0"></p><p id="rtap" style="margin:2px 0 14px;font-size:14px;color:#a9c2ee">Tap any word to see what it means.</p>
 <div id="totbox"><h2 id="toth"></h2><div id="tot" class="rank"></div></div><p id="wait" role="status"></p>
@@ -231,8 +231,34 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <h2>Words by length</h2><div id="alens" class="lens"></div>
 <h2>Time challenge high scores</h2><div id="hs" class="rows"></div>
 <h2>Longest words</h2><div id="lw" class="rows"></div>
-<p style="font-size:14px">Doubles only count in games with friends. Stats are kept on this device only.</p></div>
+<p style="font-size:14px">Doubles only count in games with friends. <span id="stwhere"></span></p></div>
 <button class="go" id="sback">Back</button>
+</section>
+
+<section id="account" hidden>
+<style>
+#acform{background:#132a54;border-radius:20px;padding:14px;margin-top:14px}#acform label:first-of-type{margin-top:4px}#acerr{min-height:0;color:#ff8fa0}#acerr:empty{display:none}#acerr.good{color:var(--good)}
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:12px}.tabs button{flex:1;background:none;border-radius:10px}.tabs button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
+.card{background:#132a54;border-radius:18px;padding:14px;margin-top:12px}.card p{margin:4px 0}.card small{font-size:14px;color:#a9c2ee}.card h2{margin:0 0 6px}
+#fcode{font:400 34px/1 "Lilita One",Rubik,sans-serif;letter-spacing:.12em;margin:8px 0 12px}#addf input{text-transform:uppercase;letter-spacing:.1em}#addf button{flex:0 0 auto}#frl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#frl>span{display:flex;align-items:center;gap:8px;background:var(--pale);border-radius:99px;padding:4px 14px 4px 4px;font-weight:700}#frl .av{width:32px;height:32px;font-size:17px}
+#board{text-align:left;margin-top:12px}#board .bh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}#board .bh b{font:400 22px/1 "Lilita One",Rubik,sans-serif}#board .tabs{margin:0;flex:0 0 190px}#board .tabs button{min-height:40px;padding:4px 6px;font-size:14px}
+#board .r{display:flex;align-items:center;gap:10px;width:100%;background:var(--pale);border-radius:14px;padding:7px 12px;margin-top:6px;text-align:left}#board .r.mine{outline:2px solid var(--sun)}#board .r .k{width:32px;color:#a9c2ee}#board .r .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#board .r small{color:#a9c2ee}#board .r .p{font:400 24px/1 "Lilita One",Rubik,sans-serif;min-width:34px;text-align:right}#board .av{width:34px;height:34px;font-size:18px}
+</style>
+<h1 style="font-size:36px">Your account</h1>
+<div id="acout"><p>Save your stats so you never lose them, use them on any phone, and see how your friends did in the daily challenge.</p>
+<form id="acform"><div class="tabs"><button type="button" id="tnew">Create account</button><button type="button" id="tin">Sign in</button></div>
+<div id="acnb"><label for="acname">Name</label><input id="acname" maxlength="16" autocomplete="nickname" placeholder="What friends call you"></div>
+<label for="acmail">Email</label><input id="acmail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>
+<label for="acpass">Password</label><input id="acpass" type="password" required>
+<p id="achint" style="font-size:14px;color:#a9c2ee">At least 8 characters.</p>
+<p id="acerr" role="alert"></p><button class="go" id="acgo"></button><button type="button" class="link" id="acforgot">Forgot your password?</button></form>
+<p style="font-size:14px;color:#a9c2ee">Your email is only used to sign you in. People you play with can see your name and daily scores, but not your email. Accounts are stored by Google Firebase.</p></div>
+<div id="acin"><div class="card"><h2 id="acwho"></h2><p><small id="acmail2"></small></p><p><small id="acsync" role="status"></small></p></div>
+<div class="card"><h2>Friends</h2><p><small>Anyone with an account who joins a game with you is added automatically. You can also swap friend codes.</small></p>
+<p style="margin-top:12px;font-weight:700">Your friend code</p><div id="fcode"></div><button class="wide" id="fshare">Share my code</button>
+<form id="addf"><label for="fin">Add a friend’s code</label><div class="row"><input id="fin" maxlength="6" autocomplete="off" autocapitalize="characters"><button>Add</button></div><p id="fmsg" role="status"></p></form><div id="frl"></div></div>
+<button class="wide" id="acsignout" style="margin-top:14px">Sign out</button><button class="link" id="acdel">Delete my account</button></div>
+<button class="go" id="acback">Back</button>
 </section>
 </main>
 <div id="sheet" hidden><div id="shbg"></div><div id="shbox" role="dialog" aria-modal="true" aria-labelledby="shh" tabindex="-1"><h2 id="shh"></h2><div id="shb"></div></div></div>
@@ -252,7 +278,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 </script>
 <script>
 {
-const VER=30;                                            // raise this and version.txt together with every update
+const VER=31;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -260,7 +286,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textCo
 for(const d of document.querySelectorAll('.mine'))d.innerHTML='<summary><span>My settings</span><small>Only on your phone</small></summary>'+[['rot','Rotate button','Turns the grid during a round'],['snd','Sound effects',''],['mus','Music',''],...(navigator.vibrate?[['vib','Vibration','']]:[])].map(([k,n,s])=>`<div class="sw"><div>${n}${s?`<small>${s}</small>`:''}</div><div class="seg" data-k="${k}"><button data-v="1">On</button><button data-v="0">Off</button></div></div>`).join('');
 
 // ---------- saved state ----------
-let S={pid:'',name:'',v:2,solo:false,ko:{},rset:{},mt:{},cf:null,cr:'',kwon:{},kick:[],se:'',away:0,wr:'',best:{},tm:{},ta:{},hv:0,daily:'',days:{},set:{size:4,min:3,ml:3,solo:0,n:3,tn:2,rot:1,snd:1,mus:1,vib:1},code:'',round:1,view:'home',act:null,res:{},hist:{},from:'home'};
+let S={pid:'',name:'',v:2,solo:false,ko:{},rset:{},mt:{},cf:null,cr:'',kwon:{},kick:[],se:'',away:0,wr:'',best:{},tm:{},ta:{},uid:'',email:'',fcode:'',fr:{},posted:{},synced:0,hv:0,daily:'',days:{},set:{size:4,min:3,ml:3,solo:0,n:3,tn:2,rot:1,snd:1,mus:1,vib:1},code:'',round:1,view:'home',act:null,res:{},hist:{},from:'home'};
 const save=()=>{try{localStorage.setItem('rattle',JSON.stringify(S))}catch{}};
 
 // ---------- game code: first letter holds the settings ----------
@@ -361,7 +387,7 @@ const gameOk=m=>Array.isArray(m)&&m.length===2&&Number.isInteger(m[0])&&m[0]>0&&
 function connect(){room?.close();room=null;shown='';for(const k in P)delete P[k];if(!S.code||S.solo)return;room=open_(S.code,heard);
   Object.assign(P,{g:S.act?{r:S.act.r,t:S.act.t,w:S.act.w,i:pack(rcf(S.act.r)),m:S.mt[koKey(S.act.r)]||null}:null});tell({})}
 function tell(x){Object.assign(P,x);if(!room)return;const rs={},rc={};for(const r of Object.keys(S.res[S.code]||{}).filter(r=>mineAt(r)).slice(-10)){rs[r]=mineAt(r).m;rc[r]=[pack(rcf(r)),S.mt[koKey(r)]||null]}
-  const f=S.act?.f||[];room.set({...P,v:VER,k:S.kick,se:S.se,ko:koLast(),tm:tmLast(),ta:S.ta,hv:S.hv,cf:S.cf,cr:S.cr,pid:S.pid,name:S.name,rs,rc,lr:lastRound(),n:f.length,s:sum(f)})}
+  const f=S.act?.f||[];room.set({...P,v:VER,k:S.kick,se:S.se,ko:koLast(),tm:tmLast(),u:S.uid,ta:S.ta,hv:S.hv,cf:S.cf,cr:S.cr,pid:S.pid,name:S.name,rs,rc,lr:lastRound(),n:f.length,s:sum(f)})}
 // Someone the host has removed is ignored by every phone until they join again, which gives them a new visit number (`se`).
 const kicked=q=>S.kick.some(x=>x[0]===q.pid&&x[1]===(q.se||''));
 const peersIn=()=>room?room.peers().filter(q=>!kicked(q)):[];
@@ -380,7 +406,7 @@ const liveRound=()=>Math.max(lastRound(),...friends().map(q=>Number.isInteger(q.
 const over=r=>friends().some(q=>q.pid===hostNow()&&q.g?.e&&q.g.r===r);            // the host ended this round early
 function toLobby(){S.round=liveRound();S.view='lobby';save();draw();scrollTo(0,0)}
 function heard(){if(!S.code)return;let ch=false,re=false;       // re: pass on what we just learnt, so our own messages are never out of date
-const fs=friends();for(const q of fs){if(newHost(q))ch=re=true;
+const fs=friends();for(const q of fs){if(newHost(q))ch=re=true;met(q);
     if(!S.cr&&/^[a-z0-9]{6}$/.test(q.cr)){S.cr=q.cr;ch=true}
     if(q.pid===S.cr)hostSeen=Date.now();
     if(q.pid===hostNow()&&q.hv===S.hv&&isKick(q.k)&&JSON.stringify(q.k)!==JSON.stringify(S.kick)){S.kick=q.k;ch=re=true;if(kicked({pid:S.pid,se:S.se})){goHome(false);$('homemsg').textContent='The host removed you from the game.';scrollTo(0,0);return}}
@@ -402,7 +428,7 @@ function awayCheck(){if(!S.away||!S.code||S.solo)return;const now=Date.now();if(
   if(S.cr===S.pid){if(document.hidden){room?.close();room=null}return}
   const c=S.code;goHome(false);S.away=0;save();$('code').value=c;$('homemsg').textContent='You were away for more than 2 minutes, so you left the game. Tap Join to go back in.';scrollTo(0,0)}
 const gone=()=>{if(!S.away){S.away=Date.now();save()}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){gone();return}awayCheck();S.away=0;save();calm=hostSeen=Date.now();if(!room&&S.code&&!S.solo)connect();else room?.wake();checkVersion()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){gone();return}awayCheck();S.away=0;save();calm=hostSeen=Date.now();if(!room&&S.code&&!S.solo)connect();else room?.wake();checkVersion();if(Date.now()-S.synced>3e5)syncSoon()});
 addEventListener('pagehide',gone);addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden){awayCheck();S.away=0;save();room?.wake()}});
 setInterval(()=>{if(document.hidden)awayCheck()},5000);
 
@@ -444,7 +470,7 @@ let B=null,trail=[],drag=false,moved=false,typed='',tick=0,last=null,flash=0;
 async function begin(r,t,i,k,m,tk){S.rset[koKey(r)]=i;if(m)S.mt[koKey(r)]=m;if(tk)S.tm[koKey(r)]=tk;const ro=k||tk,w=ro&&!ro.p.some(x=>x[0]===S.pid)?1:0;if(k)S.ko[koKey(r)]=k;lastTick=-1;S.act={r,t,f:[],w};S.round=r;S.view='play';save();draw();tell({g:{r,t,w,i,m:m||null}});await ready;if(S.act?.r===r)draw()}
 function finish(){const a=S.act;if(!a||!D)return;calm=Date.now();lastTick=-1;fx('end');buzz([60,40,60]);
   if(a.w){S.act=null;S.wr=koKey(a.r);S.round=a.r;S.view='reveal';rv=null;save();tell({});clearInterval(tick);draw();scrollTo(0,0);return}
-  B=board(S.code,a.r);if(S.solo)endSolo(a.f);const m=mask(B,a.f);put(S.code,a.r,S.pid,S.name,m);S.act=null;S.round=a.r;S.view=roster(koKey(a.r))||friends().some(q=>q.g?.r===a.r)||score(a.r).length>1?'reveal':'results';rv=null;note(S.code,a.r);save();tell({});clearInterval(tick);draw();scrollTo(0,0);if(S.solo&&S.last?.top&&S.last.old){confetti(true);setTimeout(()=>fx('win'),700)}}
+  B=board(S.code,a.r);if(S.solo)endSolo(a.f);const m=mask(B,a.f);put(S.code,a.r,S.pid,S.name,m);S.act=null;S.round=a.r;S.view=roster(koKey(a.r))||friends().some(q=>q.g?.r===a.r)||score(a.r).length>1?'reveal':'results';rv=null;note(S.code,a.r);save();syncSoon();tell({});clearInterval(tick);draw();scrollTo(0,0);if(S.solo&&S.last?.top&&S.last.old){confetti(true);setTimeout(()=>fx('win'),700)}}
 function clock(){const a=S.act;if(!a)return;const T=cfg().min*6e4,now=Date.now(),l=a.t+T-now;
   if(l<=0||a.w&&roster(koKey(a.r))?.p.every(x=>S.res[S.code]?.[a.r]?.[x[0]])){finish();return}
   const pre=a.t-now,c=$('count');c.hidden=pre<=0&&!!D;$('turn').disabled=!c.hidden;c.textContent=D?Math.max(1,Math.ceil(pre/1000)):'…';
@@ -485,7 +511,7 @@ const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`, wp=b=>plural(b.n,'word')+', '+pl
 const bkey=s=>s.size+'-'+s.min+((s.ml||3)>3?'-'+s.ml:'');
 function startSolo(){if(S.solo)delete S.res[S.code];room?.close();room=null;try{history.replaceState(null,'','#')}catch{}
   S.solo=true;S.daily='';S.cf=null;S.cr='';S.rset={};S.mt={};S.code=enc(S.set);S.round=1;scrollTo(0,0);begin(1,Date.now()+3500,pack({...S.set,ko:false}))}
-function endSolo(f){if(S.daily){const s=sum(f),old=dayBest(S.daily);S.days[S.daily]={s,n:f.length,w:[...f]};S.last={s,n:f.length,old,top:s>old};return}const k=bkey(cfg()),old=S.best[k],s=sum(f),top=s>(old?.s||0);if(top)S.best[k]={s,n:f.length};S.last={s,n:f.length,old:old?.s||0,oldn:old?.n||0,top}}
+function endSolo(f){if(S.daily){const s=sum(f),old=dayBest(S.daily);S.days[S.daily]={s,n:f.length,w:[...f],done:1};S.last={s,n:f.length,old,top:s>old};return}const k=bkey(cfg()),old=S.best[k],s=sum(f),top=s>(old?.s||0);if(top)S.best[k]={s,n:f.length};S.last={s,n:f.length,old:old?.s||0,oldn:old?.n||0,top}}
 function quitSolo(){delete S.res[S.code];S.solo=false;S.daily='';S.code='';S.view='home';save();draw();scrollTo(0,0);checkVersion()}
 function soloLabel(){if(S.daily){$('pround').textContent='Daily challenge';return}const b=S.best[bkey(cfg())],s=sum(S.act.f);$('pround').textContent=!b?'No high score yet':s>b.s?'New high score!':'High score: '+wp(b)}
 
@@ -554,12 +580,75 @@ const dayTxt=k=>new Date(k+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric
 const dayBest=(not='')=>Math.max(0,...Object.entries(S.days).filter(([k])=>k!==not).map(([,v])=>v.s));
 function streak(){let n=dayN(dayKey()),c=0;const h=new Set(Object.keys(S.days).map(dayN));if(!h.has(n))n--;while(h.has(n--))c++;return c}
 function daySetup(k){if(S.solo)delete S.res[S.code];room?.close();room=null;try{history.replaceState(null,'','#')}catch{}S.solo=true;S.daily=k;S.cf=null;S.cr='';S.rset={};S.mt={};S.code=dayCode(k);S.round=DR;allOpen=false;scrollTo(0,0)}
-async function openDaily(){const k=dayKey();if(!S.days[k]){daySetup(k);S.days[k]={s:0,n:0,w:[]};begin(DR,Date.now()+3500,DI);return}
+async function openDaily(){const k=dayKey();if(!S.days[k]){daySetup(k);S.days[k]={s:0,n:0,w:[]};begin(DR,Date.now()+3500,DI);sync();return}
   await ready;const v=S.days[k];daySetup(k);S.rset[koKey(DR)]=DI;put(S.code,DR,S.pid,S.name||'You',mask(board(S.code,DR),v.w));S.last={s:v.s,n:v.n,old:dayBest(k),top:v.s>dayBest(k)};S.view='results';save();draw()}
 function dailyCard(){const v=S.days[dayKey()];$('dtxt').textContent=v?`${plural(v.s,'point')} from ${plural(v.n,'word')}. New grid tomorrow.`:'One 2 minute grid a day, the same for everyone. You get one try.';$('dgo').textContent=v?'Result':'Play'}
 $('daily').onclick=openDaily;
 async function shareDaily(b){const v=S.days[S.daily],m=Math.max(0,...v.w.map(w=>w.length)),x=`Outworded daily, ${dayTxt(S.daily)}\n${plural(v.s,'point')} from ${plural(v.n,'word')}${m?`\nLongest: ${m} letters`:''}\n${HOME}`;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:x});return}catch(e){if(e.name==='AbortError')return}}copy(b,x)}
 setInterval(()=>{if(S.view==='home'&&!document.hidden)dailyCard()},30000);
+
+// ---------- accounts ----------
+// Signing in, saved stats and the daily leaderboard use Firebase (project outworded-3f5c5). These settings are meant to be
+// public: what people can read or change is decided by firestore.rules, which is pasted into the Firebase console.
+// Everything is still kept on the phone too, so the game works offline and without an account.
+const FB={apiKey:'AIzaSyBrk96RxR-BY09ulTMeyypTJka4MGYq7q0',authDomain:'outworded-3f5c5.firebaseapp.com',projectId:'outworded-3f5c5',storageBucket:'outworded-3f5c5.firebasestorage.app',messagingSenderId:'1064815515',appId:'1:1064815515:web:1030825ba41cf858cbef3e'};
+let fbp=null,syncing=null,again=false,soon=0,syncErr='',acNew=true,boardDay='',boards={};
+const fb=()=>fbp||=import(HOME.replace(/[^/]*$/,'')+'fb.js?v='+VER).then(async F=>{const app=F.initializeApp(FB),auth=F.initializeAuth(app,{persistence:[F.indexedDBLocalPersistence,F.browserLocalPersistence]}),db=F.initializeFirestore(app,{});await auth.authStateReady();return{F,auth,db}}).catch(e=>{fbp=null;throw e});
+const why=e=>{const c=String(e?.code||e?.message||'').replace('firestore/','').replace('auth/','');return({'email-already-in-use':'There’s already an account with that email. Try signing in instead.','invalid-credential':'That email or password isn’t right.','wrong-password':'That email or password isn’t right.','user-not-found':'That email or password isn’t right.','invalid-email':'That email address doesn’t look right.','weak-password':'Pick a longer password.','password-does-not-meet-requirements':'Pick a stronger password.','too-many-requests':'Too many tries. Wait a few minutes, then try again.','user-disabled':'This account has been switched off.','operation-not-allowed':'Signing in isn’t switched on in Firebase yet.','configuration-not-found':'Signing in isn’t switched on in Firebase yet.','permission-denied':'The online database isn’t ready yet, so your stats are only on this phone for now.'})[c]||'Couldn’t connect. Check your internet and try again.'};
+const statsNow=()=>JSON.stringify({hist:S.hist,best:S.best,kwon:S.kwon,days:S.days});
+// Adds saved stats to the ones on this phone. If both have the same round or day, the fuller one is kept.
+function mergeStats(d){for(const[k,v]of Object.entries(d.hist||{}))if(!S.hist[k+'-old']&&(!S.hist[k]||v.n>S.hist[k].n))S.hist[k]=v;for(const[k,v]of Object.entries(d.best||{}))if(!S.best[k]||v.s>S.best[k].s)S.best[k]=v;for(const[k,v]of Object.entries(d.days||{}))if(!S.days[k]||v.s>S.days[k].s||v.s===S.days[k].s&&v.done)S.days[k]=v;Object.assign(S.kwon,d.kwon||{})}
+const syncSoon=()=>{if(!S.uid)return;clearTimeout(soon);soon=setTimeout(sync,2500)};
+function sync(){if(!S.uid)return Promise.resolve(false);if(syncing){again=true;return syncing}
+  syncing=doSync().then(()=>{syncErr='';S.synced=Date.now();save();return true},e=>{syncErr=why(e);return false}).finally(()=>{syncing=null;if(S.view==='account')drawAccount();else if(S.view==='home')dailyCard();if(again){again=false;syncSoon()}});return syncing}
+async function doSync(){const{F,auth,db}=await fb(),uid=S.uid;if(auth.currentUser?.uid!==uid){S.uid='';save();draw();return}
+  const ref=F.doc(db,'users',uid),snap=await F.getDoc(ref),old=snap.exists()?snap.data():{};if(S.uid!==uid)return;
+  let d={};try{d=JSON.parse(old.d||'{}')}catch{}mergeStats(d);S.fr={...(old.fr||{}),...S.fr};if(old.code)S.fcode=old.code;if(!S.name&&old.name)S.name=old.name;
+  const box=await F.getDocs(F.collection(db,'users',uid,'inbox'));for(const x of box.docs)S.fr[x.id]=clean(x.data().name);
+  while(!S.fcode){const c=Array.from({length:6},()=>L[rnd(20)]).join(''),cr=F.doc(db,'codes',c);if(!(await F.getDoc(cr)).exists()){await F.setDoc(cr,{uid,name:S.name||'Player'});S.fcode=c}}
+  if(S.uid!==uid)return;save();const next={name:S.name||'Player',code:S.fcode,fr:S.fr,d:statsNow()};
+  if(next.d.length>9e5){const H=JSON.parse(next.d);for(const k of Object.keys(H.hist).slice(0,-500))H.hist[k].w=H.hist[k].w.slice(0,1);next.d=JSON.stringify(H)}      // one saved record can hold 1 MB
+  if(next.name!==old.name||next.code!==old.code||next.d!==old.d||JSON.stringify(next.fr)!==JSON.stringify(old.fr))await F.setDoc(ref,next);
+  for(const x of box.docs)await F.deleteDoc(x.ref);
+  const now=dayN(dayKey());for(const[k,v]of Object.entries(S.days))if(!S.posted[k]&&now-dayN(k)<4&&(v.done||v.w.length||dayN(k)<now)){const s=F.doc(db,'daily',k,'scores',uid);if(!(await F.getDoc(s)).exists())await F.setDoc(s,{name:S.name||'Player',s:v.s,n:v.w.length,w:v.w});S.posted[k]=1}
+  save()}
+// Two people with accounts in the same game become friends.
+function met(q){if(S.uid&&typeof q.u==='string'&&/^[A-Za-z0-9]{20,40}$/.test(q.u)&&q.u!==S.uid){const n=clean(q.name),fresh=!S.fr[q.u];if(S.fr[q.u]!==n&&Object.keys(S.fr).length<200){S.fr[q.u]=n;save();if(fresh)syncSoon()}}}
+const dot=(id,n)=>{let k=0;for(const c of id)k=(k*31+c.charCodeAt(0))%997;const a=el('span','av',([...n][0]||'?').toUpperCase());a.style.setProperty('--c',PAL[k%PAL.length]);return a};
+const forget=()=>Object.assign(S,{uid:'',email:'',fcode:'',fr:{},posted:{},synced:0});
+function drawAccount(){const on=!!S.uid;$('acout').hidden=on;$('acin').hidden=!on;
+  if(!on){$('tnew').setAttribute('aria-pressed',acNew);$('tin').setAttribute('aria-pressed',!acNew);$('acnb').hidden=$('achint').hidden=!acNew;$('acforgot').hidden=acNew;$('acpass').autocomplete=acNew?'new-password':'current-password';if(!$('acgo').disabled)$('acgo').textContent=acNew?'Create account':'Sign in';if(!$('acname').value)$('acname').value=S.name;return}
+  $('acwho').textContent=S.name;$('acmail2').textContent=S.email;$('acsync').textContent=syncErr||(syncing&&!S.synced?'Saving your stats…':S.synced?'Stats saved '+(Date.now()-S.synced<9e4?'just now':new Date(S.synced).toLocaleString('en-GB',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})):'');
+  $('fcode').textContent=S.fcode||'…';const f=Object.entries(S.fr).sort((a,b)=>a[1].localeCompare(b[1]));$('frl').replaceChildren(...f.map(([id,n])=>{const s=el('span','','');s.append(dot(id,n),n);return s}))}
+const acSay=(x,good)=>{$('acerr').textContent=x;$('acerr').className=good?'good':''};
+$('toacc').onclick=()=>{S.view='account';acSay('');save();draw();scrollTo(0,0);if(S.uid)sync()};
+$('acback').onclick=()=>{S.view='home';$('name').value=S.name;save();draw();scrollTo(0,0)};
+$('tnew').onclick=()=>{acNew=true;acSay('');drawAccount()};$('tin').onclick=()=>{acNew=false;acSay('');drawAccount()};
+$('acform').onsubmit=async e=>{e.preventDefault();const m=$('acmail').value.trim(),p=$('acpass').value,n=$('acname').value.trim(),g=$('acgo');if(acNew&&!n){acSay('Add your name first.');$('acname').focus();return}if(acNew&&p.length<8){acSay('Your password needs at least 8 characters.');$('acpass').focus();return}
+  acSay('');g.disabled=true;g.textContent='One moment…';try{const{F,auth}=await fb(),u=(await(acNew?F.createUserWithEmailAndPassword:F.signInWithEmailAndPassword)(auth,m,p)).user;
+    if(acNew)S.name=clean(n);else S.name='';S.uid=u.uid;S.email=u.email||m;S.posted={};$('acpass').value='';save();await sync();if(!S.name)S.name=clean(n);$('name').value=S.name;save()}catch(x){acSay(why(x))}g.disabled=false;draw();if(S.uid)scrollTo(0,0)};
+$('acforgot').onclick=async()=>{const m=$('acmail').value.trim();if(!m){acSay('Type your email first, then tap this again.');$('acmail').focus();return}try{const{F,auth}=await fb();await F.sendPasswordResetEmail(auth,m)}catch(x){if(!/user-not-found/.test(x?.code)){acSay(why(x));return}}acSay('If there’s an account for that email, we’ve sent a link to reset your password. Check your spam folder too.',true)};
+$('acsignout').onclick=async()=>{const b=$('acsignout');b.disabled=true;b.textContent='Saving your stats…';while(syncing)await syncing;const ok=await sync();b.disabled=false;b.textContent='Sign out';
+  if(!ok){sheet('Your stats aren’t saved yet',[el('p','',syncErr),el('p','','Signing out now would lose anything new from this phone, so try again in a moment.'),btn('OK','',unsheet)]);return}
+  try{const{F,auth}=await fb();await F.signOut(auth)}catch{}clearTimeout(soon);forget();Object.assign(S,{hist:{},best:{},kwon:{},days:{},res:{},last:null});boards={};S.view='home';save();draw();scrollTo(0,0)};
+$('acdel').onclick=()=>{const i=el('input','',''),e=el('p','','');i.type='password';i.autocomplete='current-password';i.setAttribute('aria-label','Password');e.style.color='#ff8fa0';const go=btn('Delete my account','end',async()=>{if(!i.value){e.textContent='Type your password first.';return}go.disabled=true;try{const{F,auth,db}=await fb(),uid=S.uid;await F.signInWithEmailAndPassword(auth,S.email,i.value);while(syncing)await syncing;clearTimeout(soon);
+    for(const k in S.days)await F.deleteDoc(F.doc(db,'daily',k,'scores',uid));for(const x of(await F.getDocs(F.collection(db,'users',uid,'inbox'))).docs)await F.deleteDoc(x.ref);if(S.fcode)await F.deleteDoc(F.doc(db,'codes',S.fcode));await F.deleteDoc(F.doc(db,'users',uid));await F.deleteUser(auth.currentUser);forget();boards={};S.view='home';save();unsheet();draw();scrollTo(0,0)}catch(x){e.textContent=why(x);go.disabled=false}});
+  sheet('Delete your account?',[el('p','','This removes your account, your friends list and your daily scores for good. Your stats stay on this phone. Type your password to confirm.'),i,e,go,btn('Cancel','',unsheet)])};
+$('fshare').onclick=async e=>{const x=`Add me on Outworded! My friend code is ${S.fcode}. ${HOME}`;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:x});return}catch(y){if(y.name==='AbortError')return}}copy(e.target,x)};
+$('addf').onsubmit=async e=>{e.preventDefault();const c=$('fin').value.trim().toUpperCase(),m=$('fmsg');if(!/^[BCDFGHJKLMNPQRSTVWXZ]{6}$/.test(c)){m.textContent='A friend code is six letters with no vowels.';return}if(c===S.fcode){m.textContent='That’s your own code.';return}m.textContent='Looking…';
+  try{const{F,db}=await fb(),s=await F.getDoc(F.doc(db,'codes',c));if(!s.exists()){m.textContent='Nobody has that code. Check it and try again.';return}const{uid,name}=s.data();S.fr[uid]=clean(name);save();await F.setDoc(F.doc(db,'users',uid,'inbox',S.uid),{name:S.name||'Player'});$('fin').value='';m.textContent=clean(name)+' is now your friend.';drawAccount();sync()}catch(x){m.textContent=why(x)}};
+// The daily leaderboard: you and your friends. The database only lets you see it once you've played that day.
+async function loadBoard(k){const b=boards[k]={at:Date.now(),busy:true};try{while(syncing)await syncing;if(!S.posted[k]&&!(await sync()))throw{message:'x',say:syncErr};const{F,db}=await fb(),ids=[S.uid,...Object.keys(S.fr)];
+    b.r=(await Promise.all(ids.map(async id=>{const d=await F.getDoc(F.doc(db,'daily',k,'scores',id));if(!d.exists())return{id,n:id===S.uid?S.name:S.fr[id]};const v=d.data();return{id,n:clean(v.name),s:+v.s||0,w:(Array.isArray(v.w)?v.w:[]).filter(w=>/^[a-z]{3,20}$/.test(w))}})))}catch(e){b.err=e.say||why(e)}b.busy=false;if(S.view==='results')board_()}
+function board_(){const box=$('board');box.hidden=!S.daily;if(!S.daily)return;const today=S.daily,y=new Date(today+'T12:00:00');y.setDate(y.getDate()-1);const yes=dayKey(y);if(boardDay!==today&&boardDay!==yes)boardDay=today;
+  if(!S.uid){box.replaceChildren(el('h2','','How did your friends do?'),el('p','','Create an account to see everyone’s scores and words each day.'),btn('Create account','wide',()=>{quitSolo();S.view='account';acNew=true;save();draw();scrollTo(0,0)}));return}
+  const h=el('div','bh',''),t=el('div','tabs','');for(const[k,n]of[[today,'Today'],[yes,'Yesterday']]){const b=btn(n,'',()=>{boardDay=k;board_()});b.setAttribute('aria-pressed',k===boardDay);t.append(b)}h.append(el('b','','Leaderboard'),t);
+  const k=boardDay,b=boards[k],out=x=>box.replaceChildren(h,...x);if(!S.days[k]){out([el('p','','You didn’t play yesterday, so you can’t see that one.')]);return}
+  if(!b||!b.busy&&Date.now()-b.at>60000)loadBoard(k);const c=boards[k];if(!c.r){out([el('p','',c.err||'Loading…')]);return}
+  const R=c.r.filter(x=>x.s!==undefined).sort((a,b)=>b.s-a.s||b.w.length-a.w.length),N=c.r.filter(x=>x.s===undefined&&x.id!==S.uid).map(x=>x.n);
+  out([...R.map(x=>{const me=x.id===S.uid,d=btn('','r'+(me?' mine':''),()=>theirWords(x,me));d.append(el('span','k',ord(1+R.filter(y=>y.s>x.s).length)),dot(x.id,x.n),el('span','n',me?'You':x.n),el('small','',plural(x.w.length,'word')),el('span','p',x.s));return d}),...(N.length?[el('p','',(k===today?'Not played yet: ':'Didn’t play: ')+N.join(', '))]:[]),...(c.r.length<2?[el('p','','Friends show up here once you’ve played a game together or swapped friend codes. You’ll find your code in Account.')]:[])])}
+function theirWords(x,me){const mine=new Set(S.days[boardDay]?.w||[]),W=[...x.w].sort(byLen),c=el('div','chips','');c.append(...W.map(w=>say(el('span',!me&&!mine.has(w)?'me':'',w+' +'+pts(w)),w)));
+  sheet(me?'Your words':x.n+'’s words',[el('p','',`${plural(x.s,'point')} from ${plural(W.length,'word')}.`+(!me&&W.some(w=>!mine.has(w))?' The bright blue ones are words you missed.':'')),c,btn('Close','',unsheet)])}
 
 // ---------- teams ----------
 // Whoever taps Start sends the list of who is on which team. After that it's scored like Default, then added up.
@@ -605,7 +694,7 @@ const soloName=()=>{const c=cfg();return S.daily?'Daily challenge, '+dayTxt(S.da
 function soloEnd(me,possible){const c=cfg(),dy=S.daily,best=dy?{s:dayBest()}:S.best[bkey(c)],l=S.last||{s:me.s,n:me.w.length,old:best?.s||0,top:false},won=l.top,same=!won&&l.old&&l.s===l.old,f=won?1:l.old?l.s/l.old:0,need=(best?.s||0)+1-l.s,A=$('arc');
   $('sset').textContent=soloName();$('stitle').textContent=won?l.old?'New high score!':'First high score!':same?'You matched your best!':f>=.75?'So close!':'Round over';
   $('scr').hidden=!won;$('smsg').textContent=won?l.old?`You beat your old best by ${plural(l.s-l.old,'point')}`:'That’s the score to beat next time':l.old?`${need} more ${need===1?'point':'points'} for a new high score`:'Find a word to set your first high score';
-  if(dy){$('stitle').textContent=won&&l.old?'Best daily score yet!':'Daily challenge done';const n=streak();$('smsg').textContent=(n>1?n+' days in a row. ':'')+'A new grid arrives tomorrow.'}$('next').textContent=dy?'Share result':'Play again';
+  if(dy){$('stitle').textContent=won&&l.old?'Best daily score yet!':'Daily challenge done';const n=streak();$('smsg').textContent=(n>1?n+' days in a row. ':'')+'A new grid arrives tomorrow.'}board_();$('next').textContent=dy?'Share result':'Play again';
   $('spl').textContent=l.s===1?'point':'points';$('swn').textContent=plural(l.n,'word');const F=$('sfacts').querySelectorAll('b');$('sfacts').querySelectorAll('span')[0].textContent=won&&l.old?'Old best':dy?'Best daily':'High score';F[0].textContent=won&&l.old?l.old:best?.s||'None yet';F[1].textContent=possible;lenBars('slens',lens(me.w),'',c.ml);
   A.setAttribute('stroke',won?'#ffd84a':'#5cc8ff');const put=k=>{const v=Math.min(1,f)*k*100;A.style.visibility=v>.2?'':'hidden';A.setAttribute('stroke-dasharray',v>=99.9?'none':`${v} 100`);$('spts').textContent=Math.round(l.s*k)};
   const key=S.code+S.round;if(rung===key||matchMedia('(prefers-reduced-motion:reduce)').matches){if(rung!==key||!soloEnd.on)put(1);rung=key;return}
@@ -663,7 +752,7 @@ let jump=false;
 function toPodium(){jump=true;rv=null;S.view='reveal';save();draw();scrollTo(0,0)}      // straight to the podium, without counting again
 function toResults(){confetti(false);S.view='results';save();draw();scrollTo(0,0)}
 // The podium: bars rise from 3rd to 1st, the crown lands, then the confetti. 4th place and below are listed underneath.
-function podium(o,v){note(S.code,rv.r,true);save();const L=[...o].sort((a,b)=>b.s-a.s||(a.p<b.p?-1:1)),rank=x=>1+o.filter(y=>y.s>x.s).length,tm=!!o[0]?.mem,six=tm||L.length>3,T=L.slice(0,3),H=six?[164,128,98]:[250,184,128];
+function podium(o,v){note(S.code,rv.r,true);save();syncSoon();const L=[...o].sort((a,b)=>b.s-a.s||(a.p<b.p?-1:1)),rank=x=>1+o.filter(y=>y.s>x.s).length,tm=!!o[0]?.mem,six=tm||L.length>3,T=L.slice(0,3),H=six?[164,128,98]:[250,184,128];
   $('counting').hidden=true;$('podium').hidden=false;$('stand').className=six?'six':'';scrollTo(0,0);
   const who=x=>x.p===S.pid?'You':x.n,out=x=>v?.out.includes(x.p),cr='<svg width="44" height="34" viewBox="0 0 30 24" fill="#ffd84a"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg>';
   const S3=T.map((x,i)=>{const d=el('div','st',''),b=el('div','b',''),f=el('div','f',''),nm=el('span','',who(x)),n=el('b','','0');d.style.setProperty('--c',tint(x.p));if(rank(x)===1&&x.s>0)d.innerHTML=cr;b.append(n,x.s===1?'point':'points');f.append(nm);if(out(x))outName(nm,who(x));f.append(el('small','',plural(x.w.length,'word')));d.append(face(x.p,x.n),b,f);return{d,b,n,x,i,h:H[Math.min(rank(x),3)-1]}});
@@ -692,7 +781,7 @@ function backfill(){for(const k in S.hist){const v=S.hist[k];if(v.ln)continue;co
   if(!old&&S.res[c]?.[r]?.[S.pid]){if(v.i!==undefined)S.rset[k]??=v.i;const me=score(+r,c).find(x=>x.p===S.pid);if(me&&me.w.length===v.n){v.ln=lens(me.w);continue}}
   const w=v.w||[],m=Math.max(0,v.n-w.length),low=w.length?Math.min(...w.map(x=>x.length)):0,left=v.s-w.reduce((a,x)=>a+x.length-2,0),alone=v.solo||v.p===1,c4=left-m;v.ln=lens(w);if(!m)continue;
   if(low===3||alone&&left===m)v.ln[3]=(v.ln[3]||0)+m;else if(alone&&low===4&&c4>=0&&c4<=m){v.ln[4]+=c4;v.ln[3]=(v.ln[3]||0)+m-c4}else v.lx=m}}
-async function drawStats(){await ready;backfill();for(const c in S.res)for(const r in S.res[c])note(c,+r);save();
+async function drawStats(){$('stwhere').textContent=S.uid?'Stats are saved to your account.':'Stats are only on this phone. Create an account to keep them safe.';await ready;backfill();for(const c in S.res)for(const r in S.res[c])note(c,+r);save();
   const H=Object.entries(S.hist).map(([k,v])=>({...v,c:unpack(v.i??L.indexOf(k[0]))})),n=H.length;$('nostats').hidden=n>0;$('statbody').hidden=!n;if(!n)return;
   const hi=H.reduce((a,b)=>b.s>a.s?b:a),mw=Math.max(...H.map(x=>x.n)),all=[...new Set(H.flatMap(x=>x.w))].sort((a,b)=>b.length-a.length||(a<b?-1:1)),av=x=>Math.round(x/n*10)/10;
   const T=[['Highest score',hi.s,`${hi.dy?'Daily challenge':hi.solo?'Time challenge':hi.c.ko?'Knockouts':hi.c.tm?'Teams':'Default'}, ${hi.n} words on a ${hi.c.size} × ${hi.c.size} board, ${hi.c.min} min`,'top1'],['Longest word',all[0]||'None yet',all[0]?all[0].length+' letters':'','row1'],['Most words in a round',mw,''],['Average score',av(H.reduce((a,x)=>a+x.s,0)),''],['Rounds played',n,''],['Words found',H.reduce((a,x)=>a+x.n,0),''],['Best daily score',dayBest(),''],['Daily streak',plural(streak(),'day'),''],['Knockouts won',Object.keys(S.kwon).length,'','row1']];
@@ -712,12 +801,12 @@ const ICON={3:'<svg width="30" height="28" viewBox="0 0 30 28" fill="#081630"><p
 function press(box,val){for(const s of document.querySelectorAll(box+' .seg')){const v=String(val(s.dataset)),b=[...s.children];s.style.setProperty('--n',b.length);b.forEach((x,i)=>{const on=x.dataset.v===v;x.setAttribute('aria-pressed',on);if(on){s.style.setProperty('--i',i);s.style.setProperty('--c',i%2);s.style.setProperty('--w',i>>1)}})}}
 let mode=null;
 function draw(){if(S.view!=='reveal'&&S.view!=='results')confetti(false);if(S.view==='play')unsheet();music();
-  for(const v of['home','lobby','play','reveal','results','stats'])$(v).hidden=S.view!==v;
+  for(const v of['home','lobby','play','reveal','results','stats','account'])$(v).hidden=S.view!==v;
   if(S.view==='home'){const so=S.set.solo===1,b=S.best[bkey(S.set)];$('mdesc').textContent=so?'Play on your own against the clock. New letters every time. Can you beat your high score?':S.set.solo===2?'Play live with friends. The lowest score each round is knocked out, until one player is left.':S.set.solo===3?'Play live in teams, picked at random. Everyone’s points are added up for their team.':'Play live with friends. Words that only you find score double.';
-    $('home').dataset.mode=so?'solo':S.set.solo===2?'ko':S.set.solo===3?'tm':'';$('mico').innerHTML=ICON[S.set.solo];if(mode!==null&&mode!==S.set.solo){const m=$('mrow');m.classList.remove('swap');m.offsetWidth;m.classList.add('swap')}mode=S.set.solo;$('osum').textContent=[`${S.set.size} × ${S.set.size}`,`${S.set.min} min`,...(S.set.solo===3?[S.set.tn+' teams']:[]),...mlTxt(S.set),...(S.set.solo===1||S.set.solo===2?[]:[S.set.n?plural(S.set.n,'round'):'No limit'])].join(', ');$('namebox').hidden=so;$('joinnow').hidden=!$('make').hidden;$('useapp2').hidden=!iosWeb||$('joinnow').hidden;$('hbest').hidden=!so;$('nbox').hidden=S.set.solo===1||S.set.solo===2;$('tbox').hidden=S.set.solo!==3;$('daily').hidden=$('make').hidden;dailyCard();$('hbest').children[0].textContent='High score';$('hbest').children[1].textContent=b?wp(b):'None yet';$('create').textContent=so?'Start challenge':'Make a game';
+    $('home').dataset.mode=so?'solo':S.set.solo===2?'ko':S.set.solo===3?'tm':'';$('mico').innerHTML=ICON[S.set.solo];if(mode!==null&&mode!==S.set.solo){const m=$('mrow');m.classList.remove('swap');m.offsetWidth;m.classList.add('swap')}mode=S.set.solo;$('osum').textContent=[`${S.set.size} × ${S.set.size}`,`${S.set.min} min`,...(S.set.solo===3?[S.set.tn+' teams']:[]),...mlTxt(S.set),...(S.set.solo===1||S.set.solo===2?[]:[S.set.n?plural(S.set.n,'round'):'No limit'])].join(', ');$('namebox').hidden=so;$('joinnow').hidden=!$('make').hidden;$('useapp2').hidden=!iosWeb||$('joinnow').hidden;$('hbest').hidden=!so;$('nbox').hidden=S.set.solo===1||S.set.solo===2;$('tbox').hidden=S.set.solo!==3;$('daily').hidden=$('make').hidden;dailyCard();$('toacc').textContent=S.uid?'Account':'Create account';$('hbest').children[0].textContent='High score';$('hbest').children[1].textContent=b?wp(b):'None yet';$('create').textContent=so?'Start challenge':'Make a game';
     press('#home',k=>S.set[k.k])}
   if(S.view==='lobby'){$('useapp').hidden=!iosWeb||S.cr===S.pid;drawLobby()}
-  if(S.view==='play')drawPlay();if(S.view==='results')drawResults();if(S.view==='stats')drawStats();if(S.view==='reveal')drawReveal()}
+  if(S.view==='play')drawPlay();if(S.view==='results')drawResults();if(S.view==='stats')drawStats();if(S.view==='account')drawAccount();if(S.view==='reveal')drawReveal()}
 function startState(){deal();const c=lob(),f=friends(),on=room?.on(),H=hostNow(),me=H===S.pid,q=f.find(x=>x.pid===H),host=q?clean(q.name):'the host',now=Date.now();
   const busy=f.filter(x=>x.up&&x.g&&!x.g.w&&!x.rs?.[x.g.r]&&x.g.t+unpack(x.g.i).min*6e4>now),K=c.ko?koPrev():null,v=K&&verdict(K.r),go=v&&!v.win&&inLeft(v).length>1,G=gameNext(),old=outdated().map(x=>clean(x.name)),short=c.ko&&!go?2-f.length:0;
   const later=lastRound()>0,fresh=G[0]===liveRound();
@@ -752,7 +841,7 @@ const v2=K=>{const v=verdict(K.r);return v?inLeft(v).length:0};
 const outName=(e,n)=>{e.classList.add('outn');e.setAttribute('aria-label',n+', out')};    // red, and still read aloud as out
 function koTag(id){const L=lob().ko&&koPrev(),v=L&&verdict(L.r);return!v?'':v.win?(v.win[0]===id?'Winner':''):v.left.some(x=>x[0]===id)?'':'Out'}
 function enter(c,made){if(S.solo){delete S.res[S.code];S.solo=false}S.code=c;S.daily='';S.ta={};S.hv=made?1:0;sure='';S.kick=[];S.se=Array.from({length:6},()=>B32[rnd(32)]).join('');S.cr=made?S.pid:'';S.cf=made?{v:1,i:pack({...S.set,ko:S.set.solo===2,tm:S.set.solo===3?S.set.tn:0}),n:isN(S.set.n)?S.set.n:3}:null;calm=hostSeen=Date.now();$('edit').open=false;checkVersion();for(const o of[S.ko,S.rset,S.mt,S.tm])for(const k in o)if(!k.startsWith(c+'-'))delete o[k];S.round=lastRound()+1;S.view='lobby';try{location.hash=c}catch{}save();draw();scrollTo(0,0);connect()}
-function named(){const n=$('name').value.trim();$('namemsg').textContent='';if(!n){if(S.set.solo===1){S.set.solo=0;draw()}$('namemsg').textContent='Add your name first.';$('name').focus();return false}S.name=clean(n);return true}
+function named(){const n=$('name').value.trim();$('namemsg').textContent='';if(!n){if(S.set.solo===1){S.set.solo=0;draw()}$('namemsg').textContent='Add your name first.';$('name').focus();return false}if(S.name!==clean(n)){S.name=clean(n);syncSoon()}return true}
 document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const v=e.target.dataset?.v;if(v&&s.dataset.l)setLobby(s.dataset.l,+v);else if(v){S.set[s.dataset.k]=+v;save();draw()}});
 $('create').onclick=()=>S.set.solo===1?startSolo():named()&&enter(enc(S.set),true);
 // iPhones always open links in the browser, so this hands the game code over to the installed app.
@@ -778,9 +867,9 @@ addEventListener('hashchange',hash);
 
 function boot(h){try{const s=JSON.parse(localStorage.getItem('rattle')||'null');if(s){if(!s.v){s.v=2;s.hist={};}S={...S,...s,set:{...S.set,...s.set}}}}catch{}if(h&&h.pid)S={...S,...h};
   if(S.dict!==8){if(S.dict!==undefined||S.pid){S.hist=Object.fromEntries(Object.entries(S.hist).map(([k,v])=>[k+'-old',v]));S.res={};S.act=null;S.ko={};S.tm={};S.rset={};S.mt={};S.wr='';S.round=1;if(S.solo){S.solo=false;S.code=''}S.view=S.code?'lobby':'home'}S.dict=8}
-  if(!/^[a-z0-9]{6}$/.test(S.pid))S.pid=Array.from({length:6},()=>B32[rnd(32)]).join('');if(S.code&&!dec(S.code)){S.code='';S.view='home';S.act=null}if(S.view==='play'&&!S.act)S.view=S.solo?'home':'lobby';
+  if(!/^[a-z0-9]{6}$/.test(S.pid))S.pid=Array.from({length:6},()=>B32[rnd(32)]).join('');if(S.code&&!dec(S.code)){S.code='';S.view='home';S.act=null}if(S.view==='account')S.view='home';if(S.view==='play'&&!S.act)S.view=S.solo?'home':'lobby';
   $('ver').textContent='Version '+VER;$('name').value=S.name;
-  const link=performance.getEntriesByType('navigation')[0]?.type==='navigate'&&dec(location.hash.slice(1));if(!link)awayCheck();if(!document.hidden)S.away=0;save();hash();draw();if(!S.se)S.se=Array.from({length:6},()=>B32[rnd(32)]).join('');if(S.code)connect();checkVersion();
+  const link=performance.getEntriesByType('navigation')[0]?.type==='navigate'&&dec(location.hash.slice(1));if(!link)awayCheck();if(!document.hidden)S.away=0;save();hash();draw();if(!S.se)S.se=Array.from({length:6},()=>B32[rnd(32)]).join('');if(S.code)connect();checkVersion();if(S.uid)setTimeout(sync,1500);
   ready.then(()=>{if(S.view==='play')draw()},()=>{$('homemsg').textContent=$('lhint').textContent='The word list didn’t load. Check your connection and reopen the page.';$('start').disabled=true})}
 boot();
 }
