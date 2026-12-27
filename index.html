@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Letter Rattle</title>
-<meta name="claude:search" content="Letter Rattle is a word-hunt party game for phones, similar to Boggle. Everyone with the same game code joins one live lobby and gets the same tray of letters, swipes to find words before a shared timer ends, sees scores live, then watches every word counted up on a leaderboard. A solo time challenge mode keeps high scores. Keeps personal stats such as highest score and longest words. Dark navy page with a bright blue tray of pale letter tiles.">
+<meta name="claude:search" content="Letter Rattle is a word-hunt party game for phones, similar to Boggle. Everyone with the same game code joins one live lobby and gets the same tray of letters, swipes to find words before a shared timer ends, sees scores live, then watches every word counted up on a leaderboard. A knockouts mode drops the lowest scorer each round, and a solo time challenge keeps high scores. Keeps personal stats such as highest score and longest words. Dark navy page with a bright blue tray of pale letter tiles.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -31,7 +31,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 .show{background:var(--tray);border-radius:28px;padding:16px;margin:0 0 18px;box-shadow:inset 0 0 0 6px var(--deep),0 8px 0 var(--shade);display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
 .show i{color:var(--dark);font:400 clamp(24px,8vw,38px)/1 "Lilita One",Rubik,sans-serif;aspect-ratio:1;display:grid;place-items:center;background:var(--tile);border-radius:22%;box-shadow:0 4px 0 var(--edge)}
 .show i:nth-child(3n){transform:rotate(7deg)}.show i:nth-child(4n+1){transform:rotate(-6deg)}.show i:nth-child(5n){transform:translateY(-6px) rotate(3deg);background:var(--sun);box-shadow:0 4px 0 var(--sunk)}
-.seg{display:flex;background:var(--pale);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;background:none;padding:6px;border-radius:10px}.seg button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
+.seg{display:flex;background:var(--pale);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;background:none;padding:6px 4px;line-height:1.2;border-radius:10px}.seg button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 #hbest{background:var(--tray);border-radius:18px;padding:14px 16px;margin-top:16px}#hbest .big{font-size:30px;margin-top:2px}
 #joinf{margin-top:22px;padding-top:12px;border-top:3px dotted #4a6ea8}
 #code{text-transform:uppercase;letter-spacing:.12em}
@@ -39,7 +39,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <div class="show" aria-hidden="true"><i>L</i><i>E</i><i>T</i><i>T</i><i>E</i><i>R</i><i>R</i><i>A</i><i>T</i><i>T</i><i>L</i><i>E</i></div>
 <h1>Letter Rattle</h1>
 <p>Swipe across the letters to find as many words as you can before time runs out.</p>
-<div id="modebox"><label>Game mode</label><div class="seg" data-k="solo"><button data-v="0">Default</button><button data-v="1">Time challenge</button></div>
+<div id="modebox"><label>Game mode</label><div class="seg" data-k="solo"><button data-v="0">Default</button><button data-v="2">Knockouts</button><button data-v="1">Time challenge</button></div>
 <p id="mdesc"></p></div>
 <div id="namebox"><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="nickname" placeholder="What friends call you"></div>
 <div id="make">
@@ -114,6 +114,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 .pillar{background:var(--tray);border-radius:14px 14px 0 0;min-height:62px;padding-top:8px;transition:height .25s ease-out;overflow:hidden}
 .pillar .big{font-size:30px}.pillar small{font-size:14px}
 .col.lead .pillar{background:var(--sun);color:var(--dark)}
+.col.gone .pillar{background:#ff6b7d;color:var(--dark)}.col.gone .pop{color:#ff6b7d}
 .who{background:var(--pale);border-radius:0 0 12px 12px;padding:5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 </style>
 <h1 id="rhead" role="status" style="font-size:32px;text-align:center"></h1>
@@ -127,6 +128,8 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 
 <section id="results" hidden>
 <style>
+#poss{display:flex;align-items:center;gap:14px;background:var(--pale);border-radius:18px;padding:12px 16px;margin:14px 0 8px}#poss .big{font-size:40px;flex:none}
+#rank .out{background:#ff6b7d!important;color:var(--dark)}
 #rank div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--pale);border-radius:14px;padding:10px 14px;margin:6px 0}
 #rank div:first-child{background:var(--sun);color:var(--dark)}#rank .big{font-size:28px;min-width:36px;text-align:right}#rank small{font-size:14px}
 #share{background:var(--tray);color:#fff;border-radius:22px;padding:16px;margin-top:18px}#share h2{margin-top:0}#share button{color:var(--ink);width:100%}#share textarea{color:var(--ink);margin:12px 0 8px;min-height:64px}
@@ -137,6 +140,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <div id="share"><h2>Compare scores</h2><p>If a friend lost connection, copy your result into the group chat, then paste your friends’ results here, one at a time or all at once.</p>
 <button id="copyres">Copy my result</button>
 <textarea id="paste" aria-label="Friends’ results" placeholder="Paste friends’ results here"></textarea><button id="add">Add results</button><p id="addmsg" role="status"></p></div>
+<div id="poss"><div class="big"></div><span></span></div>
 <button id="replay" style="width:100%;margin-top:4px">Watch the count again</button>
 <div id="uqbox"><h2 id="ut"></h2><p id="un"></p><div class="chips" id="uq"></div></div>
 <h2 id="mt"></h2><div class="chips" id="mine"></div>
@@ -159,7 +163,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <h2>Time challenge high scores</h2><div id="hs" class="rows"></div>
 <h2>Longest words</h2><div id="lw" class="rows"></div>
 <h2>Last 10 rounds</h2><div id="rec"></div>
-<p style="font-size:14px">Doubles only count in Default games with friends. Stats are kept on this device only.</p></div>
+<p style="font-size:14px">Doubles only count in games with friends. Stats are kept on this device only.</p></div>
 <button class="go" id="sback">Back</button>
 </section>
 </main>
@@ -184,12 +188,12 @@ const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
 
 // ---------- saved state ----------
-let S={pid:'',name:'',v:2,solo:false,best:{},set:{size:4,min:3,solo:0},code:'',round:1,view:'home',act:null,res:{},hist:{},from:'home'};
+let S={pid:'',name:'',v:2,solo:false,ko:{},kwon:{},wr:'',best:{},set:{size:4,min:3,solo:0},code:'',round:1,view:'home',act:null,res:{},hist:{},from:'home'};
 const save=()=>{try{localStorage.setItem('rattle',JSON.stringify(S))}catch{}};
 
 // ---------- game code: first letter holds the settings ----------
-const enc=s=>L[(s.size===5?8:0)+MINS.indexOf(s.min)*2]+Array.from({length:4},()=>L[rnd(20)]).join('');
-const dec=c=>{c=String(c||'').trim().toUpperCase();if(!/^[BCDFGHJKLMNPQRSTVWXZ]{5}$/.test(c))return null;const i=L.indexOf(c[0]);if(i>15)return null;return{code:c,size:i&8?5:4,min:MINS[(i&7)>>1]}};
+const enc=s=>L[(s.size===5?8:0)+MINS.indexOf(s.min)*2+(s.solo===2?1:0)]+Array.from({length:4},()=>L[rnd(20)]).join('');
+const dec=c=>{c=String(c||'').trim().toUpperCase();if(!/^[BCDFGHJKLMNPQRSTVWXZ]{5}$/.test(c))return null;const i=L.indexOf(c[0]);if(i>15)return null;return{code:c,size:i&8?5:4,min:MINS[(i&7)>>1],ko:i&1}};
 const cfg=()=>dec(S.code);
 
 // ---------- dictionary ----------
@@ -229,7 +233,7 @@ const clean=n=>String(n||'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u
 function put(code,r,pid,name,m){if(!dec(code)||!(r>0&&r<1000)||!/^[a-z0-9]{6}$/.test(pid)||!/^[a-z2-7]{1,400}$/.test(m))return false;
   const g=(S.res[code]||={}),k=(g[r]||={});if(pid===S.pid&&k[pid])return false;if(k[pid]?.m===m&&k[pid].n===name)return false;k[pid]={n:clean(name),m};return true}
 const mineAt=r=>S.res[S.code]?.[r]?.[S.pid];
-const lastRound=()=>Math.max(0,...Object.keys(S.res[S.code]||{}).filter(r=>mineAt(r)).map(Number));
+const lastRound=()=>Math.max(koLast()?.r||0,...Object.keys(S.res[S.code]||{}).filter(r=>mineAt(r)).map(Number));
 
 // ---------- live lobby ----------
 // Every phone sends its small public state (name, round start, score, results) to everyone with the same
@@ -251,44 +255,68 @@ function open_(code,onChange){
     return c});
   const beat=setInterval(()=>{send();onChange()},2000);
   return{set(x){mine={...x};send()},on:()=>cs.some(c=>c.connected),
-    peers:()=>Object.values(seen).filter(o=>o.m&&Date.now()-o.at<9000).map(o=>({...o.m,g:o.m.g&&Number.isFinite(o.m.g.t)?{r:o.m.g.r,t:o.m.g.t+o.off}:null})),
+    peers:()=>Object.values(seen).filter(o=>o.m&&Date.now()-o.at<9000).map(o=>({...o.m,g:o.m.g&&Number.isFinite(o.m.g.t)?{r:o.m.g.r,t:o.m.g.t+o.off,w:o.m.g.w?1:0}:null})),
     wake(){for(const c of cs)if(!c.connected)c.reconnect();send({hi:1})},
     close(){send({bye:1});dead=true;clearInterval(beat);setTimeout(()=>cs.forEach(c=>c.end(true)),300)}}}
 function connect(){room?.close();room=null;shown='';for(const k in P)delete P[k];if(!S.code||S.solo)return;room=open_(S.code,heard);
-  Object.assign(P,{g:S.act?{r:S.act.r,t:S.act.t}:null});tell({})}
+  Object.assign(P,{g:S.act?{r:S.act.r,t:S.act.t,w:S.act.w}:null});tell({})}
 function tell(x){Object.assign(P,x);if(!room)return;const rs={};for(const r of Object.keys(S.res[S.code]||{}).filter(r=>mineAt(r)).slice(-6))rs[r]=mineAt(r).m;
-  const f=S.act?.f||[];room.set({...P,pid:S.pid,name:S.name,rs,lr:lastRound(),n:f.length,s:sum(f)})}
+  const f=S.act?.f||[];room.set({...P,ko:koLast(),pid:S.pid,name:S.name,rs,lr:lastRound(),n:f.length,s:sum(f)})}
 const friends=()=>room?room.peers():[];
 const liveRound=()=>Math.max(lastRound(),...friends().map(q=>Number.isInteger(q.lr)&&q.lr>=0&&q.lr<999?q.lr:0))+1;
-function heard(){if(!S.code)return;let ch=false;const fs=friends();for(const q of fs){
+function heard(){if(!S.code)return;let ch=false;const fs=friends(),ko=cfg().ko;for(const q of fs){
+    const k=ko?koClean(q.ko):null;if(k&&!S.ko[koKey(k.r)]){S.ko[koKey(k.r)]=k;ch=true}
     if(q.rs&&typeof q.rs==='object')for(const r of Object.keys(q.rs).slice(0,8))ch=put(S.code,+r,q.pid,clean(q.name),String(q.rs[r]))||ch;
-    const g=q.g,now=Date.now();if(g&&Number.isInteger(g.r)&&g.r>0&&g.r<1000&&g.t<now+15000&&g.t+cfg().min*6e4>now+3000&&!mineAt(g.r)&&(!S.act||S.act.r===g.r&&g.t<S.act.t-700&&S.act.t>now))begin(g.r,g.t)}
+    const g=q.g,now=Date.now();if(g&&Number.isInteger(g.r)&&g.r>0&&g.r<1000&&g.t<now+15000&&g.t+cfg().min*6e4>now+3000&&!mineAt(g.r)&&S.wr!==koKey(g.r)&&(!ko||k?.r===g.r)&&(!S.act||S.act.r===g.r&&g.t<S.act.t-700&&S.act.t>now))begin(g.r,g.t,k)}
   if(ch)save();
-  const sig=JSON.stringify([room?.on(),fs.map(q=>[q.pid,q.name,q.lr,q.n,q.s,q.g?.r])]);if(sig===shown&&!ch)return;shown=sig;
-  if(S.view==='play')rivals();else if(S.view!=='stats'&&S.view!=='home'){if(S.view==='lobby'&&fs.length)S.round=liveRound();draw()}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)room?.wake()});
+  const sig=JSON.stringify([room?.on(),fs.map(q=>[q.pid,q.name,q.lr,q.n,q.s,q.g?.r]),ko&&!S.act?verdict(lastRound()):0]);if(sig===shown&&!ch)return;shown=sig;
+  if(S.view==='play')rivals();else if(S.view==='reveal'){if(!rv)draw()}else if(S.view!=='stats'&&S.view!=='home'){if(S.view==='lobby'&&fs.length)S.round=liveRound();draw()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){calm=Date.now();room?.wake()}});
 addEventListener('pagehide',()=>room?.wake&&save());
+
+// ---------- knockouts ----------
+// Whoever taps Start sends the list of players still in. Every phone then works out who is lowest from the same results.
+let calm=Date.now();                                    // when this phone last (re)started listening for results
+const koKey=r=>S.code+'-'+r;
+const koLast=()=>{let b=null;for(const k in S.ko)if(k.startsWith(S.code+'-')&&(!b||S.ko[k].r>b.r))b=S.ko[k];return S.code?b:null};
+function koClean(k){if(!k||!Number.isInteger(k.r)||k.r<1||k.r>999||!Number.isInteger(k.s)||k.s<1||k.s>k.r||!Array.isArray(k.p)||k.p.length>40)return null;
+  const p=k.p.filter(x=>Array.isArray(x)&&/^[a-z0-9]{6}$/.test(x[0])).map(x=>[x[0],clean(x[1])]);return p.length?{r:k.r,s:k.s,p}:null}
+function verdict(r){const k=S.ko[koKey(r)];if(!k||!D||S.act?.r===r)return null;const res=S.res[S.code]?.[r]||{},gone=k.p.filter(x=>!res[x[0]]);
+  if(gone.length&&(still(r).length||!room?.on()||Date.now()-calm<11000))return null;
+  let out=gone.map(x=>x[0]),tie=[];if(!out.length){const o=score(r),m=Math.min(...o.map(x=>x.s)),l=o.filter(x=>x.s===m).map(x=>x.p);if(l.length>1)tie=l;else out=l}
+  if(out.length===k.p.length)out=[];
+  const left=k.p.filter(x=>!out.includes(x[0])),win=left.length===1?left[0]:null,key=koKey(r);
+  if(win?.[0]===S.pid&&k.p.length>1)S.kwon[key]=1;else delete S.kwon[key];
+  return{out,left,win,tie,gone:gone.length>0,s:k.s}}
+const koName=(r,id)=>id===S.pid?'You':S.ko[koKey(r)].p.find(x=>x[0]===id)?.[1]||'Player';
+const both=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l.at(-1);
+function koLine(r,v){if(!v)return'Waiting for everyone’s results…';if(v.win)return v.win[0]===S.pid?'You win the knockout!':v.win[1]+' wins the knockout!';
+  if(!v.out.length)return'Tie for last. Nobody goes out!';const n=v.out.map(id=>koName(r,id));return n.length===1&&n[0]!=='You'?n[0]+' is knocked out!':n.length===1?'You’re knocked out!':both(n)+' are knocked out!'}
+function koNext(){const L=koLast(),v=L&&verdict(L.r),r=lastRound()+1;if(L&&!v)return null;if(L&&!v.win&&v.left.length>1)return{r,s:L.s,p:v.left};
+  return{r,s:r,p:[[S.pid,S.name],...friends().map(q=>[q.pid,clean(q.name)])]}}
 
 // ---------- playing ----------
 let B=null,trail=[],drag=false,moved=false,typed='',tick=0,last=null,flash=0;
-async function begin(r,t){S.act={r,t,f:[]};S.round=r;S.view='play';save();draw();tell({g:{r,t}});await ready;if(S.act?.r===r)draw()}
-function finish(){const a=S.act;if(!a||!D)return;B=board(S.code,a.r);if(S.solo)endSolo(a.f);const m=mask(B,a.f);put(S.code,a.r,S.pid,S.name,m);S.act=null;S.round=a.r;S.view=friends().some(q=>q.g?.r===a.r)||score(a.r).length>1?'reveal':'results';rv=null;note(S.code,a.r);save();tell({});clearInterval(tick);draw();scrollTo(0,0)}
+async function begin(r,t,k){const w=k&&!k.p.some(x=>x[0]===S.pid)?1:0;if(k)S.ko[koKey(r)]=k;S.act={r,t,f:[],w};S.round=r;S.view='play';save();draw();tell({g:{r,t,w}});await ready;if(S.act?.r===r)draw()}
+function finish(){const a=S.act;if(!a||!D)return;calm=Date.now();
+  if(a.w){S.act=null;S.wr=koKey(a.r);S.round=a.r;S.view='reveal';rv=null;save();tell({});clearInterval(tick);draw();scrollTo(0,0);return}
+  B=board(S.code,a.r);if(S.solo)endSolo(a.f);const m=mask(B,a.f);put(S.code,a.r,S.pid,S.name,m);S.act=null;S.round=a.r;S.view=S.ko[koKey(a.r)]||friends().some(q=>q.g?.r===a.r)||score(a.r).length>1?'reveal':'results';rv=null;note(S.code,a.r);save();tell({});clearInterval(tick);draw();scrollTo(0,0)}
 function clock(){const a=S.act;if(!a)return;const T=cfg().min*6e4,now=Date.now(),l=a.t+T-now;
-  if(l<=0){finish();return}
+  if(l<=0||a.w&&S.ko[koKey(a.r)]?.p.every(x=>S.res[S.code]?.[a.r]?.[x[0]])){finish();return}
   const pre=a.t-now,c=$('count');c.hidden=pre<=0&&!!D;c.textContent=D?Math.max(1,Math.ceil(pre/1000)):'…';
   const s=Math.ceil(Math.min(l,T)/1000);$('clock').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');$('fill').style.width=Math.min(100,l/T*100)+'%';$('low').className=s<=20?'low':''}
-function drawPlay(){const a=S.act,c=cfg();if(!S.solo)$('pround').textContent='Round '+a.r;
+function drawPlay(){const a=S.act,c=cfg();const k=S.ko[koKey(a.r)];if(!S.solo)$('pround').textContent=k?`Round ${a.r-k.s+1}, ${k.p.length} left`:'Round '+a.r;$('finish').hidden=!!a.w;$('tip').textContent=a.w?'You’re not in this round, so you’re watching. See who gets knocked out next.':'Swipe across touching letters, or tap them and tap the last one again.';
   if(D){B=board(S.code,a.r);const g=$('grid');g.className='grid s'+c.size;g.style.gridTemplateColumns=`repeat(${c.size},1fr)`;g.replaceChildren(...B.g.map(x=>el('b','',x==='q'?'Qu':x.toUpperCase())));$('line').setAttribute('viewBox',`0 0 ${c.size} ${c.size}`)}
   trail=[];typed='';paint();list();rivals();clearInterval(tick);tick=setInterval(clock,200);clock()}
-function list(){const f=S.act.f;$('found').replaceChildren(...[...f].reverse().map(w=>el('span','',w)));$('pscore').textContent=sum(f);$('pn').textContent=f.length+(f.length===1?' word':' words');$('tip').hidden=f.length>0;if(S.solo)soloLabel()}
-function rivals(){$('riv').replaceChildren(...friends().map(q=>el('span','',clean(q.name)+': '+(q.g?.r===S.act?.r&&!q.rs?.[S.act?.r]?`${+q.s||0} pts, ${+q.n||0} words`:'not playing'))))}
+function list(){const f=S.act.f;$('found').replaceChildren(...[...f].reverse().map(w=>el('span','',w)));$('pscore').textContent=sum(f);$('pn').textContent=f.length+(f.length===1?' word':' words');$('tip').hidden=f.length>0;if(S.solo)soloLabel();if(S.act.w){$('pn').textContent='Watching';$('pscore').textContent='–'}}
+function rivals(){$('riv').replaceChildren(...friends().filter(q=>!q.g?.w).map(q=>el('span','',clean(q.name)+': '+(q.g?.r===S.act?.r&&!q.rs?.[S.act?.r]?`${+q.s||0} pts, ${+q.n||0} words`:'not playing'))))}
 const spell=()=>trail.map(i=>B.g[i]==='q'?'qu':B.g[i]).join('');
 function paint(){[...$('grid').children].forEach((e,i)=>e.classList.toggle('on',trail.includes(i)));const n=B?.n||4;
   $('line').firstChild.setAttribute('points',trail.map(i=>`${i%n+.5},${(i/n|0)+.5}`).join(' '));const s=typed||spell2();if(s||!flash)$('word').replaceChildren(...(s?[el('span','',s)]:[]))}
 const spell2=()=>trail.length?spell():'';
 function submit(w){trail=[];typed='';let k='no',t=w;if(w.length<3)t=w+' · too short';else if(S.act.f.includes(w)){k='dup';t=w+' · got it'}else if(B.set.has(w)){k='ok';t=w+' +'+pts(w);S.act.f.push(w);save();list();tell({})}else t=w+(path(B.g,B.n,w)?' · not a word':' · not on board');
   clearTimeout(flash);flash=setTimeout(()=>{flash=0;paint()},900);paint();$('word').replaceChildren(el('span',k,t))}
-const live=()=>S.act&&D&&B&&Date.now()>=S.act.t;
+const live=()=>S.act&&!S.act.w&&D&&B&&Date.now()>=S.act.t;
 function at(x,y,first){const r=$('grid').getBoundingClientRect(),n=B.n,c=r.width/n,gx=(x-r.left)/c,gy=(y-r.top)/c,i=Math.floor(gx),j=Math.floor(gy);if(i<0||j<0||i>=n||j>=n)return-1;return first||Math.hypot(gx-i-.5,gy-j-.5)<.4?j*n+i:-1}
 function step(i){if(i<0||i===trail.at(-1))return;if(i===trail.at(-2)&&drag&&moved){trail.pop();paint();return}if(!trail.includes(i)&&nb(B.n)[trail.at(-1)].includes(i)){trail.push(i);moved=true;paint()}}
 $('tray').addEventListener('pointerdown',e=>{if(!live()||!e.isPrimary)return;e.preventDefault();const i=at(e.clientX,e.clientY,true);if(i<0)return;clearTimeout(flash);flash=0;typed='';$('tray').setPointerCapture(e.pointerId);drag=true;moved=false;last=[e.clientX,e.clientY];
@@ -308,19 +336,21 @@ function quitSolo(){delete S.res[S.code];S.solo=false;S.code='';S.view='home';sa
 function soloLabel(){const b=S.best[bkey(cfg())]?.s||0,s=sum(S.act.f);$('pround').textContent=!b?'No high score yet':s>b?'New high score!':'High score: '+b}
 
 // ---------- results ----------
-function score(r,code=S.code){const all=S.res[code]?.[r]||{},Bd=board(code,r),n={},o=[];
+function score(r,code=S.code){const k=S.ko[code+'-'+r],all=Object.fromEntries(Object.entries(S.res[code]?.[r]||{}).filter(([p])=>!k||k.p.some(x=>x[0]===p))),Bd=board(code,r),n={},o=[];
   for(const[p,v]of Object.entries(all)){const w=unmask(Bd,v.m);w.forEach(x=>n[x]=(n[x]||0)+1);o.push({p,n:v.n,w})}
   for(const x of o){x.pt={};x.s=0;for(const y of x.w)x.s+=x.pt[y]=pts(y)*(o.length>1&&n[y]===1?2:1);x.dbl=o.length>1;x.uq=new Set(o.length>1?x.w.filter(y=>n[y]===1):[])}return o.sort((a,b)=>b.s-a.s)}
 const words=(x,l=x.w)=>[...l].sort((a,b)=>b.length-a.length||(a<b?-1:1)).map(w=>el('span',x.uq.has(w)?'me':'',w+' +'+x.pt[w]));
-async function drawResults(){await ready;if(S.view!=='results')return;const r=S.round,o=score(r),me=o.find(x=>x.p===S.pid);if(!me){if(S.solo)quitSolo();else{S.view='lobby';draw()}return}
+async function drawResults(){await ready;if(S.view!=='results')return;const r=S.round,o=score(r),me=o.find(x=>x.p===S.pid),K=S.ko[koKey(r)],V=K&&verdict(r);if(!me&&!K){if(S.solo)quitSolo();else{S.view='lobby';draw()}return}
   note(S.code,r,true);save();const tot={};for(const k of Object.keys(S.res[S.code]))if(mineAt(k))for(const x of score(k))tot[x.p]=(tot[x.p]||0)+x.s;
-  const tie=o.length>1&&o[0].s===o[1].s;$('rtitle').textContent=o.length<2?`You scored ${me.s}`:tie?'It’s a tie!':o[0].p===S.pid?'You won the round!':o[0].n+' won the round';
-  $('rank').replaceChildren(...o.map(x=>{const d=el('div','','');d.append(el('span','',x.n+(x.p===S.pid?' (you)':'')),el('small','',`${x.w.length} words, ${tot[x.p]} overall`),el('span','big',x.s));return d}));
-  $('share').hidden=friends().length>0;const w=friends().filter(q=>q.g?.r===r&&!q.rs?.[r]).map(q=>clean(q.name));$('wait').textContent=w.length?'Still playing: '+w.join(', '):'';
-  $('next').textContent=friends().length?'Back to lobby for the next round':`Play round ${lastRound()+1}`;const many=o.length>1,sh=me.w.filter(w=>!me.uq.has(w)),up=[...me.uq].reduce((a,w)=>a+me.pt[w],0);$('replay').hidden=$('uqbox').hidden=!many;
+  const tie=o.length>1&&o[0].s===o[1].s;$('rtitle').textContent=K?koLine(r,V):o.length<2?`You scored ${me.s}`:tie?'It’s a tie!':o[0].p===S.pid?'You won the round!':o[0].n+' won the round';
+  $('rank').replaceChildren(...o.map(x=>{const d=el('div',V?.out.includes(x.p)?'out':'','');d.append(el('span','',x.n+(x.p===S.pid?' (you)':'')),el('small','',K?`${x.w.length} word${x.w.length===1?"":"s"}${V?.out.includes(x.p)?', out':''}`:`${x.w.length} word${x.w.length===1?"":"s"}, ${tot[x.p]??x.s} overall`),el('span','big',x.s));return d}));
+  $('share').hidden=!!K||friends().length>0;const w=friends().filter(q=>q.g?.r===r&&!q.g.w&&!q.rs?.[r]).map(q=>clean(q.name));$('wait').textContent=w.length?'Still playing: '+w.join(', '):'';
+  const PW=board(S.code,r).words.length;$('poss').children[0].textContent=PW;$('poss').children[1].textContent=`possible words on this board. ${me?`You found ${me.w.length}.`:''}`;
+  $('next').textContent=K&&V?.win?'Back to lobby for a new knockout':K||friends().length?'Back to lobby for the next round':`Play round ${lastRound()+1}`;const many=o.length>1;$('replay').hidden=!many;$('uqbox').hidden=!many||!me;$('mt').hidden=$('mine').hidden=!me;if(me){
+  const sh=me.w.filter(w=>!me.uq.has(w)),up=[...me.uq].reduce((a,w)=>a+me.pt[w],0);
   $('ut').textContent=`Your unique words (${me.uq.size})`;$('un').textContent=me.uq.size?`Only you found these. They earned you ${up} point${up===1?'':'s'}${me.dbl?', with every word counting double':''}.`:'None this round. Someone else found every word you did.';$('uq').replaceChildren(...words(me,me.uq));
   $('mt').textContent=many?`Words you shared (${sh.length})`:`Your words (round ${r})`;
-  $('mine').replaceChildren(...((many?sh:me.w).length?words(me,many?sh:me.w):[el('p','','None this time.')]));
+  $('mine').replaceChildren(...((many?sh:me.w).length?words(me,many?sh:me.w):[el('p','','None this time.')]));}
   $('others').replaceChildren(...o.filter(x=>x!==me).flatMap(x=>{const c=el('div','chips','');c.append(...words(x));return[el('h2','',x.n+'’s words'),...(x.uq.size?[el('p','',`${x.uq.size} unique, shown in bright blue`)]:[]),c]}));
   $('rank').hidden=S.solo;$('send').hidden=!S.solo;$('back').textContent=S.solo?'Change settings':'Back to game code';
   if(S.solo){const l=S.last||{s:me.s,n:me.w.length,old:0,top:false},c=cfg(),b=S.best[bkey(c)]?.s||0;$('rtitle').textContent=l.top?(l.old?'New high score!':'First high score set!'):l.old&&l.s===l.old?'You matched your best!':'Time’s up!';
@@ -330,7 +360,7 @@ async function drawResults(){await ready;if(S.view!=='results')return;const r=S.
   $('missed').replaceChildren(...Bd.good.filter(w=>!got.has(w)).slice(0,16).map(w=>el('span','',w)))}
 // ---------- the count: every word in turn, with everyone's points climbing ----------
 let rv=null,rt=0;
-const still=r=>friends().filter(q=>q.g?.r===r&&!q.rs?.[r]).map(q=>clean(q.name));
+const still=r=>friends().filter(q=>q.g?.r===r&&!q.g.w&&!q.rs?.[r]).map(q=>clean(q.name));
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 async function drawReveal(){await ready;if(S.view!=='reveal'||rv)return;
   const b=board(S.code,S.round),g=$('rgrid');rv={r:S.round,b,at:Date.now(),go:0,i:0};g.className='grid s'+b.n;g.style.gridTemplateColumns=`repeat(${b.n},1fr)`;
@@ -339,7 +369,8 @@ async function drawReveal(){await ready;if(S.view!=='reveal'||rv)return;
 function countUp(){if(S.view!=='reveal'||!rv){clearInterval(rt);rv=null;return}
   const now=Date.now();
   if(!rv.go){const w=still(rv.r);if(w.length){$('rhead').textContent='Waiting for '+w.join(', ')+'…';rv.at=now;return}
-    const o=score(rv.r);if(o.length<2){$('rhead').textContent='Time’s up!';if(now-rv.at>5000){S.view='results';save();draw()}return}
+    const k=S.ko[koKey(rv.r)];if(k&&!verdict(rv.r)){const n=k.p.filter(x=>!S.res[S.code]?.[rv.r]?.[x[0]]).map(x=>x[1]);$('rhead').textContent=n.length?'Waiting for '+both(n)+'…':'Time’s up!';rv.at=now;return}
+    const o=score(rv.r);if(o.length<2){$('rhead').textContent='Time’s up!';if(k||now-rv.at>5000){S.view='results';save();draw()}return}
     o.sort((a,b)=>a.p<b.p?-1:1);const L=[...new Set(o.flatMap(x=>x.w))].sort((a,b)=>a.length-b.length||(a<b?-1:1)),N=L.length,gap=Math.max(110,Math.min(1000,24000/Math.max(N,1)));
     let t=900;rv.T=L.map((_,i)=>{const x=t;t+=i>=N-5?Math.max(gap,1100):gap;return x});rv.end=t+300;rv.L=L;rv.o=o;rv.max=Math.max(1,...o.map(x=>x.s));rv.go=now;rv.tot=o.map(()=>0);
     $('rhead').textContent='Counting the words';
@@ -348,7 +379,8 @@ function countUp(){if(S.view!=='reveal'||!rv){clearInterval(rt);rv=null;return}
   if(rv.i>from){const w=rv.L[rv.i-1],by=rv.o.filter(x=>x.w.includes(w)),p=by[0].pt[w],on=path(rv.b.g,rv.b.n,w)||[];
     [...$('rgrid').children].forEach((c,i)=>c.classList.toggle('on',on.includes(i)));
     $('rword').replaceChildren(el('b','',w),el('span','','+'+p),...(by.length===1&&by[0].dbl?[el('i','','×2')]:[]));bars(w)}
-  if(e>=rv.end){clearInterval(rt);const m=Math.max(...rv.tot),win=rv.o.filter((x,k)=>rv.tot[k]===m);$('rhead').textContent=win.length>1?'It’s a tie!':win[0].p===S.pid?'You win!':win[0].n+' wins!';$('rnext').textContent='See everyone’s words'}}
+  if(e>=rv.end){clearInterval(rt);const m=Math.max(...rv.tot),win=rv.o.filter((x,k)=>rv.tot[k]===m);$('rhead').textContent=win.length>1?'It’s a tie!':win[0].p===S.pid?'You win!':win[0].n+' wins!';$('rnext').textContent='See everyone’s words';$('rc1').textContent=`Found between you: ${rv.L.length}`;$('rc2').textContent=`Possible words: ${rv.b.words.length}`;
+    if(S.ko[koKey(rv.r)]){const v=verdict(rv.r);$('rhead').textContent=koLine(rv.r,v);if(v)[...$('cols').children].forEach((c,k)=>{if(v.out.includes(rv.o[k].p)){c.classList.add('gone');c.children[0].replaceChildren(el('span','','OUT'))}})}}}
 function bars(w){const m=Math.max(...rv.tot);[...$('cols').children].forEach((c,k)=>{const x=rv.o[k],t=rv.tot[k],q=c.children[1];c.classList.toggle('lead',m>0&&t===m);
     q.style.height=62+120*t/rv.max+'px';q.children[0].textContent=m?ord(1+rv.tot.filter(y=>y>t).length):'';q.children[1].textContent=t;c.children[0].replaceChildren(...(w&&x.w.includes(w)?[el('span','','+'+x.pt[w])]:[]))});
   $('rc1').textContent=`Words counted: ${rv.i}`;$('rc2').textContent=`Total: ${rv.L.length}`;$('rfill').style.width=(rv.L.length?rv.i/rv.L.length*100:100)+'%'}
@@ -364,7 +396,7 @@ function note(c,r,again){const k=c+'-'+r;if(!S.res[c]?.[r]?.[S.pid]||S.hist[k]&&
 async function drawStats(){await ready;for(const c in S.res)for(const r in S.res[c])note(c,+r);save();
   const H=Object.entries(S.hist).map(([k,v])=>({...v,c:dec(k.slice(0,5))})),n=H.length;$('nostats').hidden=n>0;$('statbody').hidden=!n;if(!n)return;
   const hi=H.reduce((a,b)=>b.s>a.s?b:a),mw=Math.max(...H.map(x=>x.n)),all=[...new Set(H.flatMap(x=>x.w))].sort((a,b)=>b.length-a.length||(a<b?-1:1)),vs=H.filter(x=>x.p>1),av=x=>Math.round(x/n*10)/10;
-  const T=[['Highest score',hi.s,`${hi.solo?'Time challenge':'Default'}, ${hi.n} words on a ${hi.c.size} × ${hi.c.size} board, ${hi.c.min} min`],['Longest word',all[0]||'None yet',all[0]?all[0].length+' letters':''],['Most words in a round',mw,''],['Average score',av(H.reduce((a,x)=>a+x.s,0)),''],['Rounds played',n,''],['Words found',H.reduce((a,x)=>a+x.n,0),''],['Wins against friends',vs.length?`${vs.filter(x=>x.won).length} of ${vs.length}`:'None yet','']];
+  const T=[['Highest score',hi.s,`${hi.solo?'Time challenge':hi.c.ko?'Knockouts':'Default'}, ${hi.n} words on a ${hi.c.size} × ${hi.c.size} board, ${hi.c.min} min`],['Longest word',all[0]||'None yet',all[0]?all[0].length+' letters':''],['Most words in a round',mw,''],['Average score',av(H.reduce((a,x)=>a+x.s,0)),''],['Rounds played',n,''],['Words found',H.reduce((a,x)=>a+x.n,0),''],['Knockouts won',Object.keys(S.kwon).length||'None yet',''],['Round wins against friends',vs.length?`${vs.filter(x=>x.won).length} of ${vs.length}`:'None yet','']];
   $('tiles').replaceChildren(...T.map((t,i)=>{const d=el('div',i?'':'top1','');d.append(el('div','',t[0]),el('div','big',t[1]));if(t[2])d.append(el('div','',t[2]));return d}));
   const bs=[4,5].flatMap(z=>MINS.map(m=>[z,m,S.best[z+'-'+m]])).filter(x=>x[2]);$('hs').replaceChildren(...(bs.length?bs.map(([z,m,b])=>{const d=el('div','','');d.append(el('b','',`${z} × ${z}, ${m} min`),el('span','',`${b.s} points, ${b.n} words`));return d}):[el('p','','None yet. Pick Time challenge on the home screen to set one.')]));
   $('lw').replaceChildren(...all.slice(0,10).map(w=>{const d=el('div','','');d.append(el('b','',w),el('span','',w.length+' letters'));return d}));
@@ -374,23 +406,28 @@ $('sback').onclick=()=>{S.view=S.from==='results'&&S.code?'results':'home';save(
 
 // ---------- screens ----------
 function draw(){for(const v of['home','lobby','play','reveal','results','stats'])$(v).hidden=S.view!==v;
-  if(S.view==='home'){const so=!!S.set.solo,b=S.best[bkey(S.set)];$('mdesc').textContent=so?'Play on your own against the clock. New letters every time. Can you beat your high score?':'Play live with friends. Words that only you find score double.';
+  if(S.view==='home'){const so=S.set.solo===1,b=S.best[bkey(S.set)];$('mdesc').textContent=so?'Play on your own against the clock. New letters every time. Can you beat your high score?':S.set.solo===2?'Play live with friends. The lowest score each round is knocked out, until one player is left. Words that only you find score double.':'Play live with friends. Words that only you find score double.';
     $('namebox').hidden=$('joinf').hidden=so;$('hbest').hidden=!so;$('hbest').children[0].textContent=`High score for ${S.set.size} × ${S.set.size}, ${S.set.min} min`;$('hbest').children[1].textContent=b?`${b.s} points, ${b.n} word${b.n===1?'':'s'}`:'None yet';$('create').textContent=so?'Start challenge':'Make a game';
     document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(S.set[b.parentNode.dataset.k])===b.dataset.v))}
-  if(S.view==='lobby'){const c=cfg(),f=friends();$('lcode').textContent=S.code;$('lset').textContent=`${c.size} × ${c.size} board, ${c.min} min, unique words score double`;
+  if(S.view==='lobby'){const c=cfg(),f=friends();$('lcode').textContent=S.code;$('lset').textContent=`${c.size} × ${c.size} board, ${c.min} min, ${c.ko?'lowest score each round is out':'unique words score double'}`;
     $('lround').textContent='Round '+S.round;$('rm').disabled=S.round<2;const done=mineAt(S.round);$('start').textContent=done?'See results':f.length?'Start for everyone':'Start round '+S.round;
     const on=room?.on();$('net').textContent=!on?'Connecting to the lobby…':f.length?`${f.length+1} players in the lobby`:'You’re in the lobby. Waiting for friends to join…';
     $('rm').hidden=$('rp').hidden=f.length>0;$('lhint').textContent=done?'You’ve played this round.':f.length?'Anyone can start. Everyone gets the same letters and the same timer.':on?'Send the invite, or start on your own.':'If this takes long, check your internet connection.';
-    $('here').hidden=!f.length;$('peers').replaceChildren(el('span','me',S.name+' (you)'),...f.map(q=>el('span','',clean(q.name)+(q.g&&!q.rs?.[q.g.r]&&q.g.t+cfg().min*6e4>Date.now()?' · playing':''))))}
+    if(c.ko){const L=koLast(),v=L&&verdict(L.r),N=koNext(),busy=L&&!v,go=v&&!v.win&&v.left.length>1;$('rm').hidden=$('rp').hidden=true;
+      $('lround').textContent=go?`Knockout round ${N.r-N.s+1}`:'Knockouts';$('start').disabled=!f.length||busy;$('start').textContent=busy?'Waiting for results':go?'Start next round':L?'Start a new knockout':'Start knockouts';
+      $('lhint').textContent=busy?'The last round is still being counted.':go?`Still in: ${both(N.p.map(x=>x[0]===S.pid?'you':x[1]))}. Everyone else watches.`:!f.length?'You need at least 2 players. It’s best with 3 or more.':(v?.win?koLine(L.r,v)+' ':'')+'Anyone can start. Everyone in the lobby plays, and the lowest score goes out each round. If there’s a tie for last, nobody goes out.'}
+    else $('start').disabled=false;
+    $('here').hidden=!f.length;$('peers').replaceChildren(el('span','me',S.name+' (you)'+koTag(S.pid)),...f.map(q=>el('span','',clean(q.name)+koTag(q.pid)+(q.g&&!q.g.w&&!q.rs?.[q.g.r]&&q.g.t+cfg().min*6e4>Date.now()?' · playing':''))))}
   if(S.view==='play')drawPlay();if(S.view==='results')drawResults();if(S.view==='stats')drawStats();if(S.view==='reveal')drawReveal()}
-function enter(c){if(S.solo){delete S.res[S.code];S.solo=false}S.code=c;S.round=lastRound()+1;S.view='lobby';try{location.hash=c}catch{}save();draw();scrollTo(0,0);connect()}
+function koTag(id){const L=cfg()?.ko&&koLast(),v=L&&verdict(L.r);return!v?'':v.win?(v.win[0]===id?' · winner':''):v.left.some(x=>x[0]===id)?'':' · out'}
+function enter(c){if(S.solo){delete S.res[S.code];S.solo=false}S.code=c;calm=Date.now();for(const k in S.ko)if(!k.startsWith(c+'-'))delete S.ko[k];S.round=lastRound()+1;S.view='lobby';try{location.hash=c}catch{}save();draw();scrollTo(0,0);connect()}
 function named(){const n=$('name').value.trim();if(!n){$('homemsg').textContent='Add your name first.';$('name').focus();return false}S.name=clean(n);return true}
 document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const v=e.target.dataset?.v;if(v){S.set[s.dataset.k]=+v;save();draw()}});
-$('create').onclick=()=>S.set.solo?startSolo():named()&&enter(enc(S.set));
+$('create').onclick=()=>S.set.solo===1?startSolo():named()&&enter(enc(S.set));
 $('joinf').onsubmit=e=>{e.preventDefault();if(!named())return;const d=dec($('code').value);if(d)enter(d.code);else $('homemsg').textContent='That code doesn’t look right. It’s five letters with no vowels.'};
 $('invite').onclick=async e=>{const t=`Play Letter Rattle with me! ${URL_}#${S.code}`;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(x){if(x.name==='AbortError')return}}copy(e.target,t)};
 $('rm').onclick=()=>{S.round--;save();draw()};$('rp').onclick=()=>{S.round=Math.min(999,S.round+1);save();draw()};
-$('start').onclick=()=>{if(mineAt(S.round)){S.view='results';save();draw()}else begin(S.round,Date.now()+3500)};
+$('start').onclick=()=>{if(mineAt(S.round)){S.view='results';save();draw()}else if(cfg().ko){const k=koNext();if(k&&friends().length)begin(k.r,Date.now()+3500,k)}else begin(S.round,Date.now()+3500)};
 $('leave').onclick=()=>{$('make').hidden=$('modebox').hidden=false;$('homemsg').textContent='';room?.close();room=null;for(const k in P)delete P[k];S.code='';S.view='home';try{history.replaceState(null,'','#')}catch{}save();$('code').value='';draw()};
 $('finish').onclick=finish;$('back').onclick=$('next').onclick=e=>{if(S.solo){e.target.id==='next'?startSolo():quitSolo();return}S.round=liveRound();S.view='lobby';save();draw();scrollTo(0,0)};
 $('copyres').onclick=e=>copy(e.target,`Letter Rattle round ${S.round}: ${S.name}’s result\n${token(S.round)}`);

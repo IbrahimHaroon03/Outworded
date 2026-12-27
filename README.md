@@ -2,7 +2,7 @@
 
 A live multiplayer word-hunt game for phones. Everyone in a lobby gets the same letters and the same timer.
 
-Modes: **Default** (live with friends, unique words score double) and **Time challenge** (solo, beat your high score).
+Modes: **Default** (live with friends, unique words score double), **Knockouts** (live, lowest score each round is out) and **Time challenge** (solo, beat your high score).
 
 Play: https://ibrahimharoon03.github.io/letter-rattle/
 
