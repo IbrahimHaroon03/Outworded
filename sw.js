@@ -14,4 +14,5 @@ async function page(e){const c=await caches.open(C);
 async function font(e){const c=await caches.open(C),hit=await c.match(e.request.url);if(hit)return hit;const r=await fetch(e.request);if(r.ok)e.waitUntil(c.put(e.request.url,r.clone()));return r}
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
   if(e.request.mode==='navigate'&&u.origin===location.origin)e.respondWith(page(e));
+  else if(u.origin===location.origin&&u.pathname.includes('/defs/'))e.respondWith(font(e));          // definitions already looked up work offline
   else if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))e.respondWith(font(e))});
