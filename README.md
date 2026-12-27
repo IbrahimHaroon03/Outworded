@@ -2,6 +2,8 @@
 
 A live multiplayer word-hunt game for phones. Everyone in a lobby gets the same letters and the same timer.
 
+Modes: **Default** (live with friends, unique words score double) and **Time challenge** (solo, beat your high score).
+
 Play: https://ibrahimharoon03.github.io/letter-rattle/
 
 Everything is in `index.html`. Live play uses free public MQTT relays, so names and scores are not private.
