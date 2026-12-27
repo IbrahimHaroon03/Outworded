@@ -13,8 +13,8 @@
   "theme_color": "#0a1a38",
   "categories": ["games"],
   "icons": [
-    {"src": "ow-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "ow-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "ow-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icon-ow-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-ow-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-ow-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
