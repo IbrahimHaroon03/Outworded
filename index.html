@@ -26,7 +26,7 @@ input,textarea{width:100%;min-height:50px;border:2px solid #4a6ea8;border-radius
 label{display:block;font-weight:700;margin:14px 0 6px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#bgt{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;overflow:hidden;transform:translateZ(0);pointer-events:none}#bgt i{position:absolute;width:62px;height:62px;border-radius:14px;background:#10244a;color:#183262;font:400 34px/62px "Lilita One",Rubik,sans-serif;text-align:center}
+#bgt{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;transform:translateZ(0);pointer-events:none;background:radial-gradient(circle at 0% 8%,#5b2fb077,transparent 46%),radial-gradient(circle at 105% 48%,#1f8f7466,transparent 42%),radial-gradient(circle at 10% 104%,#1a56c488,transparent 48%)}
 .av{border-radius:50%;display:inline-grid;place-items:center;flex:none;width:38px;height:38px;font:400 20px/1 "Lilita One",Rubik,sans-serif;color:var(--dark);background:var(--c)}
 #conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 0 8px}.head h2{margin:0}.head span{color:#a9c2ee}
@@ -235,7 +235,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 </script>
 <script>
 {
-const VER=18;                                            // raise this and version.txt together with every update
+const VER=19;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -546,10 +546,9 @@ function tint(id){const ids=new Set([S.pid,...friends().map(q=>q.pid)]);for(cons
   for(const p of[...ids].sort()){let k=0;for(const c of p)k=(k*31+c.charCodeAt(0))%997;k%=PAL.length;for(let i=0;used.has(k)&&i<PAL.length;i++)k=(k+1)%PAL.length;used.add(k);if(p===id)return PAL[k]}return'#7f93b8'}
 function face(id,n){const a=el('span','av',([...n][0]||'?').toUpperCase());a.style.setProperty('--c',tint(id));return a}
 const ICON={0:'<svg width="28" height="28" viewBox="0 0 28 28" fill="#081630"><circle cx="10" cy="9" r="5"/><path d="M1 24c0-6 4-9 9-9s9 3 9 9z"/><circle cx="20" cy="10" r="4"/><path d="M20 15c5 0 7 3 7 8h-6c0-3-1-6-4-7z"/></svg>',2:'<svg width="30" height="28" viewBox="0 0 30 28" fill="#081630"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/><rect x="3" y="23" width="24" height="4" rx="2"/></svg>',1:'<svg width="28" height="30" viewBox="0 0 28 30" fill="none" stroke="#081630" stroke-width="3.5" stroke-linecap="round"><circle cx="14" cy="17" r="10"/><path d="M14 17v-5M10 2h8M23 7l2 2"/></svg>'};
-$('bgt').innerHTML=[...'WORDSQUIZPLAY'].map((c,i)=>`<i style="left:${[-4,78,16,88,-3,64,31,85,5,75,38,-5,89][i]}%;top:${[5,11,26,32,41,50,59,67,75,83,91,95,2][i]}%;transform:rotate(${[-12,9,14,-8,6,-15,10,12,-9,7,-6,11,-14][i]}deg)">${c}</i>`).join('');
 function press(box,val){for(const s of document.querySelectorAll(box+' .seg')){const v=String(val(s.dataset)),b=[...s.children];s.style.setProperty('--n',b.length);b.forEach((x,i)=>{const on=x.dataset.v===v;x.setAttribute('aria-pressed',on);if(on)s.style.setProperty('--i',i)})}}
 let mode=null;
-function draw(){$('bgt').hidden=!['home','lobby','stats'].includes(S.view);if(S.view!=='reveal'&&S.view!=='results')confetti(false);
+function draw(){if(S.view!=='reveal'&&S.view!=='results')confetti(false);
   for(const v of['home','lobby','play','reveal','results','stats'])$(v).hidden=S.view!==v;
   if(S.view==='home'){const so=S.set.solo===1,b=S.best[bkey(S.set)];$('mdesc').textContent=so?'Play on your own against the clock. New letters every time. Can you beat your high score?':S.set.solo===2?'Play live with friends. The lowest score each round is knocked out, until one player is left.':'Play live with friends. Words that only you find score double.';
     $('home').dataset.mode=so?'solo':S.set.solo===2?'ko':'';$('mico').innerHTML=ICON[S.set.solo];if(mode!==null&&mode!==S.set.solo){const m=$('mrow');m.classList.remove('swap');m.offsetWidth;m.classList.add('swap')}mode=S.set.solo;$('osum').textContent=[`${S.set.size} × ${S.set.size}`,`${S.set.min} min`,...(S.set.solo?[]:[S.set.n?plural(S.set.n,'round'):'No limit'])].join(', ');$('namebox').hidden=so;$('joinnow').hidden=!$('make').hidden;$('hbest').hidden=!so;$('nbox').hidden=S.set.solo!==0;$('hbest').children[0].textContent='High score';$('hbest').children[1].textContent=b?wp(b):'None yet';$('create').textContent=so?'Start challenge':'Make a game';
