@@ -221,8 +221,8 @@ body.hasnav main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}body.ty
 
 <section id="stats" hidden>
 <style>
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.duo>div{background:var(--pale);border-radius:18px;padding:14px}
-.duo>div{display:flex;flex-direction:column}.duo>div>:first-child{line-height:1.25;margin-bottom:6px}.duo .big{font-size:34px;overflow-wrap:anywhere;margin-top:auto}.duo .top1{background:var(--tray)}.duo .top1 .big{font-size:50px;margin-top:0}.duo .top1 .big+div{font-size:14px;line-height:1.3;margin-top:5px;color:#d9ebff}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.duo>div{background:var(--pale);border-radius:18px;padding:10px;min-height:78px;display:flex;align-items:center;gap:8px}.duo i{display:grid;place-items:center;flex:none;color:var(--dark)}.duo svg{display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px}.duo .t i{width:38px;height:38px;border-radius:12px;background:var(--c)}.duo .t .l{font-size:clamp(12.5px,3.46vw,14px);line-height:1.2;color:#a9c2ee}.duo .big{font-size:25px;margin-top:4px;white-space:nowrap}
+.duo>.h{display:block;position:relative;overflow:hidden;background:var(--c);color:var(--dark);border-radius:20px;padding:14px;min-height:146px;margin-bottom:4px}.duo .h .l{font-weight:700}.duo .h .big{font-size:60px;margin:8px 0 6px}.duo .h small{display:block;font-size:14px;line-height:1.25}.duo .h i{position:absolute;right:-6px;top:38px;opacity:.2}.duo .h svg{width:78px;height:78px;stroke-width:2}.duo .h>div{position:relative}
 .rows div{display:grid;align-items:center;gap:10px;margin:7px 0}.rows div{grid-template-columns:minmax(0,1fr) auto;background:var(--pale);border-radius:12px;padding:8px 14px}
 </style>
 <h1 style="font-size:36px;margin-bottom:14px">My stats</h1>
@@ -291,7 +291,7 @@ body.hasnav main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}body.ty
 </script>
 <script>
 {
-const VER=36;                                            // raise this and version.txt together with every update
+const VER=37;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -481,13 +481,13 @@ function koNext(){const L=koPrev(),v=L&&verdict(L.r),r=liveRound(),i=pack(lob())
 // ---------- playing ----------
 let B=null,trail=[],drag=false,moved=false,typed='',tick=0,last=null,flash=0;
 async function begin(r,t,i,k,m,tk){S.rset[koKey(r)]=i;if(m)S.mt[koKey(r)]=m;if(tk)S.tm[koKey(r)]=tk;const ro=k||tk,w=ro&&!ro.p.some(x=>x[0]===S.pid)?1:0;if(k)S.ko[koKey(r)]=k;lastTick=-1;S.act={r,t,f:[],w};S.round=r;S.view='play';save();draw();tell({g:{r,t,w,i,m:m||null}});await ready;if(S.act?.r===r)draw()}
-function finish(){const a=S.act;if(!a||!D)return;calm=Date.now();lastTick=-1;fx('end');buzz([60,40,60]);
+function finish(){const a=S.act;if(!a||!D)return;calm=Date.now();lastTick=-1;fx('end');buzz([140,70,140]);
   if(a.w){S.act=null;S.wr=koKey(a.r);S.round=a.r;S.view='reveal';rv=null;save();tell({});clearInterval(tick);draw();scrollTo(0,0);return}
   B=board(S.code,a.r);if(S.solo)endSolo(a.f);const m=mask(B,a.f);put(S.code,a.r,S.pid,S.name,m);S.act=null;S.round=a.r;S.view=roster(koKey(a.r))||friends().some(q=>q.g?.r===a.r)||score(a.r).length>1?'reveal':'results';rv=null;note(S.code,a.r);save();syncSoon();tell({});clearInterval(tick);draw();scrollTo(0,0);if(S.solo&&S.last?.top&&S.last.old){confetti(true);setTimeout(()=>fx('win'),700)}}
 function clock(){const a=S.act;if(!a)return;const T=cfg().min*6e4,now=Date.now(),l=a.t+T-now;
   if(l<=0||a.w&&roster(koKey(a.r))?.p.every(x=>S.res[S.code]?.[a.r]?.[x[0]])){finish();return}
   const pre=a.t-now,c=$('count');c.hidden=pre<=0&&!!D;$('turn').disabled=!c.hidden;c.textContent=D?Math.max(1,Math.ceil(pre/1000)):'…';
-  const s=Math.ceil(Math.min(l,T)/1000),k=pre>0?1000+Math.ceil(pre/1000):s;if(D&&k!==lastTick){if(k>1000)fx('beep');else if(lastTick>1000)fx('go');else if(s<=10){fx('tick');if(s<=3)buzz(30)}lastTick=k}
+  const s=Math.ceil(Math.min(l,T)/1000),k=pre>0?1000+Math.ceil(pre/1000):s;if(D&&k!==lastTick){if(k>1000)fx('beep');else if(lastTick>1000)fx('go');else if(s<=10){fx('tick');if(s<=3)buzz(70)}lastTick=k}
   $('clock').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');$('fill').style.width=Math.min(100,l/T*100)+'%';$('low').className=s<=10?'low':l<=T/2?'half':''}
 function drawPlay(){const a=S.act,c=cfg();const k=S.ko[koKey(a.r)];if(!S.solo)$('pround').textContent=k?`Round ${a.r-k.s+1}, ${k.p.length} left`:roundName(a.r,S.mt[koKey(a.r)]||[a.r,0]);if(!S.solo&&c.ml>3)$('pround').textContent+=`, ${c.ml}+ letters`;$('tip').textContent=a.w?k?'You’re not in this round, so you’re watching. See who gets knocked out next.':'This round has already started, so you’re watching. You can play in the next one.':c.ml>3?`Swipe across touching letters to make a word of ${c.ml} letters or more.`:'Swipe across touching letters to make a word.';
   if(D){B=board(S.code,a.r);const g=$('grid');g.className='grid s'+c.size;g.style.gridTemplateColumns=`repeat(${c.size},1fr)`;g.replaceChildren(...B.g.map(x=>el('b','',x==='q'?'Qu':x.toUpperCase())));$('line').setAttribute('viewBox',`0 0 ${c.size} ${c.size}`)}
@@ -503,7 +503,7 @@ function paint(){[...$('grid').children].forEach((e,i)=>{e.classList.toggle('on'
   $('line').firstChild.setAttribute('points',trail.map(i=>`${i%n+.5},${(i/n|0)+.5}`).join(' '));const s=typed||spell2();if(s||!flash)$('word').replaceChildren(...(s?[el('span','',s)]:[]))}
 const spell2=()=>trail.length?spell():'';
 function submit(w){const at=trail.length?trail:path(B.g,B.n,w)||[];trail=[];typed='';let k='no',t=w;if(S.act.f.includes(w))k='dup';else if(w.length>2&&B.set.has(w)){k='ok';S.act.f.push(w);save();list();tell({})}
-  fx(k,w.length);buzz({ok:22,dup:[14,50,14],no:55}[k]);clearTimeout(flash);flash=setTimeout(()=>{flash=0;paint()},180);paint();$('word').replaceChildren(el('span',k,t));$('word').firstChild.setAttribute('aria-label',w+{ok:', found',dup:', already found',no:', not accepted'}[k]);[...$('grid').children].forEach((e,i)=>at.includes(i)&&e.classList.add('f'+k))}
+  fx(k,w.length);buzz({ok:50,dup:[45,70,45],no:110}[k]);clearTimeout(flash);flash=setTimeout(()=>{flash=0;paint()},180);paint();$('word').replaceChildren(el('span',k,t));$('word').firstChild.setAttribute('aria-label',w+{ok:', found',dup:', already found',no:', not accepted'}[k]);[...$('grid').children].forEach((e,i)=>at.includes(i)&&e.classList.add('f'+k))}
 const live=()=>S.act&&!S.act.w&&D&&B&&Date.now()>=S.act.t&&Date.now()>=turning;
 // The grid can be turned a quarter at a time. `S.act.q` counts the turns this round; the letters stay the right way up.
 let turning=0;
@@ -855,7 +855,6 @@ async function copy(b,t){const o=b.dataset.t||=b.textContent;try{await navigator
 // ---------- personal stats: one small record per round played ----------
 function note(c,r,again){const k=c+'-'+r;if(!S.res[c]?.[r]?.[S.pid]||S.hist[k]&&!again)return;const o=score(r,c),me=o.find(x=>x.p===S.pid);
   S.hist[k]={i:pack(rcf(r,c)),s:me.s,n:me.w.length,ln:lens(me.w),w:[...me.w].sort((a,b)=>b.length-a.length).slice(0,10),solo:S.solo&&c===S.code?1:0,dy:S.daily&&c===S.code?1:0,p:o.length,won:o.length>1&&o[0].p===S.pid&&o[0].s>o[1].s?1:0,pos:1+o.filter(x=>x.s>me.s).length,tie:o.length>1&&me.s===o[0].s&&o[1].s===o[0].s?1:0}}
-function tileRow(id,T){$(id).replaceChildren(...T.map(t=>{const d=el('div',t[3]||'','');d.append(el('div','',t[0]),el('div','big',t[1]));if(t[2])d.append(el('div','',t[2]));return d}))}
 // Rounds saved before word lengths were kept: count them from the results still on this phone. Failing that, work them
 // out from the ten longest words and the score, and record how many words can't be placed (`lx`).
 function backfill(){for(const k in S.hist){const v=S.hist[k];if(v.ln)continue;const[c,r,old]=k.split('-');
@@ -870,10 +869,11 @@ function sums(shared){backfill();const H=Object.entries(S.hist).map(([k,v])=>({.
 // Another phone wrote these, so only numbers and plain words get through.
 function sumsClean(o){const N=x=>Number.isFinite(+x)&&+x>0?Math.min(+x,1e7):0,r={ln:{}};for(const k of['n','hs','hn','hz','hi','mw','av','w','db','st','ko'])r[k]=N(o[k]);r.hm=['Daily challenge','Time challenge','Knockouts','Teams','Default'].includes(o.hm)?o.hm:'';for(let k=3;k<21;k++)if(N(o.ln?.[k]))r.ln[k]=N(o.ln[k]);
   r.tc=(Array.isArray(o.tc)?o.tc:[]).filter(x=>Array.isArray(x)&&x.length===5&&x.every(Number.isFinite)).slice(0,60);r.lw=(Array.isArray(o.lw)?o.lw:[]).filter(w=>/^[a-z]{3,20}$/.test(w)).slice(0,5);if(!/^\d{4}-\d\d-\d\d$/.test(o.sd)||dayN(dayKey())-dayN(o.sd)>1)r.st=0;return r}
+const SI={trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H3c0 4 2 6 4 6M17 5h4c0 4-2 6-4 6M12 14v4M8 20h8"/>',list:'<path d="M4 6h16M4 12h16M4 18h10"/>',avg:'<path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',book:'<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>',ruler:'<path d="M2 8h20v9H2zM7 8v4M12 8v5M17 8v4"/>',cal:'<path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/>',fire:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 1 1 2 2 3 1-2 2-4 1-8z"/>',play:'<path d="M7 4l13 8-13 8z"/>',crown:'<path d="M3 18L2 7l6 4 4-7 4 7 6-4-1 11z"/>'};
 async function drawStats(){await ready;backfill();for(const c in S.res)for(const r in S.res[c])note(c,+r);save();
   const R=sums();$('nostats').hidden=R.n>0;$('statbody').hidden=!R.n;if(!R.n)return;
-  const T=[['Highest score',R.hs,`${R.hm}, ${R.hz}\u00a0×\u00a0${R.hz}, ${R.hi}\u00a0min`,'top1'],['Most words',R.mw,'In one round','top1'],['Average score',R.av],['Average words',avw(R)],['Words found',R.w],['Longest word',R.lw[0]||'None yet'],['Best daily challenge score',R.db],['Daily streak',plural(R.st,'day')],['Rounds played',R.n],['Knockouts won',R.ko]];
-  tileRow('tiles',T);const lw=$('tiles').children[5].children[1];if(R.lw[0]){lw.style.fontSize=`min(34px,calc((50vw - 49px)/${(R.lw[0].length*.56).toFixed(2)}))`;lw.style.overflowWrap='normal'}const{ln,lx}=R;lenBars('alens',ln,lx?`${plural(lx,'word')} from older rounds ${lx===1?'isn’t':'aren’t'} shown, because ${lx===1?'its length wasn’t':'their lengths weren’t'} saved.`:'');
+  const num=x=>x.toLocaleString('en-GB');
+  $('tiles').replaceChildren(...[['trophy','#ffd84a','Highest score',num(R.hs),`${R.hm}, ${R.hz}\u00a0×\u00a0${R.hz}, ${R.hi}\u00a0min`],['list','#4be3a4','Most words',num(R.mw),'In one round'],['avg','#5cc8ff','Average score',num(R.av)],['pen','#c08cff','Average words',num(avw(R))],['book','#4be3a4','Words found',num(R.w)],['ruler','#ff8fa8','Longest word',R.lw[0]||'None yet'],['cal','#ff9d42','Best daily challenge',num(R.db)],['fire','#ff6f61','Daily streak',plural(R.st,'day')],['play','#5cc8ff','Rounds played',num(R.n)],['crown','#ffd84a','Knockouts won',num(R.ko)]].map(([k,c,l,v,s])=>{const d=el('div',s?'h':'t',''),i=el('i','',''),x=el('div','',''),b=el('div','big',v);d.style.setProperty('--c',c);i.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${SI[k]}</svg>`;x.append(el('div','l',l),b);if(s)x.append(el('small','',s));else b.style.fontSize=`min(25px,calc((50vw - 88px)/${(v.length*.56).toFixed(2)}))`;d.append(i,x);return d}));const{ln,lx}=R;lenBars('alens',ln,lx?`${plural(lx,'word')} from older rounds ${lx===1?'isn’t':'aren’t'} shown, because ${lx===1?'its length wasn’t':'their lengths weren’t'} saved.`:'');
   const bs=R.tc.map(([z,m,q,s,n])=>[z,m,{s,n},q]);$('hs').replaceChildren(...(bs.length?bs.map(([z,m,b,q])=>{const d=el('div','','');d.append(el('b','',[`${z} × ${z}`,`${m} min`,...mlTxt({ml:q})].join(', ')),el('span','',wp(b)));return d}):[el('p','','None yet. Pick Time challenge on the home screen to set one.')]));
   $('lw').replaceChildren(...R.lw.map(w=>{const d=el('div','','');d.append(say(el('b','',w),w),el('span','',w.length+' letters'));return d}));}
 
@@ -939,7 +939,7 @@ const outName=(e,n)=>{e.classList.add('outn');e.setAttribute('aria-label',n+', o
 function koTag(id){const L=lob().ko&&koPrev(),v=L&&verdict(L.r);return!v?'':v.win?(v.win[0]===id?'Winner':''):v.left.some(x=>x[0]===id)?'':'Out'}
 function enter(c,made){if(S.solo){delete S.res[S.code];S.solo=false}S.code=c;S.daily='';S.ta={};S.hv=made?1:0;sure='';S.kick=[];S.se=Array.from({length:6},()=>B32[rnd(32)]).join('');S.cr=made?S.pid:'';S.cf=made?{v:1,i:pack({...S.set,ko:S.set.solo===2,tm:S.set.solo===3?S.set.tn:0}),n:isN(S.set.n)?S.set.n:3}:null;calm=hostSeen=Date.now();$('edit').open=false;checkVersion();for(const o of[S.ko,S.rset,S.mt,S.tm])for(const k in o)if(!k.startsWith(c+'-'))delete o[k];S.round=lastRound()+1;S.view='lobby';try{location.hash=c}catch{}save();draw();scrollTo(0,0);connect()}
 function named(){if(S.uid&&byName()&&S.name)return true;const n=$('name').value.trim();$('namemsg').textContent='';if(!n){if(S.set.solo===1){S.set.solo=0;draw()}$('namemsg').textContent='Add your name first.';$('name').focus();return false}if(S.name!==clean(n)){S.name=clean(n);syncSoon()}return true}
-document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const v=e.target.dataset?.v;if(v&&s.dataset.l)setLobby(s.dataset.l,+v);else if(v){S.set[s.dataset.k]=+v;save();draw()}});
+document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const v=e.target.dataset?.v;if(v&&s.dataset.l)setLobby(s.dataset.l,+v);else if(v){S.set[s.dataset.k]=+v;save();draw();if(s.dataset.k==='vib')buzz(300)}});
 $('create').onclick=()=>S.set.solo===4?openDaily():S.set.solo===1?startSolo():named()&&enter(enc(S.set),true);
 // iPhones always open links in the browser, so this hands the game code over to the installed app.
 $('useapp').onclick=$('useapp2').onclick=async()=>{const c=S.code||$('code').value;let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch{}
