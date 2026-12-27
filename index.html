@@ -209,14 +209,13 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 <div id="solo" hidden><p id="sset"></p><h1 id="stitle"></h1><div id="scr"><svg width="46" height="36" viewBox="0 0 30 24" fill="#ffd84a" aria-hidden="true"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg></div>
 <div id="ring"><svg width="204" height="204" viewBox="0 0 204 204" aria-hidden="true"><circle cx="102" cy="102" r="91" fill="none" stroke="#1c3764" stroke-width="20"/><circle id="arc" cx="102" cy="102" r="91" fill="none" stroke-width="20" stroke-linecap="round" pathLength="100" transform="rotate(-90 102 102)"/></svg><div class="in"><div class="big" id="spts"></div><b id="spl"></b><small id="swn"></small></div></div>
 <p id="smsg"></p><div id="sfacts" class="facts"><div><span>High score</span><b></b></div><div><span>Possible</span><b></b></div></div><div id="slens" class="lens"></div>
-<button class="go" id="next">Play again</button><div class="row"><button id="sall">Recap</button><button class="tostats">My stats</button><button id="back">Home</button></div></div>
+<button class="go" id="next">Play again</button><div class="row"><button id="sall">Breakdown</button><button id="back">Home</button></div></div>
 <h1 id="rtitle" style="font-size:36px"></h1><p id="rsub" style="margin:4px 0 0"></p><p id="rtap" style="margin:2px 0 14px;font-size:14px;color:#a9c2ee">Tap any word to see what it means.</p>
 <div id="totbox"><h2 id="toth"></h2><div id="tot" class="rank"></div></div><p id="wait" role="status"></p>
 <div id="det"><div id="long" class="long"></div><div id="mlens" class="lens"></div><div id="uqbox"><h2 id="ut"></h2><p id="un"></p><div class="chips" id="uq"></div></div>
 <h2 id="mt"></h2><div class="chips" id="mine"></div>
 <div id="others"></div>
 <h2>Good ones you missed</h2><div class="chips" id="missed"></div>
-<button class="tostats" id="dstats" style="width:100%;margin-top:22px">My stats</button>
 <div class="ends"></div><div class="row" id="sends" style="margin-top:10px"><button id="sclose">Back to score</button><button id="shome">Home</button></div></div>
 </section>
 
@@ -253,7 +252,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 </script>
 <script>
 {
-const VER=29;                                            // raise this and version.txt together with every update
+const VER=30;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -503,15 +502,19 @@ const FX={ok:(t,n)=>{for(let i=0;i<Math.min(6,Math.max(2,n-1));i++)tone(hz(UP[i]
   pop:(t,n)=>tone(hz([60,62,64,67,69,72,74,76,79,81,84][Math.min(10,n)]),t,.11,'sine',.28,sg),win:t=>{for(const[i,n]of[67,72,76,79,84].entries())tone(hz(n),t+i*.11,i===4?.8:.2,'triangle',.3,sg);tone(hz(76),t+.44,.8,'triangle',.16,sg)}};
 function fx(k,n){if(S.set.snd&&ac?.state==='running'&&!document.hidden)FX[k](ac.currentTime+.005,n)}
 const buzz=p=>{if(S.set.vib&&!document.hidden)try{navigator.vibrate?.(p)}catch{}};
-// Two short loops of our own: a quicker one for rounds and a calm one for everywhere else. Each step is a semiquaver.
-const TUNE={calm:{bpm:82,ch:[[48,64,67,71],[45,60,64,67],[50,65,69,72],[43,62,65,71]],mel:[79,0,0,76,0,0,74,0,72,0,0,0,74,0,0,0, 76,0,0,72,0,0,69,0,72,0,0,0,0,0,0,0, 77,0,0,74,0,0,72,0,69,0,0,0,72,0,0,0, 74,0,0,71,0,0,67,0,71,0,0,0,0,0,0,0]},
+// Three short loops of our own: a quick one for rounds, a tense one for counting the words, and a calm one for everywhere else. Each step is a semiquaver.
+const TUNE={count:{bpm:132,ch:[[38,62,65,69],[34,58,62,65],[36,60,64,67],[33,57,61,64]],mel:[74,0,74,0,77,0,74,0,81,0,0,79,77,0,76,0, 74,0,74,0,77,0,74,0,82,0,0,81,77,0,74,0, 76,0,76,0,79,0,76,0,84,0,0,82,79,0,76,0, 73,0,76,0,81,0,76,0,85,0,81,0,88,0,85,0]},
+  calm:{bpm:82,ch:[[48,64,67,71],[45,60,64,67],[50,65,69,72],[43,62,65,71]],mel:[79,0,0,76,0,0,74,0,72,0,0,0,74,0,0,0, 76,0,0,72,0,0,69,0,72,0,0,0,0,0,0,0, 77,0,0,74,0,0,72,0,69,0,0,0,72,0,0,0, 74,0,0,71,0,0,67,0,71,0,0,0,0,0,0,0]},
   play:{bpm:112,ch:[[45,60,64,69],[41,60,65,69],[48,60,64,67],[43,59,62,67]],mel:[81,0,0,76,0,0,79,0,76,0,72,0,74,0,0,0, 77,0,0,72,0,0,76,0,72,0,69,0,72,0,0,0, 79,0,0,76,0,0,81,0,79,0,76,0,72,0,0,0, 74,0,79,0,0,0,78,0,74,0,71,0,74,0,0,0]}};
 function beat16(m,s,at,L){const T=TUNE[m],bar=(s>>4)%4,i=s&15,c=T.ch[bar],n=T.mel[s&63],long=(s>>6)%4;
   if(m==='calm'){if(i===0){tone(hz(c[0]-12+12*(c[0]<40)),at,L*15,'sine',.5,mg);for(const x of c.slice(1))tone(hz(x),at,L*15,'sine',.13,mg)}if(i===8)tone(hz(c[0]),at,L*6,'sine',.2,mg);if(n&&long!==3)tone(hz(n),at,L*5,'triangle',.13,mg);if(i%4===2)tone(hz(c[1+(i>>2)%3]+12),at,L*2,'sine',.07,mg)}
+  // Counting: a galloping bass, drums that march, stabs on the off beats, and a tune that only joins in once it warms up.
+  else if(m==='count'){const hot=!!rv?.said;if(i%4!==1)tone(hz(c[0]+(i%4===3?12:0)),at,L*1.1,'sawtooth',.13,mg);if(i%4===0)tone(120,at,.12,'sine',.65,mg,42);if(i%8===4)hiss(at,.12,.2,mg,1800);if(bar===3&&i>11)hiss(at,.06,.12+.03*(i-12),mg,1800);if(i%2===0||hot)hiss(at,.03,i%4===2?.09:.05,mg);
+    if(i===0||i===6||i===12)for(const x of c.slice(1))tone(hz(x),at,L*1.6,'triangle',.1,mg);if(n&&(s>63||hot)){tone(hz(n),at,L*1.7,'square',.055,mg);if(hot)tone(hz(n+12),at,L*1.4,'triangle',.07,mg)}}
   else{if(i%4===0)tone(hz(c[0]),at,L*2.6,'triangle',.42,mg);if(i%4===2)tone(hz(c[0]+12),at,L*1.2,'triangle',.2,mg);if(i%8===0)tone(110,at,.13,'sine',.6,mg,45);if(i%8===4)hiss(at,.09,.12,mg,2500);if(i%2===0)hiss(at,.03,.05,mg);if(i%4===2)for(const x of c.slice(1))tone(hz(x),at,L*1.4,'triangle',.06,mg);if(n&&long!==1)tone(hz(n),at,L*2.4,'triangle',.15,mg)}}
-const wantTune=()=>!S.set.mus||document.hidden?'':S.view==='play'?'play':'calm';
-function music(){if(!ac)return;const w=wantTune(),t=ac.currentTime;if(w!==mode2){mode2=w;beatN=0;nextAt=t+.25;mg.gain.cancelScheduledValues(t);mg.gain.setTargetAtTime(w?.28:0,t,w?.3:.08)}
-  if(!w||ac.state!=='running')return;if(nextAt<t)nextAt=t+.05;const fast=w==='play'&&$('low').className==='low'?1.18:1,L=60/(TUNE[w].bpm*fast)/4;while(nextAt<t+.35){beat16(w,beatN++,nextAt,L);nextAt+=L}}
+const wantTune=()=>!S.set.mus||document.hidden?'':S.view==='play'?'play':S.view==='reveal'&&rv?.go&&!rv.done?'count':'calm';
+function music(){if(!ac)return;const w=wantTune(),t=ac.currentTime;if(w!==mode2){mode2=w;beatN=0;nextAt=t+(w==='count'?.05:.25);mg.gain.cancelScheduledValues(t);mg.gain.setTargetAtTime(w?.28:0,t,w?.3:.08)}
+  if(!w||ac.state!=='running')return;if(nextAt<t)nextAt=t+.05;const fast=w==='play'&&$('low').className==='low'?1.18:w==='count'&&rv?.said?1.07:1,L=60/(TUNE[w].bpm*fast)/4;while(nextAt<t+.35){beat16(w,beatN++,nextAt,L);nextAt+=L}}
 setInterval(music,120);
 // Browsers only allow sound after a tap.
 function unlock(){if(!S.set.snd&&!S.set.mus)return;if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}ac=new A();outs()}if(ac.state!=='running')ac.resume().catch(()=>{})}
@@ -612,7 +615,7 @@ async function drawResults(){await ready;if(S.view!=='results')return;const r=S.
   $('totbox').hidden=!!K||S.solo||M[1]===1||nth<2||T.length<2;$('toth').textContent=fin?`Final scores after ${nth} rounds`:M[1]?`Overall after ${nth} of ${M[1]} rounds`:`Overall after ${nth} rounds`;
   $('tot').replaceChildren(...T.map(x=>{const d=el('div','','');d.append(el('span','',x.n+(x.p===S.pid?' (you)':x.p==='team'+teamOf(r,S.pid)?' (your team)':'')),el('small','',''),el('span','big',x.s));return d}));
   const PW=board(S.code,r).words.length,pod=sides(r).length>1,c=cfg();           // without a podium, this page has to give the result itself
-  $('rtitle').textContent=S.solo||pod?'Round recap':K?koLine(r,V):`You scored ${me.s}`;
+  $('rtitle').textContent=S.solo||pod?'Round breakdown':K?koLine(r,V):`You scored ${me.s}`;
   $('rsub').textContent=S.solo?soloName():(K?`Knockouts, round ${r-K.s+1}`:roundName(r,M))+(pod||!me?'':`. You found ${plural(me.w.length,'word')} out of ${PW} possible.`);longest('long',board(S.code,r));
   const w=awake().filter(q=>q.g?.r===r&&!q.g.w&&!q.rs?.[r]).map(q=>clean(q.name));$('wait').textContent=w.length?'Still playing: '+w.join(', '):'';
   $('solo').hidden=!S.solo||allOpen;$('rtitle').hidden=$('rsub').hidden=$('rtap').hidden=$('det').hidden=S.solo&&!allOpen;$('sends').hidden=!S.solo;$('mlens').hidden=S.solo||!me;if(me&&!S.solo)lenBars('mlens',lens(me.w),'',c.ml);ends();const many=o.length>1;$('uqbox').hidden=!many||!me;$('mt').hidden=$('mine').hidden=!me;if(me){
@@ -734,7 +737,7 @@ function startState(){deal();const c=lob(),f=friends(),on=room?.on(),H=hostNow()
 function startGame(){if(startState().off)return;scrollTo(0,0);if(lob().ko){const k=koNext();if(k)begin(k.r,Date.now()+3500,k.i,k)}else{const r=liveRound();begin(r,Date.now()+3500,pack(lob()),null,gameNext(),lob().tm?{r,p:teamsNow()}:null)}}
 // The two buttons after a round: start another one, or go back to the lobby.
 function ends(){for(const e of document.querySelectorAll('.ends')){const show=!S.solo&&(S.view==='results'||S.view==='reveal'&&rv?.done);e.hidden=!show;if(!show)continue;
-    if(!e.children.length){const a=el('button','go',''),w=el('p','',''),d=el('div','row',''),b=el('button','tolobby','Lobby'),res=!!e.closest('#results'),c=el('button',res?'topodium':'allwords',res?'Podium':'Recap'),g=el('button','gohome','Home');a.onclick=startGame;b.onclick=()=>{if(hostNow()!==S.pid)return;tell({lb:S.round});toLobby()};c.onclick=res?toPodium:toResults;g.onclick=()=>{$('leave').onclick();scrollTo(0,0)};d.append(b,c,g);e.append(a,w,d)}
+    if(!e.children.length){const a=el('button','go',''),w=el('p','',''),d=el('div','row',''),b=el('button','tolobby','Lobby'),res=!!e.closest('#results'),c=el('button',res?'topodium':'allwords',res?'Podium':'Breakdown'),g=el('button','gohome','Home');a.onclick=startGame;b.onclick=()=>{if(hostNow()!==S.pid)return;tell({lb:S.round});toLobby()};c.onclick=res?toPodium:toResults;g.onclick=()=>{$('leave').onclick();scrollTo(0,0)};d.append(b,c,g);e.append(a,w,d)}
     const s=startState(),[a,w,d]=e.children;a.textContent=s.txt;a.disabled=s.off;a.hidden=d.children[0].hidden=!s.me;const res=!!e.closest('#results'),pod=sides(S.round).length>1;if(res)d.children[1].hidden=!pod;w.hidden=s.me||res&&pod;w.textContent=/ to start$/.test(s.txt)?s.txt+' the next round or go back to the lobby.':s.hint}}
 function drawLobby(){const{c,f,on,H,me,busy,K,go,G,old,txt,off,hint}=startState();
   $('lobby').dataset.mode=c.ko?'ko':c.tm?'tm':'';$('lcode').replaceChildren(...[...S.code].map(x=>el('b','',x)));$('lset').replaceChildren(...[c.ko?'Knockouts':c.tm?c.tm+' teams':'Default',`${c.size} × ${c.size}`,`${c.min} min`,...mlTxt(c),...(c.ko?[]:[c.n?plural(c.n,'round'):'No round limit'])].map(x=>el('span','',x)));
