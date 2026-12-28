@@ -38,12 +38,12 @@ body.hastaunts main {
   padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }
 /* The host's Start button stays in view above the bar */
-body.hastaunts #start:not(:disabled) {
+body.hastaunts #lobby:not(.editing) #start:not(:disabled) {
   position: sticky;
   bottom: calc(92px + env(safe-area-inset-bottom));
   z-index: 6;
 }
-body.hastaunts #start:not(:disabled)::before {
+body.hastaunts #lobby:not(.editing) #start:not(:disabled)::before {
   content: ""; /* what's behind fades out as it goes under */
   position: absolute;
   inset: -18px 0 100%;

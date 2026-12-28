@@ -41,6 +41,8 @@ export function unpackSettings(packed) {
 
 export const areSettings = n => Number.isInteger(n) && n >= 0 && n < TOTAL;
 export const isRoundLimit = n => [0, 1, 3, 5, 10].includes(n); // 0 means no limit
+export const isCountSpeed = n => Number.isInteger(n) && n >= 1 && n <= 5;
+export const NORMAL_SPEED = 3;
 export const lettersLabel = s => (s.minLetters > 3 ? [`${s.minLetters}+ letters`] : []);
 
 export const settingsInCode = code => CODE_LETTERS.indexOf(code[0]);

@@ -40,6 +40,7 @@ export function drawPlay() {
   if (!state.playingAlone) $('pround').textContent = roundLabel(playing.round, settings);
   $('tip').textContent = tipFor(playing, settings);
   if (dictionary) drawGrid(playing.round, settings.size);
+  $('wbtns').hidden = !playing.watching;
   $('turn').hidden = !state.settings.rotateButton;
   $('vbtn').hidden = !canVibrate();
   $('vbtn').setAttribute('aria-pressed', state.settings.vibration > 0);
@@ -326,7 +327,10 @@ function turnGrid() {
   save();
 }
 
-export function setUpPlay() {
+/** @param {{ sitOut: () => void, leave: () => void }} actions  for someone who's only watching */
+export function setUpPlay({ sitOut, leave }) {
+  $('wlobby').onclick = sitOut;
+  $('whome').onclick = leave;
   $('turn').onclick = turnGrid;
   setUpSwiping();
   setUpTyping();

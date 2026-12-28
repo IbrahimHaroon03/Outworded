@@ -197,6 +197,10 @@ export class Phone {
   async tap(sel) {
     await this.page.locator(sel).locator('visible=true').first().click();
     await this.settle();
+    // Home, Lobby and Leave ask first. Say yes, unless the test is about the question itself (then it clicks the page directly)
+    if (!/tolobby|gohome|#leave|whome/.test(sel) || !(await this.sees('#shb .sure'))) return;
+    await this.page.locator('#shb .sure').click();
+    await this.settle();
   }
   async fill(sel, text) {
     await this.page.locator(sel).locator('visible=true').first().fill(text);

@@ -15,7 +15,7 @@ export const STATE_NAMES = {
   activeRound: 'act', // the round being played right now, or null (see ACTIVE_ROUND_NAMES)
   playingAlone: 'solo', // true in Time challenge and Daily
   dailyDate: 'daily', // '2026-12-28' while playing or looking at that day's challenge
-  lobbySettings: 'cf', // { v: version, i: packed settings, n: rounds in a game }, set by the host
+  lobbySettings: 'cf', // { v: version, i: packed settings, n: rounds in a game, c: counting speed }, set by the host
   hostId: 'cr',
   hostVersion: 'hv', // goes up each time the host changes; the highest one wins
   removedPlayers: 'kick', // [[player, their visit], …] removed by the host
@@ -23,6 +23,8 @@ export const STATE_NAMES = {
   teamChoices: 'ta', // { player: team number }
   awaySince: 'away', // when the page was last left, or 0
   watchedRound: 'wr', // the last round this phone only watched
+  watchedUntil: 'wu', // when that round's time runs out
+  sittingOut: 'so', // the first round of a knockout we're waiting out in the lobby, or ''
 
   // By round. The key is 'CODE-round'
   roundSettings: 'rset', // packed settings
@@ -65,6 +67,7 @@ export const SETTING_NAMES = {
   music: 'mus',
   vibration: 'vl', // 0 (off) to 5
   taunts: 'tau',
+  countSpeed: 'cs', // 1 (slowest) to 5
   vibrationBefore: 'vp', // the strength to go back to when it's turned on again
 };
 

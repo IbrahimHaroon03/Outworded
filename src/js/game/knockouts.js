@@ -5,7 +5,7 @@ import { dictionary } from '../core/dictionary.js';
 import { cleanName, joinNames } from '../core/text.js';
 import { IS_TV } from '../device.js';
 import { friendsHere, isGoneForGood, listening, nextRound, room, stillPlaying } from '../net/room.js';
-import { lastKnockout, lastRound, nextSettings, resultsOf, roundKey } from '../state/roundInfo.js';
+import { isListed, lastKnockout, lastRound, nextSettings, resultsOf, roundKey } from '../state/roundInfo.js';
 import { state } from '../state/store.js';
 import { scoreRound } from './scoring.js';
 
@@ -21,6 +21,7 @@ export function knockoutResult(round) {
   const missing = knockout.p.filter(([id]) => !results[id]);
   const mayStillCome = stillPlaying(round).length || !room?.isOn() || Date.now() - listening.since < WAIT_FOR_RESULTS;
   if (missing.length && mayStillCome) return null;
+  if (missing.length && state.watchedRound === key && Date.now() < state.watchedUntil) return null; // still being played
 
   let out = missing.map(([id]) => id); // anyone who disappeared is out
   if (!out.length) out = lowestScorer(round);
@@ -39,6 +40,10 @@ function lowestScorer(round) {
   const last = players.filter(({ score }) => score === lowest).map(({ id }) => id);
   return last.length > 1 ? [] : last;
 }
+
+/** Knocked out, and waiting in the lobby instead of watching the rest? */
+export const isSittingOut = knockout =>
+  !!knockout && state.sittingOut === roundKey(knockout.s) && !isListed(knockout, state.playerId);
 
 /** Players still in, leaving out anyone the host has removed. */
 export const stillIn = result => result.left.filter(([id]) => !isGoneForGood(id));

@@ -18,7 +18,7 @@ export default {
     await t.step('ROUND-18', 'Play the last round', '“… wins the game! Final scores…”', async () => { await startRound(t, a); await findWords(t, all, [[0, 1, 2, 3], [], [4]]); await endRound(t, a); await t.pass(24000); t.check.has('final', await c.text('#rtot'), /wins? the game! Final scores: /); }, { picture: true });
     await t.step('ROUND-19', 'Look at Breakdown', '“Final scores after 3 rounds” with everyone’s totals', async () => { await c.tap('.allwords'); t.check.is('title', await c.text('#toth'), 'Final scores after 3 rounds'); }, { picture: true });
     await t.step('ROUND-20', 'The host’s button', 'Start a new game', async () => { t.check.is('button', await a.text('.ends .go >> visible=true'), 'Start a new game'); });
-    await t.step('ROUND-21', 'A friend taps Home', 'They leave; the others stay', async () => { await b.page.locator('#podium .gohome').click(); await t.pass(700); t.check.that('home', await b.sees('#home')); });
+    await t.step('ROUND-21', 'A friend taps Home', 'They leave; the others stay', async () => { await b.tap('#podium .gohome'); await t.pass(700); t.check.that('home', await b.sees('#home')); });
   },
   'Time runs out, and ties': async t => {
     const all = await lobby(t, 2, { n: 0 }), [a, b] = all;
