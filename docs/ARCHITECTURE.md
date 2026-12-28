@@ -89,6 +89,8 @@ Two things keep this tidy:
 | A sound or the music | `audio/effects.js` or `audio/tunes.js` |
 | The speed of the count | `game/count.js` |
 | The TV's pages | `tv/` |
+| Taunts: the ready-made lines, and what's allowed | `core/taunts.js` and `core/badWords.js` |
+| Taunts: the bar, the panel and how they appear | `ui/tauntBar.js`, `ui/tauntSheet.js` and `ui/showTaunt.js` |
 
 ## The tests
 

@@ -26,6 +26,10 @@ export const STATE_NAMES = {
   watchedUntil: 'wu', // when that round's time runs out
   sittingOut: 'so', // the first round of a knockout we're waiting out in the lobby, or ''
 
+  // Taunts
+  favouriteLines: 'tl', // bookmarked lines, the newest first
+  myEmojis: 'te', // the five on the bar, or null for the usual ones
+
   // By round. The key is 'CODE-round'
   roundSettings: 'rset', // packed settings
   roundGames: 'mt', // [first round of its game, rounds in the game]

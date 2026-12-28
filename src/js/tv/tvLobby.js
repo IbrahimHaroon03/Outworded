@@ -7,7 +7,7 @@ import { friendsHere, isPlaying, nextRound } from '../net/room.js';
 import { nextSettings } from '../state/roundInfo.js';
 import { unpackSettings } from '../core/settings.js';
 import { state } from '../state/store.js';
-import { make } from '../ui/dom.js';
+import { $, make } from '../ui/dom.js';
 import { markOut } from '../ui/playerColours.js';
 import { lobbyMode, modeIcon, settingChips } from '../ui/screens/lobby.js';
 import { isNewPicture, showOnTvPage, tvBadge, whoStarts } from './tvParts.js';
@@ -20,6 +20,7 @@ const COLOURS = {
   Teams: ['#4be3a4', '#0f4a40', '#c5f7e2', '#b4f3d6', '#04261d'],
 };
 const MOST_ROWS = 16;
+const LIST_ENDS = 604; // how far down the 720-high page the teams can go
 
 let makeQr = null;
 /** The QR code maker is a separate file (qr.js) that arrives a moment after the page. */
@@ -35,6 +36,17 @@ export function drawTvLobby() {
   const heading = make('div', 'top', make('h2', '', settings.teams ? 'Teams' : 'Players'), make('span', '', players.length ? `${players.length} in the lobby` : 'Connecting…'));
   const list = settings.teams ? drawTeams(players, settings.teams) : drawList(players);
   showOnTvPage(make('div', 'lob', drawModeCard(settings), make('div', 'who', heading, list, make('p', 'foot', footer))));
+  if (settings.teams) fitTeams(list);
+}
+
+/** Lots of people in lots of teams: makes the boxes smaller until there's room for the line underneath. */
+function fitTeams(list) {
+  const page = $('tvs').getBoundingClientRect(); const perPixel = page.height / $('tvs').offsetHeight;
+  const isTooTall = () => (list.getBoundingClientRect().bottom - page.top) / perPixel > LIST_ENDS;
+  for (let size = 0.95; isTooTall() && size > 0.5; size -= 0.05) {
+    Object.assign(list.style, { width: `${100 / size}%`, transform: `scale(${size})`, transformOrigin: '0 0' });
+    list.style.marginBottom = `${list.offsetHeight * (size - 1)}px`; // a scaled box still takes up its full height
+  }
 }
 
 /** Everyone here, the host first. */

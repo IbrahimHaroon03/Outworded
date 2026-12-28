@@ -21,6 +21,8 @@ export const state = {
   watchedUntil: 0,
   sittingOut: '',
   bestScores: {},
+  favouriteLines: [],
+  myEmojis: null,
   teamRounds: {},
   teamChoices: {},
   accountId: '',

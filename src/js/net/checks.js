@@ -10,8 +10,8 @@ const isWhole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 export const isGame = game =>
   Array.isArray(game) && game.length === 2 && isWhole(game[0], 1, 999) && isRoundLimit(game[1]);
 
-/** [ID, when it was sent] */
-export const isTaunt = taunt => Array.isArray(taunt) && !!readTaunt(taunt[0]) && Number.isFinite(taunt[1]);
+/** [ID, when it was sent, their own words if they typed it] */
+export const isTaunt = taunt => Array.isArray(taunt) && Number.isFinite(taunt[1]) && !!readTaunt(taunt[0], taunt[2]);
 
 /** [[player, their visit], …] */
 export const isRemovedList = list =>

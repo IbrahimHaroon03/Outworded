@@ -312,31 +312,41 @@ body.tv {
   margin-top: 13px;
 }
 #tv .tm {
-  background: var(--box);
-  border-radius: 24px;
-  padding: 11px 16px 13px;
-  box-shadow: inset 9px 0 0 var(--c);
-  padding-left: 26px;
+  border: 3.5px solid var(--c);
+  background: #17305c;
+  background: color-mix(in srgb, var(--c) 28%, #12284f);
+  border-radius: 26px;
+  padding: 9px 12px 12px;
 }
 #tv .tm h3 {
   color: var(--c);
   font-size: 28px;
+  margin: 0 6px 7px;
 }
 #tv .mem {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
+  gap: 9px;
 }
 #tv .mem p {
-  color: #a9c2ee;
+  margin: 4px 6px;
+  color: #c4d6f5;
   font-size: 22px;
+}
+/* Four or five teams go in two columns */
+#tv .n4,
+#tv .n5 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
 }
 #tv .mem .r {
   --z: 36px;
-  background: none;
-  padding: 0;
-  margin: 4px 0 0;
-  gap: 9px;
+  flex: 1 1 auto;
+  background: #0a1a3899;
+  border-radius: 17px;
+  padding: 8px 13px;
+  margin: 0;
+  gap: 11px;
   font-size: 24px;
   max-width: 100%;
 }
@@ -843,6 +853,12 @@ body.tv {
   border-radius: 24px;
   padding: 11px 20px;
   animation: slide 0.4s ease-out backwards 1s;
+}
+/* In Teams, tinted and outlined like the team's box in the lobby */
+#tv .rr.tmr {
+  background: #17305c;
+  background: color-mix(in srgb, var(--tc) 30%, #12284f);
+  box-shadow: inset 0 0 0 3px var(--tc);
 }
 #tv .rr i {
   font-style: normal;
