@@ -12,17 +12,16 @@ import { boardFor, roundKey } from '../state/roundInfo.js';
 import { redraw } from '../state/redraw.js';
 import { save, state } from '../state/store.js';
 import { $, scrollToTop } from '../ui/dom.js';
-import { showBreakdownAlone } from '../ui/screens/breakdown.js';
+import { hideBreakdownAlone, showBreakdownAlone } from '../ui/screens/breakdown.js';
 import { shareText } from '../ui/share.js';
 import { beginRound } from './round.js';
-import { clearAddress } from './address.js';
+import { updateAddress } from './address.js';
 import { checkVersion } from './version.js';
 
 /** Clears away the last game, ready for one alone. */
 function setUpAlone(code, round, dailyDate) {
   if (state.playingAlone) delete state.results[state.code];
   closeRoom();
-  clearAddress();
   Object.assign(state, {
     playingAlone: true,
     dailyDate,
@@ -33,6 +32,7 @@ function setUpAlone(code, round, dailyDate) {
     code,
     round,
   });
+  updateAddress();
   scrollToTop();
 }
 
@@ -70,7 +70,7 @@ export async function openDaily() {
   redraw();
 }
 function openDailyGrid(day) {
-  showBreakdownAlone(false);
+  hideBreakdownAlone();
   setUpAlone(dailyCode(day), DAILY_ROUND, day);
 }
 
@@ -96,12 +96,13 @@ function shareDaily(button) {
 /** The buttons on the result page. */
 export function setUpAloneButtons() {
   const showBreakdown = isOpen => {
-    showBreakdownAlone(isOpen);
+    if (isOpen) showBreakdownAlone();
+    else hideBreakdownAlone();
     redraw();
     scrollToTop();
   };
   const goHome = () => {
-    showBreakdownAlone(false);
+    hideBreakdownAlone();
     quitAlone();
   };
   $('next').onclick = ({ target }) => {
@@ -110,7 +111,7 @@ export function setUpAloneButtons() {
       shareDaily(target);
       return;
     }
-    showBreakdownAlone(false);
+    hideBreakdownAlone();
     startTimeChallenge();
   };
   $('back').onclick = goHome;

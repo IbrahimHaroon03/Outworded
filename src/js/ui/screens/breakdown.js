@@ -17,9 +17,13 @@ import { aloneTitle, drawAloneResult } from './aloneResult.js';
 const MISSED_SHOWN = 16;
 let isOpenAlone = false;
 /** After playing alone: show the whole breakdown, or just the score. */
-export const showBreakdownAlone = isOpen => {
-  isOpenAlone = isOpen;
+export const showBreakdownAlone = () => {
+  isOpenAlone = true;
 };
+export const hideBreakdownAlone = () => {
+  isOpenAlone = false;
+};
+export const isBreakdownAloneOpen = () => isOpenAlone;
 
 /** @param {() => void} goBack  for when there's nothing to show, on your own */
 export async function drawBreakdown(goBack) {

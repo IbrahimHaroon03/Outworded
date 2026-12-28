@@ -19,6 +19,7 @@ import { drawStats } from '../ui/screens/stats.js';
 import { closeSheet } from '../ui/sheet.js';
 import { runClock } from './round.js';
 import { quitAlone } from './alone.js';
+import { prepareBack } from './backGesture.js';
 
 /** One for each `state.view`, which is also the page's id. */
 const PAGES = {
@@ -52,6 +53,7 @@ export function draw() {
   PAGES[view]?.();
   drawRequestBadge();
   drawBottomBar(); // after the page, as it makes the page a little longer
+  prepareBack();
 }
 
 function drawOnTv() {

@@ -42,7 +42,7 @@ export function drawFriends() {
   $('fin2').hidden = !isSignedIn || isComparing;
   if (!isSignedIn) return;
   if (isComparing) {
-    drawVersus(openFriend, goBack);
+    drawVersus(openFriend, goBackToFriends);
     return;
   }
 
@@ -170,7 +170,8 @@ async function openStats(id) {
   await loadFriendStats(id);
   if (openFriend === id && state.view === 'friends') drawFriends();
 }
-function goBack() {
+export const isComparingFriend = () => !!openFriend;
+export function goBackToFriends() {
   openFriend = '';
   drawFriends();
   scrollTo(0, scrollBefore);

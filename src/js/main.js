@@ -6,6 +6,7 @@ import { isSyncing, onSynced, sync } from './account/sync.js';
 import { openDaily, quitAlone, setUpAloneButtons } from './app/alone.js';
 import { codeInAddress } from './app/address.js';
 import { checkAway, setUpAway } from './app/away.js';
+import { setUpBackGesture } from './app/backGesture.js';
 import { draw } from './app/draw.js';
 import { setUpFinishButton } from './app/finishButton.js';
 import { roomEvents } from './app/heard.js';
@@ -83,6 +84,7 @@ function setUpEverything() {
   setUpFinishButton();
   setUpAloneButtons();
   setUpNavigation();
+  setUpBackGesture();
   setUpTvReport();
   setUpShowOnTv();
   setUpLookAtTv();

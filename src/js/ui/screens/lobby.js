@@ -22,6 +22,8 @@ let openRow = ''; // whose options are showing on the host's phone
 export const closeOptions = () => {
   openRow = '';
 };
+export const areOptionsOpen = () => !!openRow;
+export const isEditingLobby = () => $('edit').open;
 export const closeLobbySettings = () => {
   $('edit').open = false;
 };
