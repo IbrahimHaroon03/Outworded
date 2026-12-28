@@ -1,0 +1,17 @@
+import { saved } from '../lib/players.mjs';
+export default {
+  'Daily challenge': async t => {
+    const days = { '2026-12-27': { s: 12, n: 8, w: [], done: 1 }, '2026-12-26': { s: 9, n: 6, w: [], done: 1 } };
+    const p = await t.phone('Ib', { saved: saved(0, { solo: 4 }, { days }), share: false }), q = await t.phone('Sam', { saved: saved(1, { solo: 4 }), share: true }); let all;
+    await t.step('DAILY-01', 'Two people tap Play on the same day', 'Both get exactly the same grid, 4 × 4 for 2 minutes', async () => { await p.tap('#create'); await q.tap('#create'); await t.pass(3600); const L = x => x.texts('#grid b'); t.check.is('same grid', (await L(p)).join(), (await L(q)).join()); t.check.has('clock', await p.text('#clock'), /^(2:00|1:59)$/); t.check.is('label', await p.text('#pround'), 'Daily challenge'); all = await p.words(t.dictionary); }, { picture: true });
+    await t.step('DAILY-02', 'Close the app in the middle and open it again', 'You carry on from where you were. You can’t restart', async () => { await p.type(all.slice(0, 5).map(x => x.w)); await p.reload(); await t.pass(300); t.check.is('words kept', await p.text('#pscore'), '5'); });
+    await t.step('DAILY-03', 'Open an invite link in the middle', 'The daily round carries on', async () => { await p.page.evaluate(() => { location.hash = 'BCDFG'; }); await p.settle(); t.check.that('still playing', await p.sees('#play')); });
+    await t.step('DAILY-04', 'Finish', '“Best daily score yet!”, the streak, and Share result', async () => { await p.tap('#finish'); await p.tap('#finish'); await t.pass(1200); t.check.has('streak', await p.text('#smsg'), '3 days in a row. A new grid arrives tomorrow.'); t.check.is('button', await p.text('#next'), 'Share result'); t.check.has('board asks for an account', await p.text('#board'), 'Create an account to see everyone’s scores'); }, { picture: true });
+    await t.step('DAILY-05', 'Tap Share result on a computer', 'Copies a short text with the date, points, words and longest word', async () => { await p.tap('#next'); t.check.is('button', await p.text('#next'), 'Copied!'); await t.pass(2200); });
+    await t.step('DAILY-06', 'Tap Home, then Daily challenge again', 'The button says See result and shows today’s score', async () => { await p.tap('#back'); t.check.is('button', await p.text('#create'), 'See result'); t.check.has('line', await p.text('#mdesc'), 'from 5 words.'); }, { picture: true });
+    await t.step('DAILY-07', 'Tap See result', 'The result again, not another go', async () => { await p.tap('#create'); await t.pass(1200); t.check.that('result', await p.sees('#ring')); });
+    await t.step('DAILY-08', 'Tap Create account under the leaderboard', 'Goes to the Profile page', async () => { await p.tap('#board .wide'); t.check.that('profile', await p.sees('#account')); });
+    await t.step('DAILY-09', 'Finish on a phone with no words found', '“Daily challenge done”', async () => { await q.tap('#finish'); await q.tap('#finish'); await t.pass(1200); t.check.is('title', await q.text('#stitle'), 'Daily challenge done'); });
+    await t.step('DAILY-10', 'Wait until the next day', 'Home offers a new daily to play', async () => { await q.tap('#back'); await q.page.evaluate(() => window.__advance(0)); t.world.now += 864e5; await q.page.evaluate(n => { sessionStorage.setItem('stub-now', n); }, t.world.now); await q.reload(); await t.pass(200); t.check.is('button', await q.text('#create'), 'Play'); });
+  },
+};

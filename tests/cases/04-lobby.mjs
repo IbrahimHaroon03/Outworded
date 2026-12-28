@@ -1,0 +1,56 @@
+import { saved, lobby, startRound } from '../lib/players.mjs';
+export default {
+  'Making and joining': async t => {
+    let a, b, c, code;
+    await t.step('LOBBY-01', 'Tap Create lobby in Classic', 'A lobby with a 5-letter code, your name with a Host label, and Start greyed out until someone joins', async () => { a = await t.phone('Ibrahim', { saved: saved(0) }); await a.tap('#create'); await t.pass(400); code = (await a.attr('#lcode', 'aria-label')).slice(10).replace(/ /g, ''); t.check.has('code', code, /^[B-DF-HJ-NP-TV-XZ]{5}$/); t.check.that('start off', await a.page.isDisabled('#start')); t.check.is('hint', await a.text('#lhint'), 'You need at least 2 players. Send the invite to get someone in.'); t.check.is('settings', await a.texts('#lset span'), ['4 × 4', '1 min', '3 rounds']); }, { picture: true });
+    await t.step('LOBBY-02', 'A friend opens the invite link', 'They land in the lobby; both phones list both players and count “2 in the lobby”', async () => { b = await t.phone('Sam', { saved: saved(1), at: '#' + code }); await t.pass(700); t.check.is('host sees', await a.texts('#peers .pr b'), ['Ibrahim', 'Sam']); t.check.is('count', await b.text('#net'), '2 in the lobby'); t.check.that('start on', !(await a.page.isDisabled('#start'))); t.check.is('friend waits', await b.text('#start'), 'Waiting for Ibrahim to start'); }, { picture: true });
+    await t.step('LOBBY-03', 'Another friend types the code on the home page', 'They join too', async () => { c = await t.phone('Zoe', { saved: saved(2) }); await c.fill('#code', code.toLowerCase()); await c.press('Enter'); await t.pass(700); t.check.is('three', await a.count('#peers .pr'), 3); });
+    await t.step('LOBBY-04', 'Tap Copy link', 'Copies the invite link and says “Copied!” for two seconds', async () => { await a.tap('#copylink'); t.check.is('says', await a.text('#copylink'), 'Copied!'); await t.pass(2100); t.check.is('back', await a.text('#copylink'), 'Copy link'); });
+    await t.step('LOBBY-05', 'Tap Invite on a computer', 'Copies a message with the link', async () => { await a.tap('#invite'); t.check.is('says', await a.text('#invite'), 'Copied!'); await t.pass(2100); });
+    await t.step('LOBBY-06', 'The host taps Change', 'The game settings open', async () => { await a.tap('#change'); t.check.is('button', await a.text('#change'), 'Done'); t.check.that('friends can’t', !(await b.sees('#change'))); }, { picture: true });
+    let n = 7;
+    for (const [l, v, says] of [['size', 5, ['5 × 5', '1 min', '3 rounds']], ['size', 6, ['6 × 6', '1 min', '3 rounds']], ['min', 5, ['6 × 6', '5 min', '3 rounds']], ['ml', 4, ['6 × 6', '5 min', '4+ letters', '3 rounds']], ['n', 0, ['6 × 6', '5 min', '4+ letters', 'No round limit']], ['mode', 1, ['6 × 6', '5 min', '4+ letters']], ['mode', 2, ['2 teams', '6 × 6', '5 min', '4+ letters', 'No round limit']], ['av', 1, ['2 teams', 'Best average', '6 × 6', '5 min', '4+ letters', 'No round limit']], ['tm', 3, ['3 teams', 'Best average', '6 × 6', '5 min', '4+ letters', 'No round limit']], ['mode', 0, ['6 × 6', '5 min', '4+ letters', 'No round limit']]])
+      await t.step('LOBBY-' + String(n++).padStart(2, '0'), `The host changes ${l} to ${v}`, `Everyone’s lobby shows ${says.join(', ')}`, async () => { await a.tap(`#edit .seg[data-l=${l}] [data-v="${v}"]`); await t.pass(200); for (const p of [a, b, c]) t.check.is(p.name, await p.texts('#lset span'), says); }, { picture: l === 'mode' });
+    await t.step('LOBBY-17', 'Tap Done', 'The settings close', async () => { await a.tap('#change'); t.check.is('button', await a.text('#change'), 'Change'); });
+    await t.step('LOBBY-18', 'The host taps ••• beside Zoe', 'Make host and Remove appear', async () => { await a.page.locator('#peers .dots').nth(1).click(); await a.settle(); t.check.is('buttons', await a.texts('#peers .acts button'), ['Make host', 'Remove']); }, { picture: true });
+    await t.step('LOBBY-19', 'Tap Remove', 'Zoe goes to the home page with “The host removed you from the game.” and leaves everyone’s list', async () => { await a.tap('#peers .acts .x'); await t.pass(600); t.check.is('message', await c.text('#homemsg'), 'The host removed you from the game.'); t.check.is('list', await b.count('#peers .pr'), 2); });
+    await t.step('LOBBY-20', 'Zoe joins again', 'She’s allowed back in', async () => { await c.fill('#code', code); await c.press('Enter'); await t.pass(700); t.check.is('list', await a.count('#peers .pr'), 3); });
+    await t.step('LOBBY-21', 'The host makes Sam the host', 'Sam gets the Host label and the Start button; Ibrahim loses them', async () => { await a.page.locator('#peers .dots').first().click(); await a.settle(); await a.tap('#peers .acts button'); await t.pass(700); t.check.that('Sam can change settings', await b.sees('#change')); t.check.that('Ibrahim can’t', !(await a.sees('#change'))); });
+    await t.step('LOBBY-22', 'Sam (host) taps Leave', '“Who should be host?” with everyone who’s here', async () => { await b.tap('#leave'); t.check.is('title', await b.text('#shh'), 'Who should be host?'); t.check.is('choices', await b.count('#shb .who2'), 2); }, { picture: true });
+    await t.step('LOBBY-23', 'Tap Stay', 'Nothing changes', async () => { await b.tap('#shb button:last-child'); t.check.that('still in', await b.sees('#lobby')); });
+    await t.step('LOBBY-24', 'Leave again and pick Ibrahim', 'Sam goes home and Ibrahim is host', async () => { await b.tap('#leave'); await b.tap('#shb .who2'); await t.pass(900); t.check.that('Sam home', await b.sees('#home')); t.check.that('a host is chosen', (await a.sees('#change')) || (await c.sees('#change'))); });
+    await t.step('LOBBY-25', 'The host leaves and ends the game for everyone', 'Everyone goes home: “The host left, so the game has ended.”', async () => { const h = (await a.sees('#change')) ? a : c, o = h === a ? c : a; await h.tap('#leave'); await h.tap('#shb .end'); await t.pass(1200); t.check.is('message', await o.text('#homemsg'), 'The host left, so the game has ended.'); });
+  },
+  'Sharing on a phone': async t => {
+    const p = await t.phone('Ib', { saved: saved(), share: true, context: { hasTouch: true, isMobile: true } });
+    await t.step('SHARE-01', 'Tap Invite on a phone', 'Opens the phone’s own share box with the link', async () => { await p.tap('#create'); await t.pass(200); await p.tap('#invite'); });
+    const q = await t.phone('Sam', { saved: saved(1), noClipboard: true });
+    await t.step('SHARE-02', 'Tap Copy link where copying is blocked', 'A box with the text to copy by hand', async () => { await q.tap('#create'); await t.pass(200); await q.tap('#copylink'); t.check.is('says', await q.text('#copylink span'), 'Copy the text below'); t.check.is('box', await q.count('#lobby textarea'), 1); });
+  },
+  'Leaving on your own, and reopening': async t => {
+    const p = await t.phone('Ib', { saved: saved() });
+    await t.step('BACK-01', 'Make a lobby, close the app and reopen it', 'Back in the same lobby as host', async () => { await p.tap('#create'); await t.pass(300); const c = await p.attr('#lcode', 'aria-label'); await p.reload(); await t.pass(300); t.check.is('same code', await p.attr('#lcode', 'aria-label'), c); t.check.that('still host', await p.sees('#change')); });
+    await t.step('BACK-02', 'Leave with nobody else there', 'Goes straight home', async () => { await p.tap('#leave'); t.check.that('home', await p.sees('#home')); });
+  },
+  'Different versions': async t => {
+    const [a] = await lobby(t, 1);
+    await t.step('VER-01', 'Someone on an older version joins', '“Needs to update” beside their name and Start turns into “Someone needs to update”', async () => { await a.page.evaluate(([topic, m]) => window.__deliver([[topic, JSON.stringify(m)]]), ['letter-rattle-7qx2/v1/' + (await a.attr('#lcode', 'aria-label')).slice(10).replace(/ /g, ''), { pid: 'oldold', name: 'Olly', v: 3, now: t.world.now, lr: 0, hi: 1 }]); await t.pass(300); t.check.is('start', await a.text('#start'), 'Someone needs to update'); t.check.is('label', await a.text('#peers i.x'), 'Needs to update'); }, { picture: true });
+    await t.step('VER-02', 'A new version is published while the app is open', 'The app reloads itself within a minute', async () => { t.world.version = 99; await t.pass(500); const before = a.page.url(); await a.page.evaluate(() => { window.__advance(61000).catch(() => {}); }); await a.page.waitForTimeout(700); await a.settle(); t.check.that('reloaded', a.page.url() !== before, a.page.url()); t.check.has('address', a.page.url(), 'v=99'); });
+  },
+  'No connection': async t => {
+    const [a, b] = await lobby(t, 2);
+    await t.step('NET-01', 'The connection drops', '“Connecting…”', async () => { await a.offline(true); await t.pass(300); t.check.is('says', await a.text('#net'), 'Connecting…'); });
+    await t.step('NET-02', 'The other player waits ten seconds', 'They see Away beside the name', async () => { await t.pass(10000); t.check.is('label', await b.text('#peers .pr:nth-child(2) i'), 'Away'); });
+    await t.step('NET-03', 'The connection comes back', 'Everything carries on', async () => { await a.offline(false); await t.pass(6000); t.check.is('says', await a.text('#net'), '2 in the lobby'); t.check.that('Away gone', !(await b.texts('#peers i')).includes('Away')); });
+  },
+  'Going away': async t => {
+    const [a, b, c] = await lobby(t, 3);
+    await t.step('AWAY-01', 'Sam switches to another app for a minute', 'Away beside his name, but he keeps his place', async () => { await b.hide(true); b.frozen = true; await t.pass(60000); t.check.has('label', (await a.texts('#peers .pr')).join('|'), /Sam Away/); });
+    await t.step('AWAY-02', 'He comes back', 'Away goes', async () => { b.frozen = false; await b.hide(false); await t.pass(2500); t.check.that('back', !/Away/.test((await a.texts('#peers .pr')).join())); });
+    await t.step('AWAY-03', 'He is away for more than two minutes', 'He leaves the lobby', async () => { await b.hide(true); b.frozen = true; await t.pass(130000); t.check.is('list', await a.count('#peers .pr'), 2); });
+    await t.step('AWAY-04', 'He comes back after that', '“You were away for more than 2 minutes…”, with the code ready to rejoin', async () => { await t.pass(0); b.frozen = false; await b.page.evaluate(n => window.__advance(n), b.behind || 0).catch(() => {}); b.behind = 0; await b.hide(false); await t.pass(300); t.check.has('message', await b.text('#homemsg'), 'You were away for more than 2 minutes'); t.check.that('code ready', (await b.page.inputValue('#code')).length === 5); });
+    await t.step('AWAY-05', 'The host is away for more than two minutes', 'Someone else becomes host', async () => { await a.hide(true); await t.pass(128000); t.check.that('Zoe is host', await c.sees('#change')); });
+    await t.step('AWAY-06', 'The host comes back', 'He is host again', async () => { await a.hide(false); await t.pass(3000); t.check.that('Ibrahim is host', await a.sees('#change')); t.check.that('Zoe isn’t', !(await c.sees('#change'))); });
+    await t.step('AWAY-07', 'The host’s phone dies without saying goodbye', 'Someone else becomes host after four minutes', async () => { a.frozen = true; await t.pass(130000); t.check.that('not yet', !(await c.sees('#change'))); await t.pass(120000); t.check.that('Zoe is host', await c.sees('#change')); });
+  },
+};
