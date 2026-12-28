@@ -1,6 +1,7 @@
 // Anything from another phone could be wrong, so it's checked here before it's used.
 import { areSettings, isRoundLimit } from '../core/settings.js';
 import { cleanName } from '../core/text.js';
+import { readTaunt } from '../core/taunts.js';
 
 export const isPlayerId = id => /^[a-z0-9]{6}$/.test(id);
 const isWhole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
@@ -8,6 +9,9 @@ const isWhole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 /** [first round of the game, rounds in it] */
 export const isGame = game =>
   Array.isArray(game) && game.length === 2 && isWhole(game[0], 1, 999) && isRoundLimit(game[1]);
+
+/** [ID, when it was sent] */
+export const isTaunt = taunt => Array.isArray(taunt) && !!readTaunt(taunt[0]) && Number.isFinite(taunt[1]);
 
 /** [[player, their visit], …] */
 export const isRemovedList = list =>

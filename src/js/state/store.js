@@ -47,6 +47,7 @@ export const state = {
     sound: 1,
     music: 1,
     vibration: 3,
+    taunts: 1,
   },
   code: '',
   round: 1,

@@ -64,6 +64,7 @@ export const SETTING_NAMES = {
   sound: 'snd',
   music: 'mus',
   vibration: 'vl', // 0 (off) to 5
+  taunts: 'tau',
   vibrationBefore: 'vp', // the strength to go back to when it's turned on again
 };
 

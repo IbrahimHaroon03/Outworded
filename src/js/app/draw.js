@@ -17,6 +17,7 @@ import { drawPlay } from '../ui/screens/play.js';
 import { drawProfile } from '../ui/screens/profile.js';
 import { drawStats } from '../ui/screens/stats.js';
 import { closeSheet } from '../ui/sheet.js';
+import { drawTauntBar } from '../ui/tauntBar.js';
 import { runClock } from './round.js';
 import { quitAlone } from './alone.js';
 import { prepareBack } from './backGesture.js';
@@ -52,6 +53,7 @@ export function draw() {
   if (view !== 'home') releaseHeight();
   PAGES[view]?.();
   drawRequestBadge();
+  drawTauntBar();
   drawBottomBar(); // after the page, as it makes the page a little longer
   prepareBack();
 }

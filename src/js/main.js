@@ -52,6 +52,7 @@ import { drawLeaderboard, setUpLeaderboard } from './ui/screens/leaderboard.js';
 import { setUpLobby } from './ui/screens/lobby.js';
 import { isLastTenSeconds, setUpPlay } from './ui/screens/play.js';
 import { drawProfile, setUpProfile } from './ui/screens/profile.js';
+import { setUpTauntBar } from './ui/tauntBar.js';
 
 const DAILY_REFRESH = 30000;
 const REQUEST_CHECK = 45000;
@@ -88,6 +89,7 @@ function setUpEverything() {
   setUpTvReport();
   setUpShowOnTv();
   setUpLookAtTv();
+  setUpTauntBar();
 }
 
 function setUpAccounts() {

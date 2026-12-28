@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 420 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 433 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -778,3 +778,33 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 |---|---|---|
 | RESET-05 | Sign in | The old stats aren’t brought back |
 | RESET-06 | Change the username away and back | Not cleared a second time |
+
+## Taunts
+
+### Taunts
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TAUNT-01 | Make a lobby with nobody else in it | No taunt bar until someone joins |
+| TAUNT-02 | Tap an emoji | It floats up on every phone, once |
+| TAUNT-03 | Tap two emojis quickly | Only the first is sent |
+| TAUNT-04 | Tap Taunt and pick a line | A speech bubble in that player’s row on every phone |
+| TAUNT-05 | The host opens the lines, then goes back | A line for hosts, and nothing sent |
+| TAUNT-06 | Turn Taunts off in My settings | No bar, and no taunts from anyone |
+| TAUNT-07 | Someone joins just after a taunt | Old taunts aren’t shown to them |
+| TAUNT-08 | Play a round | No bar during the round or the count, then it’s there on the podium |
+| TAUNT-09 | Open the lines on the podium | One set for the winner and one for everyone else |
+| TAUNT-10 | Open Breakdown | No bar there |
+
+### Taunts on a TV
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TAUNT-20 | Send a line in the lobby | It’s on the TV and the phones |
+| TAUNT-21 | Finish a round and taunt while the TV shows the podium | It’s on the TV. Other phones just say to look at the TV |
+
+### Taunts that aren’t real
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TAUNT-30 | Another phone sends made-up taunts, then a real one | Only the real one is shown |

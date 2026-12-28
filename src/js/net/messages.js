@@ -4,7 +4,7 @@ import { areSettings, packSettings } from '../core/settings.js';
 import { totalPoints } from '../core/words.js';
 import { lastKnockout, lastRound, lastTeamRound, myResult, roundKey, settingsOfRound } from '../state/roundInfo.js';
 import { state } from '../state/store.js';
-import { isGame } from './checks.js';
+import { isGame, isTaunt } from './checks.js';
 
 const RESULTS_SENT = 10; // a phone that missed some can catch up this far
 
@@ -13,6 +13,7 @@ const RESULTS_SENT = 10; // a phone that missed some can catch up this far
  *   round        the round it's in: { round, startsAt, watching, settings, game, ended }
  *   backToLobby  the round the host has just gone back to the lobby from
  *   skipCount    the round whose count the host wants to skip on the TV
+ *   taunt        the last one sent: [ID, when]
  */
 export function writePhoneState(extra) {
   const results = {};
@@ -53,6 +54,7 @@ export function writePhoneState(extra) {
     },
     lb: extra.backToLobby,
     sk: extra.skipCount,
+    tt: extra.taunt,
   };
 }
 
@@ -90,5 +92,6 @@ export function readPhoneState(m, clockGap) {
     round,
     backToLobby: m.lb,
     skipCount: m.sk,
+    taunt: isTaunt(m.tt) ? { id: m.tt[0], sentAt: m.tt[1], at: m.tt[1] + clockGap } : null,
   };
 }
