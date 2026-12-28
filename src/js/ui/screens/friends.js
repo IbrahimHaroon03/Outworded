@@ -19,8 +19,10 @@ import { closeSheet, openSheet } from '../sheet.js';
 import { drawLeaderboard } from './leaderboard.js';
 import { drawVersus } from './versus.js';
 
-const ARROW =
-  '<svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#a9c2ee" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l5 6-5 6"/></svg>';
+const icon = shapes =>
+  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes}</svg>`;
+const COMPARE = icon('<path stroke-width="3" d="M5 20v-7M12 20V4M19 20v-11"/>');
+const BIN = icon('<path stroke-width="2.3" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>');
 let openFriend = '';
 let scrollBefore = 0; // the friend whose stats are open beside yours
 
@@ -92,16 +94,18 @@ function friendRow([id, name]) {
     `See ${name}’s stats`,
   );
   open.append(accountBadge(id, name), make('b', '', name));
-  open.insertAdjacentHTML('beforeend', ARROW);
   return make(
     'div',
     'fr',
     open,
-    labelled(
-      makeButton('Remove', '', () => askToRemove(id, name)),
-      `Remove ${name}`,
-    ),
+    iconButton(COMPARE, 'cmp', () => openStats(id), `Compare stats with ${name}`),
+    iconButton(BIN, 'rm', () => askToRemove(id, name), `Remove ${name}`),
   );
+}
+function iconButton(picture, className, action, label) {
+  const button = labelled(makeButton('', className, action), label);
+  button.innerHTML = picture;
+  return button;
 }
 const askToRemove = (id, name) =>
   openSheet(`Remove ${name}?`, [
