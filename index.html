@@ -325,7 +325,7 @@ body.tv>*:not(#tv):not(#conf):not(#awk){display:none!important}#awk{position:fix
 </script>
 <script>
 {
-const VER=64;                                            // raise this and version.txt together with every update
+const VER=65;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
@@ -975,7 +975,8 @@ function startState(){deal();const c=lob(),f=friends(),on=room?.on(),H=hostNow()
   else if(short>0){off=true;hint=last+`Knockouts needs at least 3 players. ${short} more to go.`}
   else if(go)hint=`Still in: ${both(inLeft(v).map(x=>x[0]===S.pid?'you':x[1]))}. Everyone else watches.`;
   else if(c.ko)hint=last+'The lowest score goes out each round. If there’s a tie for last, nobody goes out.';
-  else hint=f.length?'Everyone gets the same letters and the same timer.':on?'Send the invite, or start on your own.':'If this takes long, check your internet connection.';
+  else if(!f.length&&!c.tm){off=true;hint=on?'You need at least 2 players. Send the invite to get someone in.':'If this takes long, check your internet connection.'}
+  else hint='Everyone gets the same letters and the same timer.';
   if(c.tm&&!off){const T=teamsNow(),m=c.tm-1-f.length;if(m>0){off=true;hint=`${c.tm} teams need at least ${c.tm} players. ${m} more to go.`}else if(new Set(T.map(x=>x[2])).size<c.tm){off=true;hint='Every team needs at least one player.'+(me?' Tap ••• to move someone.':'')}else hint='Everyone’s points are added up for their team. Words that only one player finds score double.'}
   if(go&&!f.length)off=true;
   if(!me){off=true;if(!busy.length&&!old.length)txt=H?`Waiting for ${host} to start`:'Joining…';if(H&&!old.length)hint=`Only the host can start. `+hint}
@@ -1085,7 +1086,7 @@ function tvQr(url,light,dark){if(!qrm)return'';const q=qrm.qr(url),n=q.n,m=2;let
   return`<svg viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges" role="img" aria-label="Scan to join"><path fill="${light}" d="M0 0h${n+2*m}v${n+2*m}H0z"/><path fill="${dark}" d="${d}"/></svg>`}
 function tvLobby(){if(tvStep!=='lobby')tvMark('lobby');const c=lob(),f=friends(),H=hostNow(),lm=c.ko?2:c.tm?3:0,M=MODE[lm],now=Date.now(),K=c.ko?koPrev():null,V=K&&verdict(K.r),go=V&&!V.win&&inLeft(V).length>1,later=liveRound()>1;
   const L=f.map(q=>({id:q.pid,n:clean(q.name),up:q.up,h:q.pid===H,t:koTag(q.pid),tm:c.tm?S.ta[q.pid]:undefined,b:q.up&&q.g&&!q.g.w&&!q.rs?.[q.g.r]&&q.g.t+unpack(q.g.i).min*6e4>now})).sort((a,b)=>b.h-a.h||(a.id<b.id?-1:1));
-  const need=c.ko&&!go?3-f.length:c.tm?c.tm-f.length:0,foot=!f.length?'':L.some(x=>x.b)?'The round has already started':need>0?`${c.ko?'Knockouts needs 3 players':c.tm+' teams need '+c.tm+' players'}. ${need} more to go`:tvNext(later?'next round':'round');
+  const need=c.ko&&!go?3-f.length:c.tm?c.tm-f.length:c.ko?0:2-f.length,foot=!f.length?'':L.some(x=>x.b)?'The round has already started':need>0?`${c.ko?'Knockouts needs 3 players':c.tm?c.tm+' teams need '+c.tm+' players':'You need 2 players'}. ${need} more to go`:tvNext(later?'next round':'round');
   const k=JSON.stringify(['lobby',S.code,c,L,foot,!!qrm,go&&K.s]);if(k===tvk)return;tvk=k;
   const chips=tvEl('ch',...[...(c.tm?[c.tm+' teams']:[]),`${c.size} × ${c.size}`,`${c.min} min`,...mlTxt(c),...(c.ko?[]:[c.n?plural(c.n,'round'):'No round limit'])].map(x=>el('span','',x)));
   const hd=tvEl('hd');hd.innerHTML=document.querySelector(`.ms [data-v="${lm}"]`).innerHTML;for(const x of hd.querySelectorAll('span,b'))x.remove();for(const x of[...hd.childNodes])if(x.nodeType===3)x.remove();hd.append(el('h1','',M[0]));
