@@ -124,6 +124,20 @@
   background: var(--good);
   color: var(--dark);
 }
+.fr .cmp,
+.fr .rm {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+}
+.fr .cmp {
+  background: var(--sun);
+  color: var(--dark);
+}
+.fr .rm {
+  color: #ff8fa0;
+}
 #fmsg:empty {
   display: none;
 }

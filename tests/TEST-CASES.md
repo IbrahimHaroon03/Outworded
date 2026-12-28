@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 419 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 420 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -451,6 +451,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | FR-10 | Tap a friend’s row | Their words, with the ones you missed in bright blue |
 | FR-11 | Tap a friend’s name on Friends | Your stats side by side, the better one coloured |
 | FR-12 | Tap Friends at the top | Back to the list |
+| FR-12b | Tap the stats icon beside a friend, then go back | The same comparison opens |
 | FR-13 | Tap Invite a friend | Copies an invitation with your username |
 | FR-14 | Change username | The friend sees the new name after their next update |
 | FR-15 | Remove a friend, first Cancel, then for real | Asks first, then both lose each other |
