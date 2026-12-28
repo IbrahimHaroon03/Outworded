@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { World, closeBrowser } from './lib/world.mjs';
+import { World, closeBrowser, coverage } from './lib/world.mjs';
 import { readWords } from './lib/words.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2);
@@ -35,5 +35,6 @@ for (const f of files) {
   fs.writeFileSync(path.join(out, f.replace('.mjs', '.json')), JSON.stringify(record));
 }
 await closeBrowser();
+if (coverage.length) (await import('./lib/coverage.mjs')).report(coverage);
 console.log(`${done} steps, ${failed} failed`);
 process.exit(failed ? 1 : 0);

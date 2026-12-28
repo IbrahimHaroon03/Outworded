@@ -18,6 +18,13 @@ export const closeBrowser = () => browser?.close();
 
 const sorted = v => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])])) : v);
 
+// With COVERAGE set, notes which parts of the code each test ran (see coverage.mjs).
+export const coverage = [];
+async function saveCoverage(phone) {
+  if (!process.env.COVERAGE) return;
+  for (const { source, functions } of await phone.page.coverage.stopJSCoverage()) if (source?.includes('src/js/main.js')) coverage.push({ source, functions });
+}
+
 export class World {
   constructor(appDir, fontCss) { this.appDir = appDir; this.fontCss = fontCss; this.phones = []; this.now = Date.UTC(2026, 11, 28, 12, 0, 0); this.db = makeDatabase(); this.version = null; this.messages = []; this.seeds = 1; }
 
@@ -27,6 +34,7 @@ export class World {
     const ctx = await b.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 1, serviceWorkers: 'block', locale: 'en-GB', timezoneId: 'Europe/London', ...context });
     const page = await ctx.newPage(), phone = new Phone(this, page, name);
     page.setDefaultTimeout(4000);
+    if (process.env.COVERAGE) await page.coverage.startJSCoverage({ resetOnNavigation: false });
     page.on('pageerror', e => { phone.errors.push(String(e.stack || e).slice(0, 400)); });
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) phone.errors.push(m.text().slice(0, 400)); });
     await page.exposeFunction('__firebase', j => this.db.run(j));
@@ -73,7 +81,7 @@ export class World {
     o.messages = news; o.database = this.db.takeWrites();
     return o;
   }
-  async close() { for (const p of this.phones) await p.page.context().close(); }
+  async close() { for (const p of this.phones) if (!p.closed) { await saveCoverage(p); await p.page.context().close(); } }
 }
 
 export class Phone {
@@ -95,7 +103,7 @@ export class Phone {
   async reload(at) { if (at !== undefined) { await this.page.goto('about:blank'); await this.page.goto(HOME + at); } else await this.page.reload(); await this.settle(); }
   // Changes what's stored on this phone. The app saves as it closes, so this is written straight after that, ready for reload().
   async changeSaved(more) { await this.page.evaluate(m => addEventListener('pagehide', () => { localStorage.rattle = JSON.stringify({ ...JSON.parse(localStorage.rattle), ...m }); }), more); }
-  async close() { this.closed = true; await this.page.context().close(); }
+  async close() { this.closed = true; await saveCoverage(this); await this.page.context().close(); }
   // The words on this phone's grid, longest first, worked out by the test and not by the game.
   async words(dictionary, min = 3) {
     const g = (await this.page.$$eval('#grid b', x => x.map(e => e.textContent.toLowerCase()))), n = Math.sqrt(g.length);
