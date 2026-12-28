@@ -72,7 +72,20 @@ export function closeSheet() {
   openedFrom?.focus?.({ preventScroll: true }); // back to whatever was tapped
 }
 
+/** Keeps the panel above the keyboard, which phones draw over the bottom of the page. */
+function stayAboveKeyboard() {
+  const view = window.visualViewport;
+  if (!view) return;
+  const update = () => {
+    const covered = Math.max(0, innerHeight - view.height - view.offsetTop);
+    $('sheet').style.setProperty('--keyboard', `${view.scale > 1.05 ? 0 : Math.round(covered)}px`); // not when zoomed in
+  };
+  view.addEventListener('resize', update);
+  view.addEventListener('scroll', update);
+}
+
 export function setUpSheet() {
+  stayAboveKeyboard();
   $('shbg').onclick = closeSheet;
   addEventListener('keydown', event => {
     if (!isSheetOpen()) return;
@@ -83,7 +96,7 @@ export function setUpSheet() {
 
 // Tab goes round and round the panel's own buttons, not the page behind it.
 function keepTabInside(event) {
-  const stops = [...$('shbox').querySelectorAll('button,a')];
+  const stops = [...$('shbox').querySelectorAll('button:not(:disabled),a,input,textarea')];
   const now = document.activeElement;
   if (!stops.length) return;
   if (event.shiftKey && (now === stops[0] || now === $('shbox'))) {

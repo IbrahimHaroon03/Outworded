@@ -229,7 +229,9 @@
   font-size: 17px;
 }
 #rest > div[data-t] {
-  border-left: 6px solid var(--tc);
+  background: #17305c;
+  background: color-mix(in srgb, var(--tc) 28%, #12284f);
+  box-shadow: inset 0 0 0 2.5px var(--tc);
 }
 #rest > div > b:first-child {
   width: 32px;

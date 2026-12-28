@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 454 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 478 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -786,9 +786,9 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | TAUNT-01 | Make a lobby with nobody else in it | No taunt bar until someone joins |
-| TAUNT-02 | Tap an emoji | It floats up on every phone, once |
+| TAUNT-02 | Tap an emoji | Your circle turns into it on every phone, then goes back to your letter |
 | TAUNT-03 | Tap two emojis quickly | Only the first is sent |
-| TAUNT-04 | Tap Taunt and pick a line | A speech bubble in that player’s row on every phone |
+| TAUNT-04 | Tap Taunt and pick a line | It shows inside the bar on every phone with who said it, and covers nobody’s name |
 | TAUNT-05 | The host opens the lines, then goes back | A line for hosts, and nothing sent |
 | TAUNT-06 | Turn Taunts off in My settings | No bar, and no taunts from anyone |
 | TAUNT-07 | Someone joins just after a taunt | Old taunts aren’t shown to them |
@@ -796,18 +796,57 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | TAUNT-09 | Open the lines on the podium | One set for the winner and one for everyone else |
 | TAUNT-10 | Open Breakdown | No bar there |
 
+### Typing your own taunt
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TYPE-01 | Open Taunt | A box at the bottom. Send is off until something’s typed |
+| TYPE-02 | Type a line | It counts the characters, and hides the ready-made lines to make room |
+| TYPE-03 | Send it | Everyone sees it with your name |
+| TYPE-04 | Type another and press Enter | It’s sent, and doesn’t go onto a second line |
+| TYPE-05 | Type more than 40 characters | It stops at 40 |
+| TYPE-06 | Try to send rude words, plain and disguised | It says so and sends nothing |
+| TYPE-07 | Try to save one of them | It isn’t saved |
+| TYPE-08 | Send lines that only look rude | They’re fine |
+| TYPE-09 | Type something, close the panel by mistake and open it again | It’s still there |
+| TYPE-10 | Send a line straight after an emoji | It waits its turn, then goes |
+| TYPE-11 | Type HTML | It’s shown as plain text |
+
+### Bookmarked lines
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MARK-01 | Type a line and tap Save | It says Saved, and Sam sees nothing |
+| MARK-02 | Bookmark a ready-made line, then open the panel again | Both are under Favourites at the top, and the ready-made one isn’t there twice |
+| MARK-03 | Tap a bookmarked line | It’s sent |
+| MARK-04 | Close the app and open it again, then go to the panel | The bookmarks are still there |
+| MARK-05 | Take a bookmark off | It stays in view until the panel closes, in case it was a mistake. Then it’s gone |
+
+### Your own emojis
+
+| Case | Do this | This should happen |
+|---|---|---|
+| EMOJI-01 | Tap Taunt, then Change the emojis | The five from the bar |
+| EMOJI-02 | Change the third one | The bar changes too |
+| EMOJI-03 | Send it | Sam sees it |
+| EMOJI-04 | Type a letter instead | It says to use an emoji, and keeps the old one |
+| EMOJI-05 | Pick ones made of several parts, then reload | They work and are remembered |
+| EMOJI-06 | Use the usual five | Back to the start |
+
 ### Taunts on a TV
 
 | Case | Do this | This should happen |
 |---|---|---|
-| TAUNT-20 | Send a line in the lobby | It’s on the TV and the phones |
-| TAUNT-21 | Finish a round and taunt while the TV shows the podium | It’s on the TV. Other phones just say to look at the TV |
+| TAUNT-20 | Send a line in the lobby | It’s on the phones, and on the TV in place of who starts the round |
+| TAUNT-21 | Finish a round and taunt while the TV shows the podium | Their circle on the TV turns into it. Other phones just say to look at the TV |
+| TAUNT-22 | Send the longest line there can be | It fits on the TV |
 
 ### Taunts that aren’t real
 
 | Case | Do this | This should happen |
 |---|---|---|
 | TAUNT-30 | Another phone sends made-up taunts, then a real one | Only the real one is shown |
+| TAUNT-31 | A changed copy of the app sends rude, huge or fake typed taunts | None are shown, whatever the sender’s phone allowed |
 
 ## Leaving and speed
 

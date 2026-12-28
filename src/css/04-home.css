@@ -437,6 +437,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  padding-bottom: var(--keyboard, 0);
 }
 #shbg {
   position: absolute;
@@ -447,7 +448,7 @@
   position: relative;
   width: 100%;
   max-width: 480px;
-  max-height: 90vh;
+  max-height: min(90vh, 100% - 24px);
   overflow-y: auto;
   background: var(--box);
   border-radius: 24px 24px 0 0;

@@ -91,7 +91,6 @@ function setUpEverything() {
   setUpTvReport();
   setUpShowOnTv();
   setUpLookAtTv();
-  setUpTauntBar();
 }
 
 function setUpAccounts() {
@@ -144,6 +143,7 @@ function tidyState() {
 
 function startPhone() {
   load();
+  setUpTauntBar(); // uses the emojis that were saved
   tidyState();
   $('ver').textContent = `Version ${VERSION}`;
   $('name').value = state.name;

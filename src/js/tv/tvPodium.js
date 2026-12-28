@@ -72,7 +72,10 @@ function drawList(others, sides, isOut) {
     const name = make('b', '', side.name); const row = make('div', 'rr', make('i', '', ordinal(placeOf(side, rivals))), tvBadge(side.id, side.name), name,
       make('small', '', plural(side.words.length, 'word')), make('strong', '', side.score));
     if (isOut(side)) markOut(name, side.name);
-    if (isTeams) row.style.boxShadow = `inset 7px 0 0 ${TEAM_COLOURS[side.members ? +side.id[4] : teamOf(count.round, side.id)]}`;
+    if (isTeams) {
+      row.classList.add('tmr');
+      row.style.setProperty('--tc', TEAM_COLOURS[side.members ? +side.id[4] : teamOf(count.round, side.id)]);
+    }
     row.style.animationDelay = `${1 + i * 0.12}s`;
     return row;
   });

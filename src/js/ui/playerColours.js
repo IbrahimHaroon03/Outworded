@@ -41,17 +41,33 @@ export function colourOf(id) {
   return UNKNOWN;
 }
 
+const initial = name => ([...name][0] || '?').toUpperCase();
 function badge(name, colour) {
-  const element = make('span', 'av', ([...name][0] || '?').toUpperCase());
+  const element = make('span', 'av', initial(name));
   element.style.setProperty('--c', colour);
   return element;
 }
-/** The circle with a player's first letter. */
+/** The circle with a player's first letter, or the emoji they've just sent. */
 export function playerBadge(id, name) {
   const element = badge(name, colourOf(id));
   element.dataset.p = id; // so taunts can find it
+  element.dataset.l = initial(name);
+  showEmojiOn(element);
   return element;
 }
+const emojis = {}; // the emoji each player's circle is showing, by player
+function showEmojiOn(element) {
+  const emoji = emojis[element.dataset.p];
+  element.textContent = emoji || element.dataset.l;
+  element.classList.toggle('emo', !!emoji);
+}
+/** Turns a player's circles into an emoji, or back into their letter if it's ''. */
+export function setBadgeEmoji(id, emoji) {
+  emojis[id] = emoji;
+  document.querySelectorAll(`[data-p="${id}"]`).forEach(showEmojiOn);
+}
+/** A player's circle for somewhere that isn't their place on the page. */
+export const spareBadge = (id, name) => badge(name, colourOf(id));
 /** The same for an account, outside any game. */
 export const accountBadge = (id, name) => badge(name, COLOURS[numberFrom(id) % COLOURS.length]);
 

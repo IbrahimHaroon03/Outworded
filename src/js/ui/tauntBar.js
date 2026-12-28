@@ -1,5 +1,15 @@
-// The bar for taunting everyone, in the lobby and on the podium: five emojis, and a list of lines.
-import { EMOJIS, GUEST_LINES, HOST_LINES, LOBBY_LINES, LOSER_LINES, readTaunt, WINNER_LINES } from '../core/taunts.js';
+// The bar for taunting everyone, in the lobby and on the podium: five emojis, and a panel of lines.
+import {
+  emojiName,
+  GUEST_LINES,
+  HOST_LINES,
+  LOBBY_LINES,
+  LOSER_LINES,
+  readTaunt,
+  WINNER_LINES,
+  writeEmoji,
+  writeLine,
+} from '../core/taunts.js';
 import { cleanName } from '../core/text.js';
 import { IS_TV } from '../device.js';
 import { bestFirst, count } from '../game/count.js';
@@ -8,13 +18,14 @@ import { friendsOnline, tell } from '../net/room.js';
 import { tvOnPodium, tvShowingScores } from '../net/tvLink.js';
 import { state } from '../state/store.js';
 import { $, labelled, makeButton } from './dom.js';
-import { closeSheet, openSheet } from './sheet.js';
-import { clearTaunts, showTaunt } from './tauntBubbles.js';
+import { clearTaunts, showTaunt } from './showTaunt.js';
+import { barEmojis, openTauntSheet } from './tauntSheet.js';
 
 const WAIT = 1500; // between one phone's taunts
 const TOO_OLD = 6000; // milliseconds
 
 let isResting = false;
+let whenRested = null;
 const lastSeen = {}; // when each player's latest taunt was sent
 let lastPage = '';
 
@@ -34,40 +45,38 @@ export function drawTauntBar() {
   document.body.classList.toggle('hastaunts', isShown);
 }
 
-function send(id) {
-  if (isResting) return;
+/** @param {[string, string?]} taunt  its ID, and their own words if they typed it */
+function send([id, text]) {
   isResting = true;
   $('tbar').classList.add('rest');
   setTimeout(() => {
     isResting = false;
     $('tbar').classList.remove('rest');
+    whenRested?.();
+    whenRested = null;
   }, WAIT);
-  tell({ taunt: [id, Date.now()] });
-  showTaunt(state.playerId, 'You', readTaunt(id));
+  tell({ taunt: [id, Date.now(), text] });
+  showTaunt(state.playerId, 'You', readTaunt(id, text));
+}
+/** An emoji tapped too soon is ignored. A line waits its turn, as someone may have typed it. */
+function sendLine(line) {
+  const now = () => {
+    if (isTauntingTime()) send(writeLine(line));
+  };
+  if (isResting) whenRested = now;
+  else now();
 }
 
-/** The lines that suit this moment, as [ID, line]. */
+/** The lines that suit this moment. */
 function linesForNow() {
-  if (state.view === 'lobby') return Object.entries({ ...LOBBY_LINES, ...(amHost() ? HOST_LINES : GUEST_LINES) });
-  return Object.entries(haveWon() ? WINNER_LINES : LOSER_LINES);
+  if (state.view === 'lobby') return Object.values({ ...LOBBY_LINES, ...(amHost() ? HOST_LINES : GUEST_LINES) });
+  return Object.values(haveWon() ? WINNER_LINES : LOSER_LINES);
 }
 function haveWon() {
   if (!count) return false;
   const [best] = bestFirst(count.sides);
   const isMine = ({ id, members }) => id === state.playerId || !!members?.some(member => member.id === state.playerId);
   return best.score > 0 && count.sides.some(side => side.score === best.score && isMine(side));
-}
-
-function openLines() {
-  openSheet(
-    'Taunt',
-    linesForNow().map(([id, line]) =>
-      makeButton(line, 'tsay', () => {
-        closeSheet();
-        send(id);
-      }),
-    ),
-  );
 }
 
 /** Shows any new taunts from the others. Every message repeats the latest one, so each is only shown once, and not if it's old. */
@@ -77,18 +86,20 @@ export function showNewTaunts(friends) {
     lastSeen[id] = taunt.sentAt;
     const isOnTv = !IS_TV && !!(tvShowingScores() || tvOnPodium()); // no need for it in both places
     const isFresh = Date.now() - taunt.at < TOO_OLD;
-    if (isFresh && isTauntingTime() && !isOnTv) showTaunt(id, cleanName(name), readTaunt(taunt.id));
+    if (isFresh && isTauntingTime() && !isOnTv) showTaunt(id, cleanName(name), taunt);
   }
 }
 
 export function setUpTauntBar() {
-  $('tbar').replaceChildren(
-    ...Object.entries(EMOJIS).map(([id, [emoji, name]]) =>
+  $('tbtns').replaceChildren(
+    ...barEmojis().map(emoji =>
       labelled(
-        makeButton(emoji, '', () => send(id)),
-        name,
+        makeButton(emoji, '', () => {
+          if (!isResting) send(writeEmoji(emoji));
+        }),
+        emojiName(emoji),
       ),
     ),
-    makeButton('Taunt', 'tmore', openLines),
+    makeButton('Taunt', 'tmore', () => openTauntSheet(linesForNow(), sendLine, setUpTauntBar)),
   );
 }
