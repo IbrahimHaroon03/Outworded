@@ -13,8 +13,13 @@ export function fitHighlight(row) {
   }
   const chosen = row.querySelector('[aria-pressed=true]');
   if (!chosen) return;
+  const isFirst = !row.style.getPropertyValue('--hw');
+  row.classList.toggle('still', isFirst); // the first time, it's just there
   row.style.setProperty('--hx', `${chosen.offsetLeft}px`);
   row.style.setProperty('--hw', `${chosen.offsetWidth}px`);
+  if (!isFirst) return;
+  getComputedStyle(row, '::before').width; // makes the browser place it now, without sliding
+  row.classList.remove('still');
 }
 
 const watcher =

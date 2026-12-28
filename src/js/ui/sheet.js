@@ -1,26 +1,73 @@
 // The panel that slides up from the bottom, for questions and extra details.
 import { $ } from './dom.js';
+import { canAnimate, easeHeight } from './glide.js';
 
+const OPENING = { duration: 340, easing: 'cubic-bezier(.2,.85,.25,1)' };
+const CLOSING = { duration: 240, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' };
+
+let isOpen = false; // false as soon as it starts to close
+let moving = []; // animations under way
 let openedFrom = null;
 let whenClosed = () => {};
 export const onSheetClosed = then => {
   whenClosed = then;
 };
-export const isSheetOpen = () => !$('sheet').hidden;
+export const isSheetOpen = () => isOpen;
 
 export function openSheet(title, content) {
-  if (!isSheetOpen()) openedFrom = document.activeElement;
+  const isShowing = !$('sheet').hidden; // one panel leading straight to another just changes what's in it
+  if (!isOpen) openedFrom = document.activeElement;
+  isOpen = true;
+  stopMoving();
+  const oldHeight = $('shbox').offsetHeight;
   $('shh').textContent = title;
-  setSheetContent(content);
+  $('shb').replaceChildren(...content);
   $('sheet').hidden = false;
   $('shbox').scrollTop = 0;
-  $('shbox').focus();
+  if (isShowing) easeHeight($('shbox'), oldHeight);
+  else move(true);
+  $('shbox').focus({ preventScroll: true });
 }
-export const setSheetContent = content => $('shb').replaceChildren(...content);
+/** Changes what's in the panel, easing it to its new height. */
+export function setSheetContent(content) {
+  const oldHeight = $('shbox').offsetHeight;
+  $('shb').replaceChildren(...content);
+  easeHeight($('shbox'), oldHeight);
+}
+
+/** Slides the panel up or down while the page behind it dims or brightens. */
+function move(isOpening) {
+  const timing = isOpening ? OPENING : CLOSING;
+  const order = frames => (isOpening ? frames : frames.reverse());
+  if (!canAnimate($('shbox'))) return null;
+  moving = [
+    $('shbg').animate(order([{ opacity: 0 }, { opacity: 1 }]), timing),
+    $('shbox').animate(order([{ transform: 'translateY(100%)' }, { transform: 'none' }]), timing),
+  ];
+  return moving[1];
+}
+function stopMoving() {
+  for (const animation of moving) animation.cancel();
+  moving = [];
+  $('sheet').classList.remove('closing');
+}
 
 export function closeSheet() {
-  if (!isSheetOpen()) return;
-  $('sheet').hidden = true;
+  if (!isOpen) return;
+  isOpen = false;
+  stopMoving();
+  const hide = () => {
+    if (isOpen) return; // opened again meanwhile
+    $('sheet').hidden = true;
+    stopMoving();
+  };
+  const sliding = move(false);
+  if (sliding) {
+    $('sheet').classList.add('closing'); // taps go to the page behind straight away
+    sliding.onfinish = hide;
+  } else {
+    hide();
+  }
   whenClosed();
   openedFrom?.focus?.({ preventScroll: true }); // back to whatever was tapped
 }

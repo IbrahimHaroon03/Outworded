@@ -4,13 +4,15 @@ import { byLength, ordinal, plural } from '../../core/text.js';
 import { pointsFor } from '../../core/words.js';
 import { dateKey, dayBefore } from '../../game/daily.js';
 import { state } from '../../state/store.js';
-import { $, make, makeButton } from '../dom.js';
-import { glide } from '../glide.js';
+import { $, labelled, make, makeButton } from '../dom.js';
+import { easeHeight, glide } from '../glide.js';
 import { accountBadge } from '../playerColours.js';
 import { fitHighlight, watchHighlight } from '../segments.js';
 import { closeSheet, openSheet } from '../sheet.js';
 import { tappable } from '../wordParts.js';
 
+const MOST_EMPTY_ROWS = 6;
+const ARRIVING_TAKES = 1500;
 let dayShown = '';
 let actions = {};
 export const forgetLeaderboardDay = () => {
@@ -57,6 +59,8 @@ function keepParts(box, today, yesterday, isOnFriends) {
       if (dayShown === day) return;
       const oldHeight = frame.offsetHeight;
       dayShown = day;
+      box.parts.isLoading = false; // the other day's rows slide in from the side instead
+      list.className = '';
       drawLeaderboard(box);
       glide(frame, oldHeight, day === today ? 1 : -1);
     });
@@ -85,30 +89,52 @@ function drawDay(parts, isToday) {
     return;
   }
   const { rows, problem } = leaderboard(dayShown);
+  // The page is drawn again whenever stats finish saving. If the scores are the same, leave them be.
+  const picture = rows && JSON.stringify([dayShown, rows]);
+  if (picture && picture === parts.picture) return;
   if (!rows) {
-    show(parts, [make('p', '', problem || 'Loading…')], !problem);
+    if (problem) show(parts, [make('p', '', problem)]);
+    else showLoading(parts);
     return;
   }
   const played = rows
     .filter(({ score }) => score !== undefined)
     .sort((a, b) => b.score - a.score || b.words.length - a.words.length);
   const missing = rows.filter(({ id, score }) => score === undefined && id !== state.accountId).map(({ name }) => name);
-  show(parts, [
-    ...played.map(row => drawRow(row, 1 + played.filter(({ score }) => score > row.score).length)),
-    ...(missing.length
-      ? [make('p', '', `${isToday ? 'Not played yet: ' : 'Didn’t play: '}${missing.join(', ')}`)]
-      : []),
-  ]);
+  show(
+    parts,
+    [
+      ...played.map(row => drawRow(row, 1 + played.filter(({ score }) => score > row.score).length)),
+      ...(missing.length
+        ? [make('p', '', `${isToday ? 'Not played yet: ' : 'Didn’t play: '}${missing.join(', ')}`)]
+        : []),
+    ],
+    picture,
+  );
 }
 
-/** Swaps the list. When scores take the place of "Loading…" the box eases to its new height. */
-function show(parts, content, isLoading = false) {
-  const { frame, list } = parts;
+/** Empty rows, about as many as there will be, so the page doesn't jump when the scores arrive. */
+function showLoading(parts) {
+  if (parts.isLoading) return;
+  parts.isLoading = true;
+  parts.picture = '';
+  const rows = Math.min(MOST_EMPTY_ROWS, 1 + Object.keys(state.friends).length);
+  parts.list.className = 'waiting';
+  parts.list.replaceChildren(labelled(make('div'), 'Loading'), ...Array.from({ length: rows }, () => make('div', 'r')));
+}
+
+/** Swaps the list. If it was loading, each row's contents rise into the empty rows, one after another. */
+function show(parts, content, picture = '') {
+  const { frame, list, isLoading } = parts;
   const oldHeight = frame.offsetHeight;
-  const wasLoading = parts.isLoading;
+  list.className = isLoading ? 'arriving' : '';
+  content.forEach((row, i) => row.style.setProperty('--row', i));
   list.replaceChildren(...content);
-  parts.isLoading = isLoading;
-  if (wasLoading && !isLoading && oldHeight) glide(frame, oldHeight, 0);
+  parts.isLoading = false;
+  parts.picture = picture;
+  if (!isLoading) return;
+  if (oldHeight) easeHeight(frame, oldHeight);
+  setTimeout(() => list.classList.remove('arriving'), ARRIVING_TAKES); // or it would play again on coming back to the page
 }
 
 function drawRow({ id, name, score, words }, place) {
