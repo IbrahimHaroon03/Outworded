@@ -786,7 +786,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | TAUNT-01 | Make a lobby with nobody else in it | No taunt bar until someone joins |
-| TAUNT-02 | Tap an emoji | Your circle turns into it on every phone, then goes back to your letter |
+| TAUNT-02 | Tap an emoji | It shows inside the bar on every phone with who sent it. Their own circle stays as it was |
 | TAUNT-03 | Tap two emojis quickly | Only the first is sent |
 | TAUNT-04 | Tap Taunt and pick a line | It shows inside the bar on every phone with who said it, and covers nobody’s name |
 | TAUNT-05 | The host opens the lines, then goes back | A line for hosts, and nothing sent |
@@ -838,7 +838,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | TAUNT-20 | Send a line in the lobby | It’s on the phones, and on the TV in place of who starts the round |
-| TAUNT-21 | Finish a round and taunt while the TV shows the podium | Their circle on the TV turns into it. Other phones just say to look at the TV |
+| TAUNT-21 | Finish a round and taunt while the TV shows the podium | It’s on the TV with their name. Other phones just say to look at the TV |
 | TAUNT-22 | Send the longest line there can be | It fits on the TV |
 
 ### Taunts that aren’t real
