@@ -5,7 +5,7 @@ import { IS_TV } from '../device.js';
 import { bestFirst, count } from '../game/count.js';
 import { amHost } from '../net/host.js';
 import { friendsOnline, tell } from '../net/room.js';
-import { tvShowingScores } from '../net/tvLink.js';
+import { tvOnPodium, tvShowingScores } from '../net/tvLink.js';
 import { state } from '../state/store.js';
 import { $, labelled, makeButton } from './dom.js';
 import { closeSheet, openSheet } from './sheet.js';
@@ -21,9 +21,8 @@ let lastPage = '';
 /** In the lobby, and once the podium is up. */
 function isTauntingTime() {
   if (state.playingAlone || !state.settings.taunts) return false;
-  if (state.view === 'lobby') return true;
-  const tv = tvShowingScores();
-  return state.view === 'reveal' && !!count?.done && (!tv || !!tv.finished);
+  if (state.view === 'lobby' || tvOnPodium()) return true;
+  return state.view === 'reveal' && !!count?.done && !tvShowingScores();
 }
 
 export function drawTauntBar() {
@@ -76,7 +75,7 @@ export function showNewTaunts(friends) {
   for (const { id, name, taunt } of friends) {
     if (!taunt || taunt.sentAt <= (lastSeen[id] || 0)) continue;
     lastSeen[id] = taunt.sentAt;
-    const isOnTv = !IS_TV && !!tvShowingScores(); // no need for it in both places
+    const isOnTv = !IS_TV && !!(tvShowingScores() || tvOnPodium()); // no need for it in both places
     const isFresh = Date.now() - taunt.at < TOO_OLD;
     if (isFresh && isTauntingTime() && !isOnTv) showTaunt(id, cleanName(name), readTaunt(taunt.id));
   }

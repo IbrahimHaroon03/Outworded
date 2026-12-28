@@ -9,6 +9,7 @@ import { highScoreFor } from '../../game/highScores.js';
 import { redraw } from '../../state/redraw.js';
 import { settingName } from '../../state/savedNames.js';
 import { state } from '../../state/store.js';
+import { showCountSpeed } from '../countSpeed.js';
 import { $, replayClass } from '../dom.js';
 import { isIPhoneBrowser } from '../install.js';
 import { showVibration } from '../mySettings.js';
@@ -53,6 +54,7 @@ export function drawHome() {
   fold('namebox', isKnown());
   fold('nbox', isTime || isDaily || mode === MODE.KNOCKOUTS);
   fold('tbox', mode !== MODE.TEAMS);
+  fold('cbox', isTime || isDaily);
   $('joinnow').hidden = !$('make').hidden;
   $('useapp2').hidden = !isIPhoneBrowser || $('joinnow').hidden;
 
@@ -61,6 +63,7 @@ export function drawHome() {
   $('create').textContent = hasResult ? 'See result' : needsLobby ? 'Create lobby' : 'Play';
   $('create').classList.toggle('res', needsLobby || hasResult); // smaller text for the longer labels
   showVibration();
+  showCountSpeed();
   showChoices('#home', ({ k }) => settings[settingName(k)]);
 }
 

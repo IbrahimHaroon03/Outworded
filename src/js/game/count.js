@@ -1,7 +1,7 @@
 // The count after a round: every word in turn, with everyone's points climbing. This works out the order and the timing, so phones
 // and TVs show the same thing. Drawing it is up to ui/screens/count.js and tv/tvCount.js.
 import { celebrationLevel } from '../core/words.js';
-import { boardFor } from '../state/roundInfo.js';
+import { boardFor, nextSettings } from '../state/roundInfo.js';
 import { state } from '../state/store.js';
 
 /** The count on show, or null.
@@ -37,11 +37,19 @@ export function startCountTimer(step) {
 const FIRST_WORD_AT = 900;
 const DOUBLE_POINTS_PAUSE = 1900;
 const PAUSE_AT_END = 300;
-const QUICKEST = 135;
-const SLOWEST = 1100;
-const WHOLE_COUNT = 27000; // time for each ordinary word
 const LAST_FEW = 5;
-const LAST_FEW_AT_LEAST = 1200; // the last words are never rushed
+/** For each counting speed, slowest first, in milliseconds:
+ *  quickest, slowest  the least and most time an ordinary word gets
+ *  all                shared out between the ordinary words, within those limits
+ *  lastFew            the last words are never rushed
+ *  celebrating        how long celebrations last, compared with normal */
+const SPEEDS = [
+  { quickest: 1100, slowest: 1600, all: 90000, lastFew: 1700, celebrating: 1.25 },
+  { quickest: 750, slowest: 1300, all: 60000, lastFew: 1400, celebrating: 1.1 },
+  { quickest: 400, slowest: 1100, all: 40000, lastFew: 1200, celebrating: 1 },
+  { quickest: 135, slowest: 1100, all: 27000, lastFew: 1200, celebrating: 1 },
+  { quickest: 90, slowest: 500, all: 12000, lastFew: 600, celebrating: 0.6 },
+];
 const CELEBRATION_TIME = [0, 1250, 1750, 2500];
 const MOST_CELEBRATING = 30000;
 
@@ -58,8 +66,9 @@ export function planCount(sides) {
   );
   const firstUnique = words.findIndex(word => unique.has(word));
 
-  const ordinary = Math.max(QUICKEST, Math.min(SLOWEST, WHOLE_COUNT / Math.max(words.length, 1)));
-  const celebrations = words.map(word => CELEBRATION_TIME[celebrationLevel(word)]);
+  const speed = SPEEDS[nextSettings().countSpeed - 1];
+  const ordinary = Math.max(speed.quickest, Math.min(speed.slowest, speed.all / Math.max(words.length, 1)));
+  const celebrations = words.map(word => CELEBRATION_TIME[celebrationLevel(word)] * speed.celebrating);
   const total = celebrations.reduce((sum, time) => sum + time, 0);
   const squeeze = Math.min(1, MOST_CELEBRATING / Math.max(1, total)); // with lots of long words, each gets a little less time
 
@@ -72,7 +81,7 @@ export function planCount(sides) {
     }
     const showAt = at;
     const isNearEnd = i >= words.length - LAST_FEW;
-    at += Math.max(isNearEnd ? Math.max(ordinary, LAST_FEW_AT_LEAST) : ordinary, celebrations[i] * squeeze);
+    at += Math.max(isNearEnd ? Math.max(ordinary, speed.lastFew) : ordinary, celebrations[i] * squeeze);
     return showAt;
   });
   Object.assign(count, {

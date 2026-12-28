@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 433 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 454 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -483,7 +483,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | TV-DF5 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
 | TV-DF6 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
 | TV-DF7 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
-| TV-DF8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones get their buttons |
+| TV-DF8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones move on to Breakdown with their buttons at the top |
 | TV-DF9 | The host goes back to the lobby | The TV does too |
 
 ### TV: Knockouts
@@ -497,7 +497,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | TV-KO5 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
 | TV-KO6 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
 | TV-KO7 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
-| TV-KO8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones get their buttons |
+| TV-KO8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones move on to Breakdown with their buttons at the top |
 | TV-KO9 | The host goes back to the lobby | The TV does too |
 
 ### TV: Teams
@@ -511,7 +511,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | TV-TM5 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
 | TV-TM6 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
 | TV-TM7 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
-| TV-TM8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones get their buttons |
+| TV-TM8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones move on to Breakdown with their buttons at the top |
 | TV-TM9 | The host goes back to the lobby | The TV does too |
 
 ### TV: Teams, best average
@@ -525,7 +525,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | TV-AV5 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
 | TV-AV6 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
 | TV-AV7 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
-| TV-AV8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones get their buttons |
+| TV-AV8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones move on to Breakdown with their buttons at the top |
 | TV-AV9 | The host goes back to the lobby | The TV does too |
 
 ### TV: seven players
@@ -539,7 +539,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | TV-7P5 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
 | TV-7P6 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
 | TV-7P7 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
-| TV-7P8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones get their buttons |
+| TV-7P8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones move on to Breakdown with their buttons at the top |
 | TV-7P9 | The host goes back to the lobby | The TV does too |
 
 ### TV: joining, stopping and losing it
@@ -613,8 +613,8 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SKIP-02 | Start the next round from the phone | The TV follows |
 | SKIP-03 | Refresh the TV during a round | Back in the round with the right time |
 | SKIP-04 | Nobody finds a word | The TV still gets to a podium |
-| SKIP-05 | Tap Breakdown on a phone while the TV shows the podium | Only that phone changes |
-| SKIP-06 | Tap Podium | Look at the TV again |
+| SKIP-05 | Look at both phones while the TV shows the podium | They’ve moved on to Breakdown by themselves. No Podium button, as that’s on the TV |
+| SKIP-06 | Turn the TV off | The Podium button comes back |
 
 ### A three round game on the TV
 
@@ -808,3 +808,51 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | TAUNT-30 | Another phone sends made-up taunts, then a real one | Only the real one is shown |
+
+## Leaving and speed
+
+### Asking before you leave
+
+| Case | Do this | This should happen |
+|---|---|---|
+| ASK-01 | A guest taps Leave in the lobby | “Leave the lobby?” Stay does nothing |
+| ASK-02 | A guest taps Home on the podium | “Leave the game?” |
+| ASK-03 | The host taps Lobby | Asked first. Nobody moves until it’s confirmed |
+| ASK-04 | Tap Stay, then Lobby again and confirm | Everyone goes back together |
+| ASK-05 | A guest leaves and confirms | Home |
+| ASK-06 | The host leaves while a guest is reading the question | It works out who the host is now |
+
+### Counting speed
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SPEED-01 | Open the game settings | Counting speed is Normal |
+| SPEED-02 | Choose Slowest and play a round | Both phones count at that speed and finish together |
+| SPEED-04 | Choose Normal and play a round | Both phones count at that speed and finish together |
+| SPEED-06 | Choose Fastest and play a round | Both phones count at that speed and finish together |
+| SPEED-10 | Compare them | Slowest takes longest |
+| SPEED-11 | Choose Slow on the home page, then make a lobby | The lobby starts on Slow. Time challenge and Daily don’t have it |
+
+### Knocked out and not watching
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SIT-01 | The one who’s out looks at their buttons | They have Lobby. Someone still in doesn’t |
+| SIT-02 | The next round starts | They watch, with Lobby and Home |
+| SIT-03 | Tap Lobby | They’re in the lobby and the others carry on |
+| SIT-04 | That round ends and another starts | They aren’t pulled in |
+| SIT-05 | Refresh, then tap Watch the game | Still in the lobby, then watching again |
+| SIT-06 | Tap Lobby again. The knockout is won and a new one starts | They’re playing in the new one |
+
+### The host is knocked out
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SIT-10 | The host is out. They start the next round, then tap Lobby | The host is in the lobby and the others play |
+| SIT-11 | The round ends | The host can start the next one from the lobby and stays there |
+
+### A TV joins a knockout while someone waits in the lobby
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SIT-20 | Play the next round | The TV follows it to the podium, and the phones move on to Breakdown |

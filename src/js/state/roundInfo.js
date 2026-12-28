@@ -1,7 +1,7 @@
 // Looking up which round is which, and what settings it uses.
 import { dictionary } from '../core/dictionary.js';
 import { makeBoard } from '../core/grid.js';
-import { settingsInCode, unpackSettings } from '../core/settings.js';
+import { NORMAL_SPEED, settingsInCode, unpackSettings } from '../core/settings.js';
 import { byLength } from '../core/text.js';
 import { state } from './store.js';
 
@@ -12,10 +12,11 @@ export const roundKey = round => `${state.code}-${round}`;
 export const settingsOfRound = (round, code = state.code) =>
   unpackSettings(state.roundSettings[`${code}-${round}`] ?? settingsInCode(code));
 
-/** What the next round will use, with `rounds`: how many rounds make a game. */
+/** What the next round will use, with `rounds`, how many rounds make a game, and `countSpeed`. */
 export const nextSettings = () => ({
   ...unpackSettings(state.lobbySettings?.i ?? settingsInCode(state.code)),
   rounds: state.lobbySettings?.n ?? 3,
+  countSpeed: state.lobbySettings?.c ?? NORMAL_SPEED,
 });
 
 /** The settings that matter right now. */

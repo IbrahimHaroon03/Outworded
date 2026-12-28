@@ -57,7 +57,12 @@ export function changeLobbySetting(name, value) {
     state.teamChoices = {};
   }
   if (name === 'average') settings.average = value;
-  state.lobbySettings = { v: (state.lobbySettings?.v || 0) + 1, i: packSettings(next), n: next.rounds };
+  state.lobbySettings = {
+    v: (state.lobbySettings?.v || 0) + 1,
+    i: packSettings(next),
+    n: next.rounds,
+    c: next.countSpeed,
+  };
   save();
   tell({});
   redraw();

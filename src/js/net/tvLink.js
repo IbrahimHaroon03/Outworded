@@ -62,6 +62,11 @@ export const currentTv = () =>
     : undefined;
 /** A TV can only play sound once someone has pressed OK on its remote. */
 export const tvHasSound = () => !!currentTv()?.hasSound;
+/** The TV, if it's showing the podium for the round this phone is on. Phones show Breakdown meanwhile. */
+export function tvOnPodium() {
+  const tv = (state.view === 'reveal' || state.view === 'results') && currentTv();
+  return tv && tv.view !== 'lobby' && tv.round === state.round && tv.finished ? tv : null;
+}
 /** The TV, if it's showing the count or podium this phone would be showing. */
 export function tvShowingScores() {
   const tv = state.view === 'reveal' && currentTv();

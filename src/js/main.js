@@ -20,7 +20,7 @@ import {
   playChosenMode,
   setUpNavigation,
 } from './app/navigation.js';
-import { startGame } from './app/round.js';
+import { sitOut, startGame, watchAgain } from './app/round.js';
 import { checkVersion, setUpVersionCheck } from './app/version.js';
 import { setUpMusic } from './audio/music.js';
 import { setUpAudio, unlockAudio } from './audio/player.js';
@@ -42,6 +42,7 @@ import { setUpDefinitions } from './ui/definitions.js';
 import { $ } from './ui/dom.js';
 import { setUpInstall } from './ui/install.js';
 import { setUpLookAtTv } from './ui/lookAtTv.js';
+import { setUpCountSpeed } from './ui/countSpeed.js';
 import { setUpChoices, setUpMySettings } from './ui/mySettings.js';
 import { setUpScoringGuide } from './ui/scoringGuide.js';
 import { setUpSheet } from './ui/sheet.js';
@@ -61,13 +62,14 @@ const FIRST_SYNC = 1500;
 function setUpEverything() {
   onRedraw(draw);
   setUpMySettings();
+  setUpCountSpeed();
   loadDictionary();
   setUpVersionCheck();
   setUpInstall();
   setUpRoom(roomEvents, reportToPhones);
   setUpTvLink(() => !!room);
   setUpAway();
-  setUpPlay();
+  setUpPlay({ sitOut, leave: () => leaveGame() });
   setUpMusic(isLastTenSeconds);
   setUpAudio();
   setUpSheet();
@@ -81,7 +83,7 @@ function setUpEverything() {
   setUpCount();
   setUpChoices();
   setUpHome({ play: playChosenMode, join: joinWithCode, handOver: handOverToApp });
-  setUpLobby({ start: startGame, leave: leaveGame });
+  setUpLobby({ start: startGame, leave: () => leaveGame(), watch: watchAgain });
   setUpFinishButton();
   setUpAloneButtons();
   setUpNavigation();

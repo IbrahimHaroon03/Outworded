@@ -3,7 +3,7 @@ import { changeLobbySetting, passHostTo, removePlayer } from '../../net/host.js'
 import { INVITE_URL, MODE, MODE_NAMES, TEAM_COLOURS, TEAM_NAMES, TEAM_SHORT_NAMES } from '../../config.js';
 import { lettersLabel } from '../../core/settings.js';
 import { cleanName, plural } from '../../core/text.js';
-import { knockoutLabel, stillIn } from '../../game/knockouts.js';
+import { isSittingOut, knockoutLabel, stillIn } from '../../game/knockouts.js';
 import { startRules } from '../../game/startRules.js';
 import { moveToTeam, shuffleTeams, teamChoice } from '../../game/teams.js';
 import { nextRound, onOldVersion } from '../../net/room.js';
@@ -11,6 +11,7 @@ import { lastRound, roundName } from '../../state/roundInfo.js';
 import { settingName } from '../../state/savedNames.js';
 import { redraw } from '../../state/redraw.js';
 import { state } from '../../state/store.js';
+import { showCountSpeed } from '../countSpeed.js';
 import { $, labelled, make, makeButton } from '../dom.js';
 import { isIPhoneBrowser } from '../install.js';
 import { showVibration } from '../mySettings.js';
@@ -55,6 +56,7 @@ export function drawLobby() {
   $('start').disabled = rules.blocked;
   $('lhint').textContent = rules.hint;
   $('useav').hidden = !rules.suggestAverage;
+  $('watch').hidden = !isSittingOut(rules.knockout) || !(rules.busy.length || rules.goesOn);
   $('lph').textContent = settings.teams ? 'Teams' : 'Players';
   drawPlayers(rules);
 }
@@ -92,7 +94,9 @@ const CONTROL_MODES = { [MODE.CLASSIC]: 0, [MODE.KNOCKOUTS]: 1, [MODE.TEAMS]: 2 
 function drawSettingsPanel(settings, isHost) {
   $('edit').hidden = $('change').hidden = !isHost;
   $('change').textContent = $('edit').open ? 'Done' : 'Change';
+  $('lobby').classList.toggle('editing', $('edit').open);
   showVibration();
+  showCountSpeed();
   showChoices('#edit', ({ l }) => (l === 'mode' ? CONTROL_MODES[lobbyMode(settings)] : settings[CONTROLS[l]]));
   showChoices('#lobby .mine', ({ k }) => state.settings[settingName(k)]);
   $('lnbox').hidden = !!settings.knockout;
@@ -226,7 +230,7 @@ export function giveHostTo(id) {
   return true;
 }
 
-export function setUpLobby({ start, leave }) {
+export function setUpLobby({ start, leave, watch }) {
   for (const row of document.querySelectorAll('.seg[data-l]')) {
     row.onclick = ({ target }) => {
       if (target.dataset?.v) changeLobbySetting(CONTROLS[row.dataset.l], +target.dataset.v);
@@ -236,6 +240,7 @@ export function setUpLobby({ start, leave }) {
   $('copylink').onclick = ({ target }) => copyText(target, `${INVITE_URL}#${state.code}`);
   $('invite').onclick = ({ target }) => shareText(target, `Play Outworded with me! ${INVITE_URL}#${state.code}`);
   $('start').onclick = start;
+  $('watch').onclick = watch;
   $('change').onclick = () => {
     $('edit').open = !$('edit').open;
     drawLobby();

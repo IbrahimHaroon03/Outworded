@@ -101,6 +101,7 @@ function enterLobby(code, isMine) {
     dailyDate: '',
     teamChoices: {},
     removedPlayers: [],
+    sittingOut: '',
     visitId: randomId(6),
     hostId: isMine ? state.playerId : '',
     hostVersion: isMine ? 1 : 0,
@@ -129,7 +130,7 @@ function myLobbySettings() {
     knockout: mode === MODE.KNOCKOUTS,
     teams: mode === MODE.TEAMS ? settings.teamCount : 0,
   });
-  return { v: 1, i: packed, n: isRoundLimit(rounds) ? rounds : 3 };
+  return { v: 1, i: packed, n: isRoundLimit(rounds) ? rounds : 3, c: settings.countSpeed };
 }
 
 /** An invite link was opened, or the address changed. Someone without a name yet gets a shorter home page to add one. */
@@ -161,8 +162,20 @@ export function openLobby() {
 /** The host's Lobby button after a round, which takes everyone back. */
 export function returnToLobby() {
   if (!amHost()) return;
-  tell({ backToLobby: state.round });
-  openLobby();
+  const goBack = () => {
+    closeSheet();
+    if (!amHost()) return;
+    tell({ backToLobby: state.round });
+    openLobby();
+  };
+  if (!friendsOnline().length) goBack();
+  else {
+    openSheet('Go back to the lobby?', [
+      make('p', '', 'Everyone goes back with you. You can start the next round from there.'),
+      makeButton('Back to the lobby', 'sure', goBack),
+      makeButton('Stay', '', closeSheet),
+    ]);
+  }
 }
 
 // ---------- out of a game ----------
@@ -189,19 +202,35 @@ export function sendHome(message) {
   scrollToTop();
 }
 
-/** The Leave and Home buttons. A host with others here can hand over to someone first, or end the game for everyone. */
-export function leaveGame() {
+/** The Leave and Home buttons, which ask first if others are here. A host can hand over to someone, or end the game for everyone.
+ * With `alwaysAsk`, it asks even when alone. */
+export function leaveGame({ alwaysAsk } = {}) {
   const friends = friendsOnline();
   const isHost = amHost();
-  if (!isHost || !friends.length) {
-    goHome(isHost);
-    return;
-  }
   const leave = endGame => {
     closeSheet();
     goHome(endGame);
     scrollToTop();
   };
+  if (!friends.length && !alwaysAsk) {
+    leave(isHost);
+    return;
+  }
+  if (!isHost || !friends.length) {
+    openSheet(state.view === 'lobby' ? 'Leave the lobby?' : 'Leave the game?', [
+      ...(friends.length
+        ? [make('p', '', 'The others carry on without you. To come back, you’ll need the invite link or game code.')]
+        : []),
+      makeButton('Leave', 'end sure', () => {
+        if (amHost() && friendsOnline().length) {
+          leaveGame();
+        } // they've become the host meanwhile
+        else leave(amHost());
+      }),
+      makeButton('Stay', '', closeSheet),
+    ]);
+    return;
+  }
   const choices = friends.map(({ id, name }) => {
     const choice = makeButton('', 'who2', () => {
       if (giveHostTo(id)) leave(false);

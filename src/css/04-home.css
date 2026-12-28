@@ -396,7 +396,7 @@
 .sw .seg {
   flex: 0 0 112px;
 }
-.vs1 input {
+:is(.vs1, .cs1) input {
   flex: 0 0 156px;
   height: 46px;
   margin: 0;
@@ -408,12 +408,12 @@
   cursor: pointer;
   touch-action: pan-y;
 }
-.vs1 input::-webkit-slider-runnable-track {
+:is(.vs1, .cs1) input::-webkit-slider-runnable-track {
   height: 12px;
   border-radius: 9px;
-  background: linear-gradient(90deg, var(--mc) var(--v), var(--bg) var(--v));
+  background: linear-gradient(90deg, var(--mc, var(--sun)) var(--v), var(--bg) var(--v));
 }
-.vs1 input::-webkit-slider-thumb {
+:is(.vs1, .cs1) input::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 28px;
   height: 28px;

@@ -5,22 +5,21 @@
 // back closes the app as usual. If entries are added after a back with no tap in between, Chrome stops counting any of them,
 // so they're only topped up on a tap.
 import { IS_TV } from '../device.js';
-import { friendsOnline } from '../net/room.js';
-import { amHost } from '../net/host.js';
+import { tvOnPodium } from '../net/tvLink.js';
 import { sidesOf } from '../game/scoring.js';
 import { dictionary } from '../core/dictionary.js';
 import { state } from '../state/store.js';
-import { makeButton, scrollToTop } from '../ui/dom.js';
+import { scrollToTop } from '../ui/dom.js';
 import { TABS } from '../ui/bottomBar.js';
 import { hideBreakdownAlone, isBreakdownAloneOpen } from '../ui/screens/breakdown.js';
 import { openPodium } from '../ui/screens/count.js';
 import { goBackToFriends, isComparingFriend } from '../ui/screens/friends.js';
 import { areOptionsOpen, closeLobbySettings, closeOptions, drawLobby, isEditingLobby } from '../ui/screens/lobby.js';
-import { closeSheet, isSheetOpen, openSheet } from '../ui/sheet.js';
+import { closeSheet, isSheetOpen } from '../ui/sheet.js';
 import { redraw } from '../state/redraw.js';
 import { updateAddress } from './address.js';
 import { quitAlone } from './alone.js';
-import { goHome, leaveGame, openPreviousTab } from './navigation.js';
+import { leaveGame, openPreviousTab } from './navigation.js';
 
 const SPARES = 20;
 const GIVE_UP_AFTER = 1000; // milliseconds
@@ -80,7 +79,7 @@ function goBack() {
 
 function backFromBreakdown() {
   if (!state.playingAlone) {
-    if (dictionary && sidesOf(state.round).length > 1) openPodium();
+    if (dictionary && sidesOf(state.round).length > 1 && !tvOnPodium()) openPodium();
   } else if (isBreakdownAloneOpen()) {
     hideBreakdownAlone();
     redraw();
@@ -95,15 +94,8 @@ function backFromLobby() {
     closeLobbySettings();
     closeOptions();
     drawLobby();
-  } else if (amHost() && friendsOnline().length) {
-    leaveGame(); // asks who should be host
   } else {
-    const leave = () => {
-      closeSheet();
-      goHome(amHost());
-      scrollToTop();
-    };
-    openSheet('Leave the lobby?', [makeButton('Leave', 'end', leave), makeButton('Stay', '', closeSheet)]);
+    leaveGame({ alwaysAsk: true });
   }
 }
 

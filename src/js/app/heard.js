@@ -1,11 +1,11 @@
 // What this phone does when it hears from the others. Runs on every message and every two seconds.
 import { rememberPlayer } from '../account/friends.js';
 import { dictionary } from '../core/dictionary.js';
-import { areSettings, unpackSettings } from '../core/settings.js';
+import { areSettings, isCountSpeed, NORMAL_SPEED, unpackSettings } from '../core/settings.js';
 import { cleanName } from '../core/text.js';
 import { IS_TV } from '../device.js';
 import { count } from '../game/count.js';
-import { knockoutResult } from '../game/knockouts.js';
+import { isSittingOut, knockoutResult } from '../game/knockouts.js';
 import { storeResult } from '../game/scoring.js';
 import {
   areNewerSettings,
@@ -29,7 +29,7 @@ import { drawRoundButtons } from '../ui/roundButtons.js';
 import { drawCounters } from '../ui/screens/play.js';
 import { showNewTaunts } from '../ui/tauntBar.js';
 import { openLobby, sendHome } from './navigation.js';
-import { beginRound, finishRound } from './round.js';
+import { beginRound, finishRound, noteUnwatched } from './round.js';
 
 let lastPicture = ''; // what the page was last drawn from
 
@@ -140,8 +140,8 @@ function hasGoneToLobby({ id, backToLobby }) {
 /** Settings, player lists and results this phone doesn't have yet. */
 function learnRounds(friend, learned) {
   if (areNewerSettings(friend.lobbySettings, state.lobbySettings)) {
-    const { v, i, n } = friend.lobbySettings;
-    state.lobbySettings = { v, i, n };
+    const { v, i, n, c } = friend.lobbySettings;
+    state.lobbySettings = { v, i, n, c: isCountSpeed(c) ? c : NORMAL_SPEED };
     learned();
   }
   const knockout = readKnockout(friend.knockout);
@@ -179,7 +179,15 @@ function shouldJoin(friend) {
   if (!Number.isInteger(round) || round <= 0 || round >= 1000) return false;
   if (startsAt >= now + LATEST_START || startsAt + settings.minutes * 60000 <= now + LEAST_TIME_LEFT) return false;
   if (myResult(round) || state.watchedRound === roundKey(round)) return false; // done it already
-  if (settings.knockout && readKnockout(friend.knockout)?.r !== round) return false; // need its list of players first
+  if (settings.knockout) {
+    const knockout = readKnockout(friend.knockout);
+    if (knockout?.r !== round) return false; // need its list of players first
+    if (isSittingOut(knockout)) {
+      noteUnwatched(round, startsAt);
+      save();
+      return false;
+    }
+  }
   if (settings.teams && readTeamRound(friend.teamRound)?.r !== round) return false;
   // If two people tapped Start at once, everyone goes by the earlier one.
   const mine = state.activeRound;
