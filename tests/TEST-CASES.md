@@ -745,12 +745,12 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| GUIDE-00 | Choose mode 0 and tap ? | Only what matters in that mode: Double points, In the count |
-| GUIDE-01 | Choose mode 1 and tap ? | Only what matters in that mode: Double points |
-| GUIDE-02 | Choose mode 2 and tap ? | Only what matters in that mode: Double points, Going out, In the count |
-| GUIDE-03 | Choose mode 3 and tap ? | Only what matters in that mode: Double points, Team score, In the count |
-| GUIDE-04 | Choose mode 4 and tap ? | Only what matters in that mode: Double points |
-| GUIDE-10 | Open it in a Teams lobby, with average scoring | Teams, with how the average works |
+| GUIDE-00 | Choose mode 0 and tap ? | Only what matters in that mode: Longer words score more; Two people found it; Only you found it |
+| GUIDE-01 | Choose mode 1 and tap ? | Only what matters in that mode: Longer words score more; No double points |
+| GUIDE-02 | Choose mode 2 and tap ? | Only what matters in that mode: Longer words score more; Two people found it; Only you found it; Going out |
+| GUIDE-03 | Choose mode 3 and tap ? | Only what matters in that mode: Longer words score more; Two people found it, even teammates; Only you found it; Team score |
+| GUIDE-04 | Choose mode 4 and tap ? | Only what matters in that mode: Longer words score more; No double points |
+| GUIDE-10 | Open it in a Teams lobby | Explains both Most points and Best average |
 
 ### The pop-up panel
 
