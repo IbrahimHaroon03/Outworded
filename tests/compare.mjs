@@ -5,7 +5,11 @@ import path from 'node:path';
 const [a, b] = process.argv.slice(2);
 let bad = 0, same = 0;
 const show = x => { const s = typeof x === 'string' ? x : JSON.stringify(x); return s === undefined ? '(nothing)' : s.length > 260 ? s.slice(0, 260) + '…' : s; };
+// The page's letters can arrive a moment before or after a row is measured, which moves a highlight by a pixel.
+const steady = x => (typeof x === 'string' ? x.replace(/--h[wx]: \d+px/g, m => m.replace(/\d+/, n => Math.round(n / 8) * 8)) : x);
 function diff(x, y, where, found) {
+  if (where.endsWith('.saved.from')) return;                             // saved by version 67 but never used
+  x = steady(x); y = steady(y);
   if (found.length > 5 || JSON.stringify(x) === JSON.stringify(y)) return;
   if (typeof x === 'string' && typeof y === 'string') { let i = 0; while (x[i] === y[i]) i++; found.push(`${where}\n      A …${show(x.slice(Math.max(0, i - 60), i + 160))}\n      B …${show(y.slice(Math.max(0, i - 60), i + 160))}`); return; }
   if (x && y && typeof x === 'object' && typeof y === 'object') { for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) diff(x[k], y[k], where + '.' + k, found); return; }

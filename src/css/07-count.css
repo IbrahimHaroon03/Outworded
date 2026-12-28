@@ -1,0 +1,622 @@
+/* The count and the podium on a phone, word length colours (.l3 to .l8), and boxes the result pages share. */
+
+/* The small grid */
+#rtray {
+  width: min(48%, 23vh);
+  margin: 10px auto 16px;
+}
+#rtray .grid {
+  --m: 2.5px;
+}
+#rtray .grid b {
+  font-size: 19px;
+  box-shadow: 0 3px 0 #8fb0e6;
+}
+#rtray .grid.s5 b {
+  font-size: 14px;
+}
+#rtray .grid.s6 b {
+  font-size: 12px;
+}
+#rtray .grid b.on {
+  color: var(--dark);
+  background: var(--lc, var(--good));
+  box-shadow: 0 2px 0 var(--shade);
+}
+
+/* The word being counted */
+#rword {
+  height: 46px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font:
+    400 30px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#rword b {
+  font-weight: 400;
+  background: var(--tray);
+  border-radius: 99px;
+  padding: 8px 18px;
+}
+#rword span {
+  color: var(--lc);
+}
+
+/* A colour for each word length */
+.l3 {
+  --lc: #5cc8ff;
+}
+.l4 {
+  --lc: #4be3a4;
+}
+.l5 {
+  --lc: #c08cff;
+}
+.l6 {
+  --lc: #ff6f91;
+}
+.l7 {
+  --lc: #ff9d42;
+}
+.l8 {
+  --lc: #ffd84a;
+}
+#rword b.l3,
+#rword b.l4,
+#rword b.l5,
+#rword b.l6,
+#rword b.l7,
+#rword b.l8,
+.chips .l3,
+.chips .l4,
+.chips .l5,
+.chips .l6,
+.chips .l7,
+.chips .l8 {
+  background: var(--lc);
+  color: var(--dark);
+}
+#rword b {
+  animation: word 0.3s ease-out;
+}
+#rword b.l6,
+#rword b.l7,
+#rword b.l8 {
+  font-size: 36px;
+}
+@keyframes word {
+  from {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+}
+#rword .uqb {
+  background: var(--sun);
+  color: var(--dark);
+  text-transform: none;
+  font-size: 26px;
+}
+#rword i {
+  font-style: normal;
+  font-size: 18px;
+  background: var(--sun);
+  color: var(--dark);
+  border-radius: 9px;
+  padding: 5px 8px;
+}
+#counting,
+#rhead {
+  transition: none;
+}
+.leave {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.97);
+  transition:
+    opacity 0.28s ease-in-out,
+    transform 0.28s ease-in-out !important;
+}
+.arrive {
+  animation: arrive 0.55s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+#rlabel {
+  text-align: center;
+  color: #ffd84a;
+  font-weight: 700;
+  min-height: 23px;
+}
+
+/* The podium */
+#stand {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px;
+  height: 376px;
+}
+#stand.six {
+  height: 288px;
+}
+.st {
+  flex: 1;
+  max-width: 130px;
+  text-align: center;
+}
+.st svg {
+  display: block;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(-46px) rotate(-24deg);
+}
+.st.crowned svg {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1),
+    opacity 0.15s;
+}
+.st .av {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  font-size: 26px;
+  margin-bottom: -24px;
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.st .b {
+  background: var(--c);
+  color: var(--dark);
+  border-radius: 18px 18px 0 0;
+  padding-top: 30px;
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 15px;
+  height: 40px;
+}
+.st .b b {
+  display: block;
+  font:
+    400 44px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+}
+.six .st .b b {
+  font-size: 34px;
+}
+.st .f {
+  background: var(--pale);
+  border-radius: 0 0 14px 14px;
+  padding: 6px 4px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st small {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #a9c2ee;
+}
+
+/* Everyone below third */
+#rest div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--box);
+  border-radius: 16px;
+  padding: 6px 12px;
+  margin-top: 7px;
+  animation: slide 0.4s ease-out backwards 1s;
+}
+#rest .av {
+  width: 32px;
+  height: 32px;
+  font-size: 17px;
+}
+#rest > div[data-t] {
+  border-left: 6px solid var(--tc);
+}
+#rest > div > b:first-child {
+  width: 32px;
+  color: #a9c2ee;
+}
+#rest .n {
+  flex: 1;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#rest small {
+  font-size: 14px;
+  color: #a9c2ee;
+}
+#rest .p {
+  font:
+    400 24px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+  min-width: 34px;
+  text-align: right;
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+}
+
+/* Bars for words of each length */
+.lens {
+  background: var(--box);
+  border-radius: 18px;
+  padding: 10px 14px;
+  margin: 10px 0;
+}
+.lens > div {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: 14px;
+}
+.lens i {
+  display: block;
+  height: 15px;
+  border-radius: 8px;
+  background: var(--lc);
+  min-width: 15px;
+}
+.lens i.none {
+  background: var(--pale);
+  min-width: 0;
+  width: 15px;
+}
+.lens b {
+  font-size: 16px;
+  min-width: 22px;
+  text-align: right;
+}
+.lens p {
+  margin: 8px 0 2px;
+  font-size: 14px;
+  color: #a9c2ee;
+}
+
+/* The longest possible word */
+.long {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  background: var(--box);
+  border-radius: 18px;
+  padding: 12px;
+  margin-top: 12px;
+  text-align: left;
+}
+.long svg {
+  flex: none;
+  width: 136px;
+  height: 136px;
+}
+.long span,
+.long small {
+  display: block;
+  font-size: 14px;
+  color: #a9c2ee;
+}
+.long b {
+  display: block;
+  margin: 2px 0;
+  font:
+    400 28px/1.15 "Lilita One",
+    Rubik,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.facts {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  text-align: center;
+  background: var(--box);
+  border-radius: 18px;
+  padding: 10px 12px;
+  margin-top: 12px;
+}
+.facts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.facts span {
+  font-size: 14px;
+  color: #a9c2ee;
+}
+.facts b {
+  font:
+    400 23px/1.15 "Lilita One",
+    Rubik,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+/* The ring after playing alone */
+#solo {
+  text-align: center;
+}
+#solo > p {
+  margin: 0;
+  font-weight: 700;
+}
+#sset {
+  color: var(--sun);
+}
+#solo h1 {
+  font-size: 36px;
+  margin: 2px 0 8px;
+}
+#ring {
+  position: relative;
+  width: 204px;
+  margin: 0 auto 8px;
+}
+#ring svg {
+  display: block;
+}
+#ring .in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+}
+#ring .big {
+  font-size: 66px;
+  line-height: 0.95;
+}
+#ring small {
+  font-size: 14px;
+  color: #a9c2ee;
+}
+#scr {
+  height: 36px;
+  margin-bottom: -2px;
+}
+#solo .lens {
+  text-align: left;
+}
+#solo .row button {
+  padding: 8px 6px;
+}
+#solo .row {
+  margin-top: 16px;
+}
+#rtot {
+  text-align: center;
+  font-weight: 700;
+}
+#rtot:empty {
+  display: none;
+}
+.ends .row {
+  margin-top: 16px;
+}
+.ends .row button {
+  padding: 8px 6px;
+}
+#rcount {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+/* The columns */
+#cols {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  height: 222px;
+  margin-top: 2px;
+}
+.col {
+  flex: 1;
+  max-width: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: center;
+}
+.pop {
+  height: 26px;
+  font:
+    400 22px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+  color: var(--lc, var(--good));
+}
+.pop span {
+  display: inline-block;
+  animation: pop 0.5s ease-out;
+}
+#rword,
+#tv .wd {
+  position: relative;
+}
+
+/* Sparks and celebrations */
+.spk {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5px;
+  border-radius: 3px;
+  background: var(--k);
+  pointer-events: none;
+  animation: spk var(--sd, 1s) cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+  z-index: 2;
+}
+#rword .spk {
+  background: var(--k);
+  padding: 0;
+  border-radius: 3px;
+}
+#tv .spk {
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  border-radius: 5px;
+}
+@keyframes spk {
+  from {
+    transform: rotate(var(--a)) translateX(20px) scale(0.4);
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateX(var(--d)) rotate(200deg) scale(0.6);
+    opacity: 0;
+  }
+}
+#rword.wow > b {
+  animation: wow 0.9s ease-out;
+  box-shadow:
+    0 0 0 5px #fff6,
+    0 0 34px var(--lc);
+}
+#tv .wd.wow .tl {
+  animation: twow 0.9s ease-out;
+}
+@keyframes twow {
+  0% {
+    transform: scale(0.7);
+  }
+  30% {
+    transform: scale(var(--s, 1.06)) rotate(-1.5deg);
+  }
+  55% {
+    transform: scale(0.99) rotate(1deg);
+  }
+  75% {
+    transform: scale(calc((1 + var(--s, 1.06)) / 2));
+  }
+  100% {
+    transform: none;
+  }
+}
+#tv .wd.wow .tl b {
+  box-shadow:
+    0 calc(var(--z) * 0.08) 0 #0006,
+    0 0 34px var(--lc);
+}
+@keyframes wow {
+  0% {
+    transform: scale(0.6);
+  }
+  30% {
+    transform: scale(var(--s, 1.2)) rotate(-2deg);
+  }
+  55% {
+    transform: scale(1.02) rotate(2deg);
+  }
+  75% {
+    transform: scale(calc((1 + var(--s, 1.2)) / 2));
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.tv) .spk {
+    display: none;
+  }
+}
+#tv .cwrap.lots {
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 30px;
+  padding: 0 34px;
+}
+#tv .cwrap .many {
+  gap: 6px;
+}
+#tv .cwrap .many .nm {
+  padding: 9px 2px 26px;
+  font-size: 18px;
+}
+#tv .cwrap .many .nm small {
+  font-size: 14.5px;
+}
+#tv .cwrap .col .nm {
+  padding-bottom: 28px;
+}
+#tv .pod .pi .nm {
+  padding-bottom: 28px;
+}
+@keyframes pop {
+  from {
+    transform: translateY(16px) scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-4px) scale(1.15);
+    opacity: 1;
+  }
+}
+.pillar {
+  background: var(--tray);
+  border-radius: 14px 14px 0 0;
+  min-height: 62px;
+  padding-top: 8px;
+  transition: height 0.25s ease-out;
+  overflow: hidden;
+}
+.pillar .big {
+  font-size: 30px;
+}
+.pillar small {
+  font-size: 14px;
+}
+.col.lead .pillar {
+  background: var(--sun);
+  color: var(--dark);
+}
+.col.gone .pillar {
+  background: #ff6b7d;
+  color: var(--dark);
+}
+.col.gone .pop {
+  color: #ff6b7d;
+}
+.who small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}
+.who {
+  background: var(--pale);
+  border-radius: 0 0 12px 12px;
+  padding: 5px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+}

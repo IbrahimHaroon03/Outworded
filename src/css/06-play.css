@@ -1,0 +1,259 @@
+/* The round page: the clock, the grid and the word being swiped. */
+#play,
+#play * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#tray,
+#tray * {
+  outline: none;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+}
+.top .big {
+  font-size: 38px;
+  font-variant-numeric: tabular-nums;
+}
+.top > div:last-child {
+  text-align: right;
+}
+.bar {
+  height: 10px;
+  border-radius: 9px;
+  background: var(--pale);
+  overflow: hidden;
+  margin: 6px 0;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--sun);
+}
+#play .bar {
+  height: 14px;
+  margin: 8px 0 12px;
+}
+#play .bar i {
+  background: var(--good);
+  transition: background 0.4s;
+}
+#low.half .bar i {
+  background: #ffd84a;
+}
+#low.low .bar i {
+  background: #ff4d62;
+}
+#low.low #clock {
+  color: #ff4d62;
+}
+
+/* The buttons under the grid */
+#pbtns {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+#mbtn,
+#vbtn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  min-height: 44px;
+  padding: 0;
+}
+#pbtns [aria-pressed="false"] {
+  color: #a9c2ee;
+}
+#pbtns [aria-pressed="true"] .off {
+  display: none;
+}
+#turn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  min-height: 44px;
+  border-radius: 14px;
+}
+#turn:disabled {
+  opacity: 0.4;
+}
+#tray.spin,
+#tray.spin .grid b {
+  transition: transform 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  #tray.spin,
+  #tray.spin .grid b {
+    transition: none;
+  }
+}
+#word {
+  height: 46px;
+  display: grid;
+  place-items: center;
+  font:
+    400 30px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#word span {
+  padding: 7px 14px;
+  border-radius: 12px;
+  background: #234b8c;
+  color: #fff;
+}
+#word .ok {
+  background: var(--good);
+  color: var(--dark);
+}
+#word .dup {
+  background: #ffd23f;
+  color: var(--dark);
+}
+#word .no {
+  background: #ff5d70;
+  color: var(--dark);
+}
+
+/* The grid */
+#tray {
+  position: relative;
+  touch-action: none;
+  max-width: min(100%, 54vh);
+  margin: 0 auto 22px;
+  cursor: pointer;
+}
+.grid {
+  --m: 5px;
+  --r: 0deg;
+  display: grid;
+  margin: calc(var(--m) * -1);
+}
+.grid.s5 {
+  --m: 4px;
+}
+.grid.s6 {
+  --m: 3.5px;
+}
+.grid b {
+  transform: rotate(var(--r));
+  color: var(--dark);
+  aspect-ratio: 1;
+  margin: var(--m);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#fff, #dce9ff);
+  border-radius: 22%;
+  box-shadow: 0 5px 0 #8fb0e6;
+  font:
+    400 clamp(24px, 9vw, 46px)/1 "Lilita One",
+    Rubik,
+    sans-serif;
+}
+.grid.s6 b {
+  font-size: clamp(17px, 5.8vw, 30px);
+}
+.grid b.fok {
+  background: var(--good);
+  box-shadow: 0 5px 0 #1f9c6b;
+}
+.grid b.fdup {
+  background: #ffd23f;
+  box-shadow: 0 5px 0 #b98a00;
+}
+.grid b.fno {
+  background: #ff5d70;
+  box-shadow: 0 5px 0 #a8283a;
+}
+.grid.s5 b {
+  font-size: clamp(20px, 7vw, 36px);
+}
+.grid b.on {
+  background: #234b8c;
+  color: #fff;
+  box-shadow: 0 2px 0 #142f5c;
+  transform: rotate(var(--r)) translateY(3px);
+}
+
+/* The line joining swiped letters */
+#line {
+  --m: 5px;
+  position: absolute;
+  inset: calc(var(--m) * -1);
+  width: calc(100% + var(--m) * 2);
+  height: calc(100% + var(--m) * 2);
+  pointer-events: none;
+}
+#grid.s5 + #line {
+  --m: 4px;
+}
+#grid.s6 + #line {
+  --m: 3.5px;
+}
+#line polyline {
+  fill: none;
+  stroke: #d9ebff;
+  stroke-opacity: 0.35;
+  stroke-width: 0.13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The countdown */
+#count {
+  position: absolute;
+  inset: -1px -1px -7px;
+  display: grid;
+  place-items: center;
+  background: var(--box);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 120px;
+}
+
+/* Everyone's word counts */
+#riv {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 12px;
+}
+#riv:empty {
+  display: none;
+}
+#riv div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--box);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 4px 9px;
+}
+#riv .me {
+  background: #2b2462;
+  border-color: var(--me);
+}
+#riv .av {
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+}
+#riv b {
+  font:
+    400 24px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+}
+#found {
+  max-height: 112px;
+  overflow-y: auto;
+}

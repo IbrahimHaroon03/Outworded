@@ -1,0 +1,132 @@
+// Keeps this phone's stats and the saved copy online the same.
+import { dictionaryReady } from '../core/dictionary.js';
+import { randomCode } from '../core/random.js';
+import { dateKey, dayNumber } from '../game/daily.js';
+import { summariseStats } from '../game/stats.js';
+import { redraw } from '../state/redraw.js';
+import { save, state } from '../state/store.js';
+import { explain, firebase, hasUsername, loginName, USERNAME_DOMAIN, wasDenied } from './firebase.js';
+import { syncFriends } from './friends.js';
+
+const SOON = 2500, BIGGEST_RECORD = 9e5, FULL_ROUNDS_KEPT = 500, DAYS_TO_POST = 4;
+
+let running = null, runAgain = false, timer = 0, whenDone = () => {};
+/** What went wrong last time, or ''. */
+export let syncProblem = '';
+export const onSynced = then => { whenDone = then; };
+export const isSyncing = () => !!running;
+/** Waits for any saving to finish, so two changes don't trip over each other. */
+export async function syncFinished() { while (running) await running; }
+
+export function syncSoon() {
+  if (!state.accountId) return;
+  clearTimeout(timer);
+  timer = setTimeout(sync, SOON);
+}
+export const cancelSync = () => clearTimeout(timer);
+
+/** Saves now. Gives true if it worked. If one is already running, another follows it. */
+export function sync() {
+  if (!state.accountId) return Promise.resolve(false);
+  if (running) { runAgain = true; return running; }
+  running = syncEverything().then(() => {
+    syncProblem = '';
+    state.syncedAt = Date.now();
+    save();
+    return true;
+  }, problem => {
+    syncProblem = explain(problem);
+    return false;
+  }).finally(() => {
+    running = null;
+    whenDone();
+    if (runAgain) { runAgain = false; syncSoon(); }
+  });
+  return running;
+}
+
+async function syncEverything() {
+  const { F, auth, db } = await firebase(), account = state.accountId;
+  if (auth.currentUser?.uid !== account) {                               // signed out somewhere else
+    state.accountId = '';
+    save();
+    redraw();
+    return;
+  }
+  const record = F.doc(db, 'users', account), snapshot = await F.getDoc(record), online = snapshot.exists() ? snapshot.data() : {};
+  if (state.accountId !== account) return;
+  let theirs = {};
+  try { theirs = JSON.parse(online.d || '{}'); } catch {}
+  mergeStats(theirs);
+  if (online.code) state.friendCode = online.code;
+  if (online.name && (hasUsername() || !state.name)) state.name = online.name;
+  await claimFriendCode(F, db, account);
+  const friends = await syncFriends(F, db, account, online);
+  if (state.accountId !== account) return;
+  save();
+  await saveRecord(F, record, online, friends);
+  await postDailyScores(F, db, account);
+  await publishStats(F, db, account);
+  save();
+}
+
+/** Everything about this person's play, as it's saved online. */
+export const statsText = () => JSON.stringify({ hist: state.history, best: state.bestScores, kwon: state.knockoutsWon, days: state.days });
+
+/** Adds saved stats to the ones on this phone. If both have the same round or day, the fuller one is kept. */
+function mergeStats({ hist, best, days, kwon }) {
+  const merge = (theirs, ours, isBetter) => { for (const [key, value] of Object.entries(theirs || {})) if (isBetter(value, ours[key], key)) ours[key] = value; };
+  merge(hist, state.history, (theirs, mine, key) => !state.history[`${key}-old`] && (!mine || theirs.n > mine.n));
+  merge(best, state.bestScores, (theirs, mine) => !mine || theirs.s > mine.s);
+  merge(days, state.days, (theirs, mine) => !mine || theirs.s > mine.s || (theirs.s === mine.s && theirs.done));
+  Object.assign(state.knockoutsWon, kwon || {});
+}
+
+// `codes/<username>` says whose a username is. If it has been changed, `login` there is the address it was first made with.
+async function claimFriendCode(F, db, account) {
+  if (!state.friendCode && state.email.endsWith(USERNAME_DOMAIN)) {
+    const code = state.name.toLowerCase(), login = loginName(), record = F.doc(db, 'codes', code), taken = await F.getDoc(record);
+    if (!taken.exists()) await F.setDoc(record, { uid: account, name: state.name, ...(login === code ? {} : { login }) });
+    if (!taken.exists() || taken.data().uid === account) state.friendCode = code;
+  }
+  while (!state.friendCode) {                                            // the first accounts had a random code instead
+    const code = randomCode(6), record = F.doc(db, 'codes', code);
+    if ((await F.getDoc(record)).exists()) continue;
+    await F.setDoc(record, { uid: account, name: state.name || 'Player' });
+    state.friendCode = code;
+  }
+}
+
+async function saveRecord(F, record, online, friends) {
+  const next = { name: state.name || 'Player', code: state.friendCode, ...friends, d: statsText() };
+  if (next.d.length > BIGGEST_RECORD) {                                  // one record can hold 1 MB, so old rounds lose their words
+    const stats = JSON.parse(next.d);
+    for (const key of Object.keys(stats.hist).slice(0, -FULL_ROUNDS_KEPT)) stats.hist[key].w = stats.hist[key].w.slice(0, 1);
+    next.d = JSON.stringify(stats);
+  }
+  const hasChanged = ['name', 'code', 'd', 'fr', 'sent', 'fm'].some(key => JSON.stringify(next[key]) !== JSON.stringify(online[key]));
+  if (hasChanged) await F.setDoc(record, next);
+}
+
+async function postDailyScores(F, db, account) {
+  const today = dayNumber(dateKey());
+  for (const [key, day] of Object.entries(state.days)) {
+    const isFinished = day.done || day.w.length || dayNumber(key) < today;
+    if (state.postedDays[key] || today - dayNumber(key) >= DAYS_TO_POST || !isFinished) continue;
+    const record = F.doc(db, 'daily', key, 'scores', account);
+    if (!(await F.getDoc(record)).exists()) await F.setDoc(record, { name: state.name || 'Player', s: day.s, n: day.w.length, w: day.w });
+    state.postedDays[key] = 1;
+  }
+}
+
+async function publishStats(F, db, account) {
+  await dictionaryReady();
+  const summary = JSON.stringify(summariseStats(true));
+  if (summary === state.publishedStats) return;
+  try {
+    await F.setDoc(F.doc(db, 'users', account, 'stats', 'all'), { d: summary });
+    state.publishedStats = summary;
+  } catch (problem) {
+    if (!wasDenied(problem)) throw problem;
+  }
+}

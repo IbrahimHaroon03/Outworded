@@ -1,0 +1,135 @@
+// Where the app starts. Everything that listens for taps, timers or other phones is switched on here, in this order.
+import './device.js';
+import { onFriendsChange, hasNewRequests } from './account/friends.js';
+import { onLeaderboard } from './account/leaderboard.js';
+import { isSyncing, onSynced, sync } from './account/sync.js';
+import { openDaily, quitAlone, setUpAloneButtons } from './app/alone.js';
+import { codeInAddress } from './app/address.js';
+import { checkAway, setUpAway } from './app/away.js';
+import { draw } from './app/draw.js';
+import { setUpFinishButton } from './app/finishButton.js';
+import { roomEvents } from './app/heard.js';
+import { followLink, handOverToApp, joinWithCode, leaveGame, openAccountForm, openTab, playChosenMode, setUpNavigation } from './app/navigation.js';
+import { startGame } from './app/round.js';
+import { checkVersion, setUpVersionCheck } from './app/version.js';
+import { setUpMusic } from './audio/music.js';
+import { setUpAudio, unlockAudio } from './audio/player.js';
+import { VERSION } from './config.js';
+import { dictionaryReady, loadDictionary } from './core/dictionary.js';
+import { randomId } from './core/random.js';
+import { readGameCode } from './core/settings.js';
+import { IS_TV } from './device.js';
+import { isPlayerId } from './net/checks.js';
+import { connect, room, setUpRoom } from './net/room.js';
+import { setUpTvLink } from './net/tvLink.js';
+import { onRedraw, redraw } from './state/redraw.js';
+import { dropOldResults, load, save, state } from './state/store.js';
+import { setUpShowOnTv } from './tv/showOnTv.js';
+import { startTv } from './tv/tvPage.js';
+import { reportToPhones, setUpTvReport } from './tv/tvReport.js';
+import { drawRequestBadge, isTyping, setUpBottomBar, TABS } from './ui/bottomBar.js';
+import { setUpDefinitions } from './ui/definitions.js';
+import { $ } from './ui/dom.js';
+import { setUpInstall } from './ui/install.js';
+import { setUpLookAtTv } from './ui/lookAtTv.js';
+import { setUpChoices, setUpMySettings } from './ui/mySettings.js';
+import { setUpScoringGuide } from './ui/scoringGuide.js';
+import { setUpSheet } from './ui/sheet.js';
+import { setUpCount } from './ui/screens/count.js';
+import { drawFriends, setUpFriends, showFriendsMessage } from './ui/screens/friends.js';
+import { refreshDaily, setUpHome } from './ui/screens/home.js';
+import { drawLeaderboard, setUpLeaderboard } from './ui/screens/leaderboard.js';
+import { setUpLobby } from './ui/screens/lobby.js';
+import { isLastTenSeconds, setUpPlay } from './ui/screens/play.js';
+import { drawProfile, setUpProfile } from './ui/screens/profile.js';
+
+const DAILY_REFRESH = 30000, REQUEST_CHECK = 45000, FIRST_SYNC = 1500;
+
+function setUpEverything() {
+  onRedraw(draw);
+  setUpMySettings();
+  loadDictionary();
+  setUpVersionCheck();
+  setUpInstall();
+  setUpRoom(roomEvents, reportToPhones);
+  setUpTvLink(() => !!room);
+  setUpAway();
+  setUpPlay();
+  setUpMusic(isLastTenSeconds);
+  setUpAudio();
+  setUpSheet();
+  setUpScoringGuide();
+  setUpDefinitions();
+  setInterval(() => { if (!document.hidden) refreshDaily(); }, DAILY_REFRESH);
+  setUpAccounts();
+  setUpBottomBar(openTab);
+  setUpCount();
+  setUpChoices();
+  setUpHome({ play: playChosenMode, join: joinWithCode, handOver: handOverToApp });
+  setUpLobby({ start: startGame, leave: leaveGame });
+  setUpFinishButton();
+  setUpAloneButtons();
+  setUpNavigation();
+  setUpTvReport();
+  setUpShowOnTv();
+  setUpLookAtTv();
+}
+
+function setUpAccounts() {
+  const createAccount = () => openAccountForm(true);
+  onSynced(() => {
+    if (state.view === 'account') drawProfile();
+    else if (state.view === 'friends') drawFriends();
+    else if (state.view === 'home') refreshDaily();
+    drawRequestBadge();
+  });
+  onFriendsChange(showFriendsMessage, () => { drawFriends(); drawRequestBadge(); });
+  onLeaderboard(() => {
+    if (state.view === 'results') drawLeaderboard();
+    else if (state.view === 'friends') drawFriends();
+  });
+  setUpProfile(openTab);
+  setUpFriends(createAccount);
+  setUpLeaderboard({ playDaily: openDaily, createAccount: () => { quitAlone(); createAccount(); } });
+  setInterval(checkRequests, REQUEST_CHECK);
+}
+/** Looks for friend requests now and then, on the main pages. */
+async function checkRequests() {
+  if (!state.accountId || document.hidden || isSyncing() || !TABS.includes(state.view) || isTyping()) return;
+  if (state.view === 'friends') { sync(); return; }
+  try { if (await hasNewRequests()) sync(); } catch {}
+}
+
+/** Puts right anything in the saved data that no longer makes sense. */
+function tidyState() {
+  dropOldResults();
+  if (!isPlayerId(state.playerId)) state.playerId = randomId(6);
+  if (state.code && !readGameCode(state.code)) Object.assign(state, { code: '', view: 'home', activeRound: null });
+  if (TABS.includes(state.view)) state.view = 'home';
+  if (state.view === 'play' && !state.activeRound) state.view = state.playingAlone ? 'home' : 'lobby';
+}
+
+function startPhone() {
+  load();
+  tidyState();
+  $('ver').textContent = `Version ${VERSION}`;
+  $('name').value = state.name;
+  const cameByLink = performance.getEntriesByType('navigation')[0]?.type === 'navigate' && codeInAddress();
+  if (!cameByLink) checkAway();
+  if (!document.hidden) state.awaySince = 0;
+  save();
+  followLink();
+  redraw();
+  if (!state.visitId) state.visitId = randomId(6);
+  if (state.code) connect();
+  checkVersion();
+  if (state.accountId) setTimeout(sync, FIRST_SYNC);
+  dictionaryReady().then(() => { if (state.view === 'play') redraw(); }, () => {
+    $('homemsg').textContent = $('lhint').textContent = 'The word list didn’t load. Check your connection and reopen the page.';
+    $('start').disabled = true;
+  });
+}
+
+setUpEverything();
+if (IS_TV) startTv(); else startPhone();
+unlockAudio();

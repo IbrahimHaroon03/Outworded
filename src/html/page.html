@@ -1,0 +1,40 @@
+<!-- The whole page. The build puts each file named below in its place, and removes the line breaks and spaces between tags. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Outworded</title>
+<meta name="claude:search" content="Outworded is a word-hunt party game for phones, similar to Boggle. Everyone with the same game code joins one live lobby and gets the same tray of letters, swipes to find words before a shared timer ends, sees scores live, then watches every word counted up on a leaderboard. A knockouts mode drops the lowest scorer each round, and a solo time challenge keeps high scores. Keeps personal stats such as highest score and longest words. Dark navy page with a bright blue tray of pale letter tiles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-ow.png">
+<link rel="apple-touch-icon" href="icon-ow-apple-180.png">
+<meta name="theme-color" content="#0a1a38">
+<meta name="apple-mobile-web-app-title" content="Outworded">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700&display=swap">
+<style>{{styles}}</style>
+</head>
+<body>
+<div id="bgt" aria-hidden="true"></div>
+<canvas id="conf" aria-hidden="true" hidden></canvas>
+<main>
+{{home}}
+{{lobby}}
+{{play}}
+{{reveal}}
+{{results}}
+{{stats}}
+{{account}}
+{{friends}}
+</main>
+{{tv}}
+{{nav}}
+{{sheet}}
+<script type="text/plain" id="words">{{words}}</script>
+<script>{{relays}}</script>
+<script>{{game}}</script>
+</body>
+</html>

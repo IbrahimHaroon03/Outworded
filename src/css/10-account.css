@@ -1,0 +1,386 @@
+/* Profile, Friends, the comparison with a friend (.vs), and the leaderboard (.board). */
+#acform {
+  background: var(--box);
+  border-radius: 20px;
+  padding: 14px;
+  margin-top: 14px;
+}
+#acform label:first-of-type {
+  margin-top: 4px;
+}
+#acerr {
+  min-height: 0;
+  color: #ff8fa0;
+}
+#acerr:empty {
+  display: none;
+}
+#acerr.good {
+  color: var(--good);
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 12px;
+}
+.tabs button {
+  flex: 1;
+  background: none;
+  border-radius: 10px;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--sun);
+  color: var(--dark);
+}
+#acdel {
+  color: #ff8fa0;
+  border: 2px solid #ff6b7d55;
+}
+
+/* Cards */
+.card {
+  background: var(--box);
+  border-radius: 18px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.card p {
+  margin: 4px 0;
+}
+.card small {
+  font-size: 14px;
+  color: #a9c2ee;
+}
+.card h2 {
+  margin: 0 0 6px;
+}
+.pw {
+  position: relative;
+}
+#acmail2:empty {
+  display: none;
+}
+.pw input {
+  padding-right: 84px;
+}
+.pw button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  min-height: 0;
+  padding: 0 14px;
+  font-size: 14px;
+}
+#acmatch {
+  min-height: 21px;
+}
+#acmatch.bad {
+  color: #ff8fa0;
+}
+#acmatch.good {
+  color: var(--good);
+}
+#account {
+  --mc: #5cc8ff;
+}
+#addf button {
+  flex: 0 0 auto;
+}
+
+/* A friend's row */
+.fr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--pale);
+  border-radius: 14px;
+  padding: 7px 8px 7px 10px;
+  margin-top: 8px;
+}
+.fr b {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.fr .av {
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+}
+.fr button {
+  flex: none;
+  min-height: 42px;
+  padding: 0 13px;
+  font-size: 14px;
+  background: var(--bg);
+  border-radius: 11px;
+}
+.fr .yes {
+  background: var(--good);
+  color: var(--dark);
+}
+#fmsg:empty {
+  display: none;
+}
+.fr button.open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  padding: 0;
+  text-align: left;
+  font-size: 16px;
+}
+
+/* Your stats beside a friend's */
+#fone {
+  --ya: #5cc8ff;
+  --yb: #ff9d42;
+}
+#fone h2 {
+  margin: 22px 0 8px;
+}
+#fone .fback {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px 0 13px;
+  min-height: 44px;
+}
+.vh {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.vh > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border-radius: 18px;
+  padding: 14px 8px;
+  background: var(--box);
+  border-bottom: 4px solid var(--ya);
+}
+.vh > .b {
+  border-color: var(--yb);
+}
+.vh .av {
+  --c: var(--ya) !important;
+  width: 50px;
+  height: 50px;
+  font-size: 26px;
+}
+.vh .b .av {
+  --c: var(--yb) !important;
+}
+.vh b {
+  font:
+    400 22px/1.1 "Lilita One",
+    Rubik,
+    sans-serif;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.vs {
+  padding: 4px 12px;
+}
+.vr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 54px;
+  padding: 7px 0;
+}
+.vr + .vr {
+  border-top: 2px solid #1f3d73;
+}
+.vr > span {
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.25;
+  color: #a9c2ee;
+}
+.vr .b {
+  text-align: right;
+}
+.vr b {
+  display: block;
+  font:
+    400 22px/1.15 "Lilita One",
+    Rubik,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.vr.big1 b {
+  font-size: 40px;
+}
+.card .vr small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.vr .a.win b {
+  color: var(--ya);
+}
+.vr .b.win b {
+  color: var(--yb);
+}
+.vb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+}
+.vb > span {
+  text-align: center;
+  font-size: 14px;
+  color: #a9c2ee;
+}
+.vb > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vb .a {
+  justify-content: flex-end;
+}
+.vb .b {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+.vb i {
+  height: 15px;
+  border-radius: 8px;
+  background: var(--ya);
+  flex: none;
+}
+.vb .b i {
+  background: var(--yb);
+}
+.vb b {
+  font-size: 15px;
+}
+
+/* The leaderboard */
+.board {
+  text-align: left;
+  margin-top: 12px;
+}
+.board .r + p {
+  margin: 14px 0 2px;
+}
+.board .tabs {
+  position: relative;
+}
+.board .tabs::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--hw, 0);
+  transform: translateX(var(--hx, 0));
+  border-radius: 10px;
+  background: var(--sun);
+  transition:
+    transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1),
+    width 0.3s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.board .tabs {
+  font-size: 16px;
+}
+.board .tabs button {
+  flex: 1 1 auto;
+  font-size: inherit;
+  position: relative;
+  transition: color 0.25s;
+}
+.board .tabs button[aria-pressed="true"] {
+  background: none;
+}
+.bw {
+  display: flow-root;
+  margin: -6px -4px -4px;
+  padding: 0 4px 4px;
+}
+.board .bh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.board .bh .tabs {
+  flex: 1 0 auto;
+}
+.board .bh b {
+  flex: 99 0 auto;
+  max-width: 100%;
+  font:
+    400 22px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+}
+#fboard .bh > * {
+  flex: 1 0 100%;
+}
+.board .tabs {
+  margin: 0;
+  flex: 0 0 190px;
+}
+.board .tabs button {
+  min-height: 40px;
+  padding: 4px 6px;
+  font-size: 14px;
+}
+.board .r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: var(--pale);
+  border-radius: 14px;
+  padding: 7px 12px;
+  margin-top: 6px;
+  text-align: left;
+}
+.board .r.mine {
+  outline: 2px solid var(--sun);
+}
+.board .r .k {
+  width: 32px;
+  color: #a9c2ee;
+}
+.board .r .n {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board .r small {
+  color: #a9c2ee;
+}
+.board .r .p {
+  font:
+    400 24px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+  min-width: 34px;
+  text-align: right;
+}
+.board .av {
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+}
