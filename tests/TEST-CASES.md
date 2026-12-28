@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 390 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 410 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -709,3 +709,45 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 |---|---|---|
 | TEAM-41 | Teams round 1 | Team podium |
 | TEAM-42 | Teams round 2 | Overall scores for the teams, with “(your team)” in Breakdown |
+
+## Back gesture
+
+### Back on the main pages
+
+| Case | Do this | This should happen |
+|---|---|---|
+| BACK-10 | Go to Stats, Friends, then Profile, and go back three times | Friends, Stats, then Home |
+| BACK-11 | Look at what’s left to go back through on Home | Nothing, so back closes the app as usual |
+| BACK-12 | Open How scoring works and go back | The panel closes and Home stays |
+
+### Back in a game
+
+| Case | Do this | This should happen |
+|---|---|---|
+| BACK-20 | A friend goes back in the lobby | “Leave the lobby?” with Leave and Stay |
+| BACK-21 | Go back again | The question closes and they’re still in the lobby |
+| BACK-22 | The host goes back with settings open, then again | The settings close, then “Who should be host?” |
+| BACK-23 | Everyone goes back in the middle of a round, six times | Nothing happens. The round carries on |
+| BACK-24 | Swipe a word afterwards | Still works |
+| BACK-25 | Go back during the count and on the podium | Nothing happens, for the host or anyone else |
+| BACK-26 | Tap Breakdown and go back | The podium again, without counting |
+| BACK-27 | In Breakdown, tap a word and go back twice | The meaning closes, then the podium |
+| BACK-28 | Leave from the lobby using back | Home, with nothing left to go back through and no code in the address |
+| BACK-29 | A new version arrives while in a lobby | It updates and stays in the lobby |
+
+### Back after playing alone
+
+| Case | Do this | This should happen |
+|---|---|---|
+| BACK-30 | Finish a Time challenge, tap Breakdown, and go back twice | The score, then Home |
+
+### The scoring guide for each mode
+
+| Case | Do this | This should happen |
+|---|---|---|
+| GUIDE-00 | Choose mode 0 and tap ? | Only what matters in that mode: Double points, In the count |
+| GUIDE-01 | Choose mode 1 and tap ? | Only what matters in that mode: Double points |
+| GUIDE-02 | Choose mode 2 and tap ? | Only what matters in that mode: Double points, Going out, In the count |
+| GUIDE-03 | Choose mode 3 and tap ? | Only what matters in that mode: Double points, Team score, In the count |
+| GUIDE-04 | Choose mode 4 and tap ? | Only what matters in that mode: Double points |
+| GUIDE-10 | Open it in a Teams lobby, with average scoring | Teams, with how the average works |

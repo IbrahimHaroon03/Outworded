@@ -13,6 +13,7 @@ import { lastRound } from '../state/roundInfo.js';
 import { redraw } from '../state/redraw.js';
 import { save, state } from '../state/store.js';
 import { $, make, makeButton, scrollToTop } from '../ui/dom.js';
+import { TABS } from '../ui/bottomBar.js';
 import { playerBadge } from '../ui/playerColours.js';
 import { forgetLeaderboardDay } from '../ui/screens/leaderboard.js';
 import { closeFriendStats } from '../ui/screens/friends.js';
@@ -20,12 +21,23 @@ import { closeLobbySettings, closeOptions, giveHostTo } from '../ui/screens/lobb
 import { chooseForm, showFormMessage } from '../ui/screens/profile.js';
 import { closeSheet, openSheet } from '../ui/sheet.js';
 import { openDaily, startTimeChallenge } from './alone.js';
-import { clearAddress, codeInAddress, putCodeInAddress } from './address.js';
+import { codeInAddress, updateAddress } from './address.js';
 import { stopClock } from './round.js';
 import { checkVersion } from './version.js';
 
 // ---------- the four main pages ----------
+let tabsBefore = []; // the ones to go back through, not counting Home
+
 export function openTab(tab) {
+  const isTab = TABS.includes(state.view) && state.view !== 'home' && state.view !== tab;
+  tabsBefore = tab === 'home' ? [] : tabsBefore.filter(other => other !== tab && other !== state.view);
+  if (isTab && tab !== 'home') tabsBefore.push(state.view);
+  showTab(tab);
+}
+/** For the back gesture. */
+export const openPreviousTab = () => showTab(tabsBefore.pop() || 'home');
+
+function showTab(tab) {
   closeFriendStats();
   if (tab === 'home') $('name').value = state.name;
   state.view = tab;
@@ -103,7 +115,7 @@ function enterLobby(code, isMine) {
   }
   state.round = lastRound() + 1;
   state.view = 'lobby';
-  putCodeInAddress(code);
+  updateAddress();
   save();
   redraw();
   scrollToTop();
@@ -165,7 +177,7 @@ export function goHome(endGame) {
   disconnect(endGame);
   state.code = '';
   state.view = 'home';
-  clearAddress();
+  updateAddress();
   save();
   $('code').value = '';
   redraw();

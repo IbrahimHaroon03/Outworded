@@ -84,6 +84,7 @@ Two things keep this tidy:
 | When words count double | `game/scoring.js` |
 | What a mode needs before it can start, and the words on Start | `game/startRules.js` |
 | Colours | `src/css/01-base.css`, and `ui/playerColours.js` for players |
+| What the back gesture does | `goBack()` in `app/backGesture.js` |
 | Text on a screen | the screen's file in `src/html/` or `ui/screens/` |
 | A sound or the music | `audio/effects.js` or `audio/tunes.js` |
 | The speed of the count | `game/count.js` |
