@@ -1,0 +1,551 @@
+/* The home page, and the controls it shares with other pages: rows of choices (.seg), switches (.sw), the panel that slides up (#sheet) and drop-downs (.opt). */
+
+/* The logo grows and shrinks so the page fits any height of screen */
+#home {
+  --h: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--more, 0px));
+  --lw: clamp(200px, calc(264px + (var(--h) - 740px) * 1.97), 326px);
+  --gap: clamp(0px, calc(var(--h) - 606px - var(--lw) * 0.507), 240px);
+}
+#home.guest {
+  --more: 106px;
+}
+#home:has(#install:not([hidden])) {
+  --more: 56px;
+}
+#home.guest:has(#install:not([hidden])) {
+  --more: 162px;
+}
+#logo {
+  display: block;
+  width: var(--lw);
+  height: auto;
+  margin: calc(var(--gap) * 0.4) auto 0;
+}
+#modebox {
+  margin-top: calc(2px + var(--gap) * 0.6);
+}
+
+/* The five game mode buttons */
+.ms {
+  display: flex;
+  justify-content: space-between;
+  margin: 27px 0 44px;
+}
+.ms button::after {
+  content: attr(data-l);
+  position: absolute;
+  top: 73px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  color: #d7e4fb;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ms button[aria-pressed="true"]::after {
+  color: #fff;
+}
+.ms button {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--k);
+  color: var(--dark);
+  box-shadow: 0 5px 0 var(--e);
+  transition: box-shadow 0.2s;
+}
+.ms svg {
+  width: 33px;
+  height: 33px;
+  pointer-events: none;
+}
+.ms [aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 7px #fff;
+}
+.ms svg,
+#opts summary svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#opts summary svg {
+  width: 23px;
+  height: 23px;
+  flex: none;
+  color: var(--mc);
+}
+#mrow {
+  text-align: center;
+  min-height: 74px;
+}
+#mname {
+  font-size: 42px;
+  color: var(--mc);
+}
+#mrow p {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+#create {
+  min-height: 112px;
+  margin: 16px 0 0;
+  border-radius: 32px;
+  font-size: 58px;
+  box-shadow: 0 10px 0 #1f9c6b;
+}
+#ver {
+  margin-bottom: 0;
+}
+#namebox label {
+  margin-top: 22px;
+}
+#create.res {
+  font-size: 46px;
+}
+.guest #create {
+  min-height: 94px;
+}
+#toplay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 14px;
+  min-height: 52px;
+  border: 2px solid var(--mc);
+  line-height: 1.3;
+}
+#toplay span {
+  text-wrap: balance;
+}
+#home #logo {
+  max-width: 100%;
+}
+#toplay svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--mc);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#howpts {
+  margin: 14px 0 0;
+}
+.mt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.qm {
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--in);
+  color: #fff;
+  font:
+    700 18px/1 Rubik,
+    sans-serif;
+  position: relative;
+  flex: none;
+}
+.qm::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+.lk {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--sun);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  border-radius: 4px;
+}
+.tip2 {
+  font-size: 14px;
+  color: #bcd0f5;
+  margin: 8px 0 0;
+}
+#useav {
+  margin: 10px 0 14px;
+  background: var(--in);
+}
+#lhow {
+  margin-top: 16px;
+}
+.how {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  margin: 12px 0 6px;
+}
+.how div {
+  background: var(--lc);
+  color: var(--dark);
+  border-radius: 14px;
+  padding: 9px 2px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.how span {
+  display: block;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 2px solid #08163033;
+  font-size: 14px;
+}
+.mt h2 {
+  margin: 0;
+}
+#mrow .mt {
+  padding-top: 14px;
+}
+.how b {
+  display: block;
+  font:
+    400 30px/1.1 "Lilita One",
+    Rubik,
+    sans-serif;
+}
+#shbox h3 {
+  margin: 16px 0 4px;
+}
+#shbox h3 + p {
+  margin: 0;
+}
+
+/* Rows of choices. The highlight is ::before, placed by ui/segments.js */
+.seg {
+  display: flex;
+  background: var(--pale);
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+}
+.seg button {
+  flex: 1 1 auto;
+  background: none;
+  padding: 6px 4px;
+  line-height: 1.2;
+  border-radius: 10px;
+}
+.seg {
+  position: relative;
+  font-size: 16px;
+}
+.seg button {
+  font-size: inherit;
+}
+.seg button {
+  position: relative;
+  z-index: 1;
+  transition: color 0.25s;
+}
+.seg button[aria-pressed="true"] {
+  color: var(--dark);
+}
+.seg::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--hw, 0);
+  border-radius: 10px;
+  background: var(--mc);
+  transform: translateX(var(--hx, 0));
+  transition:
+    transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1),
+    width 0.3s cubic-bezier(0.3, 0.8, 0.3, 1),
+    background 0.3s;
+}
+
+/* A setting with its switch or slider */
+.sw {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.sw > div:first-child {
+  flex: 1;
+  font-weight: 700;
+}
+.sw small {
+  display: block;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #a9c2ee;
+}
+.sw .seg {
+  flex: 0 0 112px;
+}
+.vs1 input {
+  flex: 0 0 156px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.vs1 input::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--mc) var(--v), var(--bg) var(--v));
+}
+.vs1 input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px #0006;
+}
+.opt .sw .seg button {
+  min-height: 44px;
+}
+.opt .sw small {
+  text-align: left;
+}
+
+/* The panel that slides up */
+#sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+#shbg {
+  position: absolute;
+  inset: 0;
+  background: #040c1ccc;
+}
+#shbox {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--box);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+  animation: arrive 0.25s ease-out;
+}
+#shbox h2 {
+  margin: 0 0 6px;
+  font-size: 30px;
+  overflow-wrap: anywhere;
+}
+#shbox button {
+  width: 100%;
+  margin-top: 10px;
+}
+#shbox .who2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.wgrid {
+  width: min(64%, 230px);
+  margin: 14px auto 6px;
+}
+.wgrid svg {
+  display: block;
+  width: 100%;
+}
+#shbox ol {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+#shbox li {
+  margin: 8px 0;
+}
+#shbox em {
+  color: #a9c2ee;
+}
+#shbox a {
+  color: var(--sun);
+}
+#shbox .end {
+  background: #ff6b7d;
+  color: var(--dark);
+}
+[data-w] {
+  cursor: pointer;
+}
+#home {
+  padding-bottom: 1px;
+}
+
+/* Parts that fold away */
+.fold {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  transition:
+    grid-template-rows 0.32s cubic-bezier(0.3, 0.8, 0.3, 1),
+    opacity 0.25s,
+    visibility 0.32s;
+}
+.fold > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.fold.shut {
+  grid-template-rows: minmax(0, 0fr);
+  opacity: 0;
+  visibility: hidden;
+}
+#mrow.swap > * {
+  animation: swap 0.3s ease-out;
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Drop-downs */
+.opt {
+  margin-top: 16px;
+  background: var(--box);
+  border-radius: 18px;
+  padding: 0 14px;
+}
+.opt[open] {
+  padding-bottom: 14px;
+}
+.opt summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.opt summary::-webkit-details-marker {
+  display: none;
+}
+.opt small {
+  flex: 1;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 500;
+  color: #a9c2ee;
+}
+.opt summary::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border: solid var(--mc);
+  border-width: 0 3px 3px 0;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.2s;
+}
+.opt[open] summary::after {
+  transform: translateY(3px) rotate(225deg);
+}
+.opt > label:first-of-type {
+  margin-top: 2px;
+}
+.opt .seg {
+  background: var(--bg);
+}
+.opt .seg button {
+  min-height: 48px;
+}
+
+#homemsg:empty,
+#namemsg:empty {
+  display: none;
+}
+#homemsg {
+  margin: 18px 0 0;
+  text-align: center;
+}
+#namemsg {
+  color: #ff8fa0;
+}
+
+/* Joining with a code */
+#joinf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 0;
+  background: var(--box);
+  border-radius: 18px;
+  padding: 9px 9px 9px 16px;
+}
+#joinnow {
+  margin-bottom: 16px;
+}
+#joinf label {
+  flex: 1;
+  margin: 0;
+}
+#joinf input {
+  width: 108px;
+  min-height: 46px;
+  height: 46px;
+  padding: 0 6px;
+  text-align: center;
+}
+#joinf button {
+  flex: none;
+}
+#optf .opt {
+  margin-top: 0;
+}
+#ios {
+  background: var(--box);
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+#ios ol {
+  margin: 6px 0 0;
+  padding-left: 22px;
+}
+#ios li {
+  margin: 4px 0;
+}
+#code {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}

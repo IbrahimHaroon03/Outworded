@@ -1,0 +1,711 @@
+# Everything the app should do
+
+Made from the files in `cases/` by `list-cases.mjs`. 390 steps. After each one the tests also check that nothing else on the
+page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
+
+## Home
+
+### First time opening the app
+
+| Case | Do this | This should happen |
+|---|---|---|
+| HOME-01 | Open the app for the first time | Home page with the logo, Classic chosen, an empty name box, Create lobby, the bottom bar and the version number |
+| HOME-02 | Tap Create lobby without a name | “Add your name first.” and the name box is ready to type in |
+| HOME-03 | Type in the name box | The bottom bar gets out of the way of the keyboard |
+| HOME-04 | Tap away from the name box | The bottom bar comes back |
+| HOME-05 | Tap Join with no code | A message says the code doesn’t look right |
+| HOME-06 | Type a code with vowels and tap Join | The same message |
+| HOME-07 | Type a good code and tap Join | Goes to that lobby and shows it is waiting for the host |
+| HOME-08 | Leave the lobby | Back to the home page with no code in the box |
+| HOME-09 | Close the app and open it again | It remembers the name |
+
+### Game modes
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MODE-04 | Tap Daily challenge | The name, colour and line underneath change. The line says “One 2 minute grid a day. You get one try.” and the button says Play |
+| MODE-00 | Tap Classic | The name, colour and line underneath change. The line says “Highest score wins.” and the button says Create lobby |
+| MODE-02 | Tap Knockouts | The name, colour and line underneath change. The line says “Lowest score each round is out.” and the button says Create lobby |
+| MODE-03 | Tap Teams | The name, colour and line underneath change. The line says “The team with the most points wins.” and the button says Create lobby |
+| MODE-01 | Tap Time challenge | The name, colour and line underneath change. The line says “Beat the clock on your own.” and the button says Play |
+| MODE-10 | Tap Play in Time challenge with no name | It starts anyway, as you play alone |
+
+### Game settings
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SET-01 | Open Settings | Shows the board, time, shortest word and number of rounds, with the choices in use highlighted |
+| SET-02 | Choose board 5 | The highlight moves and the summary says “5 × 5, 1 min, 3 rounds” |
+| SET-03 | Choose board 6 | The highlight moves and the summary says “6 × 6, 1 min, 3 rounds” |
+| SET-04 | Choose time 2 | The highlight moves and the summary says “6 × 6, 2 min, 3 rounds” |
+| SET-05 | Choose time 3 | The highlight moves and the summary says “6 × 6, 3 min, 3 rounds” |
+| SET-06 | Choose time 5 | The highlight moves and the summary says “6 × 6, 5 min, 3 rounds” |
+| SET-07 | Choose shortest word 4 | The highlight moves and the summary says “6 × 6, 5 min, 4+ letters, 3 rounds” |
+| SET-08 | Choose shortest word 5 | The highlight moves and the summary says “6 × 6, 5 min, 5+ letters, 3 rounds” |
+| SET-09 | Choose rounds 1 | The highlight moves and the summary says “6 × 6, 5 min, 5+ letters, 1 round” |
+| SET-10 | Choose rounds 5 | The highlight moves and the summary says “6 × 6, 5 min, 5+ letters, 5 rounds” |
+| SET-11 | Choose rounds 10 | The highlight moves and the summary says “6 × 6, 5 min, 5+ letters, 10 rounds” |
+| SET-12 | Choose rounds 0 | The highlight moves and the summary says “6 × 6, 5 min, 5+ letters, No limit” |
+| SET-13 | Choose board 4 | The highlight moves and the summary says “4 × 4, 5 min, 5+ letters, No limit” |
+| SET-14 | Choose shortest word 3 | The highlight moves and the summary says “4 × 4, 5 min, No limit” |
+| SET-20 | Choose Teams | Number of teams and Winning team appear |
+| SET-21 | Choose 4 teams | The summary says 4 teams |
+| SET-22 | Choose Best average | The line under Teams changes to match |
+| SET-23 | Choose Knockouts | Number of rounds goes away, as a knockout ends itself |
+| SET-24 | Choose Daily challenge | All the settings fold away, as they’re the same for everyone |
+| SET-25 | Choose Classic, then tap “Go up and tap Create lobby” | The page glides back to the top |
+| SET-26 | Tap How scoring works | A panel slides up with the points for each length and the doubling rules |
+| SET-27 | Press Tab around the panel | Stays inside the panel |
+| SET-28 | Tap outside the panel | It closes |
+| SET-29 | Open it again and press Escape | It closes |
+| SET-30 | Close and reopen the app | Every setting is remembered |
+
+### Invite links
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LINK-01 | Open an invite link on a phone that has never played | Only a name box, the code and Join game: “You’ve been invited…” |
+| LINK-02 | Tap Join game without a name | “Add your name first.” |
+| LINK-03 | Add a name and tap Join game | Goes into that lobby |
+| LINK-04 | Open a different invite link while in a lobby | Moves to the new lobby |
+| LINK-05 | Open a broken link | Stays where it is |
+
+### Installing the app
+
+| Case | Do this | This should happen |
+|---|---|---|
+| INST-01 | Open on an iPhone | An Install app button |
+| INST-02 | Tap Install app on an iPhone | Shows the steps for adding it to the Home Screen |
+| INST-03 | Tap it again | The steps go away |
+| INST-04 | Make a lobby on an iPhone, then join one | Only someone joining is offered “Use the app instead” |
+| INST-05 | Tap Use the app instead | Copies the code and explains what to do next |
+| INST-06 | Open on Android | No Install button until Chrome says it can be installed |
+| INST-07 | Chrome says it can be installed, tap Install app | Opens Chrome’s own install box and hides the button |
+
+### My settings (Profile page)
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MINE-01 | Open Profile | Rotate button, sound effects, music and vibration settings are there |
+| MINE-02 | Turn Rotate button off | The highlight moves to Off and it is remembered |
+| MINE-03 | Turn Sound effects off | The highlight moves to Off and it is remembered |
+| MINE-04 | Turn Music off | The highlight moves to Off and it is remembered |
+| MINE-10 | Slide Vibration to Off | Says “Off” and gives a short buzz at that strength (none when off) |
+| MINE-11 | Slide Vibration to Very light | Says “Very light” and gives a short buzz at that strength |
+| MINE-12 | Slide Vibration to Light | Says “Light” and gives a short buzz at that strength |
+| MINE-14 | Slide Vibration to Strong | Says “Strong” and gives a short buzz at that strength |
+| MINE-15 | Slide Vibration to Very strong | Says “Very strong” and gives a short buzz at that strength |
+| MINE-13 | Slide Vibration to Medium | Says “Medium” and gives a short buzz at that strength |
+| MINE-20 | Go to each page with the bottom bar | Stats, Friends, Profile and Home each open at the top with their button lit |
+
+### Screen sizes
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SIZE-320 | Open on a screen 320 wide | Everything fits with nothing cut off |
+| SIZE-360 | Open on a screen 360 wide | Everything fits with nothing cut off |
+| SIZE-412 | Open on a screen 412 wide | Everything fits with nothing cut off |
+| SIZE-820 | Open on a screen 820 wide | Everything fits with nothing cut off |
+
+## Time challenge
+
+### A whole round
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TIME-01 | Tap Play | The round page with a 3, 2, 1 countdown over the grid and a beep for each |
+| TIME-02 | Try to swipe during the countdown | Nothing happens |
+| TIME-03 | Wait for the countdown | A “go” sound, the grid shows and the clock starts at 1:00 |
+| TIME-04 | Swipe a real word | It flashes green, makes a rising sound, buzzes and is added to your words |
+| TIME-05 | Swipe the same word again | It flashes yellow with a different sound and isn’t added twice |
+| TIME-06 | Swipe letters that aren’t a word | It flashes red with a low buzz |
+| TIME-07 | Wait a moment | The colour goes |
+| TIME-08 | Hold a finger down part way through a word | The letters so far are highlighted, joined by a line, and spelled out above |
+| TIME-09 | Slide back over the last letter | The last letter is let go |
+| TIME-10 | Lift the finger, then tap a single letter | One letter on its own is ignored |
+| TIME-11 | Tap Rotate | The grid turns a quarter and the letters stay upright |
+| TIME-12 | Swipe a word on the turned grid | Works just the same |
+| TIME-13 | Rotate three more times, swiping in between | Back to the start after four turns |
+| TIME-14 | Type words on a keyboard (computers) | Letters appear as you type and Enter sends them; Backspace removes one |
+| TIME-15 | Tap the vibration button, then again | Off with a line through it, then back on at the same strength with a buzz |
+| TIME-16 | Tap the music button, then again | The music stops, then starts |
+| TIME-17 | Reload the page in the middle | Comes straight back to the round with your words and the grid still turned the same way |
+| TIME-18 | Wait until half the time is gone | The bar turns yellow |
+| TIME-19 | Wait until the last ten seconds | The bar and clock turn red, a tick each second, faster music, and buzzes for the last three |
+| TIME-20 | Let the time run out | An ending sound and a buzz, then “First high score!” with a gold ring, a crown and confetti |
+| TIME-21 | Tap Breakdown | Your words with points, the longest possible word on a grid, and good ones you missed |
+| TIME-22 | Tap one of your words | A panel with where it was on the grid and what it means |
+| TIME-23 | Tap Close, then How scoring works | Closes, then the scoring guide opens |
+| TIME-24 | Tap Back to score | Back to the ring |
+| TIME-25 | Tap Play again | A new round starts with a new grid |
+| TIME-26 | Tap Finish early once and wait | “Tap again to finish”, then it goes back |
+| TIME-27 | Tap Finish early twice | The round ends. With no words it says how many more points are needed |
+| TIME-28 | Tap Home | Home page, and the line now gives your round choices |
+
+### High score messages
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TIME-30 | Finish a round above your high score | “New high score!” |
+| TIME-31 | Finish a round just under your high score | “So close!” |
+| TIME-32 | Finish a round level with your high score | “You matched your best!” |
+
+### Bigger boards and longer words
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TIME-45 | Play 5 × 5 with at least 4 letters | Shorter words are turned down, the hint says so, and it has its own high score |
+| TIME-46 | Play 6 × 6 with at least 5 letters | Shorter words are turned down, the hint says so, and it has its own high score |
+
+### What a word means
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MEAN-01 | Tap your word number 1 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-02 | Tap your word number 2 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-03 | Tap your word number 3 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-04 | Tap your word number 4 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-05 | Tap your word number 5 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-06 | Tap your word number 6 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-07 | Tap your word number 7 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-08 | Tap your word number 8 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-09 | Tap your word number 9 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-10 | Tap your word number 10 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-11 | Tap your word number 11 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-12 | Tap your word number 12 | Its meaning, “A form of…” for plurals and the like, or a link to Wiktionary if we don’t have it |
+| MEAN-20 | Press Enter on a word with the keyboard | Opens it too |
+| MEAN-21 | Tap a word with no connection | “Couldn’t load the definition”, or the saved meaning |
+
+### Less movement
+
+| Case | Do this | This should happen |
+|---|---|---|
+| CALM-01 | With “reduce motion” on, finish a time challenge | The result shows at once with no confetti |
+
+### Sound off, no rotate button
+
+| Case | Do this | This should happen |
+|---|---|---|
+| QUIET-01 | Play with sounds, music, vibration and the rotate button all off | No sounds, no buzzes, no Rotate button |
+
+## Daily
+
+### Daily challenge
+
+| Case | Do this | This should happen |
+|---|---|---|
+| DAILY-01 | Two people tap Play on the same day | Both get exactly the same grid, 4 × 4 for 2 minutes |
+| DAILY-02 | Close the app in the middle and open it again | You carry on from where you were. You can’t restart |
+| DAILY-03 | Open an invite link in the middle | The daily round carries on |
+| DAILY-04 | Finish | “Best daily score yet!”, the streak, and Share result |
+| DAILY-05 | Tap Share result on a computer | Copies a short text with the date, points, words and longest word |
+| DAILY-06 | Tap Home, then Daily challenge again | The button says See result and shows today’s score |
+| DAILY-07 | Tap See result | The result again, not another go |
+| DAILY-08 | Tap Create account under the leaderboard | Goes to the Profile page |
+| DAILY-09 | Finish on a phone with no words found | “Daily challenge done” |
+| DAILY-10 | Wait until the next day | Home offers a new daily to play |
+
+## Lobby
+
+### Making and joining
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LOBBY-01 | Tap Create lobby in Classic | A lobby with a 5-letter code, your name with a Host label, and Start greyed out until someone joins |
+| LOBBY-02 | A friend opens the invite link | They land in the lobby; both phones list both players and count “2 in the lobby” |
+| LOBBY-03 | Another friend types the code on the home page | They join too |
+| LOBBY-04 | Tap Copy link | Copies the invite link and says “Copied!” for two seconds |
+| LOBBY-05 | Tap Invite on a computer | Copies a message with the link |
+| LOBBY-06 | The host taps Change | The game settings open |
+| LOBBY-07 | The host changes size to 5 | Everyone’s lobby shows 5 × 5, 1 min, 3 rounds |
+| LOBBY-08 | The host changes size to 6 | Everyone’s lobby shows 6 × 6, 1 min, 3 rounds |
+| LOBBY-09 | The host changes min to 5 | Everyone’s lobby shows 6 × 6, 5 min, 3 rounds |
+| LOBBY-10 | The host changes ml to 4 | Everyone’s lobby shows 6 × 6, 5 min, 4+ letters, 3 rounds |
+| LOBBY-11 | The host changes n to 0 | Everyone’s lobby shows 6 × 6, 5 min, 4+ letters, No round limit |
+| LOBBY-12 | The host changes mode to 1 | Everyone’s lobby shows 6 × 6, 5 min, 4+ letters |
+| LOBBY-13 | The host changes mode to 2 | Everyone’s lobby shows 2 teams, 6 × 6, 5 min, 4+ letters, No round limit |
+| LOBBY-14 | The host changes av to 1 | Everyone’s lobby shows 2 teams, Best average, 6 × 6, 5 min, 4+ letters, No round limit |
+| LOBBY-15 | The host changes tm to 3 | Everyone’s lobby shows 3 teams, Best average, 6 × 6, 5 min, 4+ letters, No round limit |
+| LOBBY-16 | The host changes mode to 0 | Everyone’s lobby shows 6 × 6, 5 min, 4+ letters, No round limit |
+| LOBBY-17 | Tap Done | The settings close |
+| LOBBY-18 | The host taps ••• beside Zoe | Make host and Remove appear |
+| LOBBY-19 | Tap Remove | Zoe goes to the home page with “The host removed you from the game.” and leaves everyone’s list |
+| LOBBY-20 | Zoe joins again | She’s allowed back in |
+| LOBBY-21 | The host makes Sam the host | Sam gets the Host label and the Start button; Ibrahim loses them |
+| LOBBY-22 | Sam (host) taps Leave | “Who should be host?” with everyone who’s here |
+| LOBBY-23 | Tap Stay | Nothing changes |
+| LOBBY-24 | Leave again and pick Ibrahim | Sam goes home and Ibrahim is host |
+| LOBBY-25 | The host leaves and ends the game for everyone | Everyone goes home: “The host left, so the game has ended.” |
+
+### Sharing on a phone
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SHARE-01 | Tap Invite on a phone | Opens the phone’s own share box with the link |
+| SHARE-02 | Tap Copy link where copying is blocked | A box with the text to copy by hand |
+
+### Leaving on your own, and reopening
+
+| Case | Do this | This should happen |
+|---|---|---|
+| BACK-01 | Make a lobby, close the app and reopen it | Back in the same lobby as host |
+| BACK-02 | Leave with nobody else there | Goes straight home |
+
+### Different versions
+
+| Case | Do this | This should happen |
+|---|---|---|
+| VER-01 | Someone on an older version joins | “Needs to update” beside their name and Start turns into “Someone needs to update” |
+| VER-02 | A new version is published while the app is open | The app reloads itself within a minute |
+
+### No connection
+
+| Case | Do this | This should happen |
+|---|---|---|
+| NET-01 | The connection drops | “Connecting…” |
+| NET-02 | The other player waits ten seconds | They see Away beside the name |
+| NET-03 | The connection comes back | Everything carries on |
+
+### Going away
+
+| Case | Do this | This should happen |
+|---|---|---|
+| AWAY-01 | Sam switches to another app for a minute | Away beside his name, but he keeps his place |
+| AWAY-02 | He comes back | Away goes |
+| AWAY-03 | He is away for more than two minutes | He leaves the lobby |
+| AWAY-04 | He comes back after that | “You were away for more than 2 minutes…”, with the code ready to rejoin |
+| AWAY-05 | The host is away for more than two minutes | Someone else becomes host |
+| AWAY-06 | The host comes back | He is host again |
+| AWAY-07 | The host’s phone dies without saying goodbye | Someone else becomes host after four minutes |
+
+## Classic
+
+### A three round game with three players
+
+| Case | Do this | This should happen |
+|---|---|---|
+| ROUND-01 | The host taps Start round 1 | Every phone counts down together |
+| ROUND-02 | The countdown ends | Everyone has the same letters, and the same time left |
+| ROUND-03 | Everyone finds words | Each phone shows how many words everyone has, most first, but not what they are |
+| ROUND-04 | A friend without the lead tries to finish | They have no finish button. Only the host can end it |
+| ROUND-05 | The host taps End round for everyone once | “Tap again to end it for everyone” |
+| ROUND-06 | Taps again | The round ends on every phone and the count begins with shared words |
+| ROUND-07 | Watch the count | Each word shows on the grid with its points, columns climb, and long words get a celebration with sparks and a bigger sound |
+| ROUND-08 | Watch the count | Each word shows on the grid with its points, columns climb, and long words get a celebration with sparks and a bigger sound |
+| ROUND-09 | Watch the count | Each word shows on the grid with its points, columns climb, and long words get a celebration with sparks and a bigger sound |
+| ROUND-10 | Watch the count | Each word shows on the grid with its points, columns climb, and long words get a celebration with sparks and a bigger sound |
+| ROUND-11 | Watch the count | Each word shows on the grid with its points, columns climb, and long words get a celebration with sparks and a bigger sound |
+| ROUND-12 | Let the count finish | A podium: bars rise from third to first, a crown lands, confetti, and a winning tune |
+| ROUND-13 | Tap Breakdown | Unique and shared words, words by length, everyone else’s words, and good ones missed |
+| ROUND-14 | Tap Podium | Straight back to the podium without counting again |
+| ROUND-15 | The host taps Start next round | Round 2 of 3 starts for everyone, with new letters |
+| ROUND-16 | Play it, then skip the count on one phone | Only that phone jumps to the podium; the overall scores are underneath |
+| ROUND-17 | The host taps Lobby | Everyone goes back to the lobby together, showing Round 3 of 3 |
+| ROUND-18 | Play the last round | “… wins the game! Final scores…” |
+| ROUND-19 | Look at Breakdown | “Final scores after 3 rounds” with everyone’s totals |
+| ROUND-20 | The host’s button | Start a new game |
+| ROUND-21 | A friend taps Home | They leave; the others stay |
+
+### Time runs out, and ties
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TIE-01 | Both find the same words and time runs out | “The round is a tie!” with two crowns |
+| TIE-02 | All words are unique | “All unique words!” and Double points come first |
+| TIE-03 | Nobody finds anything | A podium with no crown or confetti |
+
+### Joining late
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LATE-01 | Someone joins in the middle of a round | They join in with the time that’s left |
+| LATE-02 | The round ends | They’re in the count and on the podium |
+| LATE-03 | Someone joins while the scores are showing | They go to the lobby and wait |
+| LATE-04 | The next round starts | They play too |
+
+### Finishing with nobody else there
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SOLO-01 | Everyone else leaves in the middle of a round | The button becomes Finish early |
+| SOLO-02 | The round ends | The result page gives the score by itself, with no podium |
+
+### Leaving in the middle
+
+| Case | Do this | This should happen |
+|---|---|---|
+| GONE-01 | A player loses connection during the round | The others wait at “Waiting for…”, then carry on |
+
+### Four and five players
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MANY-01 | Five people play a round | A smaller podium with 4th and 5th listed underneath with how many words they found |
+
+## Knockouts
+
+### A knockout with four players
+
+| Case | Do this | This should happen |
+|---|---|---|
+| KO-01 | Two people are in a Knockouts lobby | “Knockouts needs at least 3 players. 1 more to go.” and Start is off |
+| KO-02 | Two more join | Start knockouts is on |
+| KO-03 | Start, and everyone plays | “Round 1, 4 left” on every phone |
+| KO-04 | The round ends | “Maryam is knocked out!” with her name in red |
+| KO-05 | The host goes back to the lobby | Out beside her name, “Round 2, 3 left”, and “Still in: …” |
+| KO-06 | Round 2 starts | Maryam watches: “You’re not in this round…” |
+| KO-07 | Two people tie for last | “Tie for last. Nobody goes out!” |
+| KO-08 | Someone new joins | They can only watch until a new knockout starts |
+| KO-09 | Round 3: Zoe comes last | She goes out and two are left |
+| KO-10 | The final | “You win the knockout!” for the winner, and it counts in their stats |
+| KO-11 | Tap Breakdown | The page starts with who won |
+| KO-12 | Go back to the lobby | Winner beside Ibrahim and Start a new knockout |
+
+### Leaving a knockout
+
+| Case | Do this | This should happen |
+|---|---|---|
+| KO-20 | Someone disappears in the middle of a round | They are knocked out |
+| KO-21 | Everyone but the host is removed or gone | The host wins |
+
+## Teams
+
+### Two teams
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TEAM-01 | Make a Teams lobby | Blue team and Orange team boxes, you in one of them, and “2 teams need at least 2 players” |
+| TEAM-02 | Three friends join | Each is dealt into the smaller team, so it’s two and two on every phone |
+| TEAM-03 | Tap Shuffle teams | Dealt again, still two and two |
+| TEAM-04 | Tap ••• and Move to the other team | They move, and the hint suggests best average as teams are uneven |
+| TEAM-05 | Tap Use best average | The setting changes for everyone |
+| TEAM-06 | Play a round | Everyone’s counter is outlined in their team’s colour |
+| TEAM-07 | The round ends | Two team columns climb to the average |
+| TEAM-08 | The podium | “… team wins the round!”, average scores, and every player listed underneath in team colours |
+| TEAM-09 | Tap Breakdown | Words that score double are the ones nobody else found, teammates included |
+| TEAM-10 | Second round with most points | Scores are added up instead |
+| TEAM-11 | Someone moves everyone out of a team | Start is off: “Every team needs at least one player.” |
+
+### Three to five teams
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TEAM-23 | 3 teams | 3 coloured boxes, and it needs 3 players |
+| TEAM-24 | 4 teams | 4 coloured boxes, and it needs 4 players |
+| TEAM-25 | 5 teams | 5 coloured boxes, and it needs 5 players |
+
+### Three teams, a round
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TEAM-30 | Play with one player in each of three teams | Short team names under the columns |
+
+## Accounts
+
+### Creating an account
+
+| Case | Do this | This should happen |
+|---|---|---|
+| ACC-01 | Open Profile signed out | Create account and Sign in, with what an account is for |
+| ACC-02 | Tap Create account with a bad username | Asks for 3 to 16 letters or numbers |
+| ACC-03 | A short password | “Your password needs at least 8 characters.” |
+| ACC-04 | Type two passwords that don’t match | “Passwords don’t match” in red, and it won’t go on |
+| ACC-05 | Make them match | “Passwords match” in green |
+| ACC-06 | Tap Show, then Hide | Shows both passwords, then hides them |
+| ACC-07 | Tap Create account | Signed in: the username, “Stats saved just now”, and earlier rounds are kept |
+| ACC-08 | Go Home | No name box any more, as your username is your name |
+| ACC-09 | Change username | The new name shows everywhere |
+| ACC-10 | Tap Sign out, then Sign out again to confirm | Signed out, and this phone’s stats are cleared as they’re saved online |
+| ACC-11 | Sign in with the wrong password | “That username or password isn’t right.” |
+| ACC-12 | Tap Forgot your password? | Explains what to do |
+| ACC-13 | Sign in with the changed username and right password | Signed in and the stats come back |
+| ACC-14 | Reopen the app | Still signed in |
+| ACC-15 | Sign out while offline | Won’t sign out, as new stats would be lost |
+| ACC-16 | Tap Delete my account, with nothing typed, then the wrong password | Asks for the password and won’t go on |
+| ACC-17 | Type the right password and confirm | The account is gone; stats stay on the phone |
+| ACC-18 | Create an account with a name someone has | “That username is taken…” |
+| ACC-19 | New account, keep my stats | Signs out but keeps the stats, ready for a new username |
+
+### Stats
+
+| Case | Do this | This should happen |
+|---|---|---|
+| STAT-01 | Open Stats signed out | “Sign in to see your stats” |
+| STAT-02 | Tap Create account, make one, open Stats | Ten boxes, words by length, high scores and longest words |
+| STAT-03 | Tap a longest word | Its meaning |
+| STAT-04 | Open Stats on a new account | “Nothing here yet…” |
+
+### Friends
+
+| Case | Do this | This should happen |
+|---|---|---|
+| FR-01 | Open Friends signed out | Explains and offers an account |
+| FR-02 | Both create accounts and open Friends | “No friends yet.” |
+| FR-03 | Add a username that doesn’t exist, a bad one, and your own | A clear message for each |
+| FR-04 | Add Sam | “Request sent to Sam…”, and “Sam hasn’t replied yet” with Cancel |
+| FR-05 | Cancel it, then send it again | Goes, then comes back |
+| FR-06 | Sam looks at Friends | A red 1 on the bar and a request from Ibrahim |
+| FR-07 | Sam taps Reject, Ibrahim asks again, Sam taps Accept | They are friends on both phones |
+| FR-08 | Look at the leaderboard before playing | “Play today’s challenge to see how everyone did.” |
+| FR-09 | Both play the daily | The result page shows the leaderboard, 1st and 2nd |
+| FR-10 | Tap a friend’s row | Their words, with the ones you missed in bright blue |
+| FR-11 | Tap a friend’s name on Friends | Your stats side by side, the better one coloured |
+| FR-12 | Tap Friends at the top | Back to the list |
+| FR-13 | Tap Invite a friend | Copies an invitation with your username |
+| FR-14 | Change username | The friend sees the new name after their next update |
+| FR-15 | Remove a friend, first Cancel, then for real | Asks first, then both lose each other |
+| FR-16 | Open Friends with no connection | Keeps what it had, with no error page |
+
+### Playing together with accounts
+
+| Case | Do this | This should happen |
+|---|---|---|
+| FR-20 | Play a round with someone who isn’t your friend yet | They’re under “Recently played with” on Friends |
+| FR-21 | Tap Add beside them | “Request sent” |
+
+### When the online database isn’t set up
+
+| Case | Do this | This should happen |
+|---|---|---|
+| OLD-01 | Use Friends before the newest rules are pasted in | Says it isn’t switched on yet, and nothing breaks |
+
+## Tv
+
+### TV: Classic
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TV-DF1 | Open the TV address and join with the code | The TV shows the Classic lobby: settings, QR code, game code and everyone’s names |
+| TV-DF2 | The host starts a round | A big countdown, then a clock and a box for each player |
+| TV-DF3 | Players find words | Their numbers go up and glow. The words stay secret |
+| TV-DF4 | The round ends | Phones say “Look at the TV!” and the TV counts, with the grid beside it |
+| TV-DF5 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-DF6 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-DF7 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-DF8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones get their buttons |
+| TV-DF9 | The host goes back to the lobby | The TV does too |
+
+### TV: Knockouts
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TV-KO1 | Open the TV address and join with the code | The TV shows the Knockouts lobby: settings, QR code, game code and everyone’s names |
+| TV-KO2 | The host starts a round | A big countdown, then a clock and a box for each player |
+| TV-KO3 | Players find words | Their numbers go up and glow. The words stay secret |
+| TV-KO4 | The round ends | Phones say “Look at the TV!” and the TV counts, with the grid beside it |
+| TV-KO5 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-KO6 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-KO7 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-KO8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones get their buttons |
+| TV-KO9 | The host goes back to the lobby | The TV does too |
+
+### TV: Teams
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TV-TM1 | Open the TV address and join with the code | The TV shows the Teams lobby: settings, QR code, game code and everyone’s names |
+| TV-TM2 | The host starts a round | A big countdown, then a clock and a box for each player |
+| TV-TM3 | Players find words | Their numbers go up and glow. The words stay secret |
+| TV-TM4 | The round ends | Phones say “Look at the TV!” and the TV counts, with the grid beside it |
+| TV-TM5 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-TM6 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-TM7 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-TM8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones get their buttons |
+| TV-TM9 | The host goes back to the lobby | The TV does too |
+
+### TV: Teams, best average
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TV-AV1 | Open the TV address and join with the code | The TV shows the Teams lobby: settings, QR code, game code and everyone’s names |
+| TV-AV2 | The host starts a round | A big countdown, then a clock and a box for each player |
+| TV-AV3 | Players find words | Their numbers go up and glow. The words stay secret |
+| TV-AV4 | The round ends | Phones say “Look at the TV!” and the TV counts, with the grid beside it |
+| TV-AV5 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-AV6 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-AV7 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-AV8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones get their buttons |
+| TV-AV9 | The host goes back to the lobby | The TV does too |
+
+### TV: seven players
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TV-7P1 | Open the TV address and join with the code | The TV shows the Classic lobby: settings, QR code, game code and everyone’s names |
+| TV-7P2 | The host starts a round | A big countdown, then a clock and a box for each player |
+| TV-7P3 | Players find words | Their numbers go up and glow. The words stay secret |
+| TV-7P4 | The round ends | Phones say “Look at the TV!” and the TV counts, with the grid beside it |
+| TV-7P5 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-7P6 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-7P7 | Watch the TV count | Letters in tiles, who found it, columns climbing, long words celebrated |
+| TV-7P8 | The TV finishes | A podium with a crown, confetti, the rest listed, and the longest possible word; phones get their buttons |
+| TV-7P9 | The host goes back to the lobby | The TV does too |
+
+### TV: joining, stopping and losing it
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TV-01 | Open Show on TV in the lobby | A Cast button (or why there isn’t one), a box for a TV code, and the address |
+| TV-02 | Type too few numbers and tap Join | “The TV code is 4 numbers.” Letters can’t be typed |
+| TV-03 | Type a code no TV has | Joining… then “No TV is showing that code.” |
+| TV-04 | Open the game on a TV | The logo and a 4-digit code |
+| TV-05 | Type the right code | The TV joins; both phones say Showing on TV; phones go quiet for the music |
+| TV-06 | Press OK on the TV’s remote | Fills the screen and the sound starts |
+| TV-07 | Refresh the TV page | Back in the same game by itself |
+| TV-08 | Tap Stop on a phone | The TV goes back to showing a code |
+| TV-09 | Join again, start, and refresh the TV in the middle of the count | It doesn’t show the old round again |
+| TV-10 | The host taps Skip to the end | Everyone jumps to the podium |
+| TV-11 | The TV is switched off | The lobby says “The TV stopped after…” |
+| TV-12 | Everyone leaves | The phones go home |
+
+### TV: everyone leaves
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TV-20 | The only phone closes the game | The TV goes back to a code |
+
+### Casting to a Chromecast
+
+| Case | Do this | This should happen |
+|---|---|---|
+| CAST-01 | Open Show on TV with no Chromecast nearby | The button is there, with “No Chromecast found yet…” |
+| CAST-02 | A Chromecast is found | The note changes |
+| CAST-03 | Tap Cast to TV and close Chrome’s box | Nothing said |
+| CAST-04 | Casting fails | Says why |
+| CAST-05 | Cast for real | “Connecting…”, the TV opens and goes straight to the lobby without a code |
+| CAST-06 | Play a round | The TV never vibrates and keeps itself awake with a silent video |
+| CAST-07 | Tap Stop | The Chromecast closes the game |
+| CAST-08 | The Chromecast closes by itself | “The TV stopped after … You can cast again.” |
+| CAST-09 | Nobody sends a code to an open Chromecast page | It closes itself after two minutes |
+
+## Old data
+
+### Updating from older versions
+
+| Case | Do this | This should happen |
+|---|---|---|
+| OLDER-01 | Open with data from before stats were kept | Opens without a problem and keeps whatever still makes sense |
+| OLDER-02 | Open with data from an older word list | Opens without a problem and keeps whatever still makes sense |
+| OLDER-03 | Open with data from the old vibration switch on | Opens without a problem and keeps whatever still makes sense |
+| OLDER-04 | Open with data from the old vibration switch off | Opens without a problem and keeps whatever still makes sense |
+| OLDER-05 | Open with data from a broken strength | Opens without a problem and keeps whatever still makes sense |
+| OLDER-06 | Open with data from a broken code | Opens without a problem and keeps whatever still makes sense |
+| OLDER-07 | Open with data from closed on Friends | Opens without a problem and keeps whatever still makes sense |
+| OLDER-08 | Open with data from closed in a round that’s gone | Opens without a problem and keeps whatever still makes sense |
+| OLDER-09 | Open with data from away too long in a lobby | Opens without a problem and keeps whatever still makes sense |
+| OLDER-10 | Open with data from no player ID | Opens without a problem and keeps whatever still makes sense |
+| OLDER-11 | Open with data from nonsense | Opens without a problem and keeps whatever still makes sense |
+
+### Stats worked out for rounds saved before word lengths were kept
+
+| Case | Do this | This should happen |
+|---|---|---|
+| OLDER-20 | Open Stats with a mixture of old rounds | Lengths are filled in where they can be, and a note says how many can’t |
+
+## Less common
+
+### Skipping a count on the TV
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SKIP-01 | The host taps Skip to the end under “Look at the TV!” | The TV goes straight to its podium. Only the host has the button |
+| SKIP-02 | Start the next round from the phone | The TV follows |
+| SKIP-03 | Refresh the TV during a round | Back in the round with the right time |
+| SKIP-04 | Nobody finds a word | The TV still gets to a podium |
+| SKIP-05 | Tap Breakdown on a phone while the TV shows the podium | Only that phone changes |
+| SKIP-06 | Tap Podium | Look at the TV again |
+
+### A three round game on the TV
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TVG-01 | Round 1 | The round’s winner, with overall scores from round 2 |
+| TVG-02 | Round 2 | The round’s winner, with overall scores from round 2 |
+| TVG-03 | Round 3 | “… wins the game!” with final scores, and “next game” |
+
+### A tie on the TV, and one player
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TVT-01 | Both find the same words | “The round is a tie!” |
+| TVT-02 | The other player’s phone dies during a round | The TV waits, then shows “Ibrahim scored …” |
+
+### Knockouts on the TV with someone missing
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TVK-01 | Someone disappears in the middle | “Waiting for Zoe…”, then she’s knocked out |
+| TVK-02 | Back to the lobby | Out in red and Away on the TV |
+
+### TV lobby with lots of people
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TVL-01 | 8 people in the lobby | The rows get smaller, then go into two columns, then “and … more” |
+| TVL-02 | 13 people in the lobby | The rows get smaller, then go into two columns, then “and … more” |
+| TVL-03 | 21 people in the lobby | The rows get smaller, then go into two columns, then “and … more” |
+| TVL-04 | One of them is in the middle of a round | Playing beside their name, “The round has already started”, and Start is off |
+| TVL-05 | Eighteen of them play | Small boxes, six in a row |
+
+### TV codes and sound
+
+| Case | Do this | This should happen |
+|---|---|---|
+| PAIR-01 | Another TV picks the same code | This TV says it’s taken |
+| PAIR-02 | This TV is told its code is taken | It picks another |
+| PAIR-03 | Rubbish is sent to it | Ignored |
+| PAIR-04 | Click the page, hide it and come back | Keeps itself awake and stays on the code |
+| PAIR-05 | Everyone in its game leaves without a word | It tries the connection again, then goes back to a code after two minutes |
+
+### Casting problems
+
+| Case | Do this | This should happen |
+|---|---|---|
+| CASTP-01 | The Chromecast opens but never joins | “The TV opened but didn’t join the game. Try again.” after half a minute |
+| CASTP-02 | Google’s player refuses the silent video | It’s played directly instead |
+| CASTP-03 | The host ends the game for everyone | The Chromecast closes |
+| CASTP-04 | Google’s script won’t load on the Chromecast | It still opens, and closes after two minutes |
+
+### Meanings from Wiktionary
+
+| Case | Do this | This should happen |
+|---|---|---|
+| WIKI-01 | Tap a word we have no definition for | Up to three meanings from Wiktionary with a link |
+| WIKI-02 | Close it before it has loaded | Nothing pops up afterwards |
+| WIKI-03 | A word nobody knows | “We don’t have a definition for this one.” |
+
+### Bad messages
+
+| Case | Do this | This should happen |
+|---|---|---|
+| BAD-01 | Rubbish arrives from the relay | Nothing changes |
+| BAD-02 | Someone pretends to have a better result for us | Ours is kept |
+| BAD-03 | Two people tap Start at the same moment | Everyone goes by the earlier start |
+
+### Going away in the middle of a round
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MID-01 | Someone leaves the app in a round and comes back within it | Their round carries on |
+| MID-02 | They leave and don’t come back | Their round is finished for them, then they leave the lobby |
+| MID-03 | An iPhone brings back a page it had kept | Reconnects |
+
+### High scores when signed in
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MODE-20 | Choose Time challenge signed in, with and without a high score | “Your high score is …” or “Set your first high score.” |
+| MODE-21 | Leave the home page open on Daily for a while | It stays up to date by itself |
+
+### Less movement with friends
+
+| Case | Do this | This should happen |
+|---|---|---|
+| CALM-02 | With “reduce motion” on, play a round | The podium appears finished, with no confetti |
+
+### Teams over more than one round
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TEAM-41 | Teams round 1 | Team podium |
+| TEAM-42 | Teams round 2 | Overall scores for the teams, with “(your team)” in Breakdown |

@@ -1,0 +1,25 @@
+import { saved, lobby, startRound, findWords, endRound, points } from '../lib/players.mjs';
+export default {
+  'Two teams': async t => {
+    const all = await lobby(t, 1, { solo: 3 }), [a] = all; let b, c, d;
+    const team = async (p, n) => { const x = await p.page.$$eval('#peers .tmb', (e) => e.map(x => [...x.querySelectorAll('.pr>b')].map(y => y.textContent))); return x[n]; };
+    await t.step('TEAM-01', 'Make a Teams lobby', 'Blue team and Orange team boxes, you in one of them, and “2 teams need at least 2 players”', async () => { t.check.is('boxes', await a.texts('#peers h3'), ['Blue team', 'Orange team']); t.check.has('hint', await a.text('#lhint'), '2 teams need at least 2 players. 1 more to go.'); }, { picture: true });
+    await t.step('TEAM-02', 'Three friends join', 'Each is dealt into the smaller team, so it’s two and two on every phone', async () => { for (const i of [1, 2, 3]) all.push(await t.phone(['', 'Sam', 'Zoe', 'Maryam'][i], { saved: saved(i), at: '#' + all.code })), await t.pass(400); [, b, c, d] = all; await t.pass(400); t.check.is('sizes', [(await team(a, 0)).length, (await team(a, 1)).length], [2, 2]); t.check.is('same everywhere', await team(d, 0), await team(a, 0)); }, { picture: true });
+    await t.step('TEAM-03', 'Tap Shuffle teams', 'Dealt again, still two and two', async () => { await a.tap('#peers > .wide'); await t.pass(500); t.check.is('sizes', [(await team(b, 0)).length, (await team(b, 1)).length], [2, 2]); });
+    await t.step('TEAM-04', 'Tap ••• and Move to the other team', 'They move, and the hint suggests best average as teams are uneven', async () => { await a.page.locator('#peers .dots').first().click(); await a.settle(); await a.tap('#peers .acts .mv'); await t.pass(500); t.check.has('hint', await a.text('#lhint'), 'Teams are uneven. Best average would be fairer.'); t.check.that('button', await a.sees('#useav')); t.check.that('only for the host', !(await b.sees('#useav'))); }, { picture: true });
+    await t.step('TEAM-05', 'Tap Use best average', 'The setting changes for everyone', async () => { await a.tap('#useav'); await t.pass(400); t.check.has('chips', (await c.texts('#lset span')).join(), 'Best average'); });
+    await t.step('TEAM-06', 'Play a round', 'Everyone’s counter is outlined in their team’s colour', async () => { await startRound(t, a); await findWords(t, all, [[0, 1, 2], [0, 3], [4, 5], [6]]); }, { picture: true });
+    await t.step('TEAM-07', 'The round ends', 'Two team columns climb to the average', async () => { await endRound(t, a); await t.pass(4000); t.check.is('columns', await a.count('#cols .col'), 2); }, { picture: true });
+    await t.step('TEAM-08', 'The podium', '“… team wins the round!”, average scores, and every player listed underneath in team colours', async () => { await t.pass(16000); t.check.has('headline', await b.text('#rhead'), / team wins the round!$/); t.check.is('players', await b.count('#rest > div'), 4); t.check.has('average', await b.text('#stand'), 'average'); }, { picture: true });
+    await t.step('TEAM-09', 'Tap Breakdown', 'Words that score double are the ones nobody else found, teammates included', async () => { await b.tap('.allwords'); t.check.that('there', await b.sees('#results')); }, { picture: true });
+    await t.step('TEAM-10', 'Second round with most points', 'Scores are added up instead', async () => { await a.tap('.tolobby'); await t.pass(500); await a.tap('#change'); await a.tap('#edit .seg[data-l=av] [data-v="0"]'); await t.pass(300); await startRound(t, a); await findWords(t, all, [[0, 1, 2], [0, 3], [4, 5], [6]]); await endRound(t, a); await t.pass(20000); t.check.has('points', await b.text('#stand'), 'points'); });
+    await t.step('TEAM-11', 'Someone moves everyone out of a team', 'Start is off: “Every team needs at least one player.”', async () => { await a.tap('.tolobby >> visible=true'); await t.pass(500); for (let i = 0; i < 4; i++) { const box = a.page.locator('#peers .tmb').nth(0).locator('.dots').first(); if (!(await box.count())) break; await box.click(); await a.settle(); await a.tap('#peers .acts .mv'); await t.pass(200); } t.check.has('hint', await a.text('#lhint'), 'Every team needs at least one player.'); });
+  },
+  'Three to five teams': async t => {
+    for (const n of [3, 4, 5]) await t.step('TEAM-2' + n, `${n} teams`, `${n} coloured boxes, and it needs ${n} players`, async () => { const p = await t.phone('T' + n, { saved: saved(0, { solo: 3, tn: n }) }); await p.tap('#create'); await t.pass(300); t.check.is('boxes', await p.count('#peers .tmb'), n); t.check.has('hint', await p.text('#lhint'), `${n} teams need at least ${n} players. ${n - 1} more to go.`); }, { picture: true });
+  },
+  'Three teams, a round': async t => {
+    const all = await lobby(t, 3, { solo: 3, tn: 3 }), [a] = all;
+    await t.step('TEAM-30', 'Play with one player in each of three teams', 'Short team names under the columns', async () => { await startRound(t, a); await findWords(t, all, [[0, 1], [0, 2, 3], [4]]); await endRound(t, a); await t.pass(3000); t.check.is('columns', await a.count('#cols .col'), 3); await t.pass(12000); }, { picture: true });
+  },
+};

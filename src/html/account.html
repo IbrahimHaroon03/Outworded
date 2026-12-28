@@ -1,0 +1,43 @@
+<section id="account" hidden>
+  <h1 style="font-size:36px">Profile</h1>
+  <div id="acout">
+    <p>Save your stats so you never lose them, use them on any phone, and see how your friends did in the daily challenge.</p>
+    <form id="acform">
+      <div class="tabs">
+        <button type="button" id="tnew">Create account</button>
+        <button type="button" id="tin">Sign in</button>
+      </div>
+      <label for="acname">Username</label>
+      <input id="acname" maxlength="60" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+      <p id="unhint" style="font-size:14px;color:#a9c2ee">3 to 16 letters or numbers, no spaces. This is the name your friends will see.</p>
+      <label for="acpass">Password</label>
+      <div class="pw">
+        <input id="acpass" type="password" required>
+        <button type="button" id="acshow" aria-pressed="false">Show</button>
+      </div>
+      <p id="achint" style="font-size:14px;color:#a9c2ee">At least 8 characters.</p>
+      <div id="ac2b">
+        <label for="acpass2">Password again</label>
+        <input id="acpass2" type="password" autocomplete="new-password">
+        <p id="acmatch" role="status" style="font-size:14px"></p>
+      </div>
+      <p id="acerr" role="alert"></p>
+      <button class="go" id="acgo"></button>
+      <button type="button" class="link" id="acforgot">Forgot your password?</button>
+    </form>
+    <p style="font-size:14px;color:#a9c2ee">No email needed. People you play with can see your username, and friends can see your stats and daily scores. Accounts are stored by Google Firebase.</p>
+  </div>
+  <div id="acin">
+    <div class="card">
+      <h2 id="acwho"></h2>
+      <p><small id="acmail2"></small></p>
+      <p><small id="acsync" role="status"></small></p>
+      <button class="wide" id="acren" style="margin-top:12px">Change username</button>
+    </div>
+  </div>
+  <details class="opt mine" open></details>
+  <div id="acend">
+    <button class="wide" id="acsignout" style="margin-top:14px">Sign out</button>
+    <button class="wide" id="acdel">Delete my account</button>
+  </div>
+</section>

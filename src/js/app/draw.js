@@ -1,0 +1,64 @@
+// Draws whichever page is open. Anything that changes `state` calls redraw(), which ends up here.
+import { updateMusic } from '../audio/music.js';
+import { IS_TV } from '../device.js';
+import { state } from '../state/store.js';
+import { drawTv } from '../tv/tvPage.js';
+import { drawTvPlay } from '../tv/tvPlay.js';
+import { drawShowOnTv } from '../tv/showOnTv.js';
+import { drawBottomBar, drawRequestBadge } from '../ui/bottomBar.js';
+import { stopConfetti } from '../ui/confetti.js';
+import { $ } from '../ui/dom.js';
+import { drawBreakdown } from '../ui/screens/breakdown.js';
+import { drawCount } from '../ui/screens/count.js';
+import { drawFriends } from '../ui/screens/friends.js';
+import { drawHome, releaseHeight } from '../ui/screens/home.js';
+import { drawLobby } from '../ui/screens/lobby.js';
+import { drawPlay } from '../ui/screens/play.js';
+import { drawProfile } from '../ui/screens/profile.js';
+import { drawStats } from '../ui/screens/stats.js';
+import { closeSheet } from '../ui/sheet.js';
+import { runClock } from './round.js';
+import { quitAlone } from './alone.js';
+
+/** One for each `state.view`, which is also the page's id. */
+const PAGES = {
+  home: drawHome,
+  lobby() {
+    drawShowOnTv();
+    drawLobby();
+  },
+  play() {
+    drawPlay();
+    runClock();
+  },
+  reveal: drawCount,
+  results: () => drawBreakdown(quitAlone),
+  stats: drawStats,
+  account: drawProfile,
+  friends: drawFriends,
+};
+
+export function draw() {
+  if (IS_TV) {
+    drawOnTv();
+    return;
+  }
+  const { view } = state;
+  if (view !== 'reveal' && view !== 'results') stopConfetti();
+  if (view === 'play') closeSheet();
+  updateMusic();
+  for (const page in PAGES) $(page).hidden = page !== view;
+  if (view !== 'home') releaseHeight();
+  PAGES[view]?.();
+  drawRequestBadge();
+  drawBottomBar(); // after the page, as it makes the page a little longer
+}
+
+function drawOnTv() {
+  if (state.view !== 'play') {
+    drawTv();
+    return;
+  }
+  drawTvPlay();
+  runClock();
+}

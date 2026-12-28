@@ -1,0 +1,34 @@
+<section id="play" hidden>
+  <div id="low">
+    <div class="top">
+      <div>
+        <span id="pround"></span>
+        <div class="big" id="clock"></div>
+      </div>
+      <div>
+        <span id="pn"></span>
+        <div class="big" id="pscore"></div>
+      </div>
+    </div>
+    <div class="bar"><i id="fill"></i></div>
+  </div>
+  <div id="word" role="status"></div>
+  <div id="tray">
+    <div id="grid" class="grid"></div>
+    <svg id="line" aria-hidden="true"><polyline/></svg>
+    <div id="count" class="big" hidden></div>
+  </div>
+  <div id="pbtns">
+    <button id="vbtn" aria-label="Vibration" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.500 8.500v7M1.500 10.500v3M19.500 8.500v7M22.500 10.500v3"/><path class="off" d="M3 3l18 18" stroke="#ff6b7d" stroke-width="3"/></svg>
+    </button>
+    <button id="turn" aria-label="Rotate the grid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></svg>Rotate</button>
+    <button id="mbtn" aria-label="Music">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="off" d="M3 3l18 18" stroke="#ff6b7d" stroke-width="3"/></svg>
+    </button>
+  </div>
+  <div id="riv"></div>
+  <div class="chips" id="found"></div>
+  <p id="tip">Swipe across touching letters to make a word.</p>
+  <button class="wide" id="finish" style="margin-top:14px">Finish early</button>
+</section>

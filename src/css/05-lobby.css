@@ -1,0 +1,293 @@
+/* The lobby, and word chips (.chips). */
+#lobby {
+  --md: #3a2570;
+  --mt: #e6d1ff;
+}
+#lobby[data-mode="ko"] {
+  --md: #4a3d14;
+  --mt: #ffefb6;
+}
+#lobby[data-mode="tm"] {
+  --md: #0f4a40;
+  --mt: #c5f7e2;
+}
+
+/* The card with the game's settings and code */
+.lcard {
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 0, var(--mc) -60%, var(--md) 75%);
+  border: 3px solid var(--mc);
+  padding: 15px 14px 16px;
+}
+.lt {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--mt);
+  margin-bottom: 13px;
+}
+.lt h2 {
+  flex: 1;
+  font-size: 32px;
+  margin: 0;
+}
+.lcard svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.lt svg {
+  width: 36px;
+  height: 36px;
+}
+.lcard #change {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  border-radius: 13px;
+  background: var(--mc);
+  color: var(--dark);
+}
+#lset {
+  gap: 7px;
+}
+#lset span {
+  padding: 7px 11px;
+  border-radius: 11px;
+  background: #08163077;
+  font-weight: 700;
+  font-size: 14px;
+}
+#lround {
+  font-weight: 700;
+  margin-top: 10px;
+  color: var(--mt);
+}
+#lround:empty {
+  display: none;
+}
+#lcode {
+  display: flex;
+  gap: 7px;
+  margin: 16px 0 19px;
+}
+#lcode b {
+  flex: 1;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  background: var(--tile);
+  color: var(--dark);
+  border-radius: 20%;
+  box-shadow: 0 5px 0 var(--edge);
+  font:
+    400 clamp(32px, 10.5vw, 42px)/1 "Lilita One",
+    Rubik,
+    sans-serif;
+}
+.lcard .row {
+  flex-wrap: wrap;
+}
+.lcard .row button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 8px;
+  background: #08163099;
+}
+.lcard .row svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.lcard .row span {
+  pointer-events: none;
+}
+.lcard #invite {
+  background: var(--ice);
+  color: var(--dark);
+}
+.lcard textarea {
+  flex-basis: 100%;
+}
+
+/* The host's settings */
+#edit summary {
+  display: none;
+}
+#edit[open] {
+  margin-top: 12px;
+  background: #08163066;
+  border-radius: 18px;
+  padding: 0 12px 8px;
+}
+#edit .seg {
+  background: var(--bg);
+}
+
+/* A team's box */
+.tmb {
+  border-radius: 20px;
+  border: 2.5px solid var(--c);
+  background: #17305c;
+  background: color-mix(in srgb, var(--c) 20%, #12284f);
+  padding: 11px 9px 9px;
+  margin-top: 9px;
+}
+.tmb h3 {
+  margin: 1px 5px 0 !important;
+}
+.tmb p {
+  margin: 9px 5px 5px;
+  color: #c4d6f5;
+}
+#peers .tmb .pr {
+  background: #0a1a3888;
+}
+
+/* The line of text and Start */
+#lhint {
+  text-align: center;
+  text-wrap: balance;
+  margin: 20px 0 0;
+  color: #d7e4fb;
+}
+#lobby #start {
+  margin: 12px 0 0;
+  min-height: 66px;
+  font-size: 27px;
+  border-radius: 20px;
+  box-shadow: 0 7px 0 #1f9c6b;
+}
+#lobby #start:disabled {
+  opacity: 1;
+  background: var(--in);
+  color: #b4c9ee;
+  box-shadow: 0 7px 0 #1a3260;
+  font-size: 23px;
+}
+#lobby .mine {
+  margin-top: 21px;
+}
+#lobby .mine > summary small {
+  visibility: hidden;
+}
+.mine > summary svg {
+  width: 23px;
+  height: 23px;
+  flex: none;
+  color: var(--mc);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+#account .mine > summary svg {
+  display: none;
+}
+#lobby .wide {
+  margin-top: 10px;
+}
+
+/* A player's row */
+#peers .pr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--box);
+  border-radius: 18px;
+  padding: 9px 12px;
+  margin-top: 8px;
+}
+#peers b {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+#peers i {
+  flex: none;
+}
+#peers i {
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--pale);
+  border-radius: 10px;
+  padding: 4px 10px;
+}
+#peers .h {
+  background: #ffd84a;
+  color: var(--dark);
+}
+#peers .x {
+  background: #ff6b7d;
+  color: var(--dark);
+}
+#peers .pr {
+  flex-wrap: wrap;
+}
+#peers button {
+  flex: none;
+  min-height: 44px;
+  margin: -6px -4px -6px auto;
+  padding: 0 12px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+#peers .acts {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+#peers .acts button {
+  flex: 1 0 calc(50% - 4px);
+  margin: 0;
+}
+#peers .acts .mv {
+  background: var(--c);
+  color: var(--dark);
+}
+#peers .acts .x {
+  background: #ff6b7d;
+  color: var(--dark);
+}
+#peers button.wide {
+  width: 100%;
+  margin: 12px 0 0;
+  font-size: 16px;
+}
+#peers .dots {
+  min-width: 44px;
+  font-size: 18px;
+  letter-spacing: 0.05em;
+}
+#peers h3 {
+  margin: 14px 0 0;
+  font:
+    400 19px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+  color: var(--c);
+}
+
+/* Words and settings in rounded boxes */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips span {
+  background: var(--pale);
+  border-radius: 10px;
+  padding: 4px 10px;
+}
+.chips .me {
+  background: var(--sun);
+  color: var(--dark);
+}

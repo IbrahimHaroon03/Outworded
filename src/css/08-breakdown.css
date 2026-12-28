@@ -1,0 +1,33 @@
+/* Breakdown. */
+.ends p {
+  text-align: center;
+  background: var(--pale);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 14px 0 10px;
+}
+#totbox h2 {
+  margin-top: 18px;
+}
+.rank div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 14px;
+  align-items: center;
+  background: var(--pale);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 6px 0;
+}
+.rank div:first-child {
+  background: var(--sun);
+  color: var(--dark);
+}
+.rank .big {
+  font-size: 28px;
+  min-width: 36px;
+  text-align: right;
+}
+.rank small {
+  font-size: 14px;
+}

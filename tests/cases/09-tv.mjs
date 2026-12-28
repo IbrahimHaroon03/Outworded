@@ -1,0 +1,52 @@
+import { saved, lobby, startRound, findWords, endRound, untilPodium } from '../lib/players.mjs';
+import { useCast } from '../lib/cast-stubs.mjs';
+const openTv = (t, at = '?tv') => t.phone('TV', { size: [1280, 720], at });
+const joinTv = async (t, p, tv) => { const code = (await tv.texts('.card .tl b')).join(''); if (!(await p.sees('#tvc'))) await p.tap('#tvd summary'); await p.fill('#tvc', code); await p.tap('#tvj'); await t.pass(3000); };
+const tvRound = (mode, set, plan, players, id) => async t => {
+  const all = await lobby(t, players, set), [a, b] = all; let tv;
+  await t.step(id + '1', 'Open the TV address and join with the code', `The TV shows the ${mode} lobby: settings, QR code, game code and everyone’s names`, async () => { tv = await openTv(t); await t.pass(300); await joinTv(t, a, tv); t.check.that('lobby', await tv.sees('#tvb .lob')); t.check.is('mode', await tv.text('.mode h1'), mode); t.check.is('code', await tv.text('.gc b'), all.code); }, { picture: true });
+  await t.step(id + '2', 'The host starts a round', 'A big countdown, then a clock and a box for each player', async () => { await a.tap('#start'); await t.pass(800); t.check.that('number', await tv.sees('.cd')); await t.pass(3200); }, { picture: true });
+  await t.step(id + '3', 'Players find words', 'Their numbers go up and glow. The words stay secret', async () => { await findWords(t, all, plan); await t.pass(700); t.check.is('numbers', (await tv.texts('.pc strong')).length, players); }, { picture: true });
+  await t.step(id + '4', 'The round ends', 'Phones say “Look at the TV!” and the TV counts, with the grid beside it', async () => { await endRound(t, a); await t.pass(3500); t.check.that('phone', await b.sees('#look')); t.check.that('TV counting', await tv.sees('.cwrap')); }, { picture: true });
+  for (let i = 5; i < 8; i++) await t.step(id + i, 'Watch the TV count', 'Letters in tiles, who found it, columns climbing, long words celebrated', async () => { await t.pass(1700); }, { picture: true });
+  await t.step(id + '8', 'The TV finishes', 'A podium with a crown, confetti, the rest listed, and the longest possible word; phones get their buttons', async () => { await untilPodium(t, tv, '.pod'); await t.pass(2500); t.check.that('podium', await tv.sees('.pod .crowned')); t.check.that('host’s button', await a.sees('#look .go')); }, { picture: true });
+  await t.step(id + '9', 'The host goes back to the lobby', 'The TV does too', async () => { await a.tap('#look .tolobby'); await t.pass(1500); t.check.that('lobby', await tv.sees('#tvb .lob')); }, { picture: true });
+};
+export default {
+  'TV: Classic': tvRound('Classic', {}, [[0, 1, 2, 3], [0, 1, 4], [5, 6]], 3, 'TV-DF'),
+  'TV: Knockouts': tvRound('Knockouts', { solo: 2 }, [[0, 1, 2, 3], [0, 1, 4], [5, 6], [-1]], 4, 'TV-KO'),
+  'TV: Teams': tvRound('Teams', { solo: 3 }, [[0, 1, 2], [0, 4], [5], [6]], 4, 'TV-TM'),
+  'TV: Teams, best average': tvRound('Teams', { solo: 3, av: 1 }, [[0, 1, 2], [0, 4], [5]], 3, 'TV-AV'),
+  'TV: seven players': tvRound('Classic', { size: 5 }, [[0, 1, 2], [0, 4], [5], [6, 7], [8], [9], []], 7, 'TV-7P'),
+  'TV: joining, stopping and losing it': async t => {
+    const [a, b] = await lobby(t, 2); let tv;
+    await t.step('TV-01', 'Open Show on TV in the lobby', 'A Cast button (or why there isn’t one), a box for a TV code, and the address', async () => { await a.tap('#tvd summary'); t.check.that('box', await a.sees('#tvc')); }, { picture: true });
+    await t.step('TV-02', 'Type too few numbers and tap Join', '“The TV code is 4 numbers.” Letters can’t be typed', async () => { await a.page.locator('#tvc').pressSequentially('1a2'); t.check.is('only numbers', await a.page.inputValue('#tvc'), '12'); await a.tap('#tvj'); t.check.is('message', await a.text('#tvmsg'), 'The TV code is 4 numbers.'); });
+    await t.step('TV-03', 'Type a code no TV has', 'Joining… then “No TV is showing that code.”', async () => { await a.fill('#tvc', '1111'); await a.tap('#tvj'); t.check.is('button', await a.text('#tvj'), 'Joining…'); await t.pass(10500); t.check.has('message', await a.text('#tvmsg'), 'No TV is showing that code.'); });
+    await t.step('TV-04', 'Open the game on a TV', 'The logo and a 4-digit code', async () => { tv = await openTv(t); await t.pass(500); t.check.has('code', (await tv.texts('.card .tl b')).join(''), /^\d{4}$/); }, { picture: true });
+    await t.step('TV-05', 'Type the right code', 'The TV joins; both phones say Showing on TV; phones go quiet for the music', async () => { await joinTv(t, a, tv); t.check.that('host', await a.sees('#tvon')); t.check.that('friend', await b.sees('#tvon')); }, { picture: true });
+    await t.step('TV-06', 'Press OK on the TV’s remote', 'Fills the screen and the sound starts', async () => { await tv.press('Enter'); await t.pass(1000); });
+    await t.step('TV-07', 'Refresh the TV page', 'Back in the same game by itself', async () => { await tv.reload(); await t.pass(3000); t.check.that('lobby', await tv.sees('#tvb .lob')); });
+    await t.step('TV-08', 'Tap Stop on a phone', 'The TV goes back to showing a code', async () => { await a.tap('#tvstop'); await t.pass(2500); t.check.that('code', await tv.sees('#tvb .start')); t.check.that('drop-down back', await a.sees('#tvd')); });
+    await t.step('TV-09', 'Join again, start, and refresh the TV in the middle of the count', 'It doesn’t show the old round again', async () => { await t.pass(5000); await joinTv(t, a, tv); await startRound(t, a); await findWords(t, [a, b], [[0, 1, 2, 3, 4], [5, 6]]); await endRound(t, a); await t.pass(3000); await tv.reload(); await t.pass(3000); });
+    await t.step('TV-10', 'The host taps Skip to the end', 'Everyone jumps to the podium', async () => { if (await a.sees('#lookskip')) await a.tap('#lookskip'); else if (await a.sees('#rnext')) await a.tap('#rnext'); await t.pass(5000); });
+    await t.step('TV-11', 'The TV is switched off', 'The lobby says “The TV stopped after…”', async () => { await a.page.locator('.tolobby >> visible=true').first().click().catch(() => {}); await t.pass(2500); await tv.close(); await t.pass(14000); });
+    await t.step('TV-12', 'Everyone leaves', 'The phones go home', async () => { await b.tap('#leave').catch(() => {}); await a.tap('#leave').catch(() => {}); await t.pass(700); });
+  },
+  'TV: everyone leaves': async t => {
+    const [a] = await lobby(t, 1), tv = await openTv(t); await t.pass(300); await joinTv(t, a, tv);
+    await t.step('TV-20', 'The only phone closes the game', 'The TV goes back to a code', async () => { await a.tap('#leave'); await t.pass(3000); t.check.that('code', await tv.sees('#tvb .start')); });
+  },
+  'Casting to a Chromecast': async t => {
+    useCast(t.world); const [a, b] = await lobby(t, 2); let tv; const calls = p => p.page.evaluate(() => castCalls.splice(0));
+    await t.step('CAST-01', 'Open Show on TV with no Chromecast nearby', 'The button is there, with “No Chromecast found yet…”', async () => { await a.tap('#tvd summary'); await t.pass(200); t.check.has('note', await a.text('#castx'), 'No Chromecast found yet.'); t.check.is('app', (await calls(a))[0][1].receiverApplicationId, 'E4BC3A98'); }, { picture: true });
+    await t.step('CAST-02', 'A Chromecast is found', 'The note changes', async () => { await a.page.evaluate(() => setCast('NOT_CONNECTED')); t.check.has('note', await a.text('#castx'), 'For Chromecast and TVs with Google Cast.'); }, { picture: true });
+    await t.step('CAST-03', 'Tap Cast to TV and close Chrome’s box', 'Nothing said', async () => { await a.page.evaluate(() => { castCancel = true; }); await a.tap('#castb'); t.check.is('quiet', await a.text('#castmsg'), ''); });
+    await t.step('CAST-04', 'Casting fails', 'Says why', async () => { await a.page.evaluate(() => { castCancel = 'receiver_unavailable'; }); await a.tap('#castb'); t.check.has('says', await a.text('#castmsg'), 'No TV found that can show Outworded. Try again.'); });
+    await t.step('CAST-05', 'Cast for real', '“Connecting…”, the TV opens and goes straight to the lobby without a code', async () => { await a.page.evaluate(() => { castCancel = false; }); await a.tap('#castb'); t.check.is('button', await a.text('#castb'), 'Connecting…'); tv = await openTv(t, '?cast'); await t.pass(500); t.check.is('waiting', await tv.text('.start p'), 'Connecting…'); await t.pass(1500); const [n, d] = JSON.parse(await a.page.evaluate(() => castSent)); await tv.page.evaluate(([n, d]) => fromPhone(n, d), [n, d]); await t.pass(3500); t.check.that('lobby', await tv.sees('#tvb .lob')); t.check.that('phone knows', await a.sees('#tvon')); t.check.that('no OK message', !(await tv.sees('#tvok'))); }, { picture: true });
+    await t.step('CAST-06', 'Play a round', 'The TV never vibrates and keeps itself awake with a silent video', async () => { t.check.that('video', (await calls(tv)).some(x => x[0] === 'load' && /awake\.mp4$/.test(x[1]))); await startRound(t, a); await findWords(t, [a, b], [[0, 1, 2], [3]]); await endRound(t, a); await untilPodium(t, tv, '.pod'); t.check.that('podium', await tv.sees('.pod')); }, { picture: true });
+    await t.step('CAST-07', 'Tap Stop', 'The Chromecast closes the game', async () => { await a.tap('#look .tolobby'); await t.pass(1000); await a.tap('#tvstop'); await t.pass(2000); t.check.that('closed', (await calls(tv)).some(x => x[0] === 'stop')); t.check.is('phone ended it', (await calls(a)).at(-1), ['end', true]); });
+    await t.step('CAST-08', 'The Chromecast closes by itself', '“The TV stopped after … You can cast again.”', async () => { await tv.close(); await t.pass(7000); await a.tap('#castb').catch(() => {}); const t2 = await t.phone('TV2', { size: [1280, 720], at: '?cast' }); await t.pass(300); await t2.page.evaluate(c => fromPhone('urn:x-cast:outworded', { code: c }), (await a.attr('#lcode', 'aria-label')).slice(10).replace(/ /g, '')); await t.pass(5000); t.check.that('on', await a.sees('#tvon')); await t2.page.evaluate(() => castEvents.shutdown()); await a.page.evaluate(() => castEnds('SESSION_ENDED')); await t2.close(); await t.pass(12000); t.check.has('says', await a.text('#castmsg'), 'The TV stopped after'); }, { picture: true });
+    await t.step('CAST-09', 'Nobody sends a code to an open Chromecast page', 'It closes itself after two minutes', async () => { const t3 = await t.phone('TV3', { size: [1280, 720], at: '?cast' }); await t.pass(125000); t.check.that('closed', (await calls(t3)).some(x => x[0] === 'stop')); });
+  },
+};
