@@ -9,9 +9,13 @@ export const dictionaryReady = () => loading;
 
 export function loadDictionary() {
   loading = (async () => {
-    const words = [], letters = [], everyday = [];
+    const words = [],
+      letters = [],
+      everyday = [];
     let word = '';
-    for (const [, shared, ending, dot] of document.getElementById('words').textContent.matchAll(/([0-9A-F])([a-z]*)(\.?)/g)) {
+    for (const [, shared, ending, dot] of document
+      .getElementById('words')
+      .textContent.matchAll(/([0-9A-F])([a-z]*)(\.?)/g)) {
       word = word.slice(0, parseInt(shared, 16)) + ending;
       words.push(word);
       letters.push(letterBits(word));

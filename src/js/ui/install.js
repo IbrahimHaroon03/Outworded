@@ -3,21 +3,27 @@ import { IS_TV } from '../device.js';
 import { $ } from './dom.js';
 
 const isInstalled = matchMedia('(display-mode:standalone)').matches || navigator.standalone;
-const isIPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isIPhone =
+  /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /** An iPhone's browser, where the app might also be installed: links always open here, so the lobby offers to swap. */
 export const isIPhoneBrowser = isIPhone && !isInstalled;
 
 export function setUpInstall() {
-  const button = $('install'), steps = $('ios');
+  const button = $('install'),
+    steps = $('ios');
   let androidBox = null;
-  if (!IS_TV && 'serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!IS_TV && 'serviceWorker' in navigator && location.protocol !== 'file:')
+    navigator.serviceWorker.register('sw.js').catch(() => {});
   button.hidden = isInstalled || !isIPhone;
   addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     androidBox = event;
     button.hidden = isInstalled;
   });
-  addEventListener('appinstalled', () => { androidBox = null; button.hidden = true; });
+  addEventListener('appinstalled', () => {
+    androidBox = null;
+    button.hidden = true;
+  });
   button.onclick = async () => {
     if (isIPhone) {
       steps.hidden = !steps.hidden;

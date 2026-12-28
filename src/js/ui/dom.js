@@ -16,12 +16,15 @@ export function makeButton(text, className, onClick) {
   return button;
 }
 
-export const labelled = (element, label) => { element.setAttribute('aria-label', label); return element; };
+export const labelled = (element, label) => {
+  element.setAttribute('aria-label', label);
+  return element;
+};
 
 /** Adds a class again even if it's already there, so its animation starts from the beginning. */
 export function replayClass(element, className) {
   element.classList.remove(className);
-  element.offsetWidth;                                                   // makes the browser notice it went
+  element.offsetWidth; // makes the browser notice it went
   element.classList.add(className);
 }
 

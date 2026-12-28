@@ -4,7 +4,18 @@ import { friendsHere } from '../net/room.js';
 import { state } from '../state/store.js';
 import { make } from './dom.js';
 
-const COLOURS = ['#c08cff', '#4be3a4', '#ff9d42', '#ff6f91', '#ffd84a', '#5cc8ff', '#f58cf0', '#a8e05f', '#ff8a70', '#93a9ff'];
+const COLOURS = [
+  '#c08cff',
+  '#4be3a4',
+  '#ff9d42',
+  '#ff6f91',
+  '#ffd84a',
+  '#5cc8ff',
+  '#f58cf0',
+  '#a8e05f',
+  '#ff8a70',
+  '#93a9ff',
+];
 const UNKNOWN = '#7f93b8';
 
 /** A number from an ID, always the same for the same ID. */
@@ -17,7 +28,8 @@ function numberFrom(id) {
 /** A player's or team's colour in this game. No two players share one until all ten are used. */
 export function colourOf(id) {
   if (/^team\d$/.test(id)) return TEAM_COLOURS[+id[4]];
-  const everyone = new Set([state.playerId, ...friendsHere().map(friend => friend.id)]), results = state.results[state.code] || {};
+  const everyone = new Set([state.playerId, ...friendsHere().map(friend => friend.id)]),
+    results = state.results[state.code] || {};
   for (const round in results) for (const player in results[round]) everyone.add(player);
   const used = new Set();
   for (const player of [...everyone].sort()) {

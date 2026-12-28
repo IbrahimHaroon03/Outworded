@@ -15,7 +15,10 @@ import { state } from '../state/store.js';
 let connection = null;
 /** Gives { F: Google's functions, auth, db }. */
 export function firebase() {
-  return (connection ||= start().catch(problem => { connection = null; throw problem; }));
+  return (connection ||= start().catch(problem => {
+    connection = null;
+    throw problem;
+  }));
 }
 async function start() {
   const F = await import(`${FOLDER_URL}fb.js?v=${VERSION}`);
@@ -31,13 +34,15 @@ async function start() {
 export const USERNAME_DOMAIN = '@outworded-3f5c5.firebaseapp.com';
 export const isUsername = text => /^[A-Za-z0-9_]{3,16}$/.test(text);
 /** True if this account goes by a username. The very first accounts used an email address and a friend code. */
-export const hasUsername = () => state.email.endsWith(USERNAME_DOMAIN) || (!!state.friendCode && state.friendCode === state.friendCode.toLowerCase());
+export const hasUsername = () =>
+  state.email.endsWith(USERNAME_DOMAIN) || (!!state.friendCode && state.friendCode === state.friendCode.toLowerCase());
 export const loginName = () => state.email.slice(0, -USERNAME_DOMAIN.length);
 
 /** The rules said no. */
 export const wasDenied = problem => /permission-denied/.test(problem?.code);
 
-const WRONG_LOGIN = 'That username or password isn’t right.', NOT_SWITCHED_ON = 'Signing in isn’t switched on in Firebase yet.';
+const WRONG_LOGIN = 'That username or password isn’t right.',
+  NOT_SWITCHED_ON = 'Signing in isn’t switched on in Firebase yet.';
 const EXPLANATIONS = {
   'email-already-in-use': 'That username is taken. Try another one, or sign in if it’s yours.',
   'invalid-credential': WRONG_LOGIN,
@@ -54,7 +59,9 @@ const EXPLANATIONS = {
 };
 /** What went wrong, in plain words. */
 export function explain(problem) {
-  const code = String(problem?.code || problem?.message || '').replace('firestore/', '').replace('auth/', '');
+  const code = String(problem?.code || problem?.message || '')
+    .replace('firestore/', '')
+    .replace('auth/', '');
   return EXPLANATIONS[code] || 'Couldn’t connect. Check your internet and try again.';
 }
 /** Throw this to show someone an exact message. */

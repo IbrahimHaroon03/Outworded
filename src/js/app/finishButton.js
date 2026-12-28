@@ -16,7 +16,10 @@ export function setUpFinishButton() {
     if (button.dataset.sure !== '1') {
       button.dataset.sure = '1';
       button.textContent = isAlone ? 'Tap again to finish' : 'Tap again to end it for everyone';
-      setTimeout(() => { button.dataset.sure = ''; if (state.activeRound) drawCounters(); }, ASK_FOR);
+      setTimeout(() => {
+        button.dataset.sure = '';
+        if (state.activeRound) drawCounters();
+      }, ASK_FOR);
       return;
     }
     button.dataset.sure = '';

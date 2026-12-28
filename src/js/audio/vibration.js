@@ -4,7 +4,8 @@ import { state } from '../state/store.js';
 
 export const STRENGTH_NAMES = ['Off', 'Very light', 'Light', 'Medium', 'Strong', 'Very strong'];
 const LENGTHEN = [0, 0.3, 0.6, 1, 1.6, 2.4];
-const DEFAULT_STRENGTH = 3, SHORTEST = 8;
+const DEFAULT_STRENGTH = 3,
+  SHORTEST = 8;
 
 /** @param {number|number[]} pattern  milliseconds: a buzz, or [buzz, gap, buzz, …]
  * Never on a TV: a Chromecast can shut the whole page down when it asks for hardware that isn't there. */

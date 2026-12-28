@@ -1,6 +1,14 @@
 // The Friends page: the leaderboard, your friends, requests, and people you've played with lately.
 import { hasUsername, explain, isUsername } from '../../account/firebase.js';
-import { acceptRequest, askToBeFriends, cancelRequest, findAccount, loadFriendStats, rejectRequest, removeFriend } from '../../account/friends.js';
+import {
+  acceptRequest,
+  askToBeFriends,
+  cancelRequest,
+  findAccount,
+  loadFriendStats,
+  rejectRequest,
+  removeFriend,
+} from '../../account/friends.js';
 import { HOME_URL } from '../../config.js';
 import { cleanName } from '../../core/text.js';
 import { state } from '../../state/store.js';
@@ -11,31 +19,59 @@ import { closeSheet, openSheet } from '../sheet.js';
 import { drawLeaderboard } from './leaderboard.js';
 import { drawVersus } from './versus.js';
 
-const ARROW = '<svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#a9c2ee" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l5 6-5 6"/></svg>';
-let openFriend = '', scrollBefore = 0;                                   // the friend whose stats are open beside yours
+const ARROW =
+  '<svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#a9c2ee" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l5 6-5 6"/></svg>';
+let openFriend = '',
+  scrollBefore = 0; // the friend whose stats are open beside yours
 
 /** The line of text about the last thing you did here. */
-export const showFriendsMessage = text => { $('fmsg').textContent = text; };
-export const closeFriendStats = () => { openFriend = ''; };
+export const showFriendsMessage = text => {
+  $('fmsg').textContent = text;
+};
+export const closeFriendStats = () => {
+  openFriend = '';
+};
 
 export function drawFriends() {
   if (openFriend && !state.friends[openFriend]) openFriend = '';
-  const isSignedIn = !!state.accountId, isComparing = isSignedIn && !!openFriend;
+  const isSignedIn = !!state.accountId,
+    isComparing = isSignedIn && !!openFriend;
   $('fone').hidden = !isComparing;
   $('fh').hidden = isComparing;
   $('fout').hidden = isSignedIn;
   $('fin2').hidden = !isSignedIn || isComparing;
   if (!isSignedIn) return;
-  if (isComparing) { drawVersus(openFriend, goBack); return; }
+  if (isComparing) {
+    drawVersus(openFriend, goBack);
+    return;
+  }
 
   drawLeaderboard($('fboard'));
-  const requests = byName(state.friendRequests), friends = byName(state.friends), sent = byName(state.sentRequests);
+  const requests = byName(state.friendRequests),
+    friends = byName(state.friends),
+    sent = byName(state.sentRequests);
   $('freq').hidden = !requests.length;
-  $('freq').replaceChildren(make('h2', '', 'Friend requests'), ...requests.map(([id, name]) => personRow(id, name,
-    actionButton('Accept', 'yes', () => acceptRequest(id), `Accept ${name}`),
-    actionButton('Reject', '', () => rejectRequest(id), `Reject ${name}`))));
+  $('freq').replaceChildren(
+    make('h2', '', 'Friend requests'),
+    ...requests.map(([id, name]) =>
+      personRow(
+        id,
+        name,
+        actionButton('Accept', 'yes', () => acceptRequest(id), `Accept ${name}`),
+        actionButton('Reject', '', () => rejectRequest(id), `Reject ${name}`),
+      ),
+    ),
+  );
   $('frl').replaceChildren(...(friends.length ? friends.map(friendRow) : [make('p', '', 'No friends yet.')]));
-  $('fsent').replaceChildren(...sent.map(([id, name]) => personRow(id, `${name} hasn’t replied yet`, actionButton('Cancel', '', () => cancelRequest(id), `Cancel request to ${name}`))));
+  $('fsent').replaceChildren(
+    ...sent.map(([id, name]) =>
+      personRow(
+        id,
+        `${name} hasn’t replied yet`,
+        actionButton('Cancel', '', () => cancelRequest(id), `Cancel request to ${name}`),
+      ),
+    ),
+  );
   drawRecent();
 }
 const byName = people => Object.entries(people).sort((a, b) => a[1].localeCompare(b[1]));
@@ -43,28 +79,55 @@ const byName = people => Object.entries(people).sort((a, b) => a[1].localeCompar
 const personRow = (id, name, ...buttons) => make('div', 'fr', accountBadge(id, name), make('b', '', name), ...buttons);
 /** A button that can't be tapped twice while it's working. */
 function actionButton(text, className, action, label) {
-  const button = makeButton(text, className, async () => { button.disabled = true; await action(); });
+  const button = makeButton(text, className, async () => {
+    button.disabled = true;
+    await action();
+  });
   return labelled(button, label);
 }
 
 function friendRow([id, name]) {
-  const open = labelled(makeButton('', 'open', () => openStats(id)), `See ${name}’s stats`);
+  const open = labelled(
+    makeButton('', 'open', () => openStats(id)),
+    `See ${name}’s stats`,
+  );
   open.append(accountBadge(id, name), make('b', '', name));
   open.insertAdjacentHTML('beforeend', ARROW);
-  return make('div', 'fr', open, labelled(makeButton('Remove', '', () => askToRemove(id, name)), `Remove ${name}`));
+  return make(
+    'div',
+    'fr',
+    open,
+    labelled(
+      makeButton('Remove', '', () => askToRemove(id, name)),
+      `Remove ${name}`,
+    ),
+  );
 }
-const askToRemove = (id, name) => openSheet(`Remove ${name}?`, [
-  make('p', '', 'You won’t see each other’s daily scores any more.'),
-  makeButton('Remove friend', 'end', () => { closeSheet(); removeFriend(id); }),
-  makeButton('Cancel', '', closeSheet),
-]);
+const askToRemove = (id, name) =>
+  openSheet(`Remove ${name}?`, [
+    make('p', '', 'You won’t see each other’s daily scores any more.'),
+    makeButton('Remove friend', 'end', () => {
+      closeSheet();
+      removeFriend(id);
+    }),
+    makeButton('Cancel', '', closeSheet),
+  ]);
 
 function drawRecent() {
   const people = state.recentPlayers.filter(({ id }) => !state.friends[id] && !state.friendRequests[id]);
   $('frec').hidden = !people.length;
-  $('frec').replaceChildren(make('h2', '', 'Recently played with'), ...people.map(({ id, n: name }) => personRow(id, name, state.sentRequests[id]
-    ? make('small', '', 'Request sent')
-    : actionButton('Add', '', () => addFriend(id, name), `Add ${name}`))));
+  $('frec').replaceChildren(
+    make('h2', '', 'Recently played with'),
+    ...people.map(({ id, n: name }) =>
+      personRow(
+        id,
+        name,
+        state.sentRequests[id]
+          ? make('small', '', 'Request sent')
+          : actionButton('Add', '', () => addFriend(id, name), `Add ${name}`),
+      ),
+    ),
+  );
 }
 
 /** Asks, then says how it went. Gives false if it didn't work, when the reason is already showing. */
@@ -77,12 +140,21 @@ async function addFriend(id, name) {
 async function addByName(event) {
   event.preventDefault();
   const name = $('fin').value.trim();
-  if (!isUsername(name)) { showFriendsMessage('Type their username. It’s 3 to 16 letters or numbers, with no spaces.'); return; }
-  if (name.toLowerCase() === state.friendCode.toLowerCase()) { showFriendsMessage('That’s you!'); return; }
+  if (!isUsername(name)) {
+    showFriendsMessage('Type their username. It’s 3 to 16 letters or numbers, with no spaces.');
+    return;
+  }
+  if (name.toLowerCase() === state.friendCode.toLowerCase()) {
+    showFriendsMessage('That’s you!');
+    return;
+  }
   showFriendsMessage('Looking…');
   try {
     const account = await findAccount(name);
-    if (!account) { showFriendsMessage(`There’s no account called ${name}. Check the spelling with them.`); return; }
+    if (!account) {
+      showFriendsMessage(`There’s no account called ${name}. Check the spelling with them.`);
+      return;
+    }
     if (await addFriend(account.uid, cleanName(account.name))) $('fin').value = '';
   } catch (problem) {
     showFriendsMessage(explain(problem));
@@ -108,7 +180,11 @@ function goBack() {
 export function setUpFriends(createAccount) {
   $('fgo').onclick = createAccount;
   $('addf').onsubmit = addByName;
-  $('fshare').onclick = ({ target }) => shareText(target, hasUsername()
-    ? `Play Outworded with me! Make an account and add me as a friend. My username is ${state.name}. ${HOME_URL}`
-    : `Add me on Outworded! My friend code is ${state.friendCode}. ${HOME_URL}`);
+  $('fshare').onclick = ({ target }) =>
+    shareText(
+      target,
+      hasUsername()
+        ? `Play Outworded with me! Make an account and add me as a friend. My username is ${state.name}. ${HOME_URL}`
+        : `Add me on Outworded! My friend code is ${state.friendCode}. ${HOME_URL}`,
+    );
 }

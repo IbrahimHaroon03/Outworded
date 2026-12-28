@@ -15,8 +15,14 @@ export function setUpBottomBar(openTab) {
   // The bar would sit on top of the keyboard, so it steps aside while someone is typing. It comes back just after the tap that
   // ended the typing, or it would catch that tap.
   const isTyping = element => element?.matches?.(TEXT_BOXES);
-  addEventListener('focusin', event => { if (isTyping(event.target)) document.body.classList.add('typing'); });
-  addEventListener('focusout', () => setTimeout(() => { if (!isTyping(document.activeElement)) document.body.classList.remove('typing'); }, 350));
+  addEventListener('focusin', event => {
+    if (isTyping(event.target)) document.body.classList.add('typing');
+  });
+  addEventListener('focusout', () =>
+    setTimeout(() => {
+      if (!isTyping(document.activeElement)) document.body.classList.remove('typing');
+    }, 350),
+  );
 }
 export const isTyping = () => document.body.classList.contains('typing');
 
@@ -33,7 +39,8 @@ export function drawBottomBar() {
 
 /** The red number on Friends: requests waiting for an answer. */
 export function drawRequestBadge() {
-  const waiting = state.accountId ? Object.keys(state.friendRequests).length : 0, badge = $('fbadge');
+  const waiting = state.accountId ? Object.keys(state.friendRequests).length : 0,
+    badge = $('fbadge');
   badge.hidden = !waiting;
   badge.textContent = waiting;
   badge.closest('button').setAttribute('aria-label', waiting ? `Friends, ${plural(waiting, 'request')}` : 'Friends');

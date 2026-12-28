@@ -1,27 +1,31 @@
 // The rows of choices with a sliding highlight (class `seg`, and `tabs` on the leaderboard), and the round game mode buttons (`ms`).
 
-const NORMAL_TEXT = 15, SMALLEST_TEXT = 10;
+const NORMAL_TEXT = 15,
+  SMALLEST_TEXT = 10;
 
 /** Puts the highlight on the chosen button. Its place and width are measured, as buttons aren't all the same width. The text
  * shrinks a little if the row can't fit, so nothing is cut off on a narrow screen or with larger phone text. */
 export function fitHighlight(row) {
   if (!row.offsetWidth) return;
   row.style.fontSize = '';
-  for (let size = NORMAL_TEXT; row.scrollWidth > row.clientWidth && size > SMALLEST_TEXT; size--) row.style.fontSize = `${size}px`;
+  for (let size = NORMAL_TEXT; row.scrollWidth > row.clientWidth && size > SMALLEST_TEXT; size--)
+    row.style.fontSize = `${size}px`;
   const chosen = row.querySelector('[aria-pressed=true]');
   if (!chosen) return;
   row.style.setProperty('--hx', `${chosen.offsetLeft}px`);
   row.style.setProperty('--hw', `${chosen.offsetWidth}px`);
 }
 
-const watcher = 'ResizeObserver' in window ? new ResizeObserver(rows => rows.forEach(({ target }) => fitHighlight(target))) : null;
+const watcher =
+  'ResizeObserver' in window ? new ResizeObserver(rows => rows.forEach(({ target }) => fitHighlight(target))) : null;
 /** Keeps a row's highlight in place when its size changes, such as when it first appears. */
 export const watchHighlight = row => watcher?.observe(row);
 
 /** Shows which choice is on in every row inside `box`. `valueOf` gets a row's data-… names and gives its value. */
 export function showChoices(box, valueOf) {
   for (const row of document.querySelectorAll(`${box} :is(.seg,.ms)`)) {
-    const value = String(valueOf(row.dataset)), buttons = [...row.children];
+    const value = String(valueOf(row.dataset)),
+      buttons = [...row.children];
     row.style.setProperty('--n', buttons.length);
     buttons.forEach((button, i) => {
       const isOn = button.dataset.v === value;

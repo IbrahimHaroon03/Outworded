@@ -9,7 +9,16 @@ import { checkAway, setUpAway } from './app/away.js';
 import { draw } from './app/draw.js';
 import { setUpFinishButton } from './app/finishButton.js';
 import { roomEvents } from './app/heard.js';
-import { followLink, handOverToApp, joinWithCode, leaveGame, openAccountForm, openTab, playChosenMode, setUpNavigation } from './app/navigation.js';
+import {
+  followLink,
+  handOverToApp,
+  joinWithCode,
+  leaveGame,
+  openAccountForm,
+  openTab,
+  playChosenMode,
+  setUpNavigation,
+} from './app/navigation.js';
 import { startGame } from './app/round.js';
 import { checkVersion, setUpVersionCheck } from './app/version.js';
 import { setUpMusic } from './audio/music.js';
@@ -43,7 +52,9 @@ import { setUpLobby } from './ui/screens/lobby.js';
 import { isLastTenSeconds, setUpPlay } from './ui/screens/play.js';
 import { drawProfile, setUpProfile } from './ui/screens/profile.js';
 
-const DAILY_REFRESH = 30000, REQUEST_CHECK = 45000, FIRST_SYNC = 1500;
+const DAILY_REFRESH = 30000,
+  REQUEST_CHECK = 45000,
+  FIRST_SYNC = 1500;
 
 function setUpEverything() {
   onRedraw(draw);
@@ -60,7 +71,9 @@ function setUpEverything() {
   setUpSheet();
   setUpScoringGuide();
   setUpDefinitions();
-  setInterval(() => { if (!document.hidden) refreshDaily(); }, DAILY_REFRESH);
+  setInterval(() => {
+    if (!document.hidden) refreshDaily();
+  }, DAILY_REFRESH);
   setUpAccounts();
   setUpBottomBar(openTab);
   setUpCount();
@@ -83,21 +96,35 @@ function setUpAccounts() {
     else if (state.view === 'home') refreshDaily();
     drawRequestBadge();
   });
-  onFriendsChange(showFriendsMessage, () => { drawFriends(); drawRequestBadge(); });
+  onFriendsChange(showFriendsMessage, () => {
+    drawFriends();
+    drawRequestBadge();
+  });
   onLeaderboard(() => {
     if (state.view === 'results') drawLeaderboard();
     else if (state.view === 'friends') drawFriends();
   });
   setUpProfile(openTab);
   setUpFriends(createAccount);
-  setUpLeaderboard({ playDaily: openDaily, createAccount: () => { quitAlone(); createAccount(); } });
+  setUpLeaderboard({
+    playDaily: openDaily,
+    createAccount: () => {
+      quitAlone();
+      createAccount();
+    },
+  });
   setInterval(checkRequests, REQUEST_CHECK);
 }
 /** Looks for friend requests now and then, on the main pages. */
 async function checkRequests() {
   if (!state.accountId || document.hidden || isSyncing() || !TABS.includes(state.view) || isTyping()) return;
-  if (state.view === 'friends') { sync(); return; }
-  try { if (await hasNewRequests()) sync(); } catch {}
+  if (state.view === 'friends') {
+    sync();
+    return;
+  }
+  try {
+    if (await hasNewRequests()) sync();
+  } catch {}
 }
 
 /** Puts right anything in the saved data that no longer makes sense. */
@@ -124,12 +151,19 @@ function startPhone() {
   if (state.code) connect();
   checkVersion();
   if (state.accountId) setTimeout(sync, FIRST_SYNC);
-  dictionaryReady().then(() => { if (state.view === 'play') redraw(); }, () => {
-    $('homemsg').textContent = $('lhint').textContent = 'The word list didn’t load. Check your connection and reopen the page.';
-    $('start').disabled = true;
-  });
+  dictionaryReady().then(
+    () => {
+      if (state.view === 'play') redraw();
+    },
+    () => {
+      $('homemsg').textContent = $('lhint').textContent =
+        'The word list didn’t load. Check your connection and reopen the page.';
+      $('start').disabled = true;
+    },
+  );
 }
 
 setUpEverything();
-if (IS_TV) startTv(); else startPhone();
+if (IS_TV) startTv();
+else startPhone();
 unlockAudio();

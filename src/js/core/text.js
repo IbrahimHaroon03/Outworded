@@ -10,11 +10,15 @@ export const twoDigits = n => String(n).padStart(2, '0');
 export const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 
 // "Sam", "Sam and Zoe", "Sam, Zoe and Olly"
-export const joinNames = names => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+export const joinNames = names =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
 // Names come from other phones, so hidden characters go and they're kept short.
 export const cleanName = name =>
-  String(name || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, 16) || 'Player';
+  String(name || '')
+    .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, '')
+    .trim()
+    .slice(0, 16) || 'Player';
 
 // Longest first, then A to Z.
 export const byLength = (a, b) => b.length - a.length || (a < b ? -1 : 1);

@@ -14,20 +14,40 @@ export function tappable(element, word) {
 
 /** The box with the longest word there was, drawn on the grid. */
 export function showLongestWord(boxId, board) {
-  const box = $(boxId), word = longestWord(board);
+  const box = $(boxId),
+    word = longestWord(board);
   box.hidden = !word;
   if (!word) return;
   box.innerHTML = gridPicture(board, word);
-  box.append(make('div', '', make('span', '', 'Longest possible word'), tappable(make('b', '', word), word), make('small', '', `${word.length} letters`)));
+  box.append(
+    make(
+      'div',
+      '',
+      make('span', '', 'Longest possible word'),
+      tappable(make('b', '', word), word),
+      make('small', '', `${word.length} letters`),
+    ),
+  );
 }
 
 /** A bar for each word length, from `shortest` up to at least 6. `counts` is { length: how many }. */
 export function showLengthBars(boxId, counts, note, shortest = 3) {
-  const longest = Math.max(6, ...Object.keys(counts).filter(length => counts[length])), most = Math.max(1, ...Object.values(counts)), rows = [];
+  const longest = Math.max(6, ...Object.keys(counts).filter(length => counts[length])),
+    most = Math.max(1, ...Object.values(counts)),
+    rows = [];
   for (let length = shortest; length <= longest; length++) {
-    const amount = counts[length] || 0, bar = make('i', amount ? '' : 'none');
-    if (amount) bar.style.width = `${amount / most * 100}%`;
-    rows.push(make('div', `l${Math.min(8, length)}`, make('span', '', `${length} letters`), make('span', '', bar), make('b', '', withCommas(amount))));
+    const amount = counts[length] || 0,
+      bar = make('i', amount ? '' : 'none');
+    if (amount) bar.style.width = `${(amount / most) * 100}%`;
+    rows.push(
+      make(
+        'div',
+        `l${Math.min(8, length)}`,
+        make('span', '', `${length} letters`),
+        make('span', '', bar),
+        make('b', '', withCommas(amount)),
+      ),
+    );
   }
   if (note) rows.push(make('p', '', note));
   $(boxId).replaceChildren(...rows);

@@ -15,7 +15,15 @@ import { nextGame, startRules } from '../game/startRules.js';
 import { recordRound } from '../game/stats.js';
 import { teamList } from '../game/teams.js';
 import { friendsHere, isPlaying, listening, nextRound, tell } from '../net/room.js';
-import { boardFor, currentSettings, isListed, nextSettings, playerList, resultsOf, roundKey } from '../state/roundInfo.js';
+import {
+  boardFor,
+  currentSettings,
+  isListed,
+  nextSettings,
+  playerList,
+  resultsOf,
+  roundKey,
+} from '../state/roundInfo.js';
 import { redraw } from '../state/redraw.js';
 import { save, state } from '../state/store.js';
 import { throwConfetti } from '../ui/confetti.js';
@@ -23,22 +31,31 @@ import { scrollToTop } from '../ui/dom.js';
 import { showClock } from '../ui/screens/play.js';
 import { drawTvClock } from '../tv/tvPlay.js';
 
-const LAST_TICKS = 10, LAST_BUZZES = 3;                                  // seconds
-let clockTimer = 0, lastBeep = -1;
+const LAST_TICKS = 10,
+  LAST_BUZZES = 3; // seconds
+let clockTimer = 0,
+  lastBeep = -1;
 export const stopClock = () => clearInterval(clockTimer);
 
 /** The host taps Start. */
 export function startGame() {
   if (startRules().blocked) return;
   scrollToTop();
-  const settings = nextSettings(), startsAt = Date.now() + COUNTDOWN;
+  const settings = nextSettings(),
+    startsAt = Date.now() + COUNTDOWN;
   if (settings.knockout) {
     const knockout = nextKnockout();
     if (knockout) beginRound({ round: knockout.r, startsAt, settings: knockout.i, knockout });
     return;
   }
   const round = nextRound();
-  beginRound({ round, startsAt, settings: packSettings(settings), game: nextGame(), teamRound: settings.teams ? { r: round, p: teamList() } : null });
+  beginRound({
+    round,
+    startsAt,
+    settings: packSettings(settings),
+    game: nextGame(),
+    teamRound: settings.teams ? { r: round, p: teamList() } : null,
+  });
 }
 
 /**
@@ -52,7 +69,8 @@ export function startGame() {
  * @param {Object} [start.teamRound]  who's playing and their teams, in Teams
  */
 export async function beginRound({ round, startsAt, settings, game, knockout, teamRound }) {
-  const key = roundKey(round), list = knockout || teamRound;
+  const key = roundKey(round),
+    list = knockout || teamRound;
   const watching = IS_TV || (list && !isListed(list, state.playerId)) ? 1 : 0;
   state.roundSettings[key] = settings;
   if (game) state.roundGames[key] = game;
@@ -67,7 +85,13 @@ export async function beginRound({ round, startsAt, settings, game, knockout, te
   const isStillOn = () => state.activeRound?.round === round;
   if (isStillOn()) redraw();
   // The TV works out the board early, so a slow one doesn't pause when the count begins.
-  if (IS_TV) setTimeout(() => { if (isStillOn()) boardFor(state.code, round); }, Math.max(0, startsAt - Date.now()) + 1500);
+  if (IS_TV)
+    setTimeout(
+      () => {
+        if (isStillOn()) boardFor(state.code, round);
+      },
+      Math.max(0, startsAt - Date.now()) + 1500,
+    );
 }
 
 /** Ends the round on this phone: stores what was found, tells everyone, and shows the count or the result. */
@@ -92,7 +116,8 @@ export function finishRound() {
   stopClock();
   redraw();
   scrollToTop();
-  if (!watching && state.playingAlone && state.lastAlone?.top && state.lastAlone.old) {      // beat an earlier high score
+  if (!watching && state.playingAlone && state.lastAlone?.top && state.lastAlone.old) {
+    // beat an earlier high score
     throwConfetti();
     setTimeout(() => playEffect('win'), 700);
   }
@@ -103,7 +128,10 @@ function keepResult(round, found) {
   if (state.playingAlone) recordAlone(found);
   storeResult(state.code, round, state.playerId, state.name, packWords(board, found));
 }
-const playedWithOthers = round => playerList(roundKey(round)) || friendsHere().some(friend => friend.round?.round === round) || scoreRound(round).length > 1;
+const playedWithOthers = round =>
+  playerList(roundKey(round)) ||
+  friendsHere().some(friend => friend.round?.round === round) ||
+  scoreRound(round).length > 1;
 
 /** Starts the clock ticking on the round page. */
 export function runClock() {
@@ -115,8 +143,14 @@ export function runClock() {
 function tick() {
   const playing = state.activeRound;
   if (!playing) return;
-  const length = currentSettings().minutes * 60000, now = Date.now(), left = playing.startsAt + length - now, untilStart = playing.startsAt - now;
-  if (left <= 0 || everyoneIsDone(playing, now)) { finishRound(); return; }
+  const length = currentSettings().minutes * 60000,
+    now = Date.now(),
+    left = playing.startsAt + length - now,
+    untilStart = playing.startsAt - now;
+  if (left <= 0 || everyoneIsDone(playing, now)) {
+    finishRound();
+    return;
+  }
   const seconds = Math.ceil(Math.min(left, length) / 1000);
   showClock({ left, length, untilStart, seconds });
   if (dictionary) beep(untilStart, seconds);
@@ -133,7 +167,7 @@ function everyoneIsDone({ round, startsAt, watching }, now) {
 }
 
 // One sound each second: beeps in the countdown, a higher one to go, then ticks for the last ten.
-const COUNTING_DOWN = 1000;                                              // added to the number, to tell the countdown from the clock
+const COUNTING_DOWN = 1000; // added to the number, to tell the countdown from the clock
 function beep(untilStart, seconds) {
   const moment = untilStart > 0 ? COUNTING_DOWN + Math.ceil(untilStart / 1000) : seconds;
   if (moment === lastBeep) return;

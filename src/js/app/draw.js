@@ -23,8 +23,14 @@ import { quitAlone } from './alone.js';
 /** One for each `state.view`, which is also the page's id. */
 const PAGES = {
   home: drawHome,
-  lobby() { drawShowOnTv(); drawLobby(); },
-  play() { drawPlay(); runClock(); },
+  lobby() {
+    drawShowOnTv();
+    drawLobby();
+  },
+  play() {
+    drawPlay();
+    runClock();
+  },
   reveal: drawCount,
   results: () => drawBreakdown(quitAlone),
   stats: drawStats,
@@ -33,7 +39,10 @@ const PAGES = {
 };
 
 export function draw() {
-  if (IS_TV) { drawOnTv(); return; }
+  if (IS_TV) {
+    drawOnTv();
+    return;
+  }
   const { view } = state;
   if (view !== 'reveal' && view !== 'results') stopConfetti();
   if (view === 'play') closeSheet();
@@ -42,11 +51,14 @@ export function draw() {
   if (view !== 'home') releaseHeight();
   PAGES[view]?.();
   drawRequestBadge();
-  drawBottomBar();                                                       // after the page, as it makes the page a little longer
+  drawBottomBar(); // after the page, as it makes the page a little longer
 }
 
 function drawOnTv() {
-  if (state.view !== 'play') { drawTv(); return; }
+  if (state.view !== 'play') {
+    drawTv();
+    return;
+  }
   drawTvPlay();
   runClock();
 }

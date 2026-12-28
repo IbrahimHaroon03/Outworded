@@ -37,7 +37,10 @@ export function openTab(tab) {
   if (state.accountId && (tab === 'account' || tab === 'friends')) sync();
 }
 /** Opens Profile on the form for a new account, or for signing in. */
-export function openAccountForm(isNew) { chooseForm(isNew); openTab('account'); }
+export function openAccountForm(isNew) {
+  chooseForm(isNew);
+  openTab('account');
+}
 
 // ---------- into a game ----------
 /** Checks there's a name to play under, and keeps it. */
@@ -46,12 +49,18 @@ function hasName() {
   const typed = $('name').value.trim();
   $('namemsg').textContent = '';
   if (!typed) {
-    if (state.settings.mode === MODE.TIME) { state.settings.mode = MODE.CLASSIC; redraw(); }                // you're joining others, so show that
+    if (state.settings.mode === MODE.TIME) {
+      state.settings.mode = MODE.CLASSIC;
+      redraw();
+    } // you're joining others, so show that
     $('namemsg').textContent = 'Add your name first.';
     $('name').focus();
     return false;
   }
-  if (state.name !== cleanName(typed)) { state.name = cleanName(typed); syncSoon(); }
+  if (state.name !== cleanName(typed)) {
+    state.name = cleanName(typed);
+    syncSoon();
+  }
   return true;
 }
 
@@ -71,17 +80,26 @@ export function joinWithCode(typed) {
 
 /** Goes into a lobby. `isMine` when this phone has just made it. */
 function enterLobby(code, isMine) {
-  if (state.playingAlone) { delete state.results[state.code]; state.playingAlone = false; }
+  if (state.playingAlone) {
+    delete state.results[state.code];
+    state.playingAlone = false;
+  }
   Object.assign(state, {
-    code, dailyDate: '', teamChoices: {}, removedPlayers: [], visitId: randomId(6),
-    hostId: isMine ? state.playerId : '', hostVersion: isMine ? 1 : 0, lobbySettings: isMine ? myLobbySettings() : null,
+    code,
+    dailyDate: '',
+    teamChoices: {},
+    removedPlayers: [],
+    visitId: randomId(6),
+    hostId: isMine ? state.playerId : '',
+    hostVersion: isMine ? 1 : 0,
+    lobbySettings: isMine ? myLobbySettings() : null,
   });
   closeOptions();
   listening.since = listening.hostAt = Date.now();
   closeLobbySettings();
   checkVersion();
   for (const records of [state.knockouts, state.roundSettings, state.roundGames, state.teamRounds]) {
-    for (const key in records) if (!key.startsWith(`${code}-`)) delete records[key];         // only this game's rounds matter now
+    for (const key in records) if (!key.startsWith(`${code}-`)) delete records[key]; // only this game's rounds matter now
   }
   state.round = lastRound() + 1;
   state.view = 'lobby';
@@ -92,19 +110,28 @@ function enterLobby(code, isMine) {
   connect();
 }
 function myLobbySettings() {
-  const { settings } = state, { mode, rounds } = settings;
-  const packed = packSettings({ ...settings, knockout: mode === MODE.KNOCKOUTS, teams: mode === MODE.TEAMS ? settings.teamCount : 0 });
+  const { settings } = state,
+    { mode, rounds } = settings;
+  const packed = packSettings({
+    ...settings,
+    knockout: mode === MODE.KNOCKOUTS,
+    teams: mode === MODE.TEAMS ? settings.teamCount : 0,
+  });
   return { v: 1, i: packed, n: isRoundLimit(rounds) ? rounds : 3 };
 }
 
 /** An invite link was opened, or the address changed. Someone without a name yet gets a shorter home page to add one. */
 export function followLink() {
-  const code = codeInAddress(), isBusy = state.activeRound && (!state.playingAlone || state.dailyDate);
+  const code = codeInAddress(),
+    isBusy = state.activeRound && (!state.playingAlone || state.dailyDate);
   if (!code || code === state.code || isBusy) return;
   state.activeRound = null;
   state.settings.mode = MODE.CLASSIC;
   $('code').value = code;
-  if (state.name) { enterLobby(code); return; }
+  if (state.name) {
+    enterLobby(code);
+    return;
+  }
   state.view = 'home';
   redraw();
   $('make').hidden = $('modebox').hidden = true;
@@ -152,11 +179,22 @@ export function sendHome(message) {
 
 /** The Leave and Home buttons. A host with others here can hand over to someone first, or end the game for everyone. */
 export function leaveGame() {
-  const friends = friendsOnline(), isHost = amHost();
-  if (!isHost || !friends.length) { goHome(isHost); return; }
-  const leave = endGame => { closeSheet(); goHome(endGame); scrollToTop(); };
+  const friends = friendsOnline(),
+    isHost = amHost();
+  if (!isHost || !friends.length) {
+    goHome(isHost);
+    return;
+  }
+  const leave = endGame => {
+    closeSheet();
+    goHome(endGame);
+    scrollToTop();
+  };
   const choices = friends.map(({ id, name }) => {
-    const choice = makeButton('', 'who2', () => { if (giveHostTo(id)) leave(false); else leaveGame(); });    // if they've just gone, ask again
+    const choice = makeButton('', 'who2', () => {
+      if (giveHostTo(id)) leave(false);
+      else leaveGame();
+    }); // if they've just gone, ask again
     choice.append(playerBadge(id, cleanName(name)), make('span', '', cleanName(name)));
     return choice;
   });
@@ -172,10 +210,14 @@ export function leaveGame() {
 export async function handOverToApp() {
   const code = state.code || $('code').value;
   let isCopied = false;
-  try { await navigator.clipboard.writeText(code); isCopied = true; } catch {}
+  try {
+    await navigator.clipboard.writeText(code);
+    isCopied = true;
+  } catch {}
   goHome(false);
   $('code').value = '';
-  $('homemsg').textContent = `${isCopied ? 'Code copied: ' : 'Your code is '}${code}. Open Outworded from your Home Screen, ${isCopied ? 'paste' : 'type'} it into the code box and tap Join.`;
+  $('homemsg').textContent =
+    `${isCopied ? 'Code copied: ' : 'Your code is '}${code}. Open Outworded from your Home Screen, ${isCopied ? 'paste' : 'type'} it into the code box and tap Join.`;
   scrollToTop();
 }
 

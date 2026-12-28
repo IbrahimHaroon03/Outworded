@@ -10,10 +10,16 @@ import { syncFinished } from './sync.js';
 /** True if the database still has the rules from before friend requests. */
 export let hasOldRules = false;
 /** The line of text on the Friends page about the last thing you did there. */
-let showMessage = () => {}, whenChanged = () => {};
-export function onFriendsChange(message, then) { showMessage = message; whenChanged = then; }
+let showMessage = () => {},
+  whenChanged = () => {};
+export function onFriendsChange(message, then) {
+  showMessage = message;
+  whenChanged = then;
+}
 
-const ignoreDenied = problem => { if (!wasDenied(problem)) throw problem; };
+const ignoreDenied = problem => {
+  if (!wasDenied(problem)) throw problem;
+};
 
 /** Reads friends and requests, and accepts any that both sides have asked for. Gives what to keep in the person's own record. */
 export async function syncFriends(F, db, account, online) {
@@ -29,7 +35,7 @@ export async function syncFriends(F, db, account, online) {
   }
   const friends = {};
   for (const friend of list.docs) friends[friend.id] = cleanName(friend.data().name);
-  if (Object.keys(state.sentRequests).some(id => friends[id])) showMessage('');              // someone has said yes
+  if (Object.keys(state.sentRequests).some(id => friends[id])) showMessage(''); // someone has said yes
   if (!online.fm) await moveOldFriends(F, db, account, online.fr, friends);
   if (sortedIds(friends) !== sortedIds(state.friends)) forgetLeaderboards();
   state.friends = friends;
@@ -51,9 +57,11 @@ async function moveOldFriends(F, db, account, old, friends) {
 
 async function readInbox(F, db, account) {
   for (const request of (await F.getDocs(F.collection(db, 'users', account, 'inbox'))).docs) {
-    const { id } = request, name = cleanName(request.data().name);
+    const { id } = request,
+      name = cleanName(request.data().name);
     if (state.friends[id]) await F.deleteDoc(request.ref);
-    else if (state.sentRequests[id]) await becomeFriends(F, db, account, id, name);          // you've both asked
+    else if (state.sentRequests[id])
+      await becomeFriends(F, db, account, id, name); // you've both asked
     else state.friendRequests[id] = name;
   }
 }
@@ -69,7 +77,8 @@ async function becomeFriends(F, db, account, id, name) {
 }
 
 async function saveSentRequests(F, db) {
-  const record = F.doc(db, 'users', state.accountId), current = await F.getDoc(record);
+  const record = F.doc(db, 'users', state.accountId),
+    current = await F.getDoc(record);
   if (current.exists()) await F.setDoc(record, { ...current.data(), sent: state.sentRequests });
 }
 
@@ -88,27 +97,33 @@ async function changeFriends(change) {
   whenChanged();
 }
 
-export const acceptRequest = id => changeFriends((F, db, account) => becomeFriends(F, db, account, id, state.friendRequests[id]));
-export const rejectRequest = id => changeFriends(async (F, db, account) => {
-  await F.deleteDoc(F.doc(db, 'users', account, 'inbox', id));
-  delete state.friendRequests[id];
-});
-export const cancelRequest = id => changeFriends(async (F, db, account) => {
-  await F.deleteDoc(F.doc(db, 'users', id, 'inbox', account));
-  delete state.sentRequests[id];
-  await saveSentRequests(F, db);
-});
-export const removeFriend = id => changeFriends(async (F, db, account) => {
-  await F.deleteDoc(F.doc(db, 'users', account, 'friends', id));
-  await F.deleteDoc(F.doc(db, 'users', id, 'friends', account));
-  delete state.friends[id];
-  forgetLeaderboards();
-});
+export const acceptRequest = id =>
+  changeFriends((F, db, account) => becomeFriends(F, db, account, id, state.friendRequests[id]));
+export const rejectRequest = id =>
+  changeFriends(async (F, db, account) => {
+    await F.deleteDoc(F.doc(db, 'users', account, 'inbox', id));
+    delete state.friendRequests[id];
+  });
+export const cancelRequest = id =>
+  changeFriends(async (F, db, account) => {
+    await F.deleteDoc(F.doc(db, 'users', id, 'inbox', account));
+    delete state.sentRequests[id];
+    await saveSentRequests(F, db);
+  });
+export const removeFriend = id =>
+  changeFriends(async (F, db, account) => {
+    await F.deleteDoc(F.doc(db, 'users', account, 'friends', id));
+    await F.deleteDoc(F.doc(db, 'users', id, 'friends', account));
+    delete state.friends[id];
+    forgetLeaderboards();
+  });
 
 /** Asks someone to be friends. Gives what to tell the person who asked, or '' if it didn't work. */
 export async function askToBeFriends(id, name) {
   let answer = '';
-  await changeFriends(async (F, db, account) => { answer = await sendRequest(F, db, account, id, name); });
+  await changeFriends(async (F, db, account) => {
+    answer = await sendRequest(F, db, account, id, name);
+  });
   return answer;
 }
 async function sendRequest(F, db, account, id, name) {
@@ -127,7 +142,9 @@ async function sendRequest(F, db, account, id, name) {
 
 /** Finds an account by username, or by the six-letter code the first accounts had. Gives { uid, name } or null. */
 export async function findAccount(username) {
-  const { F, db } = await firebase(), look = code => F.getDoc(F.doc(db, 'codes', code)), code = username.toLowerCase();
+  const { F, db } = await firebase(),
+    look = code => F.getDoc(F.doc(db, 'codes', code)),
+    code = username.toLowerCase();
   let found = await look(code);
   if (!found.exists() && code.length === 6) found = await look(code.toUpperCase());
   return found.exists() ? found.data() : null;
@@ -135,8 +152,14 @@ export async function findAccount(username) {
 
 /** Are there requests this phone doesn't know about yet, or some that have gone? */
 export async function hasNewRequests() {
-  const { F, db } = await firebase(), inbox = await F.getDocs(F.collection(db, 'users', state.accountId, 'inbox'));
-  return inbox.docs.map(({ id }) => id).sort().join() !== Object.keys(state.friendRequests).sort().join();
+  const { F, db } = await firebase(),
+    inbox = await F.getDocs(F.collection(db, 'users', state.accountId, 'inbox'));
+  return (
+    inbox.docs
+      .map(({ id }) => id)
+      .sort()
+      .join() !== Object.keys(state.friendRequests).sort().join()
+  );
 }
 
 const RECENT_KEPT = 12;
@@ -146,7 +169,10 @@ export function rememberPlayer({ accountId, name: theirName }) {
   if (!state.accountId || !isAccount || accountId === state.accountId) return;
   const name = cleanName(theirName);
   if (state.recentPlayers.some(player => player.id === accountId && player.n === name)) return;
-  state.recentPlayers = [{ id: accountId, n: name }, ...state.recentPlayers.filter(({ id }) => id !== accountId)].slice(0, RECENT_KEPT);
+  state.recentPlayers = [{ id: accountId, n: name }, ...state.recentPlayers.filter(({ id }) => id !== accountId)].slice(
+    0,
+    RECENT_KEPT,
+  );
   save();
 }
 
@@ -156,10 +182,14 @@ export const friendStats = id => statsOfFriends[id] || {};
 export async function loadFriendStats(id) {
   const known = (statsOfFriends[id] ||= {});
   try {
-    const { F, db } = await firebase(), online = await F.getDoc(F.doc(db, 'users', id, 'stats', 'all'));
+    const { F, db } = await firebase(),
+      online = await F.getDoc(F.doc(db, 'users', id, 'stats', 'all'));
     known.stats = online.exists() ? readFriendStats(JSON.parse(online.data().d)) : null;
-    known.problem = online.exists() ? '' : `${state.friends[id]}’s stats will show here after they next open Outworded.`;
+    known.problem = online.exists()
+      ? ''
+      : `${state.friends[id]}’s stats will show here after they next open Outworded.`;
   } catch (problem) {
-    if (!known.stats) known.problem = wasDenied(problem) ? 'Friends’ stats aren’t switched on yet. Try again later.' : explain(problem);
+    if (!known.stats)
+      known.problem = wasDenied(problem) ? 'Friends’ stats aren’t switched on yet. Try again later.' : explain(problem);
   }
 }

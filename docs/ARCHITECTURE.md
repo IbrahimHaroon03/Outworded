@@ -12,7 +12,8 @@ Nobody edits `index.html` by hand. It is **made from the small files in `src/`**
 ```
 npm install        (first time only)
 npm run build      (writes index.html and version.txt)
-npm test           (plays the whole game through and compares it with the saved recordings)
+npm test           (plays the whole game through and checks every step)
+npm run format     (tidies the layout of the code)
 ```
 
 GitHub Pages then serves the files in the top folder exactly as they are.
@@ -32,43 +33,45 @@ GitHub Pages then serves the files in the top folder exactly as they are.
 
 ## The layers in `src/js/`
 
-Each layer may use the ones above it in this list. Lower ones are never needed by higher ones.
+Each layer may use the ones above it in this list, down to `account/`, and none of those ever reach down into `ui/`, `tv/` or
+`app/`. Those last three work together, as a button on a screen has to be able to start a round.
 
 | Layer | Job | Knows about |
 |---|---|---|
-| `config.js` | Version number, addresses, fixed limits | nothing |
+| `config.js`, `device.js` | Version number, addresses, fixed limits, and whether this is a phone or a TV | nothing |
 | `core/` | Pure rules: letters, words, points, settings, game codes | config |
-| `state/` | What this phone remembers, and saving it | core |
+| `state/` | What this phone remembers, saving it, and looking up which round is which | core |
 | `net/` | Talking to the other phones: relays, messages, who is here, who is host | core, state |
-| `game/` | Rounds, results, knockouts, teams, daily, time challenge, stats | core, state, net |
-| `audio/` | Sound effects, music, vibration | state |
-| `account/` | Sign in, saving stats online, friends (Firebase) | core, state, game |
-| `ui/` | Drawing: one file per screen in `ui/screens/`, shared pieces beside it | everything above |
+| `game/` | Scoring, knockouts, teams, the count's timing, daily, high scores, stats | core, state, net |
+| `audio/` | Sound effects, music, vibration | state, net, game |
+| `account/` | Sign in, saving stats online, friends, the leaderboard (Firebase) | core, state, game |
+| `ui/` | Drawing on phones: one file per screen in `ui/screens/`, shared pieces beside it | everything above |
 | `tv/` | The big screen, casting, and a phone's link to a TV | everything above |
+| `app/` | What happens: starting and finishing rounds, moving between pages, reacting to other phones | everything |
 | `main.js` | Starts everything, in order | everything |
 
 Two things keep this tidy:
 
 * **Nothing happens just because a file is loaded.** Files that listen for taps or timers have a `setUp…()` function, and
   `main.js` calls them in order. To see everything that starts when the app opens, read `main.js`.
-* **Any part can ask for a redraw** with `draw()` from `ui/draw.js`, which looks at `state.view` and draws that screen. Screens
-  sign up with it in `main.js`, so the rules never need to know how a screen looks.
+* **Any part can ask for a redraw** with `redraw()` from `state/redraw.js`. It ends up in `app/draw.js`, which looks at
+  `state.view` and draws that screen, so the rules never need to know how a screen looks.
 
 ## How a round travels through the app
 
-1. The host taps Start: `game/startGame.js` decides which round is next and calls `beginRound()`.
-2. `game/round.js` stores it as `state.activeRound` and tells the other phones (`net/room.js`).
-3. Every other phone hears it (`net/heard.js`) and calls `beginRound()` too, with the same start time.
+1. The host taps Start: `startGame()` in `app/round.js` works out which round is next and calls `beginRound()`.
+2. `beginRound()` stores it as `state.activeRound` and tells the other phones (`net/room.js`).
+3. Every other phone hears it (`app/heard.js`) and calls `beginRound()` too, with the same start time.
 4. Each phone makes the same letters from the game code and round number (`core/grid.js`). Letters are never sent.
 5. When time is up, `finishRound()` stores this phone's words, packs them small and sends them.
 6. Every phone now has the same results, so each works out the same scores (`game/scoring.js`) and plays the same count
-   (`game/countPlan.js`, drawn by `ui/screens/count.js` on phones and `tv/tvCount.js` on TVs).
+   (`game/count.js`, drawn by `ui/screens/count.js` on phones and `tv/tvCount.js` on TVs).
 
 ## Things that must not change by accident
 
 * **The saved data.** Phones already hold people's stats under the short names listed in `state/savedNames.js`. The code uses
   readable names; the names are swapped as data is saved and loaded.
-* **The messages between phones.** The same idea: `net/messageNames.js`.
+* **The messages between phones.** The same idea: `net/messages.js`.
 * **The board maker.** `makeBoard()` in `core/grid.js` must give the same letters for the same code on every phone.
 * **The order of the CSS files.** Later rules win over earlier ones.
 * **The page's `id` names.** The tests and the CSS use them.
@@ -79,12 +82,33 @@ Two things keep this tidy:
 |---|---|
 | Points for a word | `core/words.js` |
 | When words count double | `game/scoring.js` |
-| What a mode needs before it can start | `game/startGame.js` |
+| What a mode needs before it can start, and the words on Start | `game/startRules.js` |
 | Colours | `src/css/01-base.css`, and `ui/playerColours.js` for players |
 | Text on a screen | the screen's file in `src/html/` or `ui/screens/` |
-| A sound | `audio/effects.js` or `audio/tunes.js` |
-| The speed of the count | `game/countPlan.js` |
+| A sound or the music | `audio/effects.js` or `audio/tunes.js` |
+| The speed of the count | `game/count.js` |
 | The TV's pages | `tv/` |
+
+## The tests
+
+The tests play the game in a sealed world with its own clock, fixed chance, pretend relays and a pretend Firebase, so the same
+actions always give exactly the same result. They write down everything: the page, where things are, sounds, vibrations, messages
+and saved data.
+
+| Command | What it does |
+|---|---|
+| `node tests/run.mjs --app <folder> --out <folder>` | Plays every case in `tests/cases/` and records it |
+| `node tests/compare.mjs <recording> <recording>` | Lists every difference between two recordings |
+| `node tests/compare-page.mjs <folder> <folder>` | Compares the styles, elements and word list of two copies |
+| `node tests/compare-rules.mjs <version 67> <new>` | Asks both versions' rules thousands of made-up questions |
+| `COVERAGE=1 node tests/run.mjs --app <--readable build>` | Lists code that no test reaches |
+
+To change how something works without breaking anything else: record before, make the change, record after, and compare. Only what
+you meant to change should be on the list.
+
+Version 67, from before the code was split up, is kept on the branch `saved-version-67`.
+
+## Publishing
 
 After any change: raise `VERSION` in `src/js/config.js`, run the build and the tests, then publish. Phones only play together
 when they are on the same version, and they update themselves within a minute.

@@ -6,7 +6,17 @@ import { joinNames, cleanName, oneDecimal, ordinal, plural } from '../../core/te
 import { celebrationLevel, lengthClass } from '../../core/words.js';
 import { TEAM_SHORT_NAMES } from '../../config.js';
 import { wantsLessMovement } from '../../device.js';
-import { clearCount, count, countWordsDue, openCount, planCount, popPitch, skipToEnd, startCountTimer, stopCountTimer } from '../../game/count.js';
+import {
+  clearCount,
+  count,
+  countWordsDue,
+  openCount,
+  planCount,
+  popPitch,
+  skipToEnd,
+  startCountTimer,
+  stopCountTimer,
+} from '../../game/count.js';
 import { knockoutResult } from '../../game/knockouts.js';
 import { sidesOf } from '../../game/scoring.js';
 import { stillPlaying } from '../../net/room.js';
@@ -20,9 +30,12 @@ import { drawRoundButtons } from '../roundButtons.js';
 import { addSparks } from '../sparks.js';
 import { drawPodium, showWinner } from './podium.js';
 
-const FADE_OUT = 270, GIVE_UP_AFTER = 5000;                              // milliseconds
-const WOW_SIZE = [0, 1.1, 1.2, 1.34], SPARK_DISTANCE = 120;
-const COLUMN_BASE = 62, COLUMN_RANGE = 96;                               // pixels
+const FADE_OUT = 270,
+  GIVE_UP_AFTER = 5000; // milliseconds
+const WOW_SIZE = [0, 1.1, 1.2, 1.34],
+  SPARK_DISTANCE = 120;
+const COLUMN_BASE = 62,
+  COLUMN_RANGE = 96; // pixels
 
 /** Opens the page and starts counting. Does nothing if a count is already on show. */
 export async function drawCount() {
@@ -37,7 +50,9 @@ export async function drawCount() {
 }
 
 function drawEmptyPage() {
-  const { board, round } = count, grid = $('rgrid'), knockout = state.knockouts[roundKey(round)];
+  const { board, round } = count,
+    grid = $('rgrid'),
+    knockout = state.knockouts[roundKey(round)];
   grid.className = `grid s${board.size}`;
   grid.style.gridTemplateColumns = `repeat(${board.size},1fr)`;
   grid.replaceChildren(...board.letters.map(letter => make('b', '', tileText(letter))));
@@ -49,15 +64,22 @@ function drawEmptyPage() {
   $('counting').classList.remove('leave');
   $('rhead').classList.remove('leave', 'arrive');
   stopConfetti();
-  $('rlabel').textContent = knockout ? `Round ${round - knockout.s + 1}, ${knockout.p.length} players` : roundName(round, gameOfRound(round));
+  $('rlabel').textContent = knockout
+    ? `Round ${round - knockout.s + 1}, ${knockout.p.length} players`
+    : roundName(round, gameOfRound(round));
 }
 
 /** Runs about 12 times a second: waits for everyone's results, counts any words that are due, then shows the podium. */
 export function step() {
-  if (state.view !== 'reveal' || !count) { stopCountTimer(); clearCount(); return; }
+  if (state.view !== 'reveal' || !count) {
+    stopCountTimer();
+    clearCount();
+    return;
+  }
   drawLookAtTv();
   if (!count.startedAt && !startCounting()) return;
-  const elapsed = Date.now() - count.startedAt, isEnding = elapsed >= count.endsAt;
+  const elapsed = Date.now() - count.startedAt,
+    isEnding = elapsed >= count.endsAt;
   if (elapsed >= count.doubleAt && !count.saidDouble) {
     count.saidDouble = true;
     if (!isEnding) sayDoublePoints();
@@ -69,8 +91,15 @@ export function step() {
 
 /** Once every result is in, works out the scores and draws the columns. Gives false while still waiting. */
 function startCounting() {
-  const { round } = count, now = Date.now(), heading = $('rhead'), knockout = state.knockouts[roundKey(round)];
-  const wait = text => { heading.textContent = text; count.waitingSince = now; return false; };
+  const { round } = count,
+    now = Date.now(),
+    heading = $('rhead'),
+    knockout = state.knockouts[roundKey(round)];
+  const wait = text => {
+    heading.textContent = text;
+    count.waitingSince = now;
+    return false;
+  };
   const late = stillPlaying(round).map(({ name }) => cleanName(name));
   if (late.length) return wait(`Waiting for ${late.join(', ')}…`);
   if (knockout && !knockoutResult(round)) {
@@ -78,14 +107,23 @@ function startCounting() {
     return wait(missing.length ? `Waiting for ${joinNames(missing)}…` : 'Time’s up!');
   }
   const sides = sidesOf(round);
-  if (sides.length < 2) {                                                // nobody to compare with
+  if (sides.length < 2) {
+    // nobody to compare with
     heading.textContent = 'Time’s up!';
-    if (knockout || now - count.waitingSince > GIVE_UP_AFTER) { state.view = 'results'; save(); redraw(); }
+    if (knockout || now - count.waitingSince > GIVE_UP_AFTER) {
+      state.view = 'results';
+      save();
+      redraw();
+    }
     return false;
   }
   const firstUnique = planCount(sides);
   count.startedAt = now;
-  if (straightToPodium) { straightToPodium = false; skipToEnd(); count.leaving = true; }
+  if (straightToPodium) {
+    straightToPodium = false;
+    skipToEnd();
+    count.leaving = true;
+  }
   heading.textContent = firstUnique ? 'Counting the words' : 'Get ready…';
   $('cols').replaceChildren(...sides.map(side => drawColumn(side, sides.length)));
   drawColumns();
@@ -93,26 +131,36 @@ function startCounting() {
 }
 
 function drawColumn({ id, name, words, members }, howMany) {
-  const label = members && howMany > 2 ? TEAM_SHORT_NAMES[+id[4]] : id === state.playerId ? 'You' : name;                // short names if there are lots
-  return make('div', 'col', make('div', 'pop'), make('div', 'pillar', make('small'), make('div', 'big', '0')),
-    make('div', 'who', label, make('small', '', plural(words.length, 'word'))));
+  const label = members && howMany > 2 ? TEAM_SHORT_NAMES[+id[4]] : id === state.playerId ? 'You' : name; // short names if there are lots
+  return make(
+    'div',
+    'col',
+    make('div', 'pop'),
+    make('div', 'pillar', make('small'), make('div', 'big', '0')),
+    make('div', 'who', label, make('small', '', plural(words.length, 'word'))),
+  );
 }
 
 /** Moves the columns to the scores so far. `word` is the one just counted, whose points pop up over those who found it. */
 function drawColumns(word) {
-  const { sides, totals, highest, next, words } = count, best = Math.max(...totals);
+  const { sides, totals, highest, next, words } = count,
+    best = Math.max(...totals);
   [...$('cols').children].forEach((column, i) => {
-    const [pop, pillar] = column.children, [place, points] = pillar.children, total = totals[i];
+    const [pop, pillar] = column.children,
+      [place, points] = pillar.children,
+      total = totals[i];
     column.classList.toggle('lead', best > 0 && total === best);
-    pillar.style.height = `${COLUMN_BASE + COLUMN_RANGE * total / highest}px`;
+    pillar.style.height = `${COLUMN_BASE + (COLUMN_RANGE * total) / highest}px`;
     place.textContent = best ? ordinal(1 + totals.filter(other => other > total).length) : '';
     points.textContent = oneDecimal(total);
     pop.className = `pop ${word ? lengthClass(word) : ''}`;
-    pop.replaceChildren(...(word && sides[i].words.includes(word) ? [make('span', '', `+${oneDecimal(sides[i].points[word])}`)] : []));
+    pop.replaceChildren(
+      ...(word && sides[i].words.includes(word) ? [make('span', '', `+${oneDecimal(sides[i].points[word])}`)] : []),
+    );
   });
   $('rc1').textContent = `Words counted: ${next}`;
   $('rc2').textContent = `Total: ${words.length}`;
-  $('rfill').style.width = `${words.length ? next / words.length * 100 : 100}%`;
+  $('rfill').style.width = `${words.length ? (next / words.length) * 100 : 100}%`;
 }
 
 function sayDoublePoints() {
@@ -127,20 +175,32 @@ function sayDoublePoints() {
 
 /** `level` is how big a celebration it gets, from 0 to 3. */
 function drawWord(word, level) {
-  const { board, sides, words, next } = count, finders = sides.filter(side => side.words.includes(word)), box = $('rword');
+  const { board, sides, words, next } = count,
+    finders = sides.filter(side => side.words.includes(word)),
+    box = $('rword');
   if (level) playEffect('big', level);
   else if (next < words.length || !count.leaving) playEffect('pop', popPitch());
-  const path = findPath(board.letters, board.size, word) || [], colour = lengthClass(word), isUnique = finders.length === 1 && finders[0].unique.has(word);
+  const path = findPath(board.letters, board.size, word) || [],
+    colour = lengthClass(word),
+    isUnique = finders.length === 1 && finders[0].unique.has(word);
   [...$('rgrid').children].forEach((tile, square) => tile.classList.toggle('on', path.includes(square)));
   $('rgrid').className = `grid s${board.size} ${colour}`;
-  box.replaceChildren(make('b', colour, word), make('span', colour, `+${oneDecimal(finders[0].points[word])}`), ...(isUnique ? [make('i', '', '×2')] : []));
+  box.replaceChildren(
+    make('b', colour, word),
+    make('span', colour, `+${oneDecimal(finders[0].points[word])}`),
+    ...(isUnique ? [make('i', '', '×2')] : []),
+  );
   if (word.length > 9) box.firstChild.style.fontSize = '24px';
   box.classList.toggle('wow', !!level);
   if (level) {
     box.style.setProperty('--s', WOW_SIZE[level]);
     addSparks(box, SPARK_DISTANCE, level);
   }
-  $('rhead').textContent = level ? `${word.length} letters!` : count.saidDouble ? 'Now the unique words!' : 'Counting the words';
+  $('rhead').textContent = level
+    ? `${word.length} letters!`
+    : count.saidDouble
+      ? 'Now the unique words!'
+      : 'Counting the words';
   drawColumns(word);
 }
 
@@ -153,7 +213,12 @@ function finishCounting() {
     const mine = count;
     count.leaving = true;
     for (const id of ['counting', 'rhead']) $(id).classList.add('leave');
-    setTimeout(() => { if (count === mine && state.view === 'reveal') step(); }, wantsLessMovement() ? 0 : FADE_OUT);
+    setTimeout(
+      () => {
+        if (count === mine && state.view === 'reveal') step();
+      },
+      wantsLessMovement() ? 0 : FADE_OUT,
+    );
     return;
   }
   $('rhead').classList.remove('leave');
@@ -185,7 +250,10 @@ export function openBreakdown() {
 
 export function setUpCount() {
   $('rnext').onclick = () => {
-    if (count?.leaving && !count.done) return;                           // already on its way
-    if (count?.startedAt && !count.done) { skipToEnd(); step(); } else openBreakdown();
+    if (count?.leaving && !count.done) return; // already on its way
+    if (count?.startedAt && !count.done) {
+      skipToEnd();
+      step();
+    } else openBreakdown();
   };
 }

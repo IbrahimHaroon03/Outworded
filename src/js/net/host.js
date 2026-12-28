@@ -52,7 +52,10 @@ export function changeLobbySetting(name, value) {
   } else {
     next[name] = value;
   }
-  if (name === 'teams') { settings.teamCount = value; state.teamChoices = {}; }
+  if (name === 'teams') {
+    settings.teamCount = value;
+    state.teamChoices = {};
+  }
   if (name === 'average') settings.average = value;
   state.lobbySettings = { v: (state.lobbySettings?.v || 0) + 1, i: packSettings(next), n: next.rounds };
   save();
@@ -63,7 +66,9 @@ export function changeLobbySetting(name, value) {
 const MOST_REMOVED = 30;
 export function removePlayer({ id, visitId }) {
   if (!amHost() || id === state.playerId) return false;
-  state.removedPlayers = [...state.removedPlayers.filter(([player]) => player !== id), [id, visitId || '']].slice(-MOST_REMOVED);
+  state.removedPlayers = [...state.removedPlayers.filter(([player]) => player !== id), [id, visitId || '']].slice(
+    -MOST_REMOVED,
+  );
   save();
   tell({});
   return true;

@@ -9,7 +9,11 @@ export const FOLDER_URL = HOME_URL.replace(/[^/]*$/, '');
 
 // Where phones and TVs pass messages to each other: free public relays, all used at once, so one being down is fine.
 // Tests set window.RELAYS and window.AWAY before the page loads.
-export const RELAYS = window.RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
+export const RELAYS = window.RELAYS || [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://mqtt.eclipseprojects.io:443/mqtt',
+];
 export const RELAY_OPTIONS = { reconnectPeriod: 2500, connectTimeout: 8000, keepalive: 20, clean: true };
 export const GAME_TOPIC = 'letter-rattle-7qx2/v1/';
 export const TV_TOPIC = GAME_TOPIC + 'tv/';

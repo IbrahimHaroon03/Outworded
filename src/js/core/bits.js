@@ -3,11 +3,16 @@
 import { ID_LETTERS } from './random.js';
 
 function toBase32(bytes) {
-  let text = '', bits = 0, count = 0;
+  let text = '',
+    bits = 0,
+    count = 0;
   for (const byte of bytes) {
     bits = (bits << 8) | byte;
     count += 8;
-    while (count >= 5) { count -= 5; text += ID_LETTERS[(bits >> count) & 31]; }
+    while (count >= 5) {
+      count -= 5;
+      text += ID_LETTERS[(bits >> count) & 31];
+    }
     bits &= 255;
   }
   if (count) text += ID_LETTERS[(bits << (5 - count)) & 31];
@@ -16,19 +21,26 @@ function toBase32(bytes) {
 
 function fromBase32(text) {
   const bytes = [];
-  let bits = 0, count = 0;
+  let bits = 0,
+    count = 0;
   for (const letter of text) {
     bits = (bits << 5) | ID_LETTERS.indexOf(letter);
     count += 5;
-    if (count >= 8) { count -= 8; bytes.push((bits >> count) & 255); }
+    if (count >= 8) {
+      count -= 8;
+      bytes.push((bits >> count) & 255);
+    }
     bits &= 255;
   }
   return Uint8Array.from(bytes);
 }
 
 export function packWords(board, found) {
-  const bytes = new Uint8Array(Math.ceil(board.words.length / 8)), wanted = new Set(found);
-  board.words.forEach((word, i) => { if (wanted.has(word)) bytes[i >> 3] |= 1 << (i & 7); });
+  const bytes = new Uint8Array(Math.ceil(board.words.length / 8)),
+    wanted = new Set(found);
+  board.words.forEach((word, i) => {
+    if (wanted.has(word)) bytes[i >> 3] |= 1 << (i & 7);
+  });
   return toBase32(bytes);
 }
 

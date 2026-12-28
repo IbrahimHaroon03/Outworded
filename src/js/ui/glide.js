@@ -7,6 +7,14 @@ export function glide(box, oldHeight, direction) {
   for (const running of box.getAnimations()) running.cancel();
   box.style.overflow = 'hidden';
   const resize = box.animate([{ height: `${oldHeight}px` }, { height: `${box.offsetHeight}px` }], timing);
-  resize.onfinish = () => { box.style.overflow = ''; };
-  box.firstChild.animate([{ opacity: 0, transform: `translateX(${direction * 40}px)` }, { opacity: 1, transform: 'none' }], timing);
+  resize.onfinish = () => {
+    box.style.overflow = '';
+  };
+  box.firstChild.animate(
+    [
+      { opacity: 0, transform: `translateX(${direction * 40}px)` },
+      { opacity: 1, transform: 'none' },
+    ],
+    timing,
+  );
 }

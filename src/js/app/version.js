@@ -3,7 +3,8 @@ import { HOME_URL, VERSION } from '../config.js';
 import { IS_CAST, IS_TV } from '../device.js';
 import { save, state } from '../state/store.js';
 
-const CHECK_EVERY = 60000, AT_MOST_EVERY = 15000;
+const CHECK_EVERY = 60000,
+  AT_MOST_EVERY = 15000;
 let checkedAt = 0;
 
 /** Never in the middle of a round. It tries each new version once, in case the new page hasn't reached everywhere yet. */
@@ -13,7 +14,8 @@ export async function checkVersion() {
   try {
     const reply = await fetch(`version.txt?t=${Date.now()}`, { cache: 'no-store' });
     if (!reply.ok) return;
-    const latest = parseInt(await reply.text(), 10), isNewer = latest > VERSION && latest < 1e5;
+    const latest = parseInt(await reply.text(), 10),
+      isNewer = latest > VERSION && latest < 1e5;
     if (!isNewer || state.activeRound || sessionStorage.getItem('rattle-v') === String(latest)) return;
     sessionStorage.setItem('rattle-v', latest);
     save();
@@ -27,5 +29,7 @@ function addressFor(version) {
 }
 
 export function setUpVersionCheck() {
-  setInterval(() => { if (!document.hidden && state.view !== 'reveal') checkVersion(); }, CHECK_EVERY);
+  setInterval(() => {
+    if (!document.hidden && state.view !== 'reveal') checkVersion();
+  }, CHECK_EVERY);
 }

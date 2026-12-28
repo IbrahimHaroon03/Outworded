@@ -12,11 +12,13 @@ import { sendHome } from './navigation.js';
 import { finishRound } from './round.js';
 import { checkVersion } from './version.js';
 
-const CHECK_EVERY = 5000, SYNC_AFTER = 3e5;
+const CHECK_EVERY = 5000,
+  SYNC_AFTER = 3e5;
 
 export function checkAway() {
   if (IS_TV || !state.awaySince || !state.code || state.playingAlone) return;
-  const now = Date.now(), playing = state.activeRound;
+  const now = Date.now(),
+    playing = state.activeRound;
   if (now - state.awaySince < AWAY_LIMIT) return;
   if (playing) {
     if (now - playing.startsAt - settingsOfRound(playing.round).minutes * 60000 < AWAY_LIMIT) return;
@@ -46,18 +48,25 @@ function comeBack() {
 
 export function setUpAway() {
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { markAway(); return; }
+    if (document.hidden) {
+      markAway();
+      return;
+    }
     comeBack();
     listening.since = listening.hostAt = Date.now();
-    if (!room && state.code && !state.playingAlone) connect(); else room?.wake();
+    if (!room && state.code && !state.playingAlone) connect();
+    else room?.wake();
     checkVersion();
     if (Date.now() - state.syncedAt > SYNC_AFTER) syncSoon();
   });
   addEventListener('pagehide', markAway);
-  addEventListener('pageshow', event => {                                // an iPhone going back to a page it kept
+  addEventListener('pageshow', event => {
+    // an iPhone going back to a page it kept
     if (!event.persisted || document.hidden) return;
     comeBack();
     room?.wake();
   });
-  setInterval(() => { if (document.hidden) checkAway(); }, CHECK_EVERY);
+  setInterval(() => {
+    if (document.hidden) checkAway();
+  }, CHECK_EVERY);
 }

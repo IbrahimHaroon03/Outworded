@@ -9,10 +9,14 @@ import { state } from './store.js';
 export const roundKey = round => `${state.code}-${round}`;
 
 /** The settings a given round used. Until a round has its own, they come from the game code. */
-export const settingsOfRound = (round, code = state.code) => unpackSettings(state.roundSettings[`${code}-${round}`] ?? settingsInCode(code));
+export const settingsOfRound = (round, code = state.code) =>
+  unpackSettings(state.roundSettings[`${code}-${round}`] ?? settingsInCode(code));
 
 /** What the next round will use, with `rounds`: how many rounds make a game. */
-export const nextSettings = () => ({ ...unpackSettings(state.lobbySettings?.i ?? settingsInCode(state.code)), rounds: state.lobbySettings?.n ?? 3 });
+export const nextSettings = () => ({
+  ...unpackSettings(state.lobbySettings?.i ?? settingsInCode(state.code)),
+  rounds: state.lobbySettings?.n ?? 3,
+});
 
 /** The settings that matter right now. */
 export function currentSettings() {
@@ -26,14 +30,21 @@ export const myResult = round => state.results[state.code]?.[round]?.[state.play
 /** The newest of a set of round records ({ r: round, … }) belonging to this game. */
 function newestOf(records) {
   let newest = null;
-  for (const key in records) if (key.startsWith(`${state.code}-`) && (!newest || records[key].r > newest.r)) newest = records[key];
+  for (const key in records)
+    if (key.startsWith(`${state.code}-`) && (!newest || records[key].r > newest.r)) newest = records[key];
   return state.code ? newest : null;
 }
 export const lastKnockout = () => newestOf(state.knockouts);
 export const lastTeamRound = () => newestOf(state.teamRounds);
 
 /** The last round this phone has a result for, or watched as part of a knockout. */
-export const lastRound = () => Math.max(lastKnockout()?.r || 0, ...Object.keys(state.results[state.code] || {}).filter(myResult).map(Number));
+export const lastRound = () =>
+  Math.max(
+    lastKnockout()?.r || 0,
+    ...Object.keys(state.results[state.code] || {})
+      .filter(myResult)
+      .map(Number),
+  );
 
 /** Which game a round belongs to: [its first round, how many rounds]. */
 export const gameOfRound = round => state.roundGames[roundKey(round)] || [round, 0];
@@ -49,20 +60,24 @@ export const isListed = (list, playerId) => list.p.some(([id]) => id === playerI
 const boards = {};
 /** The board for a round, made once and remembered. */
 export function boardFor(code, round) {
-  const { size, minLetters } = settingsOfRound(round, code), key = code + round;
+  const { size, minLetters } = settingsOfRound(round, code),
+    key = code + round;
   return (boards[`${key}/${size}/${minLetters}`] ||= makeBoard(key, size, minLetters));
 }
 
 /** The everyday words on a board, longest first. */
 export function everydayWords(board) {
   if (!board.everydayList) {
-    board.everydayList = dictionary.words.filter((word, i) => dictionary.everyday[i] && board.wordSet.has(word)).sort(byLength);
+    board.everydayList = dictionary.words
+      .filter((word, i) => dictionary.everyday[i] && board.wordSet.has(word))
+      .sort(byLength);
   }
   return board.everydayList;
 }
 
 /** The longest word on a board: an everyday one if there's one just as long. */
 export function longestWord(board) {
-  const longest = [...board.words].sort(byLength)[0], everyday = everydayWords(board)[0];
+  const longest = [...board.words].sort(byLength)[0],
+    everyday = everydayWords(board)[0];
   return everyday?.length === longest?.length ? everyday : longest;
 }

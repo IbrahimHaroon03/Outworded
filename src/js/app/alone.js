@@ -23,7 +23,16 @@ function setUpAlone(code, round, dailyDate) {
   if (state.playingAlone) delete state.results[state.code];
   closeRoom();
   clearAddress();
-  Object.assign(state, { playingAlone: true, dailyDate, lobbySettings: null, hostId: '', roundSettings: {}, roundGames: {}, code, round });
+  Object.assign(state, {
+    playingAlone: true,
+    dailyDate,
+    lobbySettings: null,
+    hostId: '',
+    roundSettings: {},
+    roundGames: {},
+    code,
+    round,
+  });
   scrollToTop();
 }
 
@@ -38,16 +47,23 @@ export async function openDaily() {
   const today = dateKey();
   if (!state.days[today]) {
     openDailyGrid(today);
-    state.days[today] = { s: 0, n: 0, w: [] };                           // it counts as played from now, so there's only one try
+    state.days[today] = { s: 0, n: 0, w: [] }; // it counts as played from now, so there's only one try
     beginRound({ round: DAILY_ROUND, startsAt: Date.now() + COUNTDOWN, settings: DAILY_SETTINGS });
     sync();
     return;
   }
   await dictionaryReady();
-  const { s, n, w: words } = state.days[today], old = bestDaily(today);
+  const { s, n, w: words } = state.days[today],
+    old = bestDaily(today);
   openDailyGrid(today);
   state.roundSettings[roundKey(DAILY_ROUND)] = DAILY_SETTINGS;
-  storeResult(state.code, DAILY_ROUND, state.playerId, state.name || 'You', packWords(boardFor(state.code, DAILY_ROUND), words));
+  storeResult(
+    state.code,
+    DAILY_ROUND,
+    state.playerId,
+    state.name || 'You',
+    packWords(boardFor(state.code, DAILY_ROUND), words),
+  );
   state.lastAlone = { s, n, old, top: s > old };
   state.view = 'results';
   save();
@@ -69,16 +85,31 @@ export function quitAlone() {
 }
 
 function shareDaily(button) {
-  const { s, w: words, n } = state.days[state.dailyDate], longest = Math.max(0, ...words.map(word => word.length));
-  shareText(button, `Outworded daily, ${dayName(state.dailyDate)}\n${plural(s, 'point')} from ${plural(n, 'word')}${longest ? `\nLongest: ${longest} letters` : ''}\n${HOME_URL}`);
+  const { s, w: words, n } = state.days[state.dailyDate],
+    longest = Math.max(0, ...words.map(word => word.length));
+  shareText(
+    button,
+    `Outworded daily, ${dayName(state.dailyDate)}\n${plural(s, 'point')} from ${plural(n, 'word')}${longest ? `\nLongest: ${longest} letters` : ''}\n${HOME_URL}`,
+  );
 }
 
 /** The buttons on the result page. */
 export function setUpAloneButtons() {
-  const showBreakdown = isOpen => { showBreakdownAlone(isOpen); redraw(); scrollToTop(); };
-  const goHome = () => { showBreakdownAlone(false); quitAlone(); };
-  $('next').onclick = ({ target }) => {                                  // Play again, or Share result for a daily
-    if (state.dailyDate) { shareDaily(target); return; }
+  const showBreakdown = isOpen => {
+    showBreakdownAlone(isOpen);
+    redraw();
+    scrollToTop();
+  };
+  const goHome = () => {
+    showBreakdownAlone(false);
+    quitAlone();
+  };
+  $('next').onclick = ({ target }) => {
+    // Play again, or Share result for a daily
+    if (state.dailyDate) {
+      shareDaily(target);
+      return;
+    }
     showBreakdownAlone(false);
     startTimeChallenge();
   };

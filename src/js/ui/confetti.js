@@ -15,8 +15,12 @@ export function stopConfetti() {
 export function throwConfetti() {
   stopConfetti();
   if (tvShowingScores() || wantsLessMovement()) return;
-  const canvas = $('conf'), width = innerWidth, height = innerHeight, sharpness = IS_TV ? 1 : Math.min(2, devicePixelRatio || 1);
-  const pen = canvas.getContext('2d'), pieces = Array.from({ length: Math.min(170, 80 + width / 6) }, () => makePiece(width, height));
+  const canvas = $('conf'),
+    width = innerWidth,
+    height = innerHeight,
+    sharpness = IS_TV ? 1 : Math.min(2, devicePixelRatio || 1);
+  const pen = canvas.getContext('2d'),
+    pieces = Array.from({ length: Math.min(170, 80 + width / 6) }, () => makePiece(width, height));
   canvas.hidden = false;
   canvas.width = width * sharpness;
   canvas.height = height * sharpness;
@@ -25,21 +29,29 @@ export function throwConfetti() {
     pen.setTransform(sharpness, 0, 0, sharpness, 0, 0);
     pen.clearRect(0, 0, width, height);
     let isFalling = false;
-    for (const piece of pieces) if (drawPiece(pen, piece, (now - startedAt) / 1000 - piece.startsAt, height)) isFalling = true;
-    if (isFalling) frame = requestAnimationFrame(draw); else canvas.hidden = true;
+    for (const piece of pieces)
+      if (drawPiece(pen, piece, (now - startedAt) / 1000 - piece.startsAt, height)) isFalling = true;
+    if (isFalling) frame = requestAnimationFrame(draw);
+    else canvas.hidden = true;
   };
   frame = requestAnimationFrame(draw);
 }
 
 function makePiece(width, height) {
-  const random = Math.random, near = random();
+  const random = Math.random,
+    near = random();
   return {
-    x: random() * width, y: -20 - random() * 60,
-    startsAt: Math.min(9, -Math.log(1 - random() * 0.995) * 1.9),        // seconds. Most early on, then a few late ones
+    x: random() * width,
+    y: -20 - random() * 60,
+    startsAt: Math.min(9, -Math.log(1 - random() * 0.995) * 1.9), // seconds. Most early on, then a few late ones
     speed: 44 + near * 52 + random() * 58,
-    width: 5 + near * 6, height: 8 + near * 9,
-    sway: 14 + random() * 34, swaySpeed: 0.5 + random() * 1.1, phase: random() * 7,
-    spin: (random() - 0.5) * 4, flip: 1.5 + random() * 3.5,
+    width: 5 + near * 6,
+    height: 8 + near * 9,
+    sway: 14 + random() * 34,
+    swaySpeed: 0.5 + random() * 1.1,
+    phase: random() * 7,
+    spin: (random() - 0.5) * 4,
+    flip: 1.5 + random() * 3.5,
     colour: COLOURS[Math.trunc(random() * COLOURS.length)],
     fadesAt: height * (0.25 + random() ** 0.6 * 0.8),
     isRound: random() < 0.25,
@@ -48,13 +60,17 @@ function makePiece(width, height) {
 
 /** Draws one piece `time` seconds into its fall. Gives false once it's gone. */
 function drawPiece(pen, piece, time, screenHeight) {
-  if (time < 0) return true;                                             // hasn't started yet
-  const y = piece.y + piece.speed * time, visible = Math.min(1, 1 - (y - piece.fadesAt) / (screenHeight * 0.3));
+  if (time < 0) return true; // hasn't started yet
+  const y = piece.y + piece.speed * time,
+    visible = Math.min(1, 1 - (y - piece.fadesAt) / (screenHeight * 0.3));
   if (y > screenHeight + 30 || visible <= 0) return false;
   const swing = time * piece.swaySpeed;
   pen.save();
   pen.globalAlpha = visible;
-  pen.translate(piece.x + Math.sin(swing + piece.phase) * piece.sway + Math.sin(swing * 2.3 + piece.phase) * piece.sway * 0.3, y + Math.sin(swing * 1.7 + piece.phase) * 7);
+  pen.translate(
+    piece.x + Math.sin(swing + piece.phase) * piece.sway + Math.sin(swing * 2.3 + piece.phase) * piece.sway * 0.3,
+    y + Math.sin(swing * 1.7 + piece.phase) * 7,
+  );
   pen.rotate(piece.phase + time * piece.spin + Math.sin(swing + piece.phase) * 0.6);
   pen.scale(1, Math.cos(time * piece.flip + piece.phase));
   pen.fillStyle = piece.colour;

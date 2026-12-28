@@ -4,9 +4,14 @@ import { explain, firebase, sayInstead, wasDenied } from './firebase.js';
 import { sync, syncFinished, syncProblem } from './sync.js';
 
 const FRESH_FOR = 60000;
-let boards = {}, whenLoaded = () => {};
-export const onLeaderboard = then => { whenLoaded = then; };
-export const forgetLeaderboards = () => { boards = {}; };
+let boards = {},
+  whenLoaded = () => {};
+export const onLeaderboard = then => {
+  whenLoaded = then;
+};
+export const forgetLeaderboards = () => {
+  boards = {};
+};
 
 /** A day's board: { rows, problem }. Fetches it if there isn't a recent one, and says when it arrives.
  * Each row is { id, name } plus { score, words } if they've played. */
@@ -33,7 +38,10 @@ async function load(day) {
 
 async function loadScore(F, db, day, id) {
   const name = id === state.accountId ? state.name : state.friends[id];
-  const online = await F.getDoc(F.doc(db, 'daily', day, 'scores', id)).catch(problem => { if (wasDenied(problem)) return null; throw problem; });
+  const online = await F.getDoc(F.doc(db, 'daily', day, 'scores', id)).catch(problem => {
+    if (wasDenied(problem)) return null;
+    throw problem;
+  });
   if (!online?.exists()) return { id, name };
   const { s, w } = online.data();
   return { id, name, score: +s || 0, words: (Array.isArray(w) ? w : []).filter(word => /^[a-z]{3,20}$/.test(word)) };

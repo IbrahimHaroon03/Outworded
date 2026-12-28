@@ -6,12 +6,19 @@ import { settingName } from '../state/savedNames.js';
 import { save, state } from '../state/store.js';
 import { watchHighlight } from './segments.js';
 
-const SWITCHES = [['rot', 'Rotate button', 'Turns the grid during a round'], ['snd', 'Sound effects', ''], ['mus', 'Music', '']];
-const ICON = '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 8h12M22 8h4M4 22h4M14 22h12"/><circle cx="19" cy="8" r="3"/><circle cx="11" cy="22" r="3"/></svg>';
+const SWITCHES = [
+  ['rot', 'Rotate button', 'Turns the grid during a round'],
+  ['snd', 'Sound effects', ''],
+  ['mus', 'Music', ''],
+];
+const ICON =
+  '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 8h12M22 8h4M4 22h4M14 22h12"/><circle cx="19" cy="8" r="3"/><circle cx="11" cy="22" r="3"/></svg>';
 
-const switchRow = ([key, title, note]) => `<div class="sw"><div>${title}${note ? `<small>${note}</small>` : ''}</div>`
-  + `<div class="seg" data-k="${key}"><button data-v="1">On</button><button data-v="0">Off</button></div></div>`;
-const VIBRATION_ROW = '<div class="sw vs1"><div>Vibration<small></small></div><input type="range" min="0" max="5" step="1" aria-label="Vibration strength"></div>';
+const switchRow = ([key, title, note]) =>
+  `<div class="sw"><div>${title}${note ? `<small>${note}</small>` : ''}</div>` +
+  `<div class="seg" data-k="${key}"><button data-v="1">On</button><button data-v="0">Off</button></div></div>`;
+const VIBRATION_ROW =
+  '<div class="sw vs1"><div>Vibration<small></small></div><input type="range" min="0" max="5" step="1" aria-label="Vibration strength"></div>';
 
 /** Fills in each panel (class `mine`). */
 export function setUpMySettings() {
@@ -22,7 +29,7 @@ export function setUpMySettings() {
       state.settings.vibration = +slider.value;
       save();
       showVibration();
-      buzz([60, 80, 110]);                                               // a try of the new strength
+      buzz([60, 80, 110]); // a try of the new strength
     };
   }
 }
@@ -46,9 +53,8 @@ export function showVibration() {
   for (const row of document.querySelectorAll('.vs1')) {
     const slider = row.lastChild;
     slider.value = strength;
-    slider.style.setProperty('--v', `${strength / 5 * 100}%`);
+    slider.style.setProperty('--v', `${(strength / 5) * 100}%`);
     slider.setAttribute('aria-valuetext', STRENGTH_NAMES[strength]);
     row.querySelector('small').textContent = STRENGTH_NAMES[strength];
   }
 }
-

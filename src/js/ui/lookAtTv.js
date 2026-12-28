@@ -19,9 +19,12 @@ export function drawLookAtTv() {
   if (!tv) return;
   stopConfetti();
   const mine = myResult(state.round);
-  $('lookn').textContent = mine && dictionary ? `You found ${plural(unpackWords(boardFor(state.code, state.round), mine.m).length, 'word')}.` : '';
+  $('lookn').textContent =
+    mine && dictionary
+      ? `You found ${plural(unpackWords(boardFor(state.code, state.round), mine.m).length, 'word')}.`
+      : '';
   $('lookskip').hidden = !!tv.finished || !amHost() || !count?.startedAt;
-  if (tv.finished && count?.startedAt && !count.leaving && count.round === state.round) skipToEnd();           // keeps this phone level with the TV
+  if (tv.finished && count?.startedAt && !count.leaving && count.round === state.round) skipToEnd(); // keeps this phone level with the TV
 }
 
 export function setUpLookAtTv() {

@@ -17,16 +17,26 @@ import { aloneTitle, drawAloneResult } from './aloneResult.js';
 const MISSED_SHOWN = 16;
 let isOpenAlone = false;
 /** After playing alone: show the whole breakdown, or just the score. */
-export const showBreakdownAlone = isOpen => { isOpenAlone = isOpen; };
+export const showBreakdownAlone = isOpen => {
+  isOpenAlone = isOpen;
+};
 
 /** @param {() => void} goBack  for when there's nothing to show, on your own */
 export async function drawBreakdown(goBack) {
   await dictionaryReady();
   if (state.view !== 'results') return;
-  const { round, playingAlone } = state, players = scoreRound(round), me = players.find(({ id }) => id === state.playerId);
-  const knockout = state.knockouts[roundKey(round)], board = boardFor(state.code, round);
-  if (!me && !knockout) {                                                // this phone wasn't playing
-    if (playingAlone) goBack(); else { state.view = 'lobby'; redraw(); }
+  const { round, playingAlone } = state,
+    players = scoreRound(round),
+    me = players.find(({ id }) => id === state.playerId);
+  const knockout = state.knockouts[roundKey(round)],
+    board = boardFor(state.code, round);
+  if (!me && !knockout) {
+    // this phone wasn't playing
+    if (playingAlone) goBack();
+    else {
+      state.view = 'lobby';
+      redraw();
+    }
     return;
   }
   recordRound(state.code, round, true);
@@ -60,22 +70,41 @@ function whoIsStillPlaying(round) {
 
 /** The game's scores so far. Not for one-round games or Knockouts. */
 function drawTotals(round, knockout) {
-  const overall = overallScores(round), { game, scores, roundInGame, isFinal } = overall, [, rounds] = game;
+  const overall = overallScores(round),
+    { game, scores, roundInGame, isFinal } = overall,
+    [, rounds] = game;
   $('totbox').hidden = !!knockout || state.playingAlone || rounds === 1 || roundInGame < 2 || scores.length < 2;
-  $('toth').textContent = isFinal ? `Final scores after ${roundInGame} rounds` : rounds ? `Overall after ${roundInGame} of ${rounds} rounds` : `Overall after ${roundInGame} rounds`;
-  $('tot').replaceChildren(...scores.map(({ id, name, score }) => {
-    const whose = id === state.playerId ? ' (you)' : id === `team${teamOf(round, state.playerId)}` ? ' (your team)' : '';
-    return make('div', '', make('span', '', name + whose), make('small'), make('span', 'big', score));
-  }));
+  $('toth').textContent = isFinal
+    ? `Final scores after ${roundInGame} rounds`
+    : rounds
+      ? `Overall after ${roundInGame} of ${rounds} rounds`
+      : `Overall after ${roundInGame} rounds`;
+  $('tot').replaceChildren(
+    ...scores.map(({ id, name, score }) => {
+      const whose =
+        id === state.playerId ? ' (you)' : id === `team${teamOf(round, state.playerId)}` ? ' (your team)' : '';
+      return make('div', '', make('span', '', name + whose), make('small'), make('span', 'big', score));
+    }),
+  );
   return overall;
 }
 
 function drawHeading(round, knockout, me, game, board) {
-  const hasPodium = sidesOf(round).length > 1;                           // without one, this page has to give the result itself
-  $('rtitle').textContent = state.playingAlone || hasPodium ? 'Round breakdown' : knockout ? knockoutHeadline(round, knockoutResult(round)) : `You scored ${me.score}`;
-  if (state.playingAlone) { $('rsub').textContent = aloneTitle(); return; }
+  const hasPodium = sidesOf(round).length > 1; // without one, this page has to give the result itself
+  $('rtitle').textContent =
+    state.playingAlone || hasPodium
+      ? 'Round breakdown'
+      : knockout
+        ? knockoutHeadline(round, knockoutResult(round))
+        : `You scored ${me.score}`;
+  if (state.playingAlone) {
+    $('rsub').textContent = aloneTitle();
+    return;
+  }
   const name = knockout ? `Knockouts, round ${round - knockout.s + 1}` : roundName(round, game);
-  $('rsub').textContent = name + (hasPodium || !me ? '' : `. You found ${plural(me.words.length, 'word')} out of ${board.words.length} possible.`);
+  $('rsub').textContent =
+    name +
+    (hasPodium || !me ? '' : `. You found ${plural(me.words.length, 'word')} out of ${board.words.length} possible.`);
 }
 
 /** Your unique words, then the ones you shared. With nobody else in the round, just your words. */
@@ -83,7 +112,8 @@ function drawMyWords(me, withOthers, round) {
   $('uqbox').hidden = !withOthers || !me;
   $('mt').hidden = $('mine').hidden = !me;
   if (!me) return;
-  const shared = me.words.filter(word => !me.unique.has(word)), earned = [...me.unique].reduce((sum, word) => sum + me.points[word], 0);
+  const shared = me.words.filter(word => !me.unique.has(word)),
+    earned = [...me.unique].reduce((sum, word) => sum + me.points[word], 0);
   $('ut').textContent = `Your unique words (${me.unique.size})`;
   $('un').textContent = me.unique.size
     ? `Only you found these. They earned you ${plural(earned, 'point')}${me.doubles ? ', with every word counting double' : ''}.`
@@ -94,18 +124,25 @@ function drawMyWords(me, withOthers, round) {
   $('mine').replaceChildren(...(list.length ? wordChips(me, list) : [make('p', '', 'None this time.')]));
 }
 /** Coloured by length on your own. With others, unique ones are in bright blue. */
-const wordChips = (player, words = player.words) => [...words].sort(byLength)
-  .map(word => wordChip(word, player.points[word], state.playingAlone ? lengthClass(word) : player.unique.has(word) ? 'me' : ''));
+const wordChips = (player, words = player.words) =>
+  [...words]
+    .sort(byLength)
+    .map(word =>
+      wordChip(word, player.points[word], state.playingAlone ? lengthClass(word) : player.unique.has(word) ? 'me' : ''),
+    );
 
 function drawOthersWords(others) {
-  $('others').replaceChildren(...others.flatMap(player => [
-    make('h2', '', `${player.name}’s words`),
-    ...(player.unique.size ? [make('p', '', `${player.unique.size} unique, shown in bright blue`)] : []),
-    make('div', 'chips', ...wordChips(player)),
-  ]));
+  $('others').replaceChildren(
+    ...others.flatMap(player => [
+      make('h2', '', `${player.name}’s words`),
+      ...(player.unique.size ? [make('p', '', `${player.unique.size} unique, shown in bright blue`)] : []),
+      make('div', 'chips', ...wordChips(player)),
+    ]),
+  );
 }
 
 function drawMissedWords(players, board) {
-  const found = new Set(players.flatMap(({ words }) => words)), missed = everydayWords(board).filter(word => !found.has(word));
+  const found = new Set(players.flatMap(({ words }) => words)),
+    missed = everydayWords(board).filter(word => !found.has(word));
   $('missed').replaceChildren(...missed.slice(0, MISSED_SHOWN).map(word => tappable(make('span', '', word), word)));
 }

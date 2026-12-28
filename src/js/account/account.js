@@ -11,21 +11,30 @@ const NAME_TAKEN = 'That username is taken. Try another one.';
 
 /** Creates an account or signs in. `name` is a username, or an email address for the first accounts. Throws if it can't. */
 export async function openAccount({ name, password, isNew }) {
-  const usesEmail = !isNew && name.includes('@'), username = name.toLowerCase();
+  const usesEmail = !isNew && name.includes('@'),
+    username = name.toLowerCase();
   const { F, auth, db } = await firebase();
-  const claim = usesEmail ? null : await F.getDoc(F.doc(db, 'codes', username)).catch(problem => { if (wasDenied(problem)) return null; throw problem; });
+  const claim = usesEmail
+    ? null
+    : await F.getDoc(F.doc(db, 'codes', username)).catch(problem => {
+        if (wasDenied(problem)) return null;
+        throw problem;
+      });
   if (isNew && claim?.exists()) throw { code: 'auth/email-already-in-use' };
 
   const ownAddress = usesEmail ? name : username + USERNAME_DOMAIN;
-  const login = claim?.exists() && typeof claim.data().login === 'string' ? claim.data().login + USERNAME_DOMAIN : ownAddress;
+  const login =
+    claim?.exists() && typeof claim.data().login === 'string' ? claim.data().login + USERNAME_DOMAIN : ownAddress;
   const create = address => F.createUserWithEmailAndPassword(auth, address, password);
   // If the name is free but its address isn't, someone used to have it and has since changed theirs.
   const createAnother = problem => {
     if (claim && /email-already/.test(problem?.code)) return create(`${username}.${randomId(6)}${USERNAME_DOMAIN}`);
     throw problem;
   };
-  const { user } = await (isNew ? create(ownAddress).catch(createAnother) : F.signInWithEmailAndPassword(auth, login, password));
-  state.name = isNew ? cleanName(name) : '';                             // signing in brings back the name that was saved
+  const { user } = await (isNew
+    ? create(ownAddress).catch(createAnother)
+    : F.signInWithEmailAndPassword(auth, login, password));
+  state.name = isNew ? cleanName(name) : ''; // signing in brings back the name that was saved
   state.recentPlayers = state.recentPlayers.filter(({ id }) => id !== user.uid);
   state.accountId = user.uid;
   state.email = user.email || ownAddress;
@@ -40,21 +49,26 @@ export async function finishOpening(name) {
 
 /** Changes the username. Throws { say } with what's wrong if it can't. */
 export async function changeUsername(name) {
-  const code = name.toLowerCase(), oldCode = state.friendCode;
+  const code = name.toLowerCase(),
+    oldCode = state.friendCode;
   if (!isUsername(name)) throw sayInstead('Use 3 to 16 letters or numbers, and no spaces.');
   if (name === state.name && code === oldCode) throw sayInstead('That’s already your username.');
   await syncFinished();
-  const { F, db } = await firebase(), account = state.accountId, claim = F.doc(db, 'codes', code);
+  const { F, db } = await firebase(),
+    account = state.accountId,
+    claim = F.doc(db, 'codes', code);
   const login = state.email.endsWith(USERNAME_DOMAIN) ? { login: loginName() } : {};
   try {
     const taken = await F.getDoc(claim);
     if (taken.exists() && taken.data().uid !== account) throw sayInstead(NAME_TAKEN);
     await F.setDoc(claim, { uid: account, name, ...login });
   } catch (problem) {
-    if (wasDenied(problem)) throw sayInstead(hasOldRules ? 'Changing usernames isn’t switched on yet. Try again later.' : NAME_TAKEN);
+    if (wasDenied(problem))
+      throw sayInstead(hasOldRules ? 'Changing usernames isn’t switched on yet. Try again later.' : NAME_TAKEN);
     throw problem;
   }
-  const record = F.doc(db, 'users', account), online = await F.getDoc(record);
+  const record = F.doc(db, 'users', account),
+    online = await F.getDoc(record);
   await F.setDoc(record, { ...(online.exists() ? online.data() : { d: statsText() }), name, code });
   state.name = name;
   state.friendCode = code;
@@ -65,11 +79,24 @@ export async function changeUsername(name) {
   sync();
 }
 
-const forgetAccount = () => Object.assign(state, {
-  accountId: '', email: '', friendCode: '', friends: {}, friendRequests: {}, sentRequests: {}, recentPlayers: [], postedDays: {}, syncedAt: 0, publishedStats: '',
-});
+const forgetAccount = () =>
+  Object.assign(state, {
+    accountId: '',
+    email: '',
+    friendCode: '',
+    friends: {},
+    friendRequests: {},
+    sentRequests: {},
+    recentPlayers: [],
+    postedDays: {},
+    syncedAt: 0,
+    publishedStats: '',
+  });
 async function signOutOnline() {
-  try { const { F, auth } = await firebase(); await F.signOut(auth); } catch {}
+  try {
+    const { F, auth } = await firebase();
+    await F.signOut(auth);
+  } catch {}
 }
 
 /** Saves everything, then signs out and clears this phone. Gives false, still signed in, if the stats couldn't be saved. */
@@ -91,19 +118,24 @@ export async function startAgain() {
   await syncFinished();
   await signOutOnline();
   forgetAccount();
-  state.recentPlayers = Object.entries(friends).map(([id, n]) => ({ id, n })).slice(0, 12);
+  state.recentPlayers = Object.entries(friends)
+    .map(([id, n]) => ({ id, n }))
+    .slice(0, 12);
   forgetLeaderboards();
 }
 
 /** Deletes the account and everything online. The stats stay on this phone. */
 export async function deleteAccount(password) {
-  const { F, auth, db } = await firebase(), account = state.accountId, at = (...path) => F.doc(db, ...path);
+  const { F, auth, db } = await firebase(),
+    account = state.accountId,
+    at = (...path) => F.doc(db, ...path);
   const tidyUp = (...path) => F.deleteDoc(at(...path)).catch(() => {});
-  await F.signInWithEmailAndPassword(auth, state.email, password);       // makes sure it's them
+  await F.signInWithEmailAndPassword(auth, state.email, password); // makes sure it's them
   await syncFinished();
   cancelSync();
   for (const day in state.days) await F.deleteDoc(at('daily', day, 'scores', account));
-  for (const request of (await F.getDocs(F.collection(db, 'users', account, 'inbox'))).docs) await F.deleteDoc(request.ref);
+  for (const request of (await F.getDocs(F.collection(db, 'users', account, 'inbox'))).docs)
+    await F.deleteDoc(request.ref);
   for (const id in state.friends) {
     await tidyUp('users', id, 'friends', account);
     await tidyUp('users', account, 'friends', id);

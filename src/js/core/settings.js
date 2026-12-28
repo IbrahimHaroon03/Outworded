@@ -2,8 +2,8 @@
 import { CODE_LETTERS, randomCode } from './random.js';
 
 export const MINUTES = [1, 2, 3, 5];
-const TOTAL = 720;                 // how many different settings numbers there are
-const AVERAGE = TOTAL / 2;         // added on top when Teams uses the average
+const TOTAL = 720; // how many different settings numbers there are
+const AVERAGE = TOTAL / 2; // added on top when Teams uses the average
 
 /**
  * @typedef {Object} RoundSettings
@@ -25,8 +25,10 @@ export function packSettings(s) {
 
 /** @returns {RoundSettings} */
 export function unpackSettings(packed) {
-  const average = packed >= AVERAGE ? 1 : 0, rest = packed % AVERAGE;
-  const basics = rest % 24, extras = Math.trunc(rest / 24);
+  const average = packed >= AVERAGE ? 1 : 0,
+    rest = packed % AVERAGE;
+  const basics = rest % 24,
+    extras = Math.trunc(rest / 24);
   return {
     size: 4 + (basics >> 3),
     minutes: MINUTES[(basics & 7) >> 1],
@@ -38,7 +40,7 @@ export function unpackSettings(packed) {
 }
 
 export const areSettings = n => Number.isInteger(n) && n >= 0 && n < TOTAL;
-export const isRoundLimit = n => [0, 1, 3, 5, 10].includes(n);                       // 0 means no limit
+export const isRoundLimit = n => [0, 1, 3, 5, 10].includes(n); // 0 means no limit
 export const lettersLabel = s => (s.minLetters > 3 ? [`${s.minLetters}+ letters`] : []);
 
 export const settingsInCode = code => CODE_LETTERS.indexOf(code[0]);
@@ -48,6 +50,8 @@ export function makeGameCode({ size, minutes }, knockout) {
 
 /** Tidies up a typed or linked game code. Gives null if it can't be one. */
 export function readGameCode(text) {
-  const code = String(text || '').trim().toUpperCase();
+  const code = String(text || '')
+    .trim()
+    .toUpperCase();
   return /^[BCDFGHJKLMNPQRSTVWXZ]{5}$/.test(code) && settingsInCode(code) <= 15 ? code : null;
 }
