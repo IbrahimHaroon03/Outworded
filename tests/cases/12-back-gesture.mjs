@@ -32,4 +32,10 @@ export default {
     for (const [mode, list] of Object.entries(want)) await t.step('GUIDE-0' + mode, `Choose mode ${mode} and tap ?`, `Only what matters in that mode: ${list.join(', ')}`, async () => { await p.tap(`.ms [data-v="${mode}"]`); await t.pass(450); await p.tap('.qm'); t.check.is('headings', await headings(p), list); t.check.is('teammates mentioned', /teammate/.test(await p.text('#shb')), mode === '3'); await p.press('Escape'); }, { picture: false });
     await t.step('GUIDE-10', 'Open it in a Teams lobby, with average scoring', 'Teams, with how the average works', async () => { const [a] = await lobby(t, 1, { solo: 3, av: 1 }); await a.tap('#lobby [data-how]'); t.check.is('headings', await headings(a), want[3]); t.check.has('average', await a.text('#shb'), 'divided by the number of players'); }, { picture: true });
   },
+  'The pop-up panel': async t => {
+    const p = await t.phone('Ib', { saved: saved() }), q = await t.phone('Calm', { saved: saved(1), context: { reducedMotion: 'reduce' } });
+    await t.step('POP-01', 'Tap ? and Close three times quickly', 'It opens and closes each time, and ends closed', async () => { for (let i = 0; i < 3; i++) { await p.tap('.qm'); t.check.that('open', await p.sees('#sheet')); await p.tap('#shb button'); t.check.that('closed', !(await p.sees('#sheet'))); } });
+    await t.step('POP-02', 'Open it again before it has finished closing', 'It stays open', async () => { await p.page.evaluate(() => { document.querySelector('.qm').click(); document.querySelector('#shb button').click(); document.querySelector('.qm').click(); }); await p.settle(); t.check.that('open', await p.sees('#sheet')); await p.press('Escape'); t.check.that('closed', !(await p.sees('#sheet'))); });
+    await t.step('POP-03', 'With “reduce motion” on, open and close it', 'It appears and goes straight away', async () => { await q.tap('.qm'); t.check.that('open', await q.sees('#sheet')); await q.tap('#shb button'); t.check.that('closed', !(await q.sees('#sheet'))); });
+  },
 };

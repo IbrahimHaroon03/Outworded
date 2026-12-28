@@ -79,8 +79,14 @@
   window.__busy = d => {
     busy += d;
   };
+  // Anything that slides is taken to have finished by the time the test looks.
+  const animations = new Set();
   window.__settle = async () => {
     for (let i = 0; i < 4; i++) await breathe();
+    for (const a of animations) {
+      animations.delete(a);
+      a.onfinish?.();
+    }
     while (busy) await new Promise(r => realTimeout(r, 2));
     for (let i = 0; i < 4; i++) await breathe();
   };
@@ -322,8 +328,8 @@
   });
   Element.prototype.animate = function (frames, opts) {
     note('animate', this.className || this.id, frames, opts);
-    const a = { cancel() {}, onfinish: null };
-    setTimeout(() => a.onfinish?.(), opts.duration);
+    const a = { cancel: () => animations.delete(a), onfinish: null };
+    animations.add(a);
     return a;
   };
   Element.prototype.getAnimations = () => [];
