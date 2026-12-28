@@ -1,5 +1,5 @@
 // What a TV tells the phones about itself, including notes that help work out what went wrong if it stops.
-import { isAudioRunning } from '../audio/player.js';
+import { audio, isAudioRunning } from '../audio/player.js';
 import { VERSION } from '../config.js';
 import { randomId } from '../core/random.js';
 import { IS_CAST, IS_TV } from '../device.js';
@@ -39,10 +39,10 @@ export function reportToPhones() {
     d: describe().slice(0, LONGEST_NOTES),
   });
 }
-/** Seconds open, memory in MB, friends, connected, where the silent video has got to, step, last step before it was opened, notes. */
+/** Seconds open, memory in MB, friends, connected, sound (its state, and seconds played), where the silent video has got to, step, last step before it was opened, notes. */
 function describe() {
   const memory = Math.round((performance.memory?.usedJSHeapSize || 0) / 1048576);
-  return `u${secondsOpen()} m${memory} f${friendsHere().length} r${room.isOn() ? 1 : 0} v${report.videoTime()} k:${report.step} p:${report.stepBefore} ${report.notes}`;
+  return `u${secondsOpen()} m${memory} f${friendsHere().length} r${room.isOn() ? 1 : 0} a${audio ? audio.state.slice(0, 3) + Math.round(audio.currentTime) : '-'} v${report.videoTime()} k:${report.step} p:${report.stepBefore} ${report.notes}`;
 }
 
 export function setUpTvReport() {

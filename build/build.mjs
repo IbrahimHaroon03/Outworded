@@ -92,6 +92,7 @@ const OTHER_FILES = [
   'qr.js',
   'sw.js',
   'awake.mp4',
+  'awake-cast.mp4',
   'tv',
   'manifest.webmanifest',
   'favicon-ow.png',
