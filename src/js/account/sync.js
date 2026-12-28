@@ -7,6 +7,7 @@ import { redraw } from '../state/redraw.js';
 import { save, state } from '../state/store.js';
 import { explain, firebase, hasUsername, loginName, USERNAME_DOMAIN, wasDenied } from './firebase.js';
 import { syncFriends } from './friends.js';
+import { resetMark, resetTestStats } from './testStatsReset.js';
 
 const SOON = 2500;
 const BIGGEST_RECORD = 9e5;
@@ -84,7 +85,8 @@ async function syncEverything() {
   try {
     theirs = JSON.parse(online.d || '{}');
   } catch {}
-  mergeStats(theirs);
+  if (!(await resetTestStats(F, db, account, online))) mergeStats(theirs);
+  if (state.accountId !== account) return;
   if (online.code) state.friendCode = online.code;
   if (online.name && (hasUsername() || !state.name)) state.name = online.name;
   await claimFriendCode(F, db, account);
@@ -135,7 +137,13 @@ async function claimFriendCode(F, db, account) {
 }
 
 async function saveRecord(F, record, online, friends) {
-  const next = { name: state.name || 'Player', code: state.friendCode, ...friends, d: statsText() };
+  const next = {
+    name: state.name || 'Player',
+    code: state.friendCode,
+    ...friends,
+    ...resetMark(state.accountId, online),
+    d: statsText(),
+  };
   if (next.d.length > BIGGEST_RECORD) {
     // one record can hold 1 MB, so old rounds lose their words
     const stats = JSON.parse(next.d);
@@ -144,7 +152,7 @@ async function saveRecord(F, record, online, friends) {
     }
     next.d = JSON.stringify(stats);
   }
-  const hasChanged = ['name', 'code', 'd', 'fr', 'sent', 'fm'].some(
+  const hasChanged = ['name', 'code', 'd', 'fr', 'sent', 'fm', 'r0'].some(
     key => JSON.stringify(next[key]) !== JSON.stringify(online[key]),
   );
   if (hasChanged) await F.setDoc(record, next);
