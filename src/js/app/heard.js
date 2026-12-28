@@ -27,6 +27,7 @@ import { resetTv, TV_ID } from '../tv/tvPage.js';
 import { drawTvPlay } from '../tv/tvPlay.js';
 import { drawRoundButtons } from '../ui/roundButtons.js';
 import { drawCounters } from '../ui/screens/play.js';
+import { showNewTaunts } from '../ui/tauntBar.js';
 import { openLobby, sendHome } from './navigation.js';
 import { beginRound, finishRound } from './round.js';
 
@@ -109,6 +110,7 @@ function catchUp() {
   if (hasChanged) save();
   if (shouldPassOn) tell({});
   redrawIfNeeded(friends, hasChanged);
+  showNewTaunts(friends);
 }
 
 const isDifferent = (a, b) => JSON.stringify(a) !== JSON.stringify(b);

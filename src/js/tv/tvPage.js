@@ -33,6 +33,7 @@ let someoneAt = 0; let triedAgainAt = 0;                                     // 
 export function startTv() {
   document.body.classList.add('tv');
   $('tv').hidden = false;
+  $('tvs').append($('taunts')); // so they're scaled with everything else
   Object.assign(state, { playerId: 'zzzzzz', name: 'TV', view: 'lobby' });
   state.settings.sound = state.settings.music = 1;
   fitScreen();

@@ -10,6 +10,7 @@ const SWITCHES = [
   ['rot', 'Rotate button', 'Turns the grid during a round'],
   ['snd', 'Sound effects', ''],
   ['mus', 'Music', ''],
+  ['tau', 'Taunts', ''],
 ];
 const ICON =
   '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 8h12M22 8h4M4 22h4M14 22h12"/><circle cx="19" cy="8" r="3"/><circle cx="11" cy="22" r="3"/></svg>';

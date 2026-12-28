@@ -47,7 +47,11 @@ function badge(name, colour) {
   return element;
 }
 /** The circle with a player's first letter. */
-export const playerBadge = (id, name) => badge(name, colourOf(id));
+export function playerBadge(id, name) {
+  const element = badge(name, colourOf(id));
+  element.dataset.p = id; // so taunts can find it
+  return element;
+}
 /** The same for an account, outside any game. */
 export const accountBadge = (id, name) => badge(name, COLOURS[numberFrom(id) % COLOURS.length]);
 
