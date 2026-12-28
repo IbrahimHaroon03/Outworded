@@ -195,42 +195,125 @@
 #lhow {
   margin-top: 16px;
 }
-.how {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 7px;
-  margin: 12px 0 6px;
-}
-.how div {
-  background: var(--lc);
-  color: var(--dark);
-  border-radius: 14px;
-  padding: 9px 2px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-.how span {
-  display: block;
-  margin-top: 7px;
-  padding-top: 7px;
-  border-top: 2px solid #08163033;
-  font-size: 14px;
-}
 .mt h2 {
   margin: 0;
 }
 #mrow .mt {
   padding-top: 14px;
 }
-.how b {
-  display: block;
+/* How scoring works */
+.hbox {
+  background: var(--dark);
+  border-radius: 20px;
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+.hbox.only {
+  box-shadow: inset 0 0 0 3px #ffd84a;
+}
+#shbox .hbox h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 9px;
+  font-size: 16px;
+}
+#shbox .hbox p {
+  margin: 0;
+  color: #a9c2ee;
+  font-size: 15px;
+  line-height: 1.35;
+}
+#shbox .hbox p + p {
+  margin-top: 5px;
+}
+.hbox p b {
+  color: #fff;
+}
+.hbox .av {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+}
+.hrow {
+  display: flex;
+  align-items: center;
+}
+.hrow + .hrow {
+  margin-top: 7px;
+}
+.htl {
+  display: flex;
+  gap: 4px;
+}
+.htl b {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--lc);
+  color: var(--dark);
+  text-align: center;
   font:
-    400 30px/1.1 "Lilita One",
+    400 18px/28px "Lilita One",
     Rubik,
     sans-serif;
 }
+.hrow strong {
+  margin-left: auto;
+  color: var(--lc);
+  font:
+    400 26px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+}
+.hrow small {
+  min-width: 45px;
+  margin-left: 4px;
+  color: #a9c2ee;
+  font-size: 13px;
+  font-weight: 600;
+}
+.hrow i {
+  margin-left: 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: #ffd84a;
+  color: var(--dark);
+  font:
+    400 17px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+}
+.only strong {
+  color: #ffd84a;
+}
+/* Close stays in view when the page is too tall for the phone */
+#shbox .stay {
+  position: sticky;
+  bottom: 0;
+  box-shadow:
+    0 0 0 10px var(--box),
+    0 25px 0 10px var(--box),
+    0 50px 0 10px var(--box);
+}
+@media (max-width: 350px) {
+  .htl {
+    gap: 3px;
+  }
+  .htl b {
+    width: 23px;
+    height: 23px;
+    font-size: 15px;
+    line-height: 23px;
+  }
+  .hrow i {
+    margin-left: 5px;
+    padding: 5px 6px;
+    font-size: 14px;
+  }
+}
+
 #shbox h3 {
   margin: 16px 0 4px;
 }
@@ -364,7 +447,7 @@
   position: relative;
   width: 100%;
   max-width: 480px;
-  max-height: 82vh;
+  max-height: 90vh;
   overflow-y: auto;
   background: var(--box);
   border-radius: 24px 24px 0 0;
