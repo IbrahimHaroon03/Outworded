@@ -4,8 +4,8 @@ import { explain, firebase, sayInstead, wasDenied } from './firebase.js';
 import { sync, syncFinished, syncProblem } from './sync.js';
 
 const FRESH_FOR = 60000;
-let boards = {},
-  whenLoaded = () => {};
+let boards = {};
+let whenLoaded = () => {};
 export const onLeaderboard = then => {
   whenLoaded = then;
 };

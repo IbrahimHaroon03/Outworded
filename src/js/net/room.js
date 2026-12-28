@@ -15,8 +15,8 @@ export let room = null;
 export const listening = { since: Date.now(), hostAt: Date.now() };
 
 const extra = {}; // see writePhoneState()
-let events = null,
-  tellAsTv = null;
+let events = null;
+let tellAsTv = null;
 /** Set once at the start: what to do with news from the relay, and how a TV describes itself. */
 export function setUpRoom(relayEvents, tvReport) {
   events = relayEvents;

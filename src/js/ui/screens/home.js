@@ -21,22 +21,22 @@ const COLOUR_NAMES = {
   [MODE.TEAMS]: 'tm',
   [MODE.DAILY]: 'dy',
 }; // data-mode in the CSS
-const FOLD_TIME = 380,
-  KEEP_SCROLL = 24;
+const FOLD_TIME = 380;
+const KEEP_SCROLL = 24;
 
-let modeShown = null,
-  holdTimer = 0;
+let modeShown = null;
+let holdTimer = 0;
 /** Slides a part of the settings open or shut. */
 const fold = (id, isShut) => $(id).classList.toggle('shut', isShut);
 /** Signed in with a username, which is then also their name. */
 const isKnown = () => !!state.accountId && hasUsername();
 
 export function drawHome() {
-  const { settings } = state,
-    { mode } = settings,
-    isDaily = mode === MODE.DAILY,
-    isTime = mode === MODE.TIME,
-    today = state.days[dateKey()];
+  const { settings } = state;
+  const { mode } = settings;
+  const isDaily = mode === MODE.DAILY;
+  const isTime = mode === MODE.TIME;
+  const today = state.days[dateKey()];
   $('mdesc').textContent = describeMode(mode, today);
   $('home').classList.toggle('guest', !isKnown());
   $('home').dataset.mode = COLOUR_NAMES[mode];
@@ -56,8 +56,8 @@ export function drawHome() {
   $('joinnow').hidden = !$('make').hidden;
   $('useapp2').hidden = !isIPhoneBrowser || $('joinnow').hidden;
 
-  const needsLobby = !isDaily && !isTime,
-    hasResult = isDaily && !!today;
+  const needsLobby = !isDaily && !isTime;
+  const hasResult = isDaily && !!today;
   $('create').textContent = hasResult ? 'See result' : needsLobby ? 'Create lobby' : 'Play';
   $('create').classList.toggle('res', needsLobby || hasResult); // smaller text for the longer labels
   showVibration();
@@ -65,24 +65,26 @@ export function drawHome() {
 }
 
 function describeMode(mode, today) {
-  if (mode === MODE.DAILY)
+  if (mode === MODE.DAILY) {
     return today
       ? `You scored ${plural(today.s, 'point')} from ${plural(today.n, 'word')}.`
       : 'One 2 minute grid a day. You get one try.';
+  }
   if (mode === MODE.TIME) {
     if (!state.accountId) return 'Beat the clock on your own.';
     const best = highScoreFor(state.settings);
     return best ? `Your high score is ${plural(best.s, 'point')}.` : 'Set your first high score.';
   }
   if (mode === MODE.KNOCKOUTS) return 'Lowest score each round is out.';
-  if (mode === MODE.TEAMS)
+  if (mode === MODE.TEAMS) {
     return state.settings.average ? 'The team with the best average wins.' : 'The team with the most points wins.';
+  }
   return 'Highest score wins.';
 }
 
 function summariseSettings(settings) {
-  const { size, minutes, mode, teamCount, rounds } = settings,
-    hasRounds = mode !== MODE.TIME && mode !== MODE.KNOCKOUTS;
+  const { size, minutes, mode, teamCount, rounds } = settings;
+  const hasRounds = mode !== MODE.TIME && mode !== MODE.KNOCKOUTS;
   return [
     `${size} × ${size}`,
     `${minutes} min`,
@@ -95,8 +97,8 @@ function summariseSettings(settings) {
 /** If the page got shorter as you changed game mode, the browser would jump, and could hide the bar and flash its scroll line.
  * So it keeps its height while things fold, then gives back only what's below where you've scrolled to. */
 function holdHeight() {
-  const home = $('home'),
-    height = home.offsetHeight;
+  const home = $('home');
+  const height = home.offsetHeight;
   if (!height) return;
   home.style.minHeight = `${height}px`;
   clearTimeout(holdTimer);

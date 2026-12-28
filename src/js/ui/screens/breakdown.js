@@ -25,11 +25,11 @@ export const showBreakdownAlone = isOpen => {
 export async function drawBreakdown(goBack) {
   await dictionaryReady();
   if (state.view !== 'results') return;
-  const { round, playingAlone } = state,
-    players = scoreRound(round),
-    me = players.find(({ id }) => id === state.playerId);
-  const knockout = state.knockouts[roundKey(round)],
-    board = boardFor(state.code, round);
+  const { round, playingAlone } = state;
+  const players = scoreRound(round);
+  const me = players.find(({ id }) => id === state.playerId);
+  const knockout = state.knockouts[roundKey(round)];
+  const board = boardFor(state.code, round);
   if (!me && !knockout) {
     // this phone wasn't playing
     if (playingAlone) goBack();
@@ -70,9 +70,9 @@ function whoIsStillPlaying(round) {
 
 /** The game's scores so far. Not for one-round games or Knockouts. */
 function drawTotals(round, knockout) {
-  const overall = overallScores(round),
-    { game, scores, roundInGame, isFinal } = overall,
-    [, rounds] = game;
+  const overall = overallScores(round);
+  const { game, scores, roundInGame, isFinal } = overall;
+  const [, rounds] = game;
   $('totbox').hidden = !!knockout || state.playingAlone || rounds === 1 || roundInGame < 2 || scores.length < 2;
   $('toth').textContent = isFinal
     ? `Final scores after ${roundInGame} rounds`
@@ -112,8 +112,8 @@ function drawMyWords(me, withOthers, round) {
   $('uqbox').hidden = !withOthers || !me;
   $('mt').hidden = $('mine').hidden = !me;
   if (!me) return;
-  const shared = me.words.filter(word => !me.unique.has(word)),
-    earned = [...me.unique].reduce((sum, word) => sum + me.points[word], 0);
+  const shared = me.words.filter(word => !me.unique.has(word));
+  const earned = [...me.unique].reduce((sum, word) => sum + me.points[word], 0);
   $('ut').textContent = `Your unique words (${me.unique.size})`;
   $('un').textContent = me.unique.size
     ? `Only you found these. They earned you ${plural(earned, 'point')}${me.doubles ? ', with every word counting double' : ''}.`
@@ -142,7 +142,7 @@ function drawOthersWords(others) {
 }
 
 function drawMissedWords(players, board) {
-  const found = new Set(players.flatMap(({ words }) => words)),
-    missed = everydayWords(board).filter(word => !found.has(word));
+  const found = new Set(players.flatMap(({ words }) => words));
+  const missed = everydayWords(board).filter(word => !found.has(word));
   $('missed').replaceChildren(...missed.slice(0, MISSED_SHOWN).map(word => tappable(make('span', '', word), word)));
 }

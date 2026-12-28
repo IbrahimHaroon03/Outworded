@@ -110,8 +110,8 @@ function enterLobby(code, isMine) {
   connect();
 }
 function myLobbySettings() {
-  const { settings } = state,
-    { mode, rounds } = settings;
+  const { settings } = state;
+  const { mode, rounds } = settings;
   const packed = packSettings({
     ...settings,
     knockout: mode === MODE.KNOCKOUTS,
@@ -122,8 +122,8 @@ function myLobbySettings() {
 
 /** An invite link was opened, or the address changed. Someone without a name yet gets a shorter home page to add one. */
 export function followLink() {
-  const code = codeInAddress(),
-    isBusy = state.activeRound && (!state.playingAlone || state.dailyDate);
+  const code = codeInAddress();
+  const isBusy = state.activeRound && (!state.playingAlone || state.dailyDate);
   if (!code || code === state.code || isBusy) return;
   state.activeRound = null;
   state.settings.mode = MODE.CLASSIC;
@@ -179,8 +179,8 @@ export function sendHome(message) {
 
 /** The Leave and Home buttons. A host with others here can hand over to someone first, or end the game for everyone. */
 export function leaveGame() {
-  const friends = friendsOnline(),
-    isHost = amHost();
+  const friends = friendsOnline();
+  const isHost = amHost();
   if (!isHost || !friends.length) {
     goHome(isHost);
     return;

@@ -39,8 +39,8 @@ export const lobbyMode = settings => (settings.knockout ? MODE.KNOCKOUTS : setti
 export const modeIcon = mode => document.querySelector(`.ms [data-v="${mode}"]`).innerHTML;
 
 export function drawLobby() {
-  const rules = startRules(),
-    { settings, isHost } = rules;
+  const rules = startRules();
+  const { settings, isHost } = rules;
   drawSettingsCard(rules);
   drawSettingsPanel(settings, isHost);
   $('net').textContent = !rules.isOnline
@@ -138,8 +138,8 @@ function drawPlayers(rules) {
 }
 
 function drawTeam(name, team, members) {
-  const heading = make('h3', '', name),
-    box = make('div', 'tmb', heading);
+  const heading = make('h3', '', name);
+  const box = make('div', 'tmb', heading);
   for (const element of [heading, box]) element.style.setProperty('--c', TEAM_COLOURS[team]);
   for (const { element } of members) element.dataset.t = team;
   box.append(...(members.length ? members.map(({ element }) => element) : [make('p', '', 'Nobody yet')]));
@@ -148,9 +148,9 @@ function drawTeam(name, team, members) {
 
 /** One player's row, with their labels. The host also gets a ••• button with options for them. */
 function drawPlayer({ id, name, friend, isOutdated }, { settings, host, isHost, busy }) {
-  const nameText = make('b', '', name),
-    row = make('div', 'pr', playerBadge(id, name), nameText),
-    label = knockoutLabel(id);
+  const nameText = make('b', '', name);
+  const row = make('div', 'pr', playerBadge(id, name), nameText);
+  const label = knockoutLabel(id);
   const add = (text, className) => row.append(make('i', className, text));
   if (isOutdated) add('Needs to update', 'x');
   else if (friend && !friend.online) add('Away');
@@ -161,8 +161,8 @@ function drawPlayer({ id, name, friend, isOutdated }, { settings, host, isHost, 
 
   const canMove = settings.teams && !isOutdated && teamChoice(id) !== undefined;
   if (!isHost || !(friend || canMove)) return row;
-  const key = id || friend.id,
-    isOpen = openRow === key;
+  const key = id || friend.id;
+  const isOpen = openRow === key;
   const button = labelled(
     makeButton('•••', 'dots', () => {
       openRow = isOpen ? '' : key;
@@ -196,14 +196,15 @@ function drawOptions({ id, friend, isOutdated, canMove }, teams) {
       options.append(button);
     }
   }
-  if (friend && !isOutdated)
+  if (friend && !isOutdated) {
     options.append(
       makeButton('Make host', '', () => {
         giveHostTo(friend.id);
         redraw();
       }),
     );
-  if (friend)
+  }
+  if (friend) {
     options.append(
       makeButton(
         'Remove',
@@ -211,6 +212,7 @@ function drawOptions({ id, friend, isOutdated, canMove }, teams) {
         then(() => removePlayer(friend), drawLobby),
       ),
     );
+  }
   return options;
 }
 

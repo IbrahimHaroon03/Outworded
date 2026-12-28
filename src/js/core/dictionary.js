@@ -9,9 +9,9 @@ export const dictionaryReady = () => loading;
 
 export function loadDictionary() {
   loading = (async () => {
-    const words = [],
-      letters = [],
-      everyday = [];
+    const words = [];
+    const letters = [];
+    const everyday = [];
     let word = '';
     for (const [, shared, ending, dot] of document
       .getElementById('words')

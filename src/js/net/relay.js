@@ -4,9 +4,9 @@ import { AWAY_LIMIT, GAME_TOPIC, RELAYS, RELAY_OPTIONS } from '../config.js';
 import { isPlayerId } from './checks.js';
 import { readPhoneState } from './messages.js';
 
-const REPEAT_EVERY = 2000,
-  ONLINE_FOR = 9000,
-  BIGGEST_MESSAGE = 20000;
+const REPEAT_EVERY = 2000;
+const ONLINE_FOR = 9000;
+const BIGGEST_MESSAGE = 20000;
 
 /**
  * @param {string} code    the game code
@@ -14,10 +14,10 @@ const REPEAT_EVERY = 2000,
  * @param {Object} on      what to do: change(), tvStop(id), tvState(message), goodbye(peer, endsGame)
  */
 export function openRelay(code, myId, on) {
-  const topic = GAME_TOPIC + code,
-    seen = {};
-  let mine = null,
-    closed = false;
+  const topic = GAME_TOPIC + code;
+  const seen = {};
+  let mine = null;
+  let closed = false;
 
   const write = extra => JSON.stringify({ ...mine, now: Date.now(), ...extra });
   const publish = (to, text) => {

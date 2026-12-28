@@ -8,7 +8,7 @@ import { $ } from '../ui/dom.js';
 import { loadScript } from './loadScript.js';
 
 const GOOGLE_SCRIPT = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
-const SEND_EVERY = 1500, MOST_TRIES = 20;
+const SEND_EVERY = 1500; const MOST_TRIES = 20;
 const PROBLEMS = {
   receiver_unavailable: 'No TV found that can show Outworded.',
   timeout: 'The TV took too long to answer.',
@@ -16,7 +16,7 @@ const PROBLEMS = {
   api_not_initialized: 'Casting isn’t ready yet.',
 };
 
-let google = null, hasFoundTv = false, isAsked = false, sendTimer = 0;
+let google = null; let hasFoundTv = false; let isAsked = false; let sendTimer = 0;
 /** How the last cast ended, for the message about a TV that stopped by itself. */
 export const lastCast = { ending: '' };
 export const canCast = () => !!google;

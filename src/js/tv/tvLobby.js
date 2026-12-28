@@ -27,8 +27,8 @@ export const setQrMaker = maker => { makeQr = maker; };
 
 export function drawTvLobby() {
   if (currentStep() !== 'lobby') markStep('lobby');
-  const settings = nextSettings(), players = listPlayers(settings);
-  const knockout = settings.knockout ? knockoutInProgress() : null, result = knockout && knockoutResult(knockout.r);
+  const settings = nextSettings(); const players = listPlayers(settings);
+  const knockout = settings.knockout ? knockoutInProgress() : null; const result = knockout && knockoutResult(knockout.r);
   const goesOn = result && !result.winner && stillIn(result).length > 1;
   const footer = footerText(settings, players, goesOn);
   if (!isNewPicture(JSON.stringify(['lobby', state.code, settings, players, footer, !!makeQr, goesOn && knockout.s]))) return;
@@ -39,7 +39,7 @@ export function drawTvLobby() {
 
 /** Everyone here, the host first. */
 function listPlayers({ teams }) {
-  const host = hostId(), now = Date.now();
+  const host = hostId(); const now = Date.now();
   const isInRound = friend => friend.online && friend.round && isPlaying(friend, friend.round.round) && !friend.results?.[friend.round.round]
     && friend.round.startsAt + unpackSettings(friend.round.settings).minutes * 60000 > now;
   return friendsHere().map(friend => ({
@@ -51,14 +51,14 @@ function listPlayers({ teams }) {
 function footerText({ knockout, teams }, players, goesOn) {
   if (!players.length) return '';
   if (players.some(({ isInRound }) => isInRound)) return 'The round has already started';
-  const needed = knockout ? (goesOn ? 0 : 3) : teams || 2, missing = needed - players.length;
+  const needed = knockout ? (goesOn ? 0 : 3) : teams || 2; const missing = needed - players.length;
   if (needed && missing > 0) return `${knockout ? 'Knockouts needs 3 players' : teams ? `${teams} teams need ${teams} players` : 'You need 2 players'}. ${missing} more to go`;
   return whoStarts(nextRound() > 1 ? 'next round' : 'round');
 }
 
 function drawModeCard(settings) {
-  const mode = lobbyMode(settings), name = MODE_NAMES[mode], [main, background, text, light, dark] = COLOURS[name];
-  const heading = make('div', 'hd'), qr = make('div', 'q');
+  const mode = lobbyMode(settings); const name = MODE_NAMES[mode]; const [main, background, text, light, dark] = COLOURS[name];
+  const heading = make('div', 'hd'); const qr = make('div', 'q');
   heading.innerHTML = modeIcon(mode);
   heading.replaceChildren(...heading.querySelectorAll('svg'), make('h1', '', name));
   qr.innerHTML = qrPicture(`${HOME_URL}#${state.code}`, light, dark);
@@ -75,7 +75,7 @@ function drawModeCard(settings) {
 /** Draws a QR code as one shape, joining up squares that are side by side. */
 function qrPicture(address, light, dark) {
   if (!makeQr) return '';
-  const code = makeQr(address), size = code.n, margin = 2, full = size + 2 * margin;
+  const code = makeQr(address); const size = code.n; const margin = 2; const full = size + 2 * margin;
   let shape = '';
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -90,7 +90,7 @@ function qrPicture(address, light, dark) {
 }
 
 function drawRow({ id, name, label, isHost, online, isInRound }) {
-  const nameText = make('b', '', name), row = make('div', 'r', tvBadge(id, name), nameText), add = (text, className) => row.append(make('em', className, text));
+  const nameText = make('b', '', name); const row = make('div', 'r', tvBadge(id, name), nameText); const add = (text, className) => row.append(make('em', className, text));
   if (label === 'Out') markOut(nameText, name);
   if (isHost) add('Host');
   if (label === 'Winner') add('Winner');
@@ -110,7 +110,7 @@ function drawTeams(players, teams) {
 
 /** Rows get smaller as more people join, then go into two columns. */
 function drawList(players) {
-  const shown = players.slice(0, players.length > MOST_ROWS ? MOST_ROWS - 1 : MOST_ROWS), extra = players.length - shown.length;
+  const shown = players.slice(0, players.length > MOST_ROWS ? MOST_ROWS - 1 : MOST_ROWS); const extra = players.length - shown.length;
   const size = players.length > 8 ? ' two sm' : players.length > 6 ? ' sm' : '';
   return make('div', `list${size}`, ...shown.map(drawRow), ...(extra ? [make('div', 'r', make('b', '', `and ${extra} more`))] : []));
 }

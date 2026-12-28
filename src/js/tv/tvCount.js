@@ -19,8 +19,8 @@ import { drawTvPodium } from './tvPodium.js';
 import { isNewPicture, letterTiles, onTvPage, showOnTvPage, tvBadge } from './tvParts.js';
 import { markStep } from './tvReport.js';
 
-const FADE_OUT = 520, SHOW_TIMES_UP_FOR = 700, ONE_PLAYER_AFTER = 1500, NOBODY_AFTER = 6000;             // milliseconds
-const WOW_SIZE = [0, 1.03, 1.07, 1.12], SPARK_DISTANCE = 330;
+const FADE_OUT = 520; const SHOW_TIMES_UP_FOR = 700; const ONE_PLAYER_AFTER = 1500; const NOBODY_AFTER = 6000;             // milliseconds
+const WOW_SIZE = [0, 1.03, 1.07, 1.12]; const SPARK_DISTANCE = 330;
 const MANY = 6;                                                          // more sides than this get thinner columns
 
 export async function drawTvCount() {
@@ -42,7 +42,7 @@ function step() {
   if (!count.startedAt && !startCounting()) return;
   const hostSkipped = friendsHere().some(friend => friend.id === hostId() && friend.skipCount === count.round);
   if (hostSkipped && !count.done && !count.leaving) count.startedAt = Math.min(count.startedAt, Date.now() - count.endsAt);
-  const elapsed = Date.now() - count.startedAt, isEnding = elapsed >= count.endsAt;
+  const elapsed = Date.now() - count.startedAt; const isEnding = elapsed >= count.endsAt;
   if (elapsed >= count.doubleAt && !count.saidDouble) {
     count.saidDouble = true;
     if (!isEnding) sayDoublePoints();
@@ -54,7 +54,7 @@ function step() {
 
 /** Once every result is in, works out the scores and draws the columns. Gives false while still waiting. */
 function startCounting() {
-  const { round } = count, now = Date.now(), knockout = state.knockouts[roundKey(round)];
+  const { round } = count; const now = Date.now(); const knockout = state.knockouts[roundKey(round)];
   const wait = text => { drawHeading(text); count.waitingSince = now; return false; };
   const late = stillPlaying(round).map(({ name }) => cleanName(name));
   if (late.length) return wait(`Waiting for ${joinNames(late)}…`);
@@ -62,7 +62,7 @@ function startCounting() {
     const missing = knockout.p.filter(([id]) => !resultsOf(round)[id]).map(([, name]) => name);
     return wait(missing.length ? `Waiting for ${joinNames(missing)}…` : 'Time’s up!');
   }
-  const sides = sidesOf(round), waited = now - count.waitingSince;
+  const sides = sidesOf(round); const waited = now - count.waitingSince;
   if (sides.length < 2) {
     drawHeading('Time’s up!');
     if (waited < (sides.length ? ONE_PLAYER_AFTER : NOBODY_AFTER)) return false;
@@ -112,10 +112,10 @@ function drawColumn({ id, name, words }, isMany) {
 }
 /** Moves the columns to the scores so far. The tallest gets whatever room is left, so the names never slide off the bottom. */
 function drawColumns(word) {
-  const { sides, totals, highest } = count, badge = badgeSize(sides.length > MANY), box = onTvPage('.cols');
-  const lowest = badge * 0.5 + 70, room = box.clientHeight - 54 - badge * 0.5 - (box.querySelector('.nm')?.offsetHeight || 0), tallest = Math.max(lowest + 10, room);
+  const { sides, totals, highest } = count; const badge = badgeSize(sides.length > MANY); const box = onTvPage('.cols');
+  const lowest = badge * 0.5 + 70; const room = box.clientHeight - 54 - badge * 0.5 - (box.querySelector('.nm')?.offsetHeight || 0); const tallest = Math.max(lowest + 10, room);
   [...box.children].forEach((column, i) => {
-    const [pop, , pillar] = column.children, side = sides[i];
+    const [pop, , pillar] = column.children; const side = sides[i];
     pillar.style.height = `${lowest + (tallest - lowest) * totals[i] / highest}px`;
     pillar.firstChild.textContent = oneDecimal(totals[i]);
     pop.className = `pop ${word ? lengthClass(word) : ''}`;
@@ -134,7 +134,7 @@ function sayDoublePoints() {
 }
 
 function drawWord(word) {
-  const level = celebrationLevel(word), finders = count.players.filter(player => player.words.includes(word)), box = onTvPage('.wd');
+  const level = celebrationLevel(word); const finders = count.players.filter(player => player.words.includes(word)); const box = onTvPage('.wd');
   if (level) playEffect('big', level); else playEffect('pop', popPitch());
   const tiles = letterTiles(word.toUpperCase(), Math.min(80, Math.floor(610 / (word.length * 1.12))));
   box.className = `wd ${lengthClass(word)}${level ? ' wow' : ''}`;

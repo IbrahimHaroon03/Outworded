@@ -39,8 +39,8 @@ export function drawBottomBar() {
 
 /** The red number on Friends: requests waiting for an answer. */
 export function drawRequestBadge() {
-  const waiting = state.accountId ? Object.keys(state.friendRequests).length : 0,
-    badge = $('fbadge');
+  const waiting = state.accountId ? Object.keys(state.friendRequests).length : 0;
+  const badge = $('fbadge');
   badge.hidden = !waiting;
   badge.textContent = waiting;
   badge.closest('button').setAttribute('aria-label', waiting ? `Friends, ${plural(waiting, 'request')}` : 'Friends');

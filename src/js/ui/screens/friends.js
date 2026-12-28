@@ -21,8 +21,8 @@ import { drawVersus } from './versus.js';
 
 const ARROW =
   '<svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#a9c2ee" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l5 6-5 6"/></svg>';
-let openFriend = '',
-  scrollBefore = 0; // the friend whose stats are open beside yours
+let openFriend = '';
+let scrollBefore = 0; // the friend whose stats are open beside yours
 
 /** The line of text about the last thing you did here. */
 export const showFriendsMessage = text => {
@@ -34,8 +34,8 @@ export const closeFriendStats = () => {
 
 export function drawFriends() {
   if (openFriend && !state.friends[openFriend]) openFriend = '';
-  const isSignedIn = !!state.accountId,
-    isComparing = isSignedIn && !!openFriend;
+  const isSignedIn = !!state.accountId;
+  const isComparing = isSignedIn && !!openFriend;
   $('fone').hidden = !isComparing;
   $('fh').hidden = isComparing;
   $('fout').hidden = isSignedIn;
@@ -47,9 +47,9 @@ export function drawFriends() {
   }
 
   drawLeaderboard($('fboard'));
-  const requests = byName(state.friendRequests),
-    friends = byName(state.friends),
-    sent = byName(state.sentRequests);
+  const requests = byName(state.friendRequests);
+  const friends = byName(state.friends);
+  const sent = byName(state.sentRequests);
   $('freq').hidden = !requests.length;
   $('freq').replaceChildren(
     make('h2', '', 'Friend requests'),

@@ -41,8 +41,9 @@ export function readKnockout(k) {
     !Array.isArray(k.p) ||
     k.p.length > 40 ||
     !areSettings(k.i)
-  )
+  ) {
     return null;
+  }
   const players = k.p.filter(p => Array.isArray(p) && isPlayerId(p[0])).map(p => [p[0], cleanName(p[1])]);
   return players.length ? { r: k.r, s: k.s, i: k.i, p: players } : null;
 }

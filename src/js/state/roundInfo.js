@@ -30,8 +30,9 @@ export const myResult = round => state.results[state.code]?.[round]?.[state.play
 /** The newest of a set of round records ({ r: round, … }) belonging to this game. */
 function newestOf(records) {
   let newest = null;
-  for (const key in records)
+  for (const key in records) {
     if (key.startsWith(`${state.code}-`) && (!newest || records[key].r > newest.r)) newest = records[key];
+  }
   return state.code ? newest : null;
 }
 export const lastKnockout = () => newestOf(state.knockouts);
@@ -60,8 +61,8 @@ export const isListed = (list, playerId) => list.p.some(([id]) => id === playerI
 const boards = {};
 /** The board for a round, made once and remembered. */
 export function boardFor(code, round) {
-  const { size, minLetters } = settingsOfRound(round, code),
-    key = code + round;
+  const { size, minLetters } = settingsOfRound(round, code);
+  const key = code + round;
   return (boards[`${key}/${size}/${minLetters}`] ||= makeBoard(key, size, minLetters));
 }
 
@@ -77,7 +78,7 @@ export function everydayWords(board) {
 
 /** The longest word on a board: an everyday one if there's one just as long. */
 export function longestWord(board) {
-  const longest = [...board.words].sort(byLength)[0],
-    everyday = everydayWords(board)[0];
+  const longest = [...board.words].sort(byLength)[0];
+  const everyday = everydayWords(board)[0];
   return everyday?.length === longest?.length ? everyday : longest;
 }

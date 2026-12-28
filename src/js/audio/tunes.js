@@ -51,9 +51,9 @@ const hiss = (at, length, volume, above) => playHiss(at, length, volume, musicVo
 
 /** Plays one step of a tune. `stepLength` is in seconds. `isTense` is true once the count gets to the unique words. */
 export function playStep(name, step, at, stepLength, isTense) {
-  const { chords, melody } = TUNES[name],
-    bar = (step >> 4) % 4,
-    [bass, ...chord] = chords[bar];
+  const { chords, melody } = TUNES[name];
+  const bar = (step >> 4) % 4;
+  const [bass, ...chord] = chords[bar];
   const beat = {
     step,
     bar,
@@ -87,8 +87,9 @@ const PLAYERS = {
     if (inBar % 8 === 4) hiss(at, 0.12, 0.2, 1800);
     if (bar === 3 && inBar > 11) hiss(at, 0.06, 0.12 + 0.03 * (inBar - 12), 1800);
     if (inBar % 2 === 0 || isTense) hiss(at, 0.03, inBar % 4 === 2 ? 0.09 : 0.05);
-    if (inBar === 0 || inBar === 6 || inBar === 12)
+    if (inBar === 0 || inBar === 6 || inBar === 12) {
       for (const key of chord) note(key, at, length * 1.6, 'triangle', 0.1);
+    }
     if (melody && (step > 63 || isTense)) {
       note(melody, at, length * 1.7, 'square', 0.055);
       if (isTense) note(melody + 12, at, length * 1.4, 'triangle', 0.07);

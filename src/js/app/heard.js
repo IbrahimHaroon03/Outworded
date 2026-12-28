@@ -61,8 +61,8 @@ function hostLeft() {
 /** Learns anything new from everyone's latest state, joins or ends a round if the others have, then redraws if it matters. */
 function catchUp() {
   if (!state.code) return;
-  let hasChanged = false,
-    shouldPassOn = false; // pass on what we learn, so our own messages are never out of date
+  let hasChanged = false;
+  let shouldPassOn = false; // pass on what we learn, so our own messages are never out of date
   const learned = ({ passOn } = {}) => {
     hasChanged = true;
     if (passOn) shouldPassOn = true;
@@ -94,8 +94,8 @@ function catchUp() {
       continue;
     }
     if (shouldJoin(friend)) {
-      const { round, startsAt, settings, game } = friend.round,
-        { knockout, teams } = unpackSettings(settings);
+      const { round, startsAt, settings, game } = friend.round;
+      const { knockout, teams } = unpackSettings(settings);
       beginRound({
         round,
         startsAt,
@@ -142,8 +142,8 @@ function learnRounds(friend, learned) {
     state.lobbySettings = { v, i, n };
     learned();
   }
-  const knockout = readKnockout(friend.knockout),
-    teamRound = readTeamRound(friend.teamRound);
+  const knockout = readKnockout(friend.knockout);
+  const teamRound = readTeamRound(friend.teamRound);
   if (knockout && !state.knockouts[roundKey(knockout.r)] && !myResult(knockout.r)) {
     state.knockouts[roundKey(knockout.r)] = knockout;
     state.roundSettings[roundKey(knockout.r)] = knockout.i;
@@ -164,16 +164,16 @@ function learnRounds(friend, learned) {
   }
 }
 
-const LATEST_START = 15000,
-  LEAST_TIME_LEFT = 3000,
-  CLEARLY_EARLIER = 700; // milliseconds
+const LATEST_START = 15000;
+const LEAST_TIME_LEFT = 3000;
+const CLEARLY_EARLIER = 700; // milliseconds
 /** Is this friend in a round we should be in too? */
 function shouldJoin(friend) {
-  const { round: theirs } = friend,
-    now = Date.now();
+  const { round: theirs } = friend;
+  const now = Date.now();
   if (!theirs || theirs.ended || hasHostEnded(theirs.round) || (IS_TV && friend.results?.[theirs.round])) return false;
-  const { round, startsAt } = theirs,
-    settings = unpackSettings(theirs.settings);
+  const { round, startsAt } = theirs;
+  const settings = unpackSettings(theirs.settings);
   if (!Number.isInteger(round) || round <= 0 || round >= 1000) return false;
   if (startsAt >= now + LATEST_START || startsAt + settings.minutes * 60000 <= now + LEAST_TIME_LEFT) return false;
   if (myResult(round) || state.watchedRound === roundKey(round)) return false; // done it already

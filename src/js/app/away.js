@@ -12,13 +12,13 @@ import { sendHome } from './navigation.js';
 import { finishRound } from './round.js';
 import { checkVersion } from './version.js';
 
-const CHECK_EVERY = 5000,
-  SYNC_AFTER = 3e5;
+const CHECK_EVERY = 5000;
+const SYNC_AFTER = 3e5;
 
 export function checkAway() {
   if (IS_TV || !state.awaySince || !state.code || state.playingAlone) return;
-  const now = Date.now(),
-    playing = state.activeRound;
+  const now = Date.now();
+  const playing = state.activeRound;
   if (now - state.awaySince < AWAY_LIMIT) return;
   if (playing) {
     if (now - playing.startsAt - settingsOfRound(playing.round).minutes * 60000 < AWAY_LIMIT) return;

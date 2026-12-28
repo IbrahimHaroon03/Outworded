@@ -14,19 +14,19 @@ const WAIT_FOR_RESULTS = 11000;
 /** How a knockout round ended, or null if it isn't known yet.
  * Gives { out: [ids], left: [[id, name]], winner: [id, name] or null }. */
 export function knockoutResult(round) {
-  const key = roundKey(round),
-    knockout = state.knockouts[key];
+  const key = roundKey(round);
+  const knockout = state.knockouts[key];
   if (!knockout || !dictionary || state.activeRound?.round === round) return null;
-  const results = resultsOf(round),
-    missing = knockout.p.filter(([id]) => !results[id]);
+  const results = resultsOf(round);
+  const missing = knockout.p.filter(([id]) => !results[id]);
   const mayStillCome = stillPlaying(round).length || !room?.isOn() || Date.now() - listening.since < WAIT_FOR_RESULTS;
   if (missing.length && mayStillCome) return null;
 
   let out = missing.map(([id]) => id); // anyone who disappeared is out
   if (!out.length) out = lowestScorer(round);
   if (out.length === knockout.p.length) out = [];
-  const left = knockout.p.filter(([id]) => !out.includes(id)),
-    winner = left.length === 1 ? left[0] : null;
+  const left = knockout.p.filter(([id]) => !out.includes(id));
+  const winner = left.length === 1 ? left[0] : null;
   if (winner?.[0] === state.playerId && knockout.p.length > 1) state.knockoutsWon[key] = 1;
   else delete state.knockoutsWon[key];
   return { out, left, winner };
@@ -34,8 +34,8 @@ export function knockoutResult(round) {
 
 // Nobody goes out if there's a tie for last.
 function lowestScorer(round) {
-  const players = scoreRound(round),
-    lowest = Math.min(...players.map(({ score }) => score));
+  const players = scoreRound(round);
+  const lowest = Math.min(...players.map(({ score }) => score));
   const last = players.filter(({ score }) => score === lowest).map(({ id }) => id);
   return last.length > 1 ? [] : last;
 }
@@ -65,21 +65,22 @@ export function knockoutInProgress() {
 
 /** The record for the next knockout round: carries on with whoever's left, or starts again with everyone. Null while waiting. */
 export function nextKnockout() {
-  const current = knockoutInProgress(),
-    result = current && knockoutResult(current.r);
+  const current = knockoutInProgress();
+  const result = current && knockoutResult(current.r);
   if (current && !result) return null;
-  const round = nextRound(),
-    settings = packSettings(nextSettings());
-  if (current && !result.winner && stillIn(result).length > 1)
+  const round = nextRound();
+  const settings = packSettings(nextSettings());
+  if (current && !result.winner && stillIn(result).length > 1) {
     return { r: round, s: current.s, i: settings, p: stillIn(result) };
+  }
   const everyone = [[state.playerId, state.name], ...friendsHere().map(({ id, name }) => [id, cleanName(name)])];
   return { r: round, s: round, i: settings, p: everyone };
 }
 
 /** 'Winner', 'Out' or '' beside a player's name in the lobby. */
 export function knockoutLabel(playerId) {
-  const current = nextSettings().knockout && knockoutInProgress(),
-    result = current && knockoutResult(current.r);
+  const current = nextSettings().knockout && knockoutInProgress();
+  const result = current && knockoutResult(current.r);
   if (!result) return '';
   if (result.winner) return result.winner[0] === playerId ? 'Winner' : '';
   return result.left.some(([id]) => id === playerId) ? '' : 'Out';

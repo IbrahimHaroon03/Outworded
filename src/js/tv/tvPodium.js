@@ -14,18 +14,18 @@ import { letterTiles, onTvPage, showOnTvPage, tvBadge, whoStarts } from './tvPar
 import { reportToPhones } from './tvReport.js';
 
 const CROWN = '<svg width="84" height="50" viewBox="0 0 30 18"><path d="M3 16L1 4l8 5 6-8 6 8 8-5-2 12z" fill="#ffd84a"/></svg>';
-const BAR_HEIGHTS = [330, 248, 196], SMALLEST_BAR = 60, BIGGEST_HEADING = 62, SMALLEST_HEADING = 34;
+const BAR_HEIGHTS = [330, 248, 196]; const SMALLEST_BAR = 60; const BIGGEST_HEADING = 62; const SMALLEST_HEADING = 34;
 
 export function drawTvPodium() {
   reportToPhones();
-  const { round, sides } = count, knockout = state.knockouts[roundKey(round)], result = knockout && knockoutResult(round);
-  const ranked = bestFirst(sides), overall = knockout ? null : overallScores(round), isOut = ({ id }) => result?.out.includes(id);
+  const { round, sides } = count; const knockout = state.knockouts[roundKey(round)]; const result = knockout && knockoutResult(round);
+  const ranked = bestFirst(sides); const overall = knockout ? null : overallScores(round); const isOut = ({ id }) => result?.out.includes(id);
   const bars = ranked.slice(0, 3).map((side, place) => {
     const rank = placeOf(side, sides);
     return { ...drawBar(side, rank, isOut(side)), side, place, height: BAR_HEIGHTS[Math.min(rank, 3) - 1] };
   });
   const order = bars.length > 2 ? [1, 0, 2] : bars.length > 1 ? [1, 0] : [0];                // second, first, third
-  const { rows, total } = drawList(ranked.slice(3), sides, isOut), size = `${total > 4 ? ' sm' : ''}${total > 7 ? ' xs' : ''}${total > 8 ? ' xxs' : ''}`;
+  const { rows, total } = drawList(ranked.slice(3), sides, isOut); const size = `${total > 4 ? ' sm' : ''}${total > 7 ? ' xs' : ''}${total > 8 ? ' xxs' : ''}`;
   const heading = make('div', 'h',
     make('span', '', knockout ? `Knockouts, round ${round - knockout.s + 1}` : roundName(round, gameOfRound(round))),
     make('h1', '', knockout ? knockoutHeadline(round, result) : headline(ranked, overall)),
@@ -39,7 +39,7 @@ export function drawTvPodium() {
 }
 
 function headline(ranked, { isFinal, scores }) {
-  const [best] = ranked, winners = ranked.filter(({ score }) => score === best.score);
+  const [best] = ranked; const winners = ranked.filter(({ score }) => score === best.score);
   if (isFinal) return scores[0].score === scores[1].score ? 'The game is a tie!' : `${scores[0].name} wins the game!`;
   if (ranked.length < 2) return `${best.name} scored ${best.score}`;
   return winners.length > 1 ? 'The round is a tie!' : `${best.name} wins the round!`;
@@ -55,7 +55,7 @@ function shrinkHeading() {
 }
 
 function drawBar(side, rank, isOut) {
-  const element = make('div', 'pi'), points = make('b', '', '0'), name = make('b', '', side.name);
+  const element = make('div', 'pi'); const points = make('b', '', '0'); const name = make('b', '', side.name);
   const bar = make('div', 'bx', points, make('span', '', side.average ? 'average' : side.score === 1 ? 'point' : 'points'));
   if (isOut) markOut(name, side.name);
   element.style.setProperty('--c', colourOf(side.id));
@@ -66,10 +66,10 @@ function drawBar(side, rank, isOut) {
 
 /** 4th place and below. In Teams it's any other teams, then every player. If they won't all fit, the last row says how many more. */
 function drawList(others, sides, isOut) {
-  const isTeams = !!sides[0].members, players = isTeams ? bestFirst(sides.flatMap(({ members }) => members)) : [];
-  const all = [...others.map(side => [side, sides]), ...players.map(player => [player, players])], total = all.length, most = total > 10 ? 9 : 10;
+  const isTeams = !!sides[0].members; const players = isTeams ? bestFirst(sides.flatMap(({ members }) => members)) : [];
+  const all = [...others.map(side => [side, sides]), ...players.map(player => [player, players])]; const total = all.length; const most = total > 10 ? 9 : 10;
   const rows = all.slice(0, most).map(([side, rivals], i) => {
-    const name = make('b', '', side.name), row = make('div', 'rr', make('i', '', ordinal(placeOf(side, rivals))), tvBadge(side.id, side.name), name,
+    const name = make('b', '', side.name); const row = make('div', 'rr', make('i', '', ordinal(placeOf(side, rivals))), tvBadge(side.id, side.name), name,
       make('small', '', plural(side.words.length, 'word')), make('strong', '', side.score));
     if (isOut(side)) markOut(name, side.name);
     if (isTeams) row.style.boxShadow = `inset 7px 0 0 ${TEAM_COLOURS[side.members ? +side.id[4] : teamOf(count.round, side.id)]}`;
@@ -81,15 +81,15 @@ function drawList(others, sides, isOut) {
 }
 
 function longestWordBox(sides) {
-  const { board } = count, word = longestWord(board);
+  const { board } = count; const word = longestWord(board);
   if (!word) return [];
-  const found = new Set(sides.flatMap(({ words }) => words)).size, fact = (label, value) => make('div', '', make('span', '', label), make('b', '', value));
+  const found = new Set(sides.flatMap(({ words }) => words)).size; const fact = (label, value) => make('div', '', make('span', '', label), make('b', '', value));
   return [make('div', 'lw', make('span', '', 'Longest possible word'), letterTiles(word.toUpperCase(), word.length > 11 ? 25 : word.length > 9 ? 31 : 36),
     make('div', 'fc', fact('Found', found), fact('Possible', board.words.length)))];
 }
 
 function raiseBars(bars, bestScore) {
-  const mine = count, startedAt = performance.now();
+  const mine = count; const startedAt = performance.now();
   let isCrowned = false;
   const frame = now => {
     if (count !== mine || state.view !== 'reveal') return;

@@ -28,8 +28,8 @@ function numberFrom(id) {
 /** A player's or team's colour in this game. No two players share one until all ten are used. */
 export function colourOf(id) {
   if (/^team\d$/.test(id)) return TEAM_COLOURS[+id[4]];
-  const everyone = new Set([state.playerId, ...friendsHere().map(friend => friend.id)]),
-    results = state.results[state.code] || {};
+  const everyone = new Set([state.playerId, ...friendsHere().map(friend => friend.id)]);
+  const results = state.results[state.code] || {};
   for (const round in results) for (const player in results[round]) everyone.add(player);
   const used = new Set();
   for (const player of [...everyone].sort()) {

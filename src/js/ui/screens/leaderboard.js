@@ -11,8 +11,8 @@ import { fitHighlight, watchHighlight } from '../segments.js';
 import { closeSheet, openSheet } from '../sheet.js';
 import { tappable } from '../wordParts.js';
 
-let dayShown = '',
-  actions = {};
+let dayShown = '';
+let actions = {};
 export const forgetLeaderboardDay = () => {
   dayShown = '';
 };
@@ -26,8 +26,8 @@ export function drawLeaderboard(box = $('board')) {
   const isOnFriends = box.id === 'fboard';
   box.hidden = !isOnFriends && !state.dailyDate;
   if (box.hidden) return;
-  const today = isOnFriends ? dateKey() : state.dailyDate,
-    yesterday = dayBefore(today);
+  const today = isOnFriends ? dateKey() : state.dailyDate;
+  const yesterday = dayBefore(today);
   if (dayShown !== today && dayShown !== yesterday) dayShown = today;
   if (!state.accountId) {
     box.replaceChildren(
@@ -46,9 +46,9 @@ export function drawLeaderboard(box = $('board')) {
 /** The heading and tabs stay put between redraws, or the highlight couldn't slide. */
 function keepParts(box, today, yesterday, isOnFriends) {
   if (box.parts && box.parts.today === today && box.parts.frame.parentNode === box) return box.parts;
-  const tabs = make('div', 'tabs'),
-    list = make('div'),
-    frame = make('div', 'bw', list);
+  const tabs = make('div', 'tabs');
+  const list = make('div');
+  const frame = make('div', 'bw', list);
   for (const [day, text] of [
     [yesterday, 'Yesterday'],
     [today, 'Today'],
@@ -103,17 +103,17 @@ function drawDay(parts, isToday) {
 
 /** Swaps the list. When scores take the place of "Loading…" the box eases to its new height. */
 function show(parts, content, isLoading = false) {
-  const { frame, list } = parts,
-    oldHeight = frame.offsetHeight,
-    wasLoading = parts.isLoading;
+  const { frame, list } = parts;
+  const oldHeight = frame.offsetHeight;
+  const wasLoading = parts.isLoading;
   list.replaceChildren(...content);
   parts.isLoading = isLoading;
   if (wasLoading && !isLoading && oldHeight) glide(frame, oldHeight, 0);
 }
 
 function drawRow({ id, name, score, words }, place) {
-  const isMe = id === state.accountId,
-    row = makeButton('', `r${isMe ? ' mine' : ''}`, () => openWords({ name, score, words }, isMe));
+  const isMe = id === state.accountId;
+  const row = makeButton('', `r${isMe ? ' mine' : ''}`, () => openWords({ name, score, words }, isMe));
   row.append(
     make('span', 'k', ordinal(place)),
     accountBadge(id, name),
@@ -126,9 +126,9 @@ function drawRow({ id, name, score, words }, place) {
 
 /** Someone's words for the day, with the ones you missed in bright blue. */
 function openWords({ name, score, words }, isMe) {
-  const mine = new Set(state.days[dayShown]?.w || []),
-    isMissed = word => !isMe && !mine.has(word),
-    list = [...words].sort(byLength);
+  const mine = new Set(state.days[dayShown]?.w || []);
+  const isMissed = word => !isMe && !mine.has(word);
+  const list = [...words].sort(byLength);
   openSheet(isMe ? 'Your words' : `${name}’s words`, [
     make(
       'p',

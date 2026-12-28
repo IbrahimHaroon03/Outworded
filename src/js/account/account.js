@@ -11,8 +11,8 @@ const NAME_TAKEN = 'That username is taken. Try another one.';
 
 /** Creates an account or signs in. `name` is a username, or an email address for the first accounts. Throws if it can't. */
 export async function openAccount({ name, password, isNew }) {
-  const usesEmail = !isNew && name.includes('@'),
-    username = name.toLowerCase();
+  const usesEmail = !isNew && name.includes('@');
+  const username = name.toLowerCase();
   const { F, auth, db } = await firebase();
   const claim = usesEmail
     ? null
@@ -49,26 +49,27 @@ export async function finishOpening(name) {
 
 /** Changes the username. Throws { say } with what's wrong if it can't. */
 export async function changeUsername(name) {
-  const code = name.toLowerCase(),
-    oldCode = state.friendCode;
+  const code = name.toLowerCase();
+  const oldCode = state.friendCode;
   if (!isUsername(name)) throw sayInstead('Use 3 to 16 letters or numbers, and no spaces.');
   if (name === state.name && code === oldCode) throw sayInstead('That’s already your username.');
   await syncFinished();
-  const { F, db } = await firebase(),
-    account = state.accountId,
-    claim = F.doc(db, 'codes', code);
+  const { F, db } = await firebase();
+  const account = state.accountId;
+  const claim = F.doc(db, 'codes', code);
   const login = state.email.endsWith(USERNAME_DOMAIN) ? { login: loginName() } : {};
   try {
     const taken = await F.getDoc(claim);
     if (taken.exists() && taken.data().uid !== account) throw sayInstead(NAME_TAKEN);
     await F.setDoc(claim, { uid: account, name, ...login });
   } catch (problem) {
-    if (wasDenied(problem))
+    if (wasDenied(problem)) {
       throw sayInstead(hasOldRules ? 'Changing usernames isn’t switched on yet. Try again later.' : NAME_TAKEN);
+    }
     throw problem;
   }
-  const record = F.doc(db, 'users', account),
-    online = await F.getDoc(record);
+  const record = F.doc(db, 'users', account);
+  const online = await F.getDoc(record);
   await F.setDoc(record, { ...(online.exists() ? online.data() : { d: statsText() }), name, code });
   state.name = name;
   state.friendCode = code;
@@ -126,16 +127,17 @@ export async function startAgain() {
 
 /** Deletes the account and everything online. The stats stay on this phone. */
 export async function deleteAccount(password) {
-  const { F, auth, db } = await firebase(),
-    account = state.accountId,
-    at = (...path) => F.doc(db, ...path);
+  const { F, auth, db } = await firebase();
+  const account = state.accountId;
+  const at = (...path) => F.doc(db, ...path);
   const tidyUp = (...path) => F.deleteDoc(at(...path)).catch(() => {});
   await F.signInWithEmailAndPassword(auth, state.email, password); // makes sure it's them
   await syncFinished();
   cancelSync();
   for (const day in state.days) await F.deleteDoc(at('daily', day, 'scores', account));
-  for (const request of (await F.getDocs(F.collection(db, 'users', account, 'inbox'))).docs)
+  for (const request of (await F.getDocs(F.collection(db, 'users', account, 'inbox'))).docs) {
     await F.deleteDoc(request.ref);
+  }
   for (const id in state.friends) {
     await tidyUp('users', id, 'friends', account);
     await tidyUp('users', account, 'friends', id);

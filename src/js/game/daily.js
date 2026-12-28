@@ -3,8 +3,8 @@ import { CODE_LETTERS } from '../core/random.js';
 import { twoDigits } from '../core/text.js';
 import { state } from '../state/store.js';
 
-export const DAILY_ROUND = 900,
-  DAILY_SETTINGS = 2; // settings number 2 is 4 × 4 for 2 minutes
+export const DAILY_ROUND = 900;
+export const DAILY_SETTINGS = 2; // settings number 2 is 4 × 4 for 2 minutes
 const DAY = 864e5;
 
 /** '2026-12-28', by this phone's clock */
@@ -22,8 +22,8 @@ export function dayBefore(key) {
 
 /** The game code for a day's grid. The day's number is written in the code's letters. */
 export function dailyCode(key) {
-  let n = dayNumber(key),
-    code = '';
+  let n = dayNumber(key);
+  let code = '';
   for (let i = 0; i < 4; i++) {
     code = CODE_LETTERS[n % 20] + code;
     n = Math.trunc(n / 20);
@@ -43,8 +43,8 @@ export const bestDaily = (except = '') =>
 /** Days played in a row, up to today or yesterday. */
 export function dailyStreak() {
   const played = new Set(Object.keys(state.days).map(dayNumber));
-  let day = dayNumber(dateKey()),
-    streak = 0;
+  let day = dayNumber(dateKey());
+  let streak = 0;
   if (!played.has(day)) day--;
   while (played.has(day--)) streak++;
   return streak;

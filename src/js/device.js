@@ -10,7 +10,8 @@ export const wantsLessMovement = () => matchMedia('(prefers-reduced-motion:reduc
 export const canShare = () => navigator.share && matchMedia('(pointer:coarse)').matches;
 
 // Older Chromecasts don't have at().
-if (![].at)
+if (![].at) {
   Array.prototype.at = String.prototype.at = function (i) {
     return this[i < 0 ? this.length + i : i];
   };
+}

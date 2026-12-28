@@ -28,10 +28,10 @@ import { scoreRound } from './scoring.js';
 export function recordRound(code, round, again) {
   const key = `${code}-${round}`;
   if (!state.results[code]?.[round]?.[state.playerId] || (state.history[key] && !again)) return;
-  const players = scoreRound(round, code),
-    me = players.find(({ id }) => id === state.playerId);
-  const [first, second] = players,
-    isThisGame = code === state.code;
+  const players = scoreRound(round, code);
+  const me = players.find(({ id }) => id === state.playerId);
+  const [first, second] = players;
+  const isThisGame = code === state.code;
   state.history[key] = {
     i: packSettings(settingsOfRound(round, code)),
     s: me.score,
@@ -72,11 +72,11 @@ function recountLengths(key, record) {
 
 // Only the ten longest words were kept, so the rest are worked out from the score where there's just one way it could have been.
 function guessLengths(record) {
-  const words = record.w || [],
-    unknown = Math.max(0, record.n - words.length);
+  const words = record.w || [];
+  const unknown = Math.max(0, record.n - words.length);
   const shortest = words.length ? Math.min(...words.map(word => word.length)) : 0;
-  const pointsLeft = record.s - words.reduce((sum, word) => sum + word.length - 2, 0),
-    fours = pointsLeft - unknown;
+  const pointsLeft = record.s - words.reduce((sum, word) => sum + word.length - 2, 0);
+  const fours = pointsLeft - unknown;
   const noDoubles = record.solo || record.p === 1;
   record.ln = countLengths(words);
   if (!unknown) return;
@@ -113,8 +113,8 @@ export function summariseStats(forFriends) {
     ...record,
     settings: unpackSettings(record.i ?? settingsInCode(key)),
   }));
-  const secret = new Set(forFriends ? state.days[dateKey()]?.w : []),
-    add = pick => records.reduce((sum, record) => sum + pick(record), 0);
+  const secret = new Set(forFriends ? state.days[dateKey()]?.w : []);
+  const add = pick => records.reduce((sum, record) => sum + pick(record), 0);
   const highest = records.length ? records.reduce((best, record) => (record.s > best.s ? record : best)) : null;
   const lengths = {};
   for (const { ln } of records) for (const length in ln) lengths[length] = (lengths[length] || 0) + ln[length];
@@ -144,12 +144,14 @@ export function summariseStats(forFriends) {
 
 function allHighScores() {
   const list = [];
-  for (const size of [4, 5, 6])
-    for (const minutes of MINUTES)
+  for (const size of [4, 5, 6]) {
+    for (const minutes of MINUTES) {
       for (const minLetters of [3, 4, 5]) {
         const best = highScoreFor({ size, minutes, minLetters });
         if (best) list.push([size, minutes, minLetters, best.s, best.n]);
       }
+    }
+  }
   return list;
 }
 
@@ -157,14 +159,15 @@ const FRIEND_NUMBERS = ['n', 'hs', 'hn', 'hz', 'hi', 'mw', 'av', 'w', 'db', 'st'
 const FRIEND_MODES = ['Daily challenge', 'Time challenge', 'Knockouts', 'Teams', 'Classic'];
 /** A friend's summary. Another phone wrote it, so only numbers and plain words get through. */
 export function readFriendStats(theirs) {
-  const number = x => (Number.isFinite(+x) && +x > 0 ? Math.min(+x, 1e7) : 0),
-    list = x => (Array.isArray(x) ? x : []);
+  const number = x => (Number.isFinite(+x) && +x > 0 ? Math.min(+x, 1e7) : 0);
+  const list = x => (Array.isArray(x) ? x : []);
   const stats = { ln: {} };
   for (const key of FRIEND_NUMBERS) stats[key] = number(theirs[key]);
   const mode = theirs.hm === 'Default' ? 'Classic' : theirs.hm; // it was called Default before version 66
   stats.hm = FRIEND_MODES.includes(mode) ? mode : '';
-  for (let length = 3; length < 21; length++)
+  for (let length = 3; length < 21; length++) {
     if (number(theirs.ln?.[length])) stats.ln[length] = number(theirs.ln[length]);
+  }
   stats.tc = list(theirs.tc)
     .filter(row => Array.isArray(row) && row.length === 5 && row.every(Number.isFinite))
     .slice(0, 60);

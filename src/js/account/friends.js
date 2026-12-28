@@ -10,8 +10,8 @@ import { syncFinished } from './sync.js';
 /** True if the database still has the rules from before friend requests. */
 export let hasOldRules = false;
 /** The line of text on the Friends page about the last thing you did there. */
-let showMessage = () => {},
-  whenChanged = () => {};
+let showMessage = () => {};
+let whenChanged = () => {};
 export function onFriendsChange(message, then) {
   showMessage = message;
   whenChanged = then;
@@ -57,11 +57,12 @@ async function moveOldFriends(F, db, account, old, friends) {
 
 async function readInbox(F, db, account) {
   for (const request of (await F.getDocs(F.collection(db, 'users', account, 'inbox'))).docs) {
-    const { id } = request,
-      name = cleanName(request.data().name);
+    const { id } = request;
+    const name = cleanName(request.data().name);
     if (state.friends[id]) await F.deleteDoc(request.ref);
-    else if (state.sentRequests[id])
-      await becomeFriends(F, db, account, id, name); // you've both asked
+    else if (state.sentRequests[id]) {
+      await becomeFriends(F, db, account, id, name);
+    } // you've both asked
     else state.friendRequests[id] = name;
   }
 }
@@ -77,8 +78,8 @@ async function becomeFriends(F, db, account, id, name) {
 }
 
 async function saveSentRequests(F, db) {
-  const record = F.doc(db, 'users', state.accountId),
-    current = await F.getDoc(record);
+  const record = F.doc(db, 'users', state.accountId);
+  const current = await F.getDoc(record);
   if (current.exists()) await F.setDoc(record, { ...current.data(), sent: state.sentRequests });
 }
 
@@ -142,9 +143,9 @@ async function sendRequest(F, db, account, id, name) {
 
 /** Finds an account by username, or by the six-letter code the first accounts had. Gives { uid, name } or null. */
 export async function findAccount(username) {
-  const { F, db } = await firebase(),
-    look = code => F.getDoc(F.doc(db, 'codes', code)),
-    code = username.toLowerCase();
+  const { F, db } = await firebase();
+  const look = code => F.getDoc(F.doc(db, 'codes', code));
+  const code = username.toLowerCase();
   let found = await look(code);
   if (!found.exists() && code.length === 6) found = await look(code.toUpperCase());
   return found.exists() ? found.data() : null;
@@ -152,8 +153,8 @@ export async function findAccount(username) {
 
 /** Are there requests this phone doesn't know about yet, or some that have gone? */
 export async function hasNewRequests() {
-  const { F, db } = await firebase(),
-    inbox = await F.getDocs(F.collection(db, 'users', state.accountId, 'inbox'));
+  const { F, db } = await firebase();
+  const inbox = await F.getDocs(F.collection(db, 'users', state.accountId, 'inbox'));
   return (
     inbox.docs
       .map(({ id }) => id)
@@ -182,14 +183,15 @@ export const friendStats = id => statsOfFriends[id] || {};
 export async function loadFriendStats(id) {
   const known = (statsOfFriends[id] ||= {});
   try {
-    const { F, db } = await firebase(),
-      online = await F.getDoc(F.doc(db, 'users', id, 'stats', 'all'));
+    const { F, db } = await firebase();
+    const online = await F.getDoc(F.doc(db, 'users', id, 'stats', 'all'));
     known.stats = online.exists() ? readFriendStats(JSON.parse(online.data().d)) : null;
     known.problem = online.exists()
       ? ''
       : `${state.friends[id]}’s stats will show here after they next open Outworded.`;
   } catch (problem) {
-    if (!known.stats)
+    if (!known.stats) {
       known.problem = wasDenied(problem) ? 'Friends’ stats aren’t switched on yet. Try again later.' : explain(problem);
+    }
   }
 }

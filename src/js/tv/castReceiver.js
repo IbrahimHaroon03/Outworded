@@ -9,7 +9,7 @@ import { AWAKE_VIDEO_URL, awakeVideo } from './stayAwake.js';
 import { addNote, reportToPhones, setStopReason } from './tvReport.js';
 
 const GOOGLE_SCRIPT = 'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js';
-const KEEP_AWAKE_EVERY = 20000, IDLE_LIMIT = 3600;                       // milliseconds, seconds
+const KEEP_AWAKE_EVERY = 20000; const IDLE_LIMIT = 3600;                       // milliseconds, seconds
 let receiver = null;
 const short = (problem, length) => String(problem?.message || problem?.type || problem).slice(0, length);
 
@@ -17,7 +17,7 @@ const short = (problem, length) => String(problem?.message || problem?.type || p
 export async function startCastReceiver(join) {
   try {
     await loadScript(GOOGLE_SCRIPT);
-    const Google = cast.framework, { system } = Google, options = new Google.CastReceiverOptions();
+    const Google = cast.framework; const { system } = Google; const options = new Google.CastReceiverOptions();
     receiver = Google.CastReceiverContext.getInstance();
     receiver.addCustomMessageListener(CAST_CHANNEL, ({ data }) => {
       let message = data;
@@ -55,7 +55,7 @@ function keepAwake() {
     video.play().catch(({ name }) => addNote(`v:${String(name).slice(0, 20)}`));
   };
   try {
-    const { messages } = cast.framework, request = new messages.LoadRequestData(), media = new messages.MediaInformation();
+    const { messages } = cast.framework; const request = new messages.LoadRequestData(); const media = new messages.MediaInformation();
     media.contentId = media.contentUrl = AWAKE_VIDEO_URL;
     media.contentType = 'video/mp4';
     media.streamType = messages.StreamType.BUFFERED;

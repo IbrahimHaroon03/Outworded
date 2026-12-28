@@ -15,16 +15,16 @@ const RESULTS_SENT = 10; // a phone that missed some can catch up this far
  *   skipCount    the round whose count the host wants to skip on the TV
  */
 export function writePhoneState(extra) {
-  const results = {},
-    resultSettings = {};
+  const results = {};
+  const resultSettings = {};
   for (const round of Object.keys(state.results[state.code] || {})
     .filter(myResult)
     .slice(-RESULTS_SENT)) {
     results[round] = myResult(round).m;
     resultSettings[round] = [packSettings(settingsOfRound(round)), state.roundGames[roundKey(round)] || null];
   }
-  const found = state.activeRound?.found || [],
-    { round } = extra;
+  const found = state.activeRound?.found || [];
+  const { round } = extra;
   return {
     pid: state.playerId,
     name: state.name,

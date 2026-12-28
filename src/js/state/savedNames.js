@@ -77,9 +77,9 @@ export const ACTIVE_ROUND_NAMES = {
 const flip = names => Object.fromEntries(Object.entries(names).map(([readable, short]) => [short, readable]));
 const rename = (object, names) =>
   Object.fromEntries(Object.entries(object).map(([key, value]) => [names[key] || key, value]));
-const READABLE_STATE = flip(STATE_NAMES),
-  READABLE_SETTINGS = flip(SETTING_NAMES),
-  READABLE_ROUND = flip(ACTIVE_ROUND_NAMES);
+const READABLE_STATE = flip(STATE_NAMES);
+const READABLE_SETTINGS = flip(SETTING_NAMES);
+const READABLE_ROUND = flip(ACTIVE_ROUND_NAMES);
 
 export function toSaved(state) {
   const saved = rename(state, STATE_NAMES);

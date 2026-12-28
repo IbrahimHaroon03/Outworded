@@ -2,11 +2,11 @@
 import { IS_TV } from '../device.js';
 import { state } from '../state/store.js';
 
-const HEARD_WITHIN = 10000,
-  IGNORE_FOR = 6000;
-let tvs = {},
-  ignored = [],
-  inRoom = () => false;
+const HEARD_WITHIN = 10000;
+const IGNORE_FOR = 6000;
+let tvs = {};
+let ignored = [];
+let inRoom = () => false;
 export const setUpTvLink = isInRoom => {
   inRoom = isInRoom;
 };
@@ -19,8 +19,9 @@ export function hearTv(m) {
   if (IS_TV || !/^\d{4}$/.test(m.tv) || !/^[a-z2-7]{8}$/.test(m.id) || ignored.includes(m.id)) return false;
   if (m.bye) {
     delete tvs[m.id];
-    if (m.y === 'stop' || m.y === 'host')
-      lastTv.current = null; // it was asked to, so nothing to explain
+    if (m.y === 'stop' || m.y === 'host') {
+      lastTv.current = null;
+    } // it was asked to, so nothing to explain
     else if (lastTv.current) lastTv.current.why = m.y || 'bye';
   } else {
     tvs[m.id] = {

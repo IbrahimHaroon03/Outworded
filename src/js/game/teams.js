@@ -23,9 +23,9 @@ export const teamList = () =>
 export function dealTeams() {
   const { teams } = nextSettings();
   if (!teams || state.playingAlone || !amHost()) return;
-  const everyone = everyoneHere(),
-    sizes = Array(teams).fill(0),
-    waiting = [];
+  const everyone = everyoneHere();
+  const sizes = Array(teams).fill(0);
+  const waiting = [];
   for (const [id] of everyone) {
     const team = teamChoice(id);
     if (team === undefined) waiting.push(id);
@@ -34,10 +34,10 @@ export function dealTeams() {
   if (!waiting.length) return;
   forgetStrangers(everyone);
   while (waiting.length) {
-    const [id] = waiting.splice(randomBelow(waiting.length), 1),
-      smallest = Math.min(...sizes);
-    const choices = sizes.flatMap((size, team) => (size === smallest ? [team] : [])),
-      team = choices[randomBelow(choices.length)];
+    const [id] = waiting.splice(randomBelow(waiting.length), 1);
+    const smallest = Math.min(...sizes);
+    const choices = sizes.flatMap((size, team) => (size === smallest ? [team] : []));
+    const team = choices[randomBelow(choices.length)];
     state.teamChoices[id] = team;
     sizes[team]++;
   }
@@ -47,8 +47,8 @@ export function dealTeams() {
 
 // Keeps the teams of people who are here or have played in this game, so someone who drops out comes back to the same team.
 function forgetStrangers(everyone) {
-  const rounds = state.results[state.code],
-    hasPlayed = id => rounds && Object.values(rounds).some(results => results[id]);
+  const rounds = state.results[state.code];
+  const hasPlayed = id => rounds && Object.values(rounds).some(results => results[id]);
   state.teamChoices = Object.fromEntries(
     Object.entries(state.teamChoices).filter(([id]) => everyone.some(([other]) => other === id) || hasPlayed(id)),
   );

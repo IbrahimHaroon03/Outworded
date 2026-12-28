@@ -67,9 +67,9 @@ const tilesFor = stats => [
 ];
 
 function drawTile([icon, colour, label, value, note]) {
-  const picture = make('i'),
-    number = make('div', 'big', value),
-    text = make('div', '', make('div', 'l', label), number);
+  const picture = make('i');
+  const number = make('div', 'big', value);
+  const text = make('div', '', make('div', 'l', label), number);
   picture.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>`;
   if (note) text.append(make('small', '', note));
   else number.style.fontSize = `min(25px,calc((50vw - 88px)/${(value.length * 0.56).toFixed(2)}))`; // so long ones still fit

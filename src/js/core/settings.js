@@ -25,10 +25,10 @@ export function packSettings(s) {
 
 /** @returns {RoundSettings} */
 export function unpackSettings(packed) {
-  const average = packed >= AVERAGE ? 1 : 0,
-    rest = packed % AVERAGE;
-  const basics = rest % 24,
-    extras = Math.trunc(rest / 24);
+  const average = packed >= AVERAGE ? 1 : 0;
+  const rest = packed % AVERAGE;
+  const basics = rest % 24;
+  const extras = Math.trunc(rest / 24);
   return {
     size: 4 + (basics >> 3),
     minutes: MINUTES[(basics & 7) >> 1],

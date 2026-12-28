@@ -2,9 +2,9 @@
 import { state } from '../state/store.js';
 
 /** The browser's sound engine, or null until sound is allowed. Effects and music each have their own volume. */
-export let audio = null,
-  effectsVolume = null,
-  musicVolume = null;
+export let audio = null;
+export let effectsVolume = null;
+export let musicVolume = null;
 
 let whenChanged = () => {};
 export const onAudioChange = then => {
@@ -41,8 +41,9 @@ function connectVolumes() {
 }
 
 export function setUpAudio() {
-  for (const event of ['pointerdown', 'touchend', 'pointerup', 'click', 'keydown'])
+  for (const event of ['pointerdown', 'touchend', 'pointerup', 'click', 'keydown']) {
     addEventListener(event, unlockAudio, true);
+  }
   document.addEventListener('visibilitychange', () => {
     if (!audio) return;
     (document.hidden ? audio.suspend() : audio.resume()).catch(() => {});
@@ -54,8 +55,8 @@ export const pitch = key => 440 * 2 ** ((key - 69) / 12);
 
 /** One note that fades away. `slideTo` glides its pitch, which also makes a good drum. */
 export function playTone(frequency, at, length, shape, volume, output, slideTo) {
-  const note = audio.createOscillator(),
-    fade = audio.createGain();
+  const note = audio.createOscillator();
+  const fade = audio.createGain();
   note.type = shape;
   note.frequency.setValueAtTime(frequency, at);
   if (slideTo) note.frequency.exponentialRampToValueAtTime(slideTo, at + length);
@@ -75,9 +76,9 @@ export function playHiss(at, length, volume, output, above = 7000) {
     const samples = noise.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
   }
-  const hiss = audio.createBufferSource(),
-    filter = audio.createBiquadFilter(),
-    fade = audio.createGain();
+  const hiss = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const fade = audio.createGain();
   hiss.buffer = noise;
   filter.type = 'highpass';
   filter.frequency.value = above;

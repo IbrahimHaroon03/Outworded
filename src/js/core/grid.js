@@ -6,9 +6,9 @@ const touching = {};
 /** For each square of a grid `size` wide, the squares next to it (up to eight). */
 export function neighbours(size) {
   return (touching[size] ||= Array.from({ length: size * size }, (_, square) => {
-    const list = [],
-      x = square % size,
-      y = Math.trunc(square / size);
+    const list = [];
+    const x = square % size;
+    const y = Math.trunc(square / size);
     for (let dx = -1; dx < 2; dx++) {
       for (let dy = -1; dy < 2; dy++) {
         const inside = x + dx >= 0 && x + dx < size && y + dy >= 0 && y + dy < size;
@@ -21,8 +21,8 @@ export function neighbours(size) {
 
 /** The squares that spell `word`, in order, using each square once. Null if it isn't there. */
 export function findPath(letters, size, word) {
-  const next = neighbours(size),
-    used = [];
+  const next = neighbours(size);
+  const used = [];
   const tryFrom = (square, at) => {
     if (letters[square] !== word[at] || used.includes(square)) return false;
     let after = at + 1;
@@ -46,8 +46,8 @@ function solve(letters, size) {
   let onGrid = letterBits(letters.join(''));
   if (letters.includes('q')) onGrid |= letterBits('u');
   const words = [];
-  let everyday = 0,
-    longEveryday = 0;
+  let everyday = 0;
+  let longEveryday = 0;
   for (let i = 0; i < dictionary.words.length; i++) {
     const word = dictionary.words[i];
     if (dictionary.letters[i] & ~onGrid || !findPath(letters, size, word)) continue;
@@ -72,8 +72,8 @@ function repeatableRandom(text) {
   };
 }
 
-const VOWELS = 'eeeeeeeaaaaaiiiiioooouu',
-  CONSONANTS = 'tttttnnnnnssssrrrrrllllddddccchhhmmppggbbffwwyyvkkjxqz';
+const VOWELS = 'eeeeeeeaaaaaiiiiioooouu';
+const CONSONANTS = 'tttttnnnnnssssrrrrrllllddddccchhhmmppggbbffwwyyvkkjxqz';
 const ENOUGH_WORDS = { 4: 45, 5: 90, 6: 150 }; // everyday words that make a good board
 const MOST_TRIES = 30;
 
@@ -97,12 +97,12 @@ export function makeBoard(key, size, minLetters) {
 }
 
 function pickLetters(size, random) {
-  const squares = size * size,
-    letters = [],
-    vowels = Math.round(squares * 0.36) + random(2);
+  const squares = size * size;
+  const letters = [];
+  const vowels = Math.round(squares * 0.36) + random(2);
   while (letters.length < squares) {
-    const bag = letters.length < vowels ? VOWELS : CONSONANTS,
-      letter = bag[random(bag.length)];
+    const bag = letters.length < vowels ? VOWELS : CONSONANTS;
+    const letter = bag[random(bag.length)];
     if (letters.filter(x => x === letter).length < size - 1) letters.push(letter); // not too many the same
   }
   for (let i = letters.length - 1; i > 0; i--) {

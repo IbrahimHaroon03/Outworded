@@ -19,24 +19,24 @@ import { save, state } from '../../state/store.js';
 import { $, labelled, make } from '../dom.js';
 import { playerBadge } from '../playerColours.js';
 
-const FLASH_FOR = 180,
-  TURN_FOR = 260; // milliseconds
-const MIN_WORD = 3,
-  LONGEST_TYPED = 15;
+const FLASH_FOR = 180;
+const TURN_FOR = 260; // milliseconds
+const MIN_WORD = 3;
+const LONGEST_TYPED = 15;
 
 let board = null;
 let trail = []; // squares in the word being swiped
 let typed = ''; // letters typed on a keyboard instead
-let isSwiping = false,
-  hasMoved = false,
-  lastPoint = null;
-let flashTimer = 0,
-  turningUntil = 0;
+let isSwiping = false;
+let hasMoved = false;
+let lastPoint = null;
+let flashTimer = 0;
+let turningUntil = 0;
 
 // ---------- drawing ----------
 export function drawPlay() {
-  const playing = state.activeRound,
-    settings = currentSettings();
+  const playing = state.activeRound;
+  const settings = currentSettings();
   if (!state.playingAlone) $('pround').textContent = roundLabel(playing.round, settings);
   $('tip').textContent = tipFor(playing, settings);
   if (dictionary) drawGrid(playing.round, settings.size);
@@ -59,8 +59,9 @@ function roundLabel(round, { minLetters }) {
 }
 
 function tipFor({ round, watching }, { minLetters }) {
-  if (watching && state.knockouts[roundKey(round)])
+  if (watching && state.knockouts[roundKey(round)]) {
     return 'You’re not in this round, so you’re watching. See who gets knocked out next.';
+  }
   if (watching) return 'This round has already started, so you’re watching. You can play in the next one.';
   return `Swipe across touching letters to make a word${minLetters > 3 ? ` of ${minLetters} letters or more` : ''}.`;
 }
@@ -96,9 +97,9 @@ function aloneLabel(found) {
 export function drawCounters() {
   const playing = state.activeRound;
   if (!playing) return;
-  const { round, found, watching } = playing,
-    friends = friendsHere(),
-    results = resultsOf(round);
+  const { round, found, watching } = playing;
+  const friends = friendsHere();
+  const results = resultsOf(round);
   const counters = friends
     .filter(friend => isPlaying(friend, round))
     .map(({ id, name, wordCount }) => {
@@ -109,15 +110,16 @@ export function drawCounters() {
         words: result ? unpackWords(boardFor(state.code, round), result.m).length : Math.max(0, +wordCount || 0),
       };
     });
-  if (!watching && counters.length)
+  if (!watching && counters.length) {
     counters.push({ id: state.playerId, name: state.name, words: found.length, isMe: true });
+  }
   counters.sort((a, b) => b.words - a.words);
   $('riv').replaceChildren(...counters.map(drawCounter));
   drawFinishButton(friends.length > 0 && !state.playingAlone);
 }
 function drawCounter({ id, name, words, isMe }) {
-  const box = labelled(make('div', isMe ? 'me' : ''), `${name}: ${words} words`),
-    team = teamOf(state.activeRound.round, id);
+  const box = labelled(make('div', isMe ? 'me' : ''), `${name}: ${words} words`);
+  const team = teamOf(state.activeRound.round, id);
   box.title = name;
   if (team !== undefined) box.style.borderColor = TEAM_COLOURS[team];
   box.append(playerBadge(id, name), make('b', '', words));
@@ -158,8 +160,8 @@ function drawWord() {
     tile.classList.toggle('on', trail.includes(square));
     tile.classList.remove('fok', 'fdup', 'fno');
   });
-  const size = board?.size || 4,
-    text = typed || spelled();
+  const size = board?.size || 4;
+  const text = typed || spelled();
   $('line').firstChild.setAttribute(
     'points',
     trail.map(square => `${(square % size) + 0.5},${Math.trunc(square / size) + 0.5}`).join(' '),
@@ -176,12 +178,12 @@ function stopFlash() {
   flashTimer = 0;
 }
 
-const ANSWERS = { ok: ', found', dup: ', already found', no: ', not accepted' },
-  BUZZES = { ok: 50, dup: [45, 70, 45], no: 110 };
+const ANSWERS = { ok: ', found', dup: ', already found', no: ', not accepted' };
+const BUZZES = { ok: 50, dup: [45, 70, 45], no: 110 };
 /** Checks a finished word: green and kept if it's good, yellow if it's been found, red if not. */
 function submitWord(word) {
-  const squares = trail.length ? trail : findPath(board.letters, board.size, word) || [],
-    { found } = state.activeRound;
+  const squares = trail.length ? trail : findPath(board.letters, board.size, word) || [];
+  const { found } = state.activeRound;
   trail = [];
   typed = '';
   let answer = 'no';
@@ -210,20 +212,20 @@ function submitWord(word) {
 /** The square at a point on the screen, allowing for how the grid is turned, or -1. When sliding, only the middle of a square
  * counts, so passing a corner on the way to a diagonal one doesn't pick it. */
 function squareAt(x, y, isFirst) {
-  const box = $('grid').getBoundingClientRect(),
-    { size } = board,
-    cell = box.width / size;
-  const across = (x - box.left) / cell,
-    down = (y - box.top) / cell;
+  const box = $('grid').getBoundingClientRect();
+  const { size } = board;
+  const cell = box.width / size;
+  const across = (x - box.left) / cell;
+  const down = (y - box.top) / cell;
   const turned = [
     [across, down],
     [down, size - across],
     [size - across, size - down],
     [size - down, across],
   ];
-  const [gridX, gridY] = turned[(state.activeRound.turns || 0) % 4],
-    column = Math.floor(gridX),
-    row = Math.floor(gridY);
+  const [gridX, gridY] = turned[(state.activeRound.turns || 0) % 4];
+  const column = Math.floor(gridX);
+  const row = Math.floor(gridY);
   if (column < 0 || row < 0 || column >= size || row >= size) return -1;
   const isInMiddle = Math.hypot(gridX - column - 0.5, gridY - row - 0.5) < 0.4;
   return isFirst || isInMiddle ? row * size + column : -1;
@@ -262,11 +264,12 @@ function setUpSwiping() {
   // A quick swipe can jump right over a square, so every 6 pixels along the way is checked.
   tray.addEventListener('pointermove', event => {
     if (!isSwiping || !isLive()) return;
-    const [fromX, fromY] = lastPoint,
-      { clientX: x, clientY: y } = event,
-      steps = Math.max(1, Math.ceil(Math.hypot(x - fromX, y - fromY) / 6));
-    for (let i = 1; i <= steps; i++)
+    const [fromX, fromY] = lastPoint;
+    const { clientX: x, clientY: y } = event;
+    const steps = Math.max(1, Math.ceil(Math.hypot(x - fromX, y - fromY) / 6));
+    for (let i = 1; i <= steps; i++) {
       slideTo(squareAt(fromX + ((x - fromX) * i) / steps, fromY + ((y - fromY) * i) / steps));
+    }
     lastPoint = [x, y];
   });
   tray.addEventListener('pointerup', () => {

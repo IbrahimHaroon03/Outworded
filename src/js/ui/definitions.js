@@ -26,8 +26,8 @@ function definitionFile(letter) {
 
 /** Gives { base, meanings: [[kind, text], …], isFromWiktionary }. `base` is the word this is a form of: "stone" for "stones". */
 async function lookUp(word) {
-  let entry = (await definitionFile(word[0]))[word],
-    base = '';
+  let entry = (await definitionFile(word[0]))[word];
+  let base = '';
   if (typeof entry === 'string') {
     // points to another word
     base = entry;
@@ -45,8 +45,9 @@ async function askWiktionary(word) {
   for (const entry of Array.isArray(reply?.en) ? reply.en : []) {
     for (const { definition } of (entry.definitions || []).slice(0, 2)) {
       const text = new DOMParser().parseFromString(String(definition || ''), 'text/html').body.textContent.trim();
-      if (text && meanings.length < 3)
+      if (text && meanings.length < 3) {
         meanings.push([String(entry.partOfSpeech || '').toLowerCase(), text.slice(0, 260)]);
+      }
     }
   }
   return meanings;
@@ -60,8 +61,8 @@ function wiktionaryLink(word) {
 
 /** After a round: where the word was on that round's grid. */
 function whereItWas(word) {
-  const box = make('div', `wgrid ${lengthClass(word)}`),
-    isAfterRound = state.view === 'results' || state.view === 'reveal';
+  const box = make('div', `wgrid ${lengthClass(word)}`);
+  const isAfterRound = state.view === 'results' || state.view === 'reveal';
   const board = isAfterRound && dictionary ? boardFor(state.code, state.round) : null;
   if (board && findPath(board.letters, board.size, word)) box.innerHTML = gridPicture(board, word, true);
   else box.hidden = true;

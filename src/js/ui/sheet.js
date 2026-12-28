@@ -1,8 +1,8 @@
 // The panel that slides up from the bottom, for questions and extra details.
 import { $ } from './dom.js';
 
-let openedFrom = null,
-  whenClosed = () => {};
+let openedFrom = null;
+let whenClosed = () => {};
 export const onSheetClosed = then => {
   whenClosed = then;
 };
@@ -36,8 +36,8 @@ export function setUpSheet() {
 
 // Tab goes round and round the panel's own buttons, not the page behind it.
 function keepTabInside(event) {
-  const stops = [...$('shbox').querySelectorAll('button,a')],
-    now = document.activeElement;
+  const stops = [...$('shbox').querySelectorAll('button,a')];
+  const now = document.activeElement;
   if (!stops.length) return;
   if (event.shiftKey && (now === stops[0] || now === $('shbox'))) {
     event.preventDefault();

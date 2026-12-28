@@ -34,16 +34,16 @@ export function startCountTimer(step) {
   timer = setInterval(step, 80);
 }
 
-const FIRST_WORD_AT = 900,
-  DOUBLE_POINTS_PAUSE = 1900,
-  PAUSE_AT_END = 300;
-const QUICKEST = 135,
-  SLOWEST = 1100,
-  WHOLE_COUNT = 27000; // time for each ordinary word
-const LAST_FEW = 5,
-  LAST_FEW_AT_LEAST = 1200; // the last words are never rushed
-const CELEBRATION_TIME = [0, 1250, 1750, 2500],
-  MOST_CELEBRATING = 30000;
+const FIRST_WORD_AT = 900;
+const DOUBLE_POINTS_PAUSE = 1900;
+const PAUSE_AT_END = 300;
+const QUICKEST = 135;
+const SLOWEST = 1100;
+const WHOLE_COUNT = 27000; // time for each ordinary word
+const LAST_FEW = 5;
+const LAST_FEW_AT_LEAST = 1200; // the last words are never rushed
+const CELEBRATION_TIME = [0, 1250, 1750, 2500];
+const MOST_CELEBRATING = 30000;
 
 /**
  * Plans the count: shared words first, then unique ones, and short words before long ones in each. Adds to `count`:
@@ -59,19 +59,19 @@ export function planCount(sides) {
   const firstUnique = words.findIndex(word => unique.has(word));
 
   const ordinary = Math.max(QUICKEST, Math.min(SLOWEST, WHOLE_COUNT / Math.max(words.length, 1)));
-  const celebrations = words.map(word => CELEBRATION_TIME[celebrationLevel(word)]),
-    total = celebrations.reduce((sum, time) => sum + time, 0);
+  const celebrations = words.map(word => CELEBRATION_TIME[celebrationLevel(word)]);
+  const total = celebrations.reduce((sum, time) => sum + time, 0);
   const squeeze = Math.min(1, MOST_CELEBRATING / Math.max(1, total)); // with lots of long words, each gets a little less time
 
-  let at = FIRST_WORD_AT,
-    doubleAt = Infinity;
+  let at = FIRST_WORD_AT;
+  let doubleAt = Infinity;
   const times = words.map((_, i) => {
     if (i === firstUnique) {
       doubleAt = at;
       at += DOUBLE_POINTS_PAUSE;
     }
-    const showAt = at,
-      isNearEnd = i >= words.length - LAST_FEW;
+    const showAt = at;
+    const isNearEnd = i >= words.length - LAST_FEW;
     at += Math.max(isNearEnd ? Math.max(ordinary, LAST_FEW_AT_LEAST) : ordinary, celebrations[i] * squeeze);
     return showAt;
   });
@@ -114,5 +114,5 @@ export function podiumRise(seconds, place, bars) {
   const progress = Math.min(1, Math.max(0, (seconds - (bars - 1 - place) * 0.3) / 0.7));
   return 1 - (1 - progress) ** 3;
 }
-export const CROWN_AT = 1.3,
-  PODIUM_SETTLED = 1.6; // seconds
+export const CROWN_AT = 1.3;
+export const PODIUM_SETTLED = 1.6; // seconds

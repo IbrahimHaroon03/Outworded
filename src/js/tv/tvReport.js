@@ -9,7 +9,7 @@ import { state } from '../state/store.js';
 
 /** Marks this TV's messages, so a phone can tell two TVs apart. */
 export const TV_ID = randomId(8);
-const LONGEST_NOTES = 200, LAST_STEP_KEY = 'ow-step';
+const LONGEST_NOTES = 200; const LAST_STEP_KEY = 'ow-step';
 const secondsOpen = () => Math.round(performance.now() / 1000);
 
 const report = { tvCode: '', reason: '', step: '', stepBefore: '', notes: '', videoTime: () => '-' };

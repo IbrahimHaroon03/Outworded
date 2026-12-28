@@ -16,9 +16,9 @@ import { colourOf, markOut, playerBadge } from '../playerColours.js';
 
 const CROWN =
   '<svg width="44" height="34" viewBox="0 0 30 24" fill="#ffd84a"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg>';
-const TALL_BARS = [250, 184, 128],
-  SHORT_BARS = [164, 128, 98],
-  SMALLEST_BAR = 40; // short ones leave room for a list
+const TALL_BARS = [250, 184, 128];
+const SHORT_BARS = [164, 128, 98];
+const SMALLEST_BAR = 40; // short ones leave room for a list
 const shownName = ({ id, name }) => (id === state.playerId ? 'You' : name);
 
 /** The heading, and the game's scores so far underneath. */
@@ -27,13 +27,13 @@ export function showWinner(round, sides) {
     $('rhead').textContent = knockoutHeadline(round, knockoutResult(round));
     return;
   }
-  const best = Math.max(...sides.map(({ score }) => score)),
-    winners = sides.filter(({ score }) => score === best);
+  const best = Math.max(...sides.map(({ score }) => score));
+  const winners = sides.filter(({ score }) => score === best);
   $('rhead').textContent = winners.length > 1 ? 'The round is a tie!' : `${wins(winners[0])} the round!`;
   const { scores, roundInGame, isFinal } = overallScores(round);
   if (roundInGame < 2 || scores.length < 2) return;
-  const [first, second] = scores,
-    list = scores.map(side => `${shownName(side)} ${side.score}`).join(', ');
+  const [first, second] = scores;
+  const list = scores.map(side => `${shownName(side)} ${side.score}`).join(', ');
   const result = first.score === second.score ? 'The game is a tie! ' : `${wins(first)} the game! `;
   $('rtot').textContent = `${isFinal ? `${result}Final scores: ` : 'Overall: '}${list}`;
 }
@@ -44,10 +44,10 @@ export function drawPodium(sides, knockout) {
   recordRound(state.code, count.round, true);
   save();
   syncSoon();
-  const ranked = bestFirst(sides),
-    isTeams = !!sides[0]?.members,
-    hasList = isTeams || ranked.length > 3,
-    isOut = ({ id }) => knockout?.out.includes(id);
+  const ranked = bestFirst(sides);
+  const isTeams = !!sides[0]?.members;
+  const hasList = isTeams || ranked.length > 3;
+  const isOut = ({ id }) => knockout?.out.includes(id);
   $('counting').hidden = true;
   $('podium').hidden = false;
   $('stand').className = hasList ? 'six' : '';
@@ -68,9 +68,9 @@ export function drawPodium(sides, knockout) {
 }
 
 function drawBar(side, rank, isOut) {
-  const element = make('div', 'st'),
-    points = make('b', '', '0'),
-    name = make('span', '', shownName(side));
+  const element = make('div', 'st');
+  const points = make('b', '', '0');
+  const name = make('span', '', shownName(side));
   element.style.setProperty('--c', colourOf(side.id));
   if (rank === 1 && side.score > 0) element.innerHTML = CROWN;
   if (isOut) markOut(name, shownName(side));
@@ -89,8 +89,8 @@ function drawList(others, sides, isTeams, isOut) {
   const rows = [...others.map(side => [side, sides]), ...players.map(player => [player, players])];
   $('rest').replaceChildren(
     ...rows.map(([side, all], i) => {
-      const name = make('span', 'n', shownName(side)),
-        row = make('div', '', make('b', '', ordinal(placeOf(side, all))), playerBadge(side.id, side.name), name);
+      const name = make('span', 'n', shownName(side));
+      const row = make('div', '', make('b', '', ordinal(placeOf(side, all))), playerBadge(side.id, side.name), name);
       if (isTeams) {
         if (others.length && i === others.length) row.style.marginTop = '16px'; // a gap between teams and players
         row.dataset.t = 1;
@@ -105,9 +105,9 @@ function drawList(others, sides, isTeams, isOut) {
 }
 
 function raiseBars(bars, bestScore) {
-  const mine = count,
-    alreadyDone = wantsLessMovement() ? 9999 : 0,
-    startedAt = performance.now() - alreadyDone;
+  const mine = count;
+  const alreadyDone = wantsLessMovement() ? 9999 : 0;
+  const startedAt = performance.now() - alreadyDone;
   let isCrowned = false;
   const frame = now => {
     if (count !== mine || state.view !== 'reveal') return;

@@ -16,10 +16,10 @@ export function startPairing(join, showCode) {
   stopPairing();
   tvCode = String(1000 + randomBelow(9000));
   setTvCode(tvCode);
-  const mine = tvCode, topic = TV_TOPIC + mine;
+  const mine = tvCode; const topic = TV_TOPIC + mine;
   let isOver = false;
   const clients = RELAYS.map(address => {
-    const client = mqtt.connect(address, RELAY_OPTIONS), say = message => client.publish(topic, JSON.stringify({ id: TV_ID, ...message }));
+    const client = mqtt.connect(address, RELAY_OPTIONS); const say = message => client.publish(topic, JSON.stringify({ id: TV_ID, ...message }));
     client.on('connect', () => client.subscribe(topic, () => { if (!isOver) say({ new: 1 }); }));
     client.on('error', () => {});
     client.on('message', (_, data) => {

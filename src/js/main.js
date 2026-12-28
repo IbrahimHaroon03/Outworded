@@ -52,9 +52,9 @@ import { setUpLobby } from './ui/screens/lobby.js';
 import { isLastTenSeconds, setUpPlay } from './ui/screens/play.js';
 import { drawProfile, setUpProfile } from './ui/screens/profile.js';
 
-const DAILY_REFRESH = 30000,
-  REQUEST_CHECK = 45000,
-  FIRST_SYNC = 1500;
+const DAILY_REFRESH = 30000;
+const REQUEST_CHECK = 45000;
+const FIRST_SYNC = 1500;
 
 function setUpEverything() {
   onRedraw(draw);

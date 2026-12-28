@@ -41,8 +41,8 @@ export const loginName = () => state.email.slice(0, -USERNAME_DOMAIN.length);
 /** The rules said no. */
 export const wasDenied = problem => /permission-denied/.test(problem?.code);
 
-const WRONG_LOGIN = 'That username or password isn’t right.',
-  NOT_SWITCHED_ON = 'Signing in isn’t switched on in Firebase yet.';
+const WRONG_LOGIN = 'That username or password isn’t right.';
+const NOT_SWITCHED_ON = 'Signing in isn’t switched on in Firebase yet.';
 const EXPLANATIONS = {
   'email-already-in-use': 'That username is taken. Try another one, or sign in if it’s yours.',
   'invalid-credential': WRONG_LOGIN,

@@ -30,12 +30,12 @@ import { drawRoundButtons } from '../roundButtons.js';
 import { addSparks } from '../sparks.js';
 import { drawPodium, showWinner } from './podium.js';
 
-const FADE_OUT = 270,
-  GIVE_UP_AFTER = 5000; // milliseconds
-const WOW_SIZE = [0, 1.1, 1.2, 1.34],
-  SPARK_DISTANCE = 120;
-const COLUMN_BASE = 62,
-  COLUMN_RANGE = 96; // pixels
+const FADE_OUT = 270;
+const GIVE_UP_AFTER = 5000; // milliseconds
+const WOW_SIZE = [0, 1.1, 1.2, 1.34];
+const SPARK_DISTANCE = 120;
+const COLUMN_BASE = 62;
+const COLUMN_RANGE = 96; // pixels
 
 /** Opens the page and starts counting. Does nothing if a count is already on show. */
 export async function drawCount() {
@@ -50,9 +50,9 @@ export async function drawCount() {
 }
 
 function drawEmptyPage() {
-  const { board, round } = count,
-    grid = $('rgrid'),
-    knockout = state.knockouts[roundKey(round)];
+  const { board, round } = count;
+  const grid = $('rgrid');
+  const knockout = state.knockouts[roundKey(round)];
   grid.className = `grid s${board.size}`;
   grid.style.gridTemplateColumns = `repeat(${board.size},1fr)`;
   grid.replaceChildren(...board.letters.map(letter => make('b', '', tileText(letter))));
@@ -78,8 +78,8 @@ export function step() {
   }
   drawLookAtTv();
   if (!count.startedAt && !startCounting()) return;
-  const elapsed = Date.now() - count.startedAt,
-    isEnding = elapsed >= count.endsAt;
+  const elapsed = Date.now() - count.startedAt;
+  const isEnding = elapsed >= count.endsAt;
   if (elapsed >= count.doubleAt && !count.saidDouble) {
     count.saidDouble = true;
     if (!isEnding) sayDoublePoints();
@@ -91,10 +91,10 @@ export function step() {
 
 /** Once every result is in, works out the scores and draws the columns. Gives false while still waiting. */
 function startCounting() {
-  const { round } = count,
-    now = Date.now(),
-    heading = $('rhead'),
-    knockout = state.knockouts[roundKey(round)];
+  const { round } = count;
+  const now = Date.now();
+  const heading = $('rhead');
+  const knockout = state.knockouts[roundKey(round)];
   const wait = text => {
     heading.textContent = text;
     count.waitingSince = now;
@@ -143,12 +143,12 @@ function drawColumn({ id, name, words, members }, howMany) {
 
 /** Moves the columns to the scores so far. `word` is the one just counted, whose points pop up over those who found it. */
 function drawColumns(word) {
-  const { sides, totals, highest, next, words } = count,
-    best = Math.max(...totals);
+  const { sides, totals, highest, next, words } = count;
+  const best = Math.max(...totals);
   [...$('cols').children].forEach((column, i) => {
-    const [pop, pillar] = column.children,
-      [place, points] = pillar.children,
-      total = totals[i];
+    const [pop, pillar] = column.children;
+    const [place, points] = pillar.children;
+    const total = totals[i];
     column.classList.toggle('lead', best > 0 && total === best);
     pillar.style.height = `${COLUMN_BASE + (COLUMN_RANGE * total) / highest}px`;
     place.textContent = best ? ordinal(1 + totals.filter(other => other > total).length) : '';
@@ -175,14 +175,14 @@ function sayDoublePoints() {
 
 /** `level` is how big a celebration it gets, from 0 to 3. */
 function drawWord(word, level) {
-  const { board, sides, words, next } = count,
-    finders = sides.filter(side => side.words.includes(word)),
-    box = $('rword');
+  const { board, sides, words, next } = count;
+  const finders = sides.filter(side => side.words.includes(word));
+  const box = $('rword');
   if (level) playEffect('big', level);
   else if (next < words.length || !count.leaving) playEffect('pop', popPitch());
-  const path = findPath(board.letters, board.size, word) || [],
-    colour = lengthClass(word),
-    isUnique = finders.length === 1 && finders[0].unique.has(word);
+  const path = findPath(board.letters, board.size, word) || [];
+  const colour = lengthClass(word);
+  const isUnique = finders.length === 1 && finders[0].unique.has(word);
   [...$('rgrid').children].forEach((tile, square) => tile.classList.toggle('on', path.includes(square)));
   $('rgrid').className = `grid s${board.size} ${colour}`;
   box.replaceChildren(

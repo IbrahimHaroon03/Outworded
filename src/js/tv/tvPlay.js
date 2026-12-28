@@ -18,7 +18,7 @@ let wordsShown = {};                                                     // by p
 export function drawTvPlay() {
   const playing = state.activeRound;
   if (!playing) return;
-  const everyone = listPlayers(playing.round), players = everyone.slice(0, MOST_PLAYERS);
+  const everyone = listPlayers(playing.round); const players = everyone.slice(0, MOST_PLAYERS);
   if (isNewPicture(JSON.stringify(['play', playing.round, players.map(({ id, name, team }) => [id, name, team]), everyone.length]))) {
     wordsShown = {};
     drawPage(playing.round, players);
@@ -29,7 +29,7 @@ export function drawTvPlay() {
 
 /** Everyone in the round, teammates together. */
 function listPlayers(round) {
-  const list = playerList(roundKey(round)), results = resultsOf(round), players = new Map();
+  const list = playerList(roundKey(round)); const results = resultsOf(round); const players = new Map();
   for (const friend of friendsHere()) {
     if (!(list ? isListed(list, friend.id) : isPlaying(friend, round))) continue;
     const isTheirs = friend.round?.round === round || friend.results?.[round];               // their word count is for this round
@@ -45,7 +45,7 @@ function listPlayers(round) {
 }
 
 function drawPage(round, players) {
-  const knockout = state.knockouts[roundKey(round)], { minLetters } = currentSettings();
+  const knockout = state.knockouts[roundKey(round)]; const { minLetters } = currentSettings();
   const label = knockout ? `Round ${round - knockout.s + 1}, ${knockout.p.length} left` : roundName(round, gameOfRound(round));
   const task = minLetters > 3 ? `Find words with ${minLetters} letters or more` : 'Find as many words as you can';
   const top = make('div', 'top', make('div', '', make('span', '', label), make('h2', '', task)), make('div', 'clk'));
@@ -54,7 +54,7 @@ function drawPage(round, players) {
 
 /** Up to six in a row, then two rows, then smaller ones. */
 function drawCards(players) {
-  const total = players.length, perRow = total < 7 ? total : total < 13 ? Math.ceil(total / 2) : 6;
+  const total = players.length; const perRow = total < 7 ? total : total < 13 ? Math.ceil(total / 2) : 6;
   const cards = make('div', `cards${total > 12 ? ' c3' : total > 6 ? ' c2' : ''}`, ...players.map(drawCard));
   cards.style.gridTemplateColumns = `repeat(${Math.max(1, perRow)},minmax(0,${total < 4 ? 300 : total < 7 ? 230 : 400}px))`;
   return cards;
@@ -67,7 +67,7 @@ function drawCard({ id, name, words, team }) {
 }
 /** Puts a player's number right, with a glow if it's gone up. */
 function updateCard({ id, words }) {
-  const card = onTvPage(`[data-id="${id}"]`), before = wordsShown[id];
+  const card = onTvPage(`[data-id="${id}"]`); const before = wordsShown[id];
   if (!card || before === words) return;
   if (before !== undefined && words > before) replayClass(card, 'glow');
   wordsShown[id] = words;
@@ -79,7 +79,7 @@ function updateCard({ id, words }) {
 export function drawTvClock() {
   const clock = onTvPage('.clk');
   if (!state.activeRound || !clock) return;
-  const time = $('clock').textContent, urgency = $('low').className, bar = onTvPage('.tbar'), countdown = onTvPage('.cd'), isWaiting = !$('count').hidden;
+  const time = $('clock').textContent; const urgency = $('low').className; const bar = onTvPage('.tbar'); const countdown = onTvPage('.cd'); const isWaiting = !$('count').hidden;
   if (clock.textContent !== time) markStep(`t${time}`);
   clock.textContent = time;
   clock.classList.toggle('low', urgency === 'low');

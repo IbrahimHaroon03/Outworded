@@ -14,8 +14,8 @@ export function drawRoundButtons() {
   drawLookAtTv();
   const tv = tvShowingScores();
   for (const box of document.querySelectorAll('.ends')) {
-    const isBesideTv = !!box.closest('#look'),
-      isBreakdown = !!box.closest('#results');
+    const isBesideTv = !!box.closest('#look');
+    const isBreakdown = !!box.closest('#results');
     const isTime = state.view === 'results' || (state.view === 'reveal' && (isBesideTv ? tv?.finished : count?.done));
     box.hidden = state.playingAlone || !isTime;
     if (box.hidden) continue;
@@ -42,9 +42,9 @@ function fillBox(box, isBreakdown) {
 }
 
 function updateBox(box, isBreakdown) {
-  const { label, hint, blocked, isHost } = startRules(),
-    [start, note, row] = box.children,
-    [toLobby, other] = row.children;
+  const { label, hint, blocked, isHost } = startRules();
+  const [start, note, row] = box.children;
+  const [toLobby, other] = row.children;
   const hasPodium = sidesOf(state.round).length > 1;
   start.textContent = label;
   start.disabled = blocked;

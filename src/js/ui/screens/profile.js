@@ -17,8 +17,8 @@ import { showVibration } from '../mySettings.js';
 import { showChoices } from '../segments.js';
 import { closeSheet, openSheet } from '../sheet.js';
 
-const SHORTEST_PASSWORD = 8,
-  JUST_NOW = 9e4;
+const SHORTEST_PASSWORD = 8;
+const JUST_NOW = 9e4;
 let isCreating = true; // the form is for a new account, not signing in
 
 export function drawProfile() {
@@ -77,9 +77,9 @@ function showPasswords(isShown) {
 
 /** Says whether the two passwords match, once the second is as long as the first, so it doesn't nag while you're still typing. */
 function comparePasswords(isFinished) {
-  const first = $('acpass').value,
-    second = $('acpass2').value,
-    isSame = first === second;
+  const first = $('acpass').value;
+  const second = $('acpass2').value;
+  const isSame = first === second;
   const isStillTyping = !isSame && !isFinished && second.length < first.length && first.startsWith(second);
   $('acmatch').textContent = !second || isStillTyping ? '' : isSame ? 'Passwords match' : 'Passwords don’t match';
   $('acmatch').className = isSame ? 'good' : 'bad';
@@ -87,15 +87,17 @@ function comparePasswords(isFinished) {
 
 /** What's wrong with the form, as [message, the box to fix], or null. */
 function problemWith(name, password, usesEmail) {
-  if (!usesEmail && !isUsername(name))
+  if (!usesEmail && !isUsername(name)) {
     return [
       isCreating
         ? 'Pick a username with 3 to 16 letters or numbers, and no spaces.'
         : 'That doesn’t look like a username. Check the spelling.',
       'acname',
     ];
-  if (isCreating && password.length < SHORTEST_PASSWORD)
+  }
+  if (isCreating && password.length < SHORTEST_PASSWORD) {
     return ['Your password needs at least 8 characters.', 'acpass'];
+  }
   if (isCreating && password !== $('acpass2').value) {
     comparePasswords(true);
     return ['The two passwords don’t match.', 'acpass2'];
@@ -105,10 +107,10 @@ function problemWith(name, password, usesEmail) {
 
 async function submitForm(event) {
   event.preventDefault();
-  const name = $('acname').value.trim(),
-    password = $('acpass').value,
-    button = $('acgo'),
-    problem = problemWith(name, password, !isCreating && name.includes('@'));
+  const name = $('acname').value.trim();
+  const password = $('acpass').value;
+  const button = $('acgo');
+  const problem = problemWith(name, password, !isCreating && name.includes('@'));
   if (problem) {
     showFormMessage(problem[0]);
     $(problem[1]).focus();
@@ -143,8 +145,8 @@ const redText = () => {
 const cancel = () => makeButton('Cancel', '', closeSheet);
 
 function openRename() {
-  const box = make('input'),
-    problem = redText();
+  const box = make('input');
+  const problem = redText();
   Object.assign(box, {
     maxLength: 16,
     autocapitalize: 'off',
@@ -260,8 +262,8 @@ const openStartAgain = () =>
   ]);
 
 function openDelete() {
-  const box = make('input'),
-    problem = redText();
+  const box = make('input');
+  const problem = redText();
   Object.assign(box, { type: 'password', autocomplete: 'current-password' });
   box.setAttribute('aria-label', 'Password');
   const button = makeButton('Delete my account', 'end', async () => {

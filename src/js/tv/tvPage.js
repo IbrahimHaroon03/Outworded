@@ -23,12 +23,12 @@ import { addNote, reportToPhones, setStopReason } from './tvReport.js';
 
 export { TV_ID } from './tvReport.js';
 
-const WIDTH = 1280, HEIGHT = 720, GAME_KEY = 'ow-tv';
+const WIDTH = 1280; const HEIGHT = 720; const GAME_KEY = 'ow-tv';
 const CHECK_EVERY = 1000;
-const CAST_WAITS_FOR_CODE = 120000, LEAVES_AFTER = IS_CAST ? 600000 : 120000;            // with nobody there
-const JOIN_GRACE = 15000, QUIET = 8000, TRY_AGAIN_EVERY = 12000;
+const CAST_WAITS_FOR_CODE = 120000; const LEAVES_AFTER = IS_CAST ? 600000 : 120000;            // with nobody there
+const JOIN_GRACE = 15000; const QUIET = 8000; const TRY_AGAIN_EVERY = 12000;
 const openedAt = Date.now();
-let someoneAt = 0, triedAgainAt = 0;                                     // when a player was last here, and when we last reconnected
+let someoneAt = 0; let triedAgainAt = 0;                                     // when a player was last here, and when we last reconnected
 
 export function startTv() {
   document.body.classList.add('tv');

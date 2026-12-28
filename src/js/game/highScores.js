@@ -11,17 +11,17 @@ export const highScoreFor = settings => state.bestScores[highScoreKey(settings)]
 
 /** Records a finished round played alone, and how it compares with before. */
 export function recordAlone(words) {
-  const s = totalPoints(words),
-    n = words.length;
+  const s = totalPoints(words);
+  const n = words.length;
   if (state.dailyDate) {
     const old = bestDaily(state.dailyDate);
     state.days[state.dailyDate] = { s, n, w: [...words], done: 1 };
     state.lastAlone = { s, n, old, top: s > old };
     return;
   }
-  const key = highScoreKey(currentSettings()),
-    best = state.bestScores[key],
-    top = s > (best?.s || 0);
+  const key = highScoreKey(currentSettings());
+  const best = state.bestScores[key];
+  const top = s > (best?.s || 0);
   if (top) state.bestScores[key] = { s, n };
   state.lastAlone = { s, n, old: best?.s || 0, oldn: best?.n || 0, top };
 }

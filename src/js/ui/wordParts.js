@@ -14,8 +14,8 @@ export function tappable(element, word) {
 
 /** The box with the longest word there was, drawn on the grid. */
 export function showLongestWord(boxId, board) {
-  const box = $(boxId),
-    word = longestWord(board);
+  const box = $(boxId);
+  const word = longestWord(board);
   box.hidden = !word;
   if (!word) return;
   box.innerHTML = gridPicture(board, word);
@@ -32,12 +32,12 @@ export function showLongestWord(boxId, board) {
 
 /** A bar for each word length, from `shortest` up to at least 6. `counts` is { length: how many }. */
 export function showLengthBars(boxId, counts, note, shortest = 3) {
-  const longest = Math.max(6, ...Object.keys(counts).filter(length => counts[length])),
-    most = Math.max(1, ...Object.values(counts)),
-    rows = [];
+  const longest = Math.max(6, ...Object.keys(counts).filter(length => counts[length]));
+  const most = Math.max(1, ...Object.values(counts));
+  const rows = [];
   for (let length = shortest; length <= longest; length++) {
-    const amount = counts[length] || 0,
-      bar = make('i', amount ? '' : 'none');
+    const amount = counts[length] || 0;
+    const bar = make('i', amount ? '' : 'none');
     if (amount) bar.style.width = `${(amount / most) * 100}%`;
     rows.push(
       make(

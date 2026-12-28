@@ -8,15 +8,15 @@ import { save, state } from '../state/store.js';
 import { explain, firebase, hasUsername, loginName, USERNAME_DOMAIN, wasDenied } from './firebase.js';
 import { syncFriends } from './friends.js';
 
-const SOON = 2500,
-  BIGGEST_RECORD = 9e5,
-  FULL_ROUNDS_KEPT = 500,
-  DAYS_TO_POST = 4;
+const SOON = 2500;
+const BIGGEST_RECORD = 9e5;
+const FULL_ROUNDS_KEPT = 500;
+const DAYS_TO_POST = 4;
 
-let running = null,
-  runAgain = false,
-  timer = 0,
-  whenDone = () => {};
+let running = null;
+let runAgain = false;
+let timer = 0;
+let whenDone = () => {};
 /** What went wrong last time, or ''. */
 export let syncProblem = '';
 export const onSynced = then => {
@@ -67,8 +67,8 @@ export function sync() {
 }
 
 async function syncEverything() {
-  const { F, auth, db } = await firebase(),
-    account = state.accountId;
+  const { F, auth, db } = await firebase();
+  const account = state.accountId;
   if (auth.currentUser?.uid !== account) {
     // signed out somewhere else
     state.accountId = '';
@@ -76,9 +76,9 @@ async function syncEverything() {
     redraw();
     return;
   }
-  const record = F.doc(db, 'users', account),
-    snapshot = await F.getDoc(record),
-    online = snapshot.exists() ? snapshot.data() : {};
+  const record = F.doc(db, 'users', account);
+  const snapshot = await F.getDoc(record);
+  const online = snapshot.exists() ? snapshot.data() : {};
   if (state.accountId !== account) return;
   let theirs = {};
   try {
@@ -115,18 +115,19 @@ function mergeStats({ hist, best, days, kwon }) {
 // `codes/<username>` says whose a username is. If it has been changed, `login` there is the address it was first made with.
 async function claimFriendCode(F, db, account) {
   if (!state.friendCode && state.email.endsWith(USERNAME_DOMAIN)) {
-    const code = state.name.toLowerCase(),
-      login = loginName(),
-      record = F.doc(db, 'codes', code),
-      taken = await F.getDoc(record);
-    if (!taken.exists())
+    const code = state.name.toLowerCase();
+    const login = loginName();
+    const record = F.doc(db, 'codes', code);
+    const taken = await F.getDoc(record);
+    if (!taken.exists()) {
       await F.setDoc(record, { uid: account, name: state.name, ...(login === code ? {} : { login }) });
+    }
     if (!taken.exists() || taken.data().uid === account) state.friendCode = code;
   }
   while (!state.friendCode) {
     // the first accounts had a random code instead
-    const code = randomCode(6),
-      record = F.doc(db, 'codes', code);
+    const code = randomCode(6);
+    const record = F.doc(db, 'codes', code);
     if ((await F.getDoc(record)).exists()) continue;
     await F.setDoc(record, { uid: account, name: state.name || 'Player' });
     state.friendCode = code;
@@ -138,8 +139,9 @@ async function saveRecord(F, record, online, friends) {
   if (next.d.length > BIGGEST_RECORD) {
     // one record can hold 1 MB, so old rounds lose their words
     const stats = JSON.parse(next.d);
-    for (const key of Object.keys(stats.hist).slice(0, -FULL_ROUNDS_KEPT))
+    for (const key of Object.keys(stats.hist).slice(0, -FULL_ROUNDS_KEPT)) {
       stats.hist[key].w = stats.hist[key].w.slice(0, 1);
+    }
     next.d = JSON.stringify(stats);
   }
   const hasChanged = ['name', 'code', 'd', 'fr', 'sent', 'fm'].some(
@@ -154,8 +156,9 @@ async function postDailyScores(F, db, account) {
     const isFinished = day.done || day.w.length || dayNumber(key) < today;
     if (state.postedDays[key] || today - dayNumber(key) >= DAYS_TO_POST || !isFinished) continue;
     const record = F.doc(db, 'daily', key, 'scores', account);
-    if (!(await F.getDoc(record)).exists())
+    if (!(await F.getDoc(record)).exists()) {
       await F.setDoc(record, { name: state.name || 'Player', s: day.s, n: day.w.length, w: day.w });
+    }
     state.postedDays[key] = 1;
   }
 }

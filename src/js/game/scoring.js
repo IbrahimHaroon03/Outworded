@@ -36,11 +36,12 @@ export function storeResult(code, round, playerId, name, packedWords) {
     !(round > 0 && round < 1000) ||
     !isPlayerId(playerId) ||
     !/^[a-z2-7]{1,900}$/.test(packedWords)
-  )
+  ) {
     return false;
-  const rounds = (state.results[code] ||= {}),
-    results = (rounds[round] ||= {}),
-    had = results[playerId];
+  }
+  const rounds = (state.results[code] ||= {});
+  const results = (rounds[round] ||= {});
+  const had = results[playerId];
   if (playerId === state.playerId && had) return false; // nobody else can change ours
   if (had?.m === packedWords && had.n === name) return false;
   results[playerId] = { n: cleanName(name), m: packedWords };
@@ -50,9 +51,9 @@ export function storeResult(code, round, playerId, name, packedWords) {
 /** Every player's score for a round, best first. A word nobody else found counts double, teammates included.
  * @returns {Side[]} */
 export function scoreRound(round, code = state.code) {
-  const list = playerList(`${code}-${round}`),
-    board = boardFor(code, round),
-    finders = {};
+  const list = playerList(`${code}-${round}`);
+  const board = boardFor(code, round);
+  const finders = {};
   const players = Object.entries(resultsOf(round, code))
     .filter(([id]) => !list || isListed(list, id))
     .map(([id, result]) => {
@@ -94,10 +95,11 @@ export function sidesOf(round) {
 
 // With average scoring everything is shared out between the team's players, so the count climbs to the average.
 function makeTeam(name, team, members, average) {
-  const share = average ? members.length || 1 : 1,
-    points = {};
-  for (const member of members)
+  const share = average ? members.length || 1 : 1;
+  const points = {};
+  for (const member of members) {
     for (const word of member.words) points[word] = (points[word] || 0) + member.points[word] / share;
+  }
   return {
     id: `team${team}`,
     name,
@@ -114,8 +116,8 @@ function makeTeam(name, team, members, average) {
 /** Scores added up over this game's rounds so far, best first.
  * `roundInGame` counts from 1. `isFinal` is true after the game's last round. */
 export function overallScores(round) {
-  const [firstRound, rounds] = gameOfRound(round),
-    totals = {};
+  const [firstRound, rounds] = gameOfRound(round);
+  const totals = {};
   for (const other of Object.keys(state.results[state.code] || {})) {
     const inThisGame = +other >= firstRound && +other <= round && state.roundGames[roundKey(other)]?.[0] === firstRound;
     if (!inThisGame) continue;
@@ -125,8 +127,8 @@ export function overallScores(round) {
       total.name = side.name;
     }
   }
-  const scores = Object.values(totals).sort((a, b) => b.score - a.score),
-    roundInGame = round - firstRound + 1;
+  const scores = Object.values(totals).sort((a, b) => b.score - a.score);
+  const roundInGame = round - firstRound + 1;
   const isFinal =
     !state.knockouts[roundKey(round)] &&
     !state.playingAlone &&

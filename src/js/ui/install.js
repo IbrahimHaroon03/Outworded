@@ -9,11 +9,12 @@ const isIPhone =
 export const isIPhoneBrowser = isIPhone && !isInstalled;
 
 export function setUpInstall() {
-  const button = $('install'),
-    steps = $('ios');
+  const button = $('install');
+  const steps = $('ios');
   let androidBox = null;
-  if (!IS_TV && 'serviceWorker' in navigator && location.protocol !== 'file:')
+  if (!IS_TV && 'serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
   button.hidden = isInstalled || !isIPhone;
   addEventListener('beforeinstallprompt', event => {
     event.preventDefault();

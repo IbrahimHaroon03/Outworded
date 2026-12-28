@@ -3,9 +3,9 @@
 import { ID_LETTERS } from './random.js';
 
 function toBase32(bytes) {
-  let text = '',
-    bits = 0,
-    count = 0;
+  let text = '';
+  let bits = 0;
+  let count = 0;
   for (const byte of bytes) {
     bits = (bits << 8) | byte;
     count += 8;
@@ -21,8 +21,8 @@ function toBase32(bytes) {
 
 function fromBase32(text) {
   const bytes = [];
-  let bits = 0,
-    count = 0;
+  let bits = 0;
+  let count = 0;
   for (const letter of text) {
     bits = (bits << 5) | ID_LETTERS.indexOf(letter);
     count += 5;
@@ -36,8 +36,8 @@ function fromBase32(text) {
 }
 
 export function packWords(board, found) {
-  const bytes = new Uint8Array(Math.ceil(board.words.length / 8)),
-    wanted = new Set(found);
+  const bytes = new Uint8Array(Math.ceil(board.words.length / 8));
+  const wanted = new Set(found);
   board.words.forEach((word, i) => {
     if (wanted.has(word)) bytes[i >> 3] |= 1 << (i & 7);
   });

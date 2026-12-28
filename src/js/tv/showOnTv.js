@@ -8,7 +8,7 @@ import { state } from '../state/store.js';
 import { $ } from '../ui/dom.js';
 import { canCast, castNote, lastCast, prepareCasting, setCastMessage, setUpCastButton, stopCasting } from './castSender.js';
 
-const SEND_EVERY = 1000, MOST_TRIES = 9;
+const SEND_EVERY = 1000; const MOST_TRIES = 9;
 let sendTimer = 0;
 
 /** Shows the drop-down, or "Showing on TV" while one is. */
@@ -38,7 +38,7 @@ function noticeTv(tv) {
   } else if (before && room) {
     lastTv.current = null;
     if (before.code !== state.code) return;
-    const seconds = Math.round((Date.now() - before.since) / 1000), details = [before.why, lastCast.ending, before.details].filter(Boolean).join(', ');
+    const seconds = Math.round((Date.now() - before.since) / 1000); const details = [before.why, lastCast.ending, before.details].filter(Boolean).join(', ');
     setCastMessage(`The TV stopped after ${Math.trunc(seconds / 60)} min ${seconds % 60} s. You can cast again. (${details})`);
     $('tvd').open = true;
   }
@@ -73,7 +73,7 @@ function joinTv(event) {
 /** Tells every TV to stop, a few times to be sure. */
 function stopTvs() {
   stopCasting();
-  const topic = GAME_TOPIC + state.code, ids = dropTvs();
+  const topic = GAME_TOPIC + state.code; const ids = dropTvs();
   const tellThem = () => { for (const id of ids) room?.sendTo(topic, { stop: id }); };
   tellThem();
   let times = 0;

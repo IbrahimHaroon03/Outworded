@@ -5,15 +5,16 @@ import { audio, effectsVolume, isAudioRunning, pitch, playTone } from './player.
 
 const play = (key, at, length, shape, volume, slideTo) =>
   playTone(pitch(key), at, length, shape, volume, effectsVolume, slideTo);
-const RISING = [72, 76, 79, 84, 88, 91],
-  SPARKLE = [91, 96, 100, 103, 108],
-  POPS = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84];
+const RISING = [72, 76, 79, 84, 88, 91];
+const SPARKLE = [91, 96, 100, 103, 108];
+const POPS = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84];
 
 const EFFECTS = {
   /** A good word: more notes for longer ones. */
   ok(at, letters) {
-    for (let i = 0; i < Math.min(6, Math.max(2, letters - 1)); i++)
+    for (let i = 0; i < Math.min(6, Math.max(2, letters - 1)); i++) {
       play(RISING[i], at + i * 0.055, 0.16, 'triangle', 0.32);
+    }
   },
   /** Already found. */
   dup(at) {
@@ -44,8 +45,8 @@ const EFFECTS = {
   },
   /** A long word in the count, at celebration level 1, 2 or 3. */
   big(at, level) {
-    const rise = RISING.slice(0, [0, 3, 4, 6][level]),
-      sparkle = SPARKLE.slice(0, [0, 0, 3, 5][level]);
+    const rise = RISING.slice(0, [0, 3, 4, 6][level]);
+    const sparkle = SPARKLE.slice(0, [0, 0, 3, 5][level]);
     rise.forEach((key, i) =>
       play(key, at + i * 0.075, i === rise.length - 1 ? 0.3 + level * 0.16 : 0.16, 'triangle', 0.3),
     );
@@ -65,6 +66,7 @@ const leftToTv = name => tvHasSound() && (tvShowingScores() || TV_PLAYS.includes
 
 /** @param {keyof EFFECTS} name */
 export function playEffect(name, detail) {
-  if (state.settings.sound && isAudioRunning() && !document.hidden && !leftToTv(name))
+  if (state.settings.sound && isAudioRunning() && !document.hidden && !leftToTv(name)) {
     EFFECTS[name](audio.currentTime + 0.005, detail);
+  }
 }

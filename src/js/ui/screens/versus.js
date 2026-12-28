@@ -13,9 +13,9 @@ const BACK_ARROW =
 
 /** @param {() => void} goBack */
 export function drawVersus(friendId, goBack) {
-  const name = state.friends[friendId],
-    { stats: theirs, problem } = friendStats(friendId),
-    mine = summariseStats();
+  const name = state.friends[friendId];
+  const { stats: theirs, problem } = friendStats(friendId);
+  const mine = summariseStats();
   const back = labelled(makeButton('Friends', 'fback', goBack), 'Back to friends');
   back.insertAdjacentHTML('afterbegin', BACK_ARROW);
   const person = (className, id, badgeName, shown) =>
@@ -60,8 +60,8 @@ function row(label, [myValue, myNumber, myNote], [theirValue, theirNumber, their
   );
 }
 
-const number = n => [withCommas(n), n],
-  days = n => [plural(n, 'day'), n];
+const number = n => [withCommas(n), n];
+const days = n => [plural(n, 'day'), n];
 const wordOrDash = word => (word ? tappable(make('b', '', word), word) : '–');
 const byWord = word => [wordOrDash(word), word?.length || 0];
 const whereFrom = stats => (stats.hs ? `${stats.hm}, ${stats.hz} × ${stats.hz}, ${stats.hi} min` : '');
@@ -85,8 +85,8 @@ function mainRows(mine, theirs) {
 /** Bars growing out from the middle, for each word length. */
 function lengthRows(mine, theirs) {
   const longest = Math.max(6, ...[mine, theirs].flatMap(counts => Object.keys(counts).map(Number)));
-  const most = Math.max(1, ...Object.values(mine), ...Object.values(theirs)),
-    rows = [];
+  const most = Math.max(1, ...Object.values(mine), ...Object.values(theirs));
+  const rows = [];
   const side = (className, amount) => {
     const bar = make('i');
     bar.style.width = amount ? `max(6px,calc((100% - 36px)*${amount / most}))` : '0';

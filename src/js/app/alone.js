@@ -53,8 +53,8 @@ export async function openDaily() {
     return;
   }
   await dictionaryReady();
-  const { s, n, w: words } = state.days[today],
-    old = bestDaily(today);
+  const { s, n, w: words } = state.days[today];
+  const old = bestDaily(today);
   openDailyGrid(today);
   state.roundSettings[roundKey(DAILY_ROUND)] = DAILY_SETTINGS;
   storeResult(
@@ -85,8 +85,8 @@ export function quitAlone() {
 }
 
 function shareDaily(button) {
-  const { s, w: words, n } = state.days[state.dailyDate],
-    longest = Math.max(0, ...words.map(word => word.length));
+  const { s, w: words, n } = state.days[state.dailyDate];
+  const longest = Math.max(0, ...words.map(word => word.length));
   shareText(
     button,
     `Outworded daily, ${dayName(state.dailyDate)}\n${plural(s, 'point')} from ${plural(n, 'word')}${longest ? `\nLongest: ${longest} letters` : ''}\n${HOME_URL}`,
