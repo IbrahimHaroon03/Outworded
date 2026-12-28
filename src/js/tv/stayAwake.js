@@ -4,7 +4,8 @@ import { FOLDER_URL } from '../config.js';
 import { IS_CAST } from '../device.js';
 import { setVideoClock } from './tvReport.js';
 
-export const AWAKE_VIDEO_URL = `${FOLDER_URL}awake.mp4`;
+// Some Cast devices only let one thing use the speaker, and even a silent sound track would hush the game, so theirs has none.
+export const AWAKE_VIDEO_URL = `${FOLDER_URL}${IS_CAST ? 'awake-cast' : 'awake'}.mp4`;
 let video = null;
 
 export function awakeVideo() {

@@ -1,7 +1,7 @@
 // The Chromecast's side of casting. The phone sends the game code straight to this page, so there's no TV code.
 // Closing the game closes the page.
 import { CAST_CHANNEL } from '../config.js';
-import { unlockAudio } from '../audio/player.js';
+import { isAudioRunning, unlockAudio } from '../audio/player.js';
 import { readGameCode } from '../core/settings.js';
 import { disconnectTv } from './tvPage.js';
 import { loadScript } from './loadScript.js';
@@ -9,7 +9,7 @@ import { AWAKE_VIDEO_URL, awakeVideo } from './stayAwake.js';
 import { addNote, reportToPhones, setStopReason } from './tvReport.js';
 
 const GOOGLE_SCRIPT = 'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js';
-const KEEP_AWAKE_EVERY = 20000; const IDLE_LIMIT = 3600;                       // milliseconds, seconds
+const KEEP_AWAKE_EVERY = 20000; const TRY_SOUND_EVERY = 2000; const IDLE_LIMIT = 3600;                       // milliseconds, seconds
 let receiver = null;
 const short = (problem, length) => String(problem?.message || problem?.type || problem).slice(0, length);
 
@@ -35,9 +35,9 @@ export async function startCastReceiver(join) {
     receiver.addEventListener(system.EventType.SENDER_DISCONNECTED, ({ reason }) => addNote(`d:${reason}`));
     receiver.addEventListener(system.EventType.SHUTDOWN, () => { setStopReason('shutdown', true); reportToPhones(); disconnectTv(); });
     receiver.start(options);
-    unlockAudio();
     keepAwake();
     setInterval(keepAwake, KEEP_AWAKE_EVERY);
+    setInterval(() => { if (!isAudioRunning()) unlockAudio(); }, TRY_SOUND_EVERY);
   } catch (problem) {
     addNote(`c:${short(problem, 60)}`);
     console.error(problem);

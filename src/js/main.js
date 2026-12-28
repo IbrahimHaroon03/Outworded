@@ -28,7 +28,7 @@ import { VERSION } from './config.js';
 import { dictionaryReady, loadDictionary } from './core/dictionary.js';
 import { randomId } from './core/random.js';
 import { readGameCode } from './core/settings.js';
-import { IS_TV } from './device.js';
+import { IS_CAST, IS_TV } from './device.js';
 import { isPlayerId } from './net/checks.js';
 import { connect, room, setUpRoom } from './net/room.js';
 import { setUpTvLink } from './net/tvLink.js';
@@ -168,4 +168,4 @@ function startPhone() {
 setUpEverything();
 if (IS_TV) startTv();
 else startPhone();
-unlockAudio();
+if (!IS_CAST) unlockAudio(); // a Chromecast starts its sound once Google's side is ready (castReceiver.js)

@@ -29,7 +29,7 @@ GitHub Pages then serves the files in the top folder exactly as they are.
 | `src/vendor/` | Other people's code: the message relay library (MQTT.js) |
 | `build/` | The script that joins it all into `index.html` |
 | `tests/` | The automatic tests, and `TEST-CASES.md`, the list of everything the app should do |
-| `defs/`, `fb.js`, `qr.js`, `sw.js`, `awake.mp4`, `tv/` | Loaded separately, only when needed |
+| `defs/`, `fb.js`, `qr.js`, `sw.js`, `awake.mp4`, `awake-cast.mp4`, `tv/` | Loaded separately, only when needed |
 
 ## The layers in `src/js/`
 

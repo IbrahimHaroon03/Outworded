@@ -255,6 +255,7 @@
       this.t0 = now;
       this.gains = 0;
       note('audio on');
+      window.__audio = this;
     }
     get currentTime() {
       return (now - this.t0) / 1000;
