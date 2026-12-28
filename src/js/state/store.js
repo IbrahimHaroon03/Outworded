@@ -31,6 +31,7 @@ export const state = {
   postedDays: {},
   syncedAt: 0,
   publishedStats: '',
+  statsResetFor: '',
   hostVersion: 0,
   dailyDate: '',
   days: {},

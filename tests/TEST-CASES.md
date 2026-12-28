@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 413 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 419 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -759,3 +759,21 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | POP-01 | Tap ? and Close three times quickly | It opens and closes each time, and ends closed |
 | POP-02 | Open it again before it has finished closing | It stays open |
 | POP-03 | With “reduce motion” on, open and close it | It appears and goes straight away |
+
+## Test stats reset
+
+### Starting the test accounts’ stats again
+
+| Case | Do this | This should happen |
+|---|---|---|
+| RESET-01 | Reopen the app on the test account | Its stats are gone from the phone and online, and friends are kept |
+| RESET-02 | Open it on a second phone that still has the old stats | They don’t come back |
+| RESET-03 | Play a round, then reopen the app twice | The new round is counted and kept |
+| RESET-04 | Open someone else’s account | Their stats are untouched |
+
+### Signing in to a test account on a new phone
+
+| Case | Do this | This should happen |
+|---|---|---|
+| RESET-05 | Sign in | The old stats aren’t brought back |
+| RESET-06 | Change the username away and back | Not cleared a second time |

@@ -48,6 +48,7 @@ export const STATE_NAMES = {
   recentPlayers: 'recent', // [{ id, n: name }, …]
   postedDays: 'posted', // daily scores already on the leaderboard
   syncedAt: 'synced',
+  statsResetFor: 'r0', // see account/testStatsReset.js
   publishedStats: 'pub', // the summary friends can see, as last sent
 };
 
