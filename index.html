@@ -24,7 +24,7 @@ button.go:active{transform:translateY(4px);box-shadow:0 1px 0 #1f9c6b}
 button.wide{display:block;width:100%;margin-top:10px}
 button.link{background:none;text-decoration:underline;padding:8px 0}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-input,textarea{width:100%;min-height:50px;border:2px solid #4a6ea8;border-radius:14px;background:#0f2549;padding:10px 14px;font-weight:500}
+input,textarea{width:100%;min-height:50px;border:2px solid transparent;border-radius:14px;background:#0f2549;padding:10px 14px;font-weight:500;transition:background .15s}input:not([type=range]):focus,textarea:focus{outline:none;background:#081731}#name{background:var(--box)}#name:focus{background:#254680}
 label{display:block;font-weight:700;margin:14px 0 6px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -325,7 +325,7 @@ body.tv>*:not(#tv):not(#conf):not(#awk){display:none!important}#awk{position:fix
 </script>
 <script>
 {
-const VER=62;                                            // raise this and version.txt together with every update
+const VER=63;                                            // raise this and version.txt together with every update
 const HOME=location.origin+location.pathname, URL_=HOME+'?v='+VER, $=i=>document.getElementById(i), L='BCDFGHJKLMNPQRSTVWXZ', B32='abcdefghijklmnopqrstuvwxyz234567', MINS=[1,2,3,5];
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
