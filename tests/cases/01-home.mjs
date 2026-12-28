@@ -5,7 +5,7 @@ export default {
     let p;
     await t.step('HOME-01', 'Open the app for the first time', 'Home page with the logo, Classic chosen, an empty name box, Create lobby, the bottom bar and the version number', async () => {
       p = await t.phone('New'); await t.pass(500);
-      t.check.is('mode is Classic', await p.text('#mname'), 'Classic'); t.check.is('button', await p.text('#create'), 'Create lobby'); t.check.that('name box shown', await p.sees('#name')); t.check.that('bottom bar shown', await p.sees('#nav')); t.check.has('version', await p.text('#ver'), /^Version \d+$/);
+      t.check.is('mode is Classic', await p.text('#mname'), 'Classic'); t.check.that('no mode icon is filled in', await p.page.evaluate(() => [...document.querySelectorAll('#home [aria-pressed] svg')].every(x => getComputedStyle(x).fill !== 'rgb(255, 216, 74)'))); t.check.is('button', await p.text('#create'), 'Create lobby'); t.check.that('name box shown', await p.sees('#name')); t.check.that('bottom bar shown', await p.sees('#nav')); t.check.has('version', await p.text('#ver'), /^Version \d+$/);
     }, { picture: true });
     await t.step('HOME-02', 'Tap Create lobby without a name', '“Add your name first.” and the name box is ready to type in', async () => { await p.tap('#create'); t.check.is('message', await p.text('#namemsg'), 'Add your name first.'); });
     await t.step('HOME-03', 'Type in the name box', 'The bottom bar gets out of the way of the keyboard', async () => { await p.fill('#name', 'Ibrahim'); t.check.that('bar hidden', !(await p.sees('#nav'))); });
