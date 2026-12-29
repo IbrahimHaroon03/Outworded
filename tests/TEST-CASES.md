@@ -1087,7 +1087,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SHOP-01 | Tap Shop, second to last on the bar, without an account | Everything’s there to look at, with a button to create an account |
 | SHOP-02 | Create an account and open it again | 0 coins |
 | SHOP-03 | Tap each kind | Only those show |
-| SHOP-04 | Tap the coins | How to earn them |
+| SHOP-04 | Tap the question mark beside the coins | How to earn them |
 | SHOP-05 | Use the phone’s back gesture | The shop, not Profile |
 | SHOP-06 | Open an item you can’t afford | Says how much more you need, and can’t be bought |
 | SHOP-07 | Swipe across its letters | Nothing is lit until then. They light up with a line joining them, then go back |
