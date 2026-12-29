@@ -30,6 +30,7 @@ export const state = {
   card: '',
   winEffect: '',
   line: '',
+  lineStill: 0,
   musicPack: '',
   coins: 0,
   ownedItems: [],

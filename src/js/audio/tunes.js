@@ -1,6 +1,6 @@
 // The usual music: three short loops of our own (packs.js has the ones from the shop). A quick one for rounds, a tense one for counting the words, and a calm one for
 // everywhere else. Each is four bars of 16 steps. `chords` has one chord for each bar, bass first. In `melody`, 0 is a rest.
-import { isOn } from './packs.js';
+import { getNotesReady, playNote } from './notes.js';
 import { musicVolume, pitch, playHiss, playTone } from './player.js';
 
 const TUNES = {
@@ -48,7 +48,6 @@ const TUNES = {
 /** What plays at each moment without a pack. */
 export const USUAL = {
   home: TUNES.calm,
-  lobby: TUNES.calm,
   play: TUNES.play,
   count: TUNES.count,
   podium: TUNES.calm,
@@ -62,8 +61,8 @@ const hiss = (at, length, volume, above) => playHiss(at, length, volume, musicVo
 
 /** Plays one step of a tune. `stepLength` is in seconds. `isTense` is true once the count gets to the unique words. */
 export function playStep(tune, step, at, stepLength, isTense) {
-  if (tune.pack) {
-    playPack(tune, step, at, stepLength, isTense);
+  if (tune.steps) {
+    playPack(tune, step, at, isTense);
     return;
   }
   const { chords, melody } = tune;
@@ -122,45 +121,26 @@ const PLAYERS = {
   },
 };
 
-/** The band that plays every pack. Every fourth time round, the tune rests for a while. */
-function playPack(tune, step, evenly, length, isTense) {
-  const { pack, bars, waits } = tune;
-  const inBar = step & 15;
-  const { chord, bass, melody } = bars[(step >> 4) % 4];
-  const timesRound = step >> 6;
-  const loud = pack.volume * (tune.loud || 1);
-  const at = evenly + (inBar % 4 === 2 ? length * (pack.swing || 0) : 0); // swing holds back every second eighth
-  const [leadShape, leadVolume, leadLength] = pack.lead;
-  const [bassShape, bassVolume, bassLength] = pack.bass;
-  const [chordShape, chordVolume, chordLength] = pack.chord;
-
-  if (bass[inBar]) note(bass[inBar], at, length * bassLength, bassShape, bassVolume * loud);
-  if (tune.comp && isOn(tune.comp, inBar)) {
-    for (const key of chord) note(key, at, length * chordLength, chordShape, chordVolume * loud);
-  }
-  if (tune.arp && isOn(tune.arp, inBar)) {
-    const place = +tune.arp[inBar];
-    note(
-      chord[place % chord.length] + (place < chord.length ? 12 : 24),
-      at,
-      length * 1.5,
-      chordShape,
-      chordVolume * 1.3 * loud,
-    );
-  }
-  if (inBar === 0 && tune.pad) for (const key of chord) note(key, at, length * 15, 'triangle', tune.pad * loud);
-  if (inBar === 0 && tune.drone) {
-    for (const key of [chord[0] - 12, chord[0] - 5]) note(key, at, length * 15, 'triangle', tune.drone * loud);
-  }
-
-  if (tune.kick && isOn(tune.kick, inBar)) tone(115, at, 0.13, 'sine', 0.55 * loud, 44);
-  if (tune.snare && isOn(tune.snare, inBar)) hiss(at, 0.1, 0.13 * loud, 2200);
-  if (tune.hat && isOn(tune.hat, inBar)) hiss(at, 0.03, 0.055 * loud);
-  if (isTense && inBar % 2 === 0) hiss(at, 0.03, 0.05 * loud);
-
+/** [instrument, piano key, seconds]. They last as long when a tune speeds up, so they don't have to be worked out again. */
+const soundOf = ({ bpm, perBeat }, [instrument, key, steps]) => [instrument, key, (steps * 60) / bpm / perBeat];
+/** Plays a step of a tune from a pack. A counting tune's melody joins in on the second time round, or for the unique words. The
+ * others rest theirs every fourth time. */
+function playPack(tune, step, at, isTense) {
+  const { steps, volume, waits } = tune;
+  const timesRound = Math.floor(step / steps.length);
   const isResting = waits ? timesRound < 1 && !isTense : timesRound % 4 === 3;
-  if (!melody[inBar] || isResting) return;
-  note(melody[inBar], at, length * leadLength, leadShape, leadVolume * loud);
-  if (pack.sparkle) note(melody[inBar] + 24, at, length, 'sine', pack.sparkle * loud); // the ring of a steel drum
-  if (isTense) note(melody[inBar] + 12, at, length * 1.4, 'triangle', leadVolume * 0.5 * loud);
+  for (const note of steps[step % steps.length]) {
+    const [, , , loudness, part] = note;
+    if (part !== 'melody' || !isResting) playNote(soundOf(tune, note), at, loudness * volume);
+  }
+}
+/** Gets the notes for the next few steps ready, and says whether they are. Tunes that aren't from a pack always are. */
+export function areNextReady(tune, step, howMany) {
+  const { steps } = tune;
+  if (!steps) return true;
+  const next = Array.from({ length: howMany }, (_, i) => steps[(step + i) % steps.length]).flat();
+  return getNotesReady(
+    tune.pack,
+    next.map(note => soundOf(tune, note)),
+  );
 }

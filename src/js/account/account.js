@@ -103,6 +103,7 @@ const forgetAccount = () =>
     card: '',
     winEffect: '',
     line: '',
+    lineStill: 0,
     musicPack: '',
     syncedAt: 0,
     publishedStats: '',
