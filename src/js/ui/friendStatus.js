@@ -7,7 +7,7 @@ export const STATUS_WORDS = {
   playing: 'In a game',
   dnd: 'Do not disturb',
   offline: 'Offline',
-  '': '',
+  '': 'Checking…',
 };
 
 /** A line that showStatuses() keeps up to date. */
@@ -19,7 +19,7 @@ export function statusLine(friend) {
 }
 function fill(line) {
   const status = statusOfFriend(line.dataset.friend);
-  const className = `isn ${status}`.trim();
+  const className = `isn ${status || 'checking'}`;
   if (line.className === className && line.textContent === STATUS_WORDS[status]) return;
   line.className = className;
   line.textContent = STATUS_WORDS[status];

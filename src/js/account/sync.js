@@ -7,6 +7,7 @@ import { summariseStats } from '../game/stats.js';
 import { redraw } from '../state/redraw.js';
 import { save, state } from '../state/store.js';
 import { explain, firebase, hasUsername, loginName, USERNAME_DOMAIN, wasDenied } from './firebase.js';
+import { notifyFinished } from './notifications.js';
 import { syncFriends } from './friends.js';
 import { resetMark, resetTestStats } from './testStatsReset.js';
 
@@ -179,6 +180,7 @@ async function postDailyScores(F, db, account) {
       await F.setDoc(record, { name: state.name || 'Player', s: day.s, n: day.w.length, w: day.w });
     }
     state.postedDays[key] = 1;
+    if (key === dateKey()) notifyFinished(key);
   }
 }
 

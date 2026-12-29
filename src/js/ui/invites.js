@@ -86,7 +86,7 @@ export function updateInviteList() {
   const { statusOf, invite, cancel } = list.actions;
   for (const row of list.rows) {
     const { id, name } = row;
-    const { status, left, canAsk } = statusOf(id);
+    const { status, left, wait, canAsk } = statusOf(id);
     const online = status ? '' : statusOfFriend(id);
     const button = status === 'waiting' ? 'Cancel' : !canAsk || online === 'dnd' ? '' : status ? 'Try again' : 'Invite';
     const shown = `${status} ${button}`;
@@ -100,9 +100,16 @@ export function updateInviteList() {
         ...[accountBadge(id, name), make('div', '', make('b', '', name), row.words), button && element].filter(Boolean),
       );
     }
-    const className = status || `isn ${online}`;
+    const className = status || `isn ${online || 'checking'}`;
     if (row.words.className !== className) row.words.className = className;
-    const words = status === 'waiting' ? `Waiting, ${clock(left)} left` : status ? WORDS[status] : STATUS_WORDS[online];
+    const words =
+      status === 'waiting'
+        ? `Waiting, ${clock(left)} left`
+        : wait
+          ? `Can’t play. Ask again in ${Math.ceil(wait / 1000)}s`
+          : status
+            ? WORDS[status]
+            : STATUS_WORDS[online];
     if (row.words.textContent !== words) row.words.textContent = words;
   }
 }

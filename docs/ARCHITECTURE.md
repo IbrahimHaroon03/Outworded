@@ -91,6 +91,8 @@ Two things keep this tidy:
 | The speed of the count | `game/count.js` |
 | The TV's pages | `tv/` |
 | Whether friends are online | `net/presence.js` and `ui/friendStatus.js` |
+| Notifications: this phone's side, the switches, and tapping one | `account/notifications.js`, `ui/notificationSettings.js`, `app/opened.js` and the end of `sw.js` |
+| Notifications: the program on Cloudflare that sends them, and its test | `notifications/` and `wrangler.jsonc` |
 | Inviting friends: how invites travel, what happens, and the two panels | `net/inviteLink.js`, `app/invites.js` and `ui/invites.js` |
 | Avatars, borders, what level unlocks each, and how much XP a level takes | `core/looks.js` |
 | Avatars and borders: choosing them, and the box after a round | `ui/screens/picker.js` and `ui/levelCard.js` |

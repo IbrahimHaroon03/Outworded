@@ -1,4 +1,5 @@
 // Creating an account, signing in and out, changing a username and deleting an account.
+import { forgetEveryPhone, forgetThisPhone } from './notifications.js';
 import { randomId } from '../core/random.js';
 import { cleanName } from '../core/text.js';
 import { save, state } from '../state/store.js';
@@ -107,6 +108,7 @@ async function signOutOnline() {
 export async function signOut() {
   await syncFinished();
   if (!(await sync())) return false;
+  await forgetThisPhone();
   await signOutOnline();
   cancelSync();
   forgetAccount();
@@ -121,6 +123,7 @@ export async function startAgain() {
   const { friends } = state;
   cancelSync();
   await syncFinished();
+  await forgetThisPhone();
   await signOutOnline();
   forgetAccount();
   state.recentPlayers = Object.entries(friends)
@@ -138,6 +141,7 @@ export async function deleteAccount(password) {
   await F.signInWithEmailAndPassword(auth, state.email, password); // makes sure it's them
   await syncFinished();
   cancelSync();
+  await forgetEveryPhone();
   for (const day in state.days) await F.deleteDoc(at('daily', day, 'scores', account));
   for (const request of (await F.getDocs(F.collection(db, 'users', account, 'inbox'))).docs) {
     await F.deleteDoc(request.ref);

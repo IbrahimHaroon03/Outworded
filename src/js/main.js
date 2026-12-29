@@ -2,6 +2,7 @@
 import './device.js';
 import { onFriendsChange, hasNewRequests } from './account/friends.js';
 import { onLeaderboard } from './account/leaderboard.js';
+import { keepPhoneListed } from './account/notifications.js';
 import { isSyncing, onSynced, sync } from './account/sync.js';
 import { openDaily, quitAlone, setUpAloneButtons } from './app/alone.js';
 import { codeInAddress } from './app/address.js';
@@ -21,6 +22,7 @@ import {
   playChosenMode,
   setUpNavigation,
 } from './app/navigation.js';
+import { setUpOpened } from './app/opened.js';
 import { sitOut, startGame, watchAgain } from './app/round.js';
 import { checkVersion, setUpVersionCheck } from './app/version.js';
 import { setUpMusic } from './audio/music.js';
@@ -98,6 +100,7 @@ function setUpEverything() {
 function setUpAccounts() {
   const createAccount = () => openAccountForm(true);
   onSynced(() => {
+    keepPhoneListed();
     if (state.view === 'account') drawProfile();
     else if (state.view === 'friends') drawFriends();
     else if (state.view === 'home') refreshDaily();
@@ -155,6 +158,7 @@ function startPhone() {
   save();
   followLink();
   redraw();
+  setUpOpened();
   if (!state.visitId) state.visitId = randomId(6);
   if (state.code) connect();
   checkVersion();

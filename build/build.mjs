@@ -92,6 +92,7 @@ const OTHER_FILES = [
   'fb.js',
   'qr.js',
   'sw.js',
+  'badge-ow.png',
   'awake.mp4',
   'awake-cast.mp4',
   'tv',

@@ -1,0 +1,11 @@
+{
+  // Settings for the notification sender on Cloudflare (notifications/). Nothing here is secret.
+  "name": "outworded",
+  "main": "notifications/worker.js",
+  "compatibility_date": "2025-10-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  // Looks for daily reminders to send every 15 minutes, as it's 12 pm at different times in different places.
+  "triggers": { "crons": ["*/15 * * * *"] }
+}
