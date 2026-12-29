@@ -4,7 +4,7 @@ import { cleanName } from '../core/text.js';
 import { packLook } from '../core/looks.js';
 import { readFriendStats } from '../game/stats.js';
 import { save, state } from '../state/store.js';
-import { explain, firebase, sayInstead, wasDenied } from './firebase.js';
+import { explain, firebase, isUsername, sayInstead, timesMade, wasDenied } from './firebase.js';
 import { forgetLeaderboards } from './leaderboard.js';
 import { syncFinished } from './sync.js';
 
@@ -44,10 +44,14 @@ export async function syncFriends(F, db, account, online) {
   }
   state.friends = friends;
   state.sentRequests = Object.fromEntries(Object.entries(online.sent || {}).filter(([id]) => !friends[id]));
+  state.sentTimes = timesOf(state.sentRequests, online.sentAt);
   state.friendRequests = {};
   await readInbox(F, db, account);
-  return { sent: state.sentRequests, fm: 1 };
+  return { sent: state.sentRequests, sentAt: state.sentTimes, fm: 1 };
 }
+/** The times that go with these people. Requests from before version 83 don't have one. */
+const timesOf = (people, times) =>
+  Object.fromEntries(Object.entries(times || {}).filter(([id, at]) => people[id] && at > 0));
 const sortedIds = people => JSON.stringify(Object.keys(people).sort());
 
 // Friends from before requests existed were kept in the person's own record.
@@ -69,6 +73,8 @@ async function readInbox(F, db, account) {
     } // you've both asked
     else state.friendRequests[id] = name;
   }
+  const isWaiting = Object.keys(state.friendRequests).length > 0;
+  state.requestTimes = isWaiting ? timesOf(state.friendRequests, await timesMade(`users/${account}/inbox`)) : {};
 }
 
 async function becomeFriends(F, db, account, id, name) {
@@ -84,22 +90,26 @@ async function becomeFriends(F, db, account, id, name) {
 async function saveSentRequests(F, db) {
   const record = F.doc(db, 'users', state.accountId);
   const current = await F.getDoc(record);
-  if (current.exists()) await F.setDoc(record, { ...current.data(), sent: state.sentRequests });
+  if (current.exists()) {
+    await F.setDoc(record, { ...current.data(), sent: state.sentRequests, sentAt: state.sentTimes });
+  }
 }
 
-/** Makes one change to friends, then shows the result. */
+/** Makes one change to friends, then shows the result. Gives what went wrong, or ''. */
 async function changeFriends(change) {
+  let wrong = '';
   await syncFinished();
   try {
     if (hasOldRules) throw sayInstead('Friend requests aren’t switched on yet. Try again later.');
     const { F, db } = await firebase();
     await change(F, db, state.accountId);
     save();
-    showMessage('');
   } catch (problem) {
-    showMessage(problem.say || (wasDenied(problem) ? 'That didn’t work. Try again in a moment.' : explain(problem)));
+    wrong = problem.say || (wasDenied(problem) ? 'That didn’t work. Try again in a moment.' : explain(problem));
   }
+  showMessage(wrong);
   whenChanged();
+  return wrong;
 }
 
 export const acceptRequest = id =>
@@ -113,6 +123,7 @@ export const cancelRequest = id =>
   changeFriends(async (F, db, account) => {
     await F.deleteDoc(F.doc(db, 'users', id, 'inbox', account));
     delete state.sentRequests[id];
+    delete state.sentTimes[id];
     await saveSentRequests(F, db);
   });
 export const removeFriend = id =>
@@ -123,13 +134,13 @@ export const removeFriend = id =>
     forgetLeaderboards();
   });
 
-/** Asks someone to be friends. Gives what to tell the person who asked, or '' if it didn't work. */
+/** Asks someone to be friends. Gives { worked, say }, where `say` is what to tell the person who asked. */
 export async function askToBeFriends(id, name) {
   let answer = '';
-  await changeFriends(async (F, db, account) => {
+  const wrong = await changeFriends(async (F, db, account) => {
     answer = await sendRequest(F, db, account, id, name);
   });
-  return answer;
+  return { worked: !wrong, say: wrong || answer };
 }
 async function sendRequest(F, db, account, id, name) {
   if (state.friends[id]) return `${name} is already your friend.`;
@@ -140,19 +151,35 @@ async function sendRequest(F, db, account, id, name) {
   if (!state.sentRequests[id]) {
     await F.setDoc(F.doc(db, 'users', id, 'inbox', account), { name: state.name });
     state.sentRequests[id] = name;
+    state.sentTimes[id] = Date.now();
     await saveSentRequests(F, db);
   }
   return `Request sent to ${name}. You’ll be friends once they accept.`;
 }
 
 /** Finds an account by username, or by the six-letter code the first accounts had. Gives { uid, name } or null. */
-export async function findAccount(username) {
+async function findAccount(username) {
   const { F, db } = await firebase();
   const look = code => F.getDoc(F.doc(db, 'codes', code));
   const code = username.toLowerCase();
   let found = await look(code);
   if (!found.exists() && code.length === 6) found = await look(code.toUpperCase());
   return found.exists() ? found.data() : null;
+}
+
+/** Asks whoever has this username. Gives the same as askToBeFriends. */
+export async function askByUsername(typed) {
+  const no = say => ({ worked: false, say });
+  const username = typed.trim();
+  if (!isUsername(username)) return no('Type their username. It’s 3 to 16 letters or numbers, with no spaces.');
+  if (username.toLowerCase() === state.friendCode.toLowerCase()) return no('That’s you!');
+  try {
+    const account = await findAccount(username);
+    if (!account) return no(`There’s no account called ${username}. Check the spelling with them.`);
+    return await askToBeFriends(account.uid, cleanName(account.name));
+  } catch (problem) {
+    return no(explain(problem));
+  }
 }
 
 /** Are there requests this phone doesn't know about yet, or some that have gone? */

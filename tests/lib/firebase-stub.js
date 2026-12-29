@@ -13,7 +13,7 @@ const call = async (...a) => {
 };
 const KEY = 'stub-user';
 let auth;
-const user = v => (v ? { uid: v.uid, email: v.email } : null);
+const user = v => (v ? { uid: v.uid, email: v.email, getIdToken: async () => v.uid } : null);
 const remember = v => {
   v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY);
   auth.currentUser = user(v);

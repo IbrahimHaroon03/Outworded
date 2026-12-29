@@ -1,7 +1,9 @@
 // The test's own small database, with the rules in firestore.rules written out by hand.
-export function makeDatabase() {
+/** @param {() => number} now */
+export function makeDatabase(now) {
   const users = {},
     docs = {},
+    made = {},
     writes = [],
     set = { down: false, oldRules: false, noStats: false };
   let n = 0;
@@ -56,6 +58,7 @@ export function makeDatabase() {
     get: (uid, p) => (allowed(uid, 'get', p) ? (docs[p] ?? null) : fail('permission-denied')),
     set: (uid, p, v) => {
       if (!allowed(uid, docs[p] ? 'update' : 'create', p, v)) fail('permission-denied');
+      if (!docs[p]) made[p] = now();
       docs[p] = v;
       writes.push(['set', p, v]);
       return null;
@@ -89,6 +92,12 @@ export function makeDatabase() {
     docs,
     set,
     takeWrites: () => writes.splice(0),
+    /** What Google's own address gives for a collection: just enough to say when each record was made. */
+    listTimes(uid, p) {
+      return {
+        documents: ops.list(uid, p).map(([k]) => ({ name: `x/${k}`, createTime: new Date(made[k]).toISOString() })),
+      };
+    },
     run(json) {
       const [op, ...a] = JSON.parse(json);
       try {

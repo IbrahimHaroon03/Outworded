@@ -12,12 +12,13 @@ const SWITCHES = [
   ['mus', 'Music', ''],
   ['tau', 'Taunts', ''],
   ['bor', 'Borders', ''],
+  ['dnd', 'Do not disturb', 'Stops invites'], // only shown with an account
 ];
 const ICON =
   '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 8h12M22 8h4M4 22h4M14 22h12"/><circle cx="19" cy="8" r="3"/><circle cx="11" cy="22" r="3"/></svg>';
 
 const switchRow = ([key, title, note]) =>
-  `<div class="sw"><div>${title}${note ? `<small>${note}</small>` : ''}</div>` +
+  `<div class="sw is-${key}"><div>${title}${note ? `<small>${note}</small>` : ''}</div>` +
   `<div class="seg" data-k="${key}"><button data-v="1">On</button><button data-v="0">Off</button></div></div>`;
 const VIBRATION_ROW =
   '<div class="sw vs1"><div>Vibration<small></small></div><input type="range" min="0" max="5" step="1" aria-label="Vibration strength"></div>';

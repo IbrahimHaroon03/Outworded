@@ -33,7 +33,8 @@
 }
 .iv .waiting,
 .iv .none,
-.iv .busy {
+.iv .busy,
+.iv .dnd {
   color: #bcd0f5;
 }
 .iv .here,
@@ -165,4 +166,61 @@
   from {
     transform: translateY(-90px);
   }
+}
+
+/* Whether a friend is online */
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 9px;
+}
+.isn,
+.card small.isn,
+.nlv small.isn {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #a9c2ee !important;
+}
+.isn:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+  background: #6d84b0;
+}
+.isn.online::before {
+  background: var(--good);
+}
+.isn.playing::before {
+  background: #ffd84a;
+}
+.isn.dnd::before {
+  background: #ff6b80;
+}
+
+/* Adding a first friend from the lobby */
+.addone {
+  display: flex;
+  gap: 9px;
+  margin-top: 12px;
+}
+.addone input {
+  flex: 1;
+  min-width: 0;
+}
+#shb .addone button {
+  width: auto;
+  margin: 0;
+  padding: 0 20px;
+}
+#shb .said:empty {
+  display: none;
+}
+
+/* Do not disturb is only about invites, which need an account */
+.noacc .is-dnd {
+  display: none;
 }

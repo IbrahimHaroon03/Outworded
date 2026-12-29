@@ -13,6 +13,7 @@ const PADLOCK =
   '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
 let open = ''; // 'avatar', 'border' or ''
+let chosen = null; // the one tapped: an avatar's id or a border's level
 let whenClosed = () => {};
 export const isPicking = () => !!open;
 export const forgetPicker = () => {
@@ -22,6 +23,7 @@ export const forgetPicker = () => {
 /** @param {'avatar' | 'border'} what  @param {() => void} drawProfile */
 export function openPicker(what, drawProfile) {
   open = what;
+  chosen = inUse();
   whenClosed = drawProfile;
   drawPicker();
   drawProfile();
@@ -33,6 +35,8 @@ export function closePicker() {
   scrollToTop();
 }
 
+const inUse = () => (open === 'avatar' ? state.avatar : myLook().border);
+
 function drawPicker() {
   const back = labelled(makeButton('Profile', 'fback', closePicker), 'Back to profile');
   back.insertAdjacentHTML('afterbegin', BACK_ARROW);
@@ -41,24 +45,33 @@ function drawPicker() {
     ...(open === 'avatar'
       ? [make('h1', '', 'Avatar'), ...THEMES.flatMap(drawTheme)]
       : [make('h1', '', 'Border'), make('div', 'bords', ...BORDERS.map(drawBorder))]),
+    make('div', 'sure hid', makeButton(open === 'avatar' ? 'Change avatar' : 'Change border', 'wide', change)),
   );
 }
 
-/** A choice that shows as picked when it's tapped. */
-function choice(className, isPicked, onPick) {
-  const button = makeButton('', className, () => {
-    onPick();
+function change() {
+  changeLook({ [open]: chosen });
+  closePicker();
+}
+
+/** A choice that shows as picked when it's tapped. Nothing changes until the button at the bottom is, which only shows for a new one. */
+function choice(value) {
+  const button = makeButton('', '', () => {
+    chosen = value;
+    $('pick')
+      .querySelector('.sure')
+      .classList.toggle('hid', chosen === inUse());
     for (const other of $('pick').querySelectorAll('[aria-pressed]')) {
       other.setAttribute('aria-pressed', other === button);
     }
   });
-  button.setAttribute('aria-pressed', isPicked);
+  button.setAttribute('aria-pressed', value === chosen);
   return button;
 }
 
 function drawTheme({ name, avatars }) {
   const buttons = avatars.map(avatar => {
-    const button = choice('', state.avatar === avatar.id, () => changeLook({ avatar: avatar.id }));
+    const button = choice(avatar.id);
     button.append(avatarPicture(avatar.id));
     return labelled(button, avatar.name);
   });
@@ -67,7 +80,7 @@ function drawTheme({ name, avatars }) {
 
 function drawBorder({ level, name }) {
   const mine = myLook();
-  const button = choice('', mine.border === level, () => changeLook({ border: level }));
+  const button = choice(level);
   button.append(tryOnBorder(level), make('b', '', name), make('small', '', `Lvl ${level}`));
   if (level <= mine.level) return labelled(button, `${name} border`);
   button.disabled = true;

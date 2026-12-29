@@ -89,6 +89,8 @@ const forgetAccount = () =>
     friendLooks: {},
     friendRequests: {},
     sentRequests: {},
+    requestTimes: {},
+    sentTimes: {},
     recentPlayers: [],
     postedDays: {},
     syncedAt: 0,

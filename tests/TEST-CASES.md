@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 517 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 533 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -215,7 +215,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | LOBBY-02 | A friend opens the invite link | They land in the lobby; both phones list both players and count “2 in the lobby” |
 | LOBBY-03 | Another friend types the code on the home page | They join too |
 | LOBBY-03b | Tap the game code | Copies just the code |
-| LOBBY-05 | Tap Invite friends on a computer, without an account | Copies a message with the link |
+| LOBBY-05 | Tap Invite friends on a computer, without an account, then Send a link instead | Copies a message with the link |
 | LOBBY-06 | The host taps Change | The game settings open |
 | LOBBY-07 | The host changes size to 5 | Everyone’s lobby shows 5 × 5, 1 min, 3 rounds |
 | LOBBY-08 | The host changes size to 6 | Everyone’s lobby shows 6 × 6, 1 min, 3 rounds |
@@ -241,8 +241,8 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| SHARE-01 | Tap Invite friends on a phone, without an account | Opens the phone’s own share box with the link |
-| SHARE-02 | Tap Invite friends where copying is blocked | A box with the text to copy by hand |
+| SHARE-01 | Tap Invite friends on a phone, without an account, then Send a link instead | Opens the phone’s own share box with the link |
+| SHARE-02 | Send the link where copying is blocked | A box with the text to copy by hand |
 
 ### Leaving on your own, and reopening
 
@@ -904,7 +904,10 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 |---|---|---|
 | LOOK-01 | Create an account after scoring 1,000 points | Profile shows Lvl 23, how much XP is left, and the Gold border |
 | LOOK-02 | Tap Change avatar | All 90, in nine themes |
-| LOOK-03 | Tap the red ninja, then Profile | It’s ringed, and shows on Profile |
+| LOOK-03 | Tap the red ninja, then Profile | It’s ringed, but nothing changes without the button |
+| LOOK-03b | Tap Profile | You still have the old one |
+| LOOK-03c | Pick it again, then tap Change avatar | Back on Profile wearing it |
+| LOOK-03d | Pick another, then the one you have | The button comes and goes |
 | LOOK-04 | Tap Change border | Ten, with the six above your level locked |
 | LOOK-05 | Pick Silver, one you’ve already passed | You wear Silver |
 | LOOK-05b | Open Change avatar and use the phone’s back gesture | Profile, not Home |
@@ -963,11 +966,11 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| INV-01 | Create a lobby and tap Invite friends | Your friends with Invite beside each, and Send a link instead |
+| INV-01 | Create a lobby and tap Invite friends | Your friends, each Online, with Invite beside them, and Send a link instead |
 | INV-02 | Invite Sam | Sam’s phone asks if he wants to join, with the mode, settings and a bar going down, and no countdown |
 | INV-03 | Sam taps Join | He’s in the lobby, and Ibrahim’s list says so |
 | INV-04 | Invite Zoe, close the list, and Zoe taps Not now | “Zoe can’t play right now” at the top of Ibrahim’s phone for a few seconds |
-| INV-05 | Open the list again | Zoe’s answer is there, with no button to ask again straight away |
+| INV-05 | Open the list again | Zoe’s answer is there, with Try again after ten seconds |
 | INV-06 | Sam, who isn’t the host, invites a friend | He can. Only Ibrahim is his friend, and he’s in the lobby |
 | INV-07 | Invite Maryam, who doesn’t answer for a minute | The question goes from her phone, and the list says No answer with Try again |
 | INV-08 | Try again, then Cancel | It shows on her phone, then goes |
@@ -981,6 +984,29 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 |---|---|---|
 | INV-20 | Invite Sam while he’s playing a Time challenge | He isn’t interrupted, and the list says In another game |
 | INV-21 | Sam finishes, and Ibrahim tries again | It shows over his score, and he can join |
+
+### Missed invites, Do not disturb and who’s online
+
+| Case | Do this | This should happen |
+|---|---|---|
+| ON-01 | Open Friends | Online beside each friend |
+| ON-02 | Sam starts a Time challenge and Zoe puts her phone away | In a game, and Offline |
+| ON-03 | Invite Sam during his round, twice | Nothing on his phone yet |
+| ON-04 | Sam finishes | “Ibrahim invited you to play” at the top, once |
+| ON-05 | Zoe comes back and turns on Do not disturb | Ibrahim sees it, with no Invite button |
+| ON-06 | An invite reaches her anyway | She isn’t asked, and the sender hears why |
+| ON-07 | Turn it off | She can be invited again |
+
+### Inviting with no friends yet
+
+| Case | Do this | This should happen |
+|---|---|---|
+| INV-40 | Tap Invite friends without an account | Says an account lets you invite people, and still offers the link. My settings has no Do not disturb |
+| INV-41 | Tap it with an account but no friends | Says so, with a box to add one |
+| INV-42 | Add a name that doesn’t exist, then Sam | A clear message for each |
+| INV-43 | Look at Friends on both phones, then again two minutes later | Both say how long ago it was sent |
+| INV-44 | Google doesn’t say when it was sent | The request still shows, without a time |
+| INV-45 | Sam accepts | They’re friends |
 
 ### Invites that aren’t real
 

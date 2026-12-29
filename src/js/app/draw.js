@@ -47,6 +47,7 @@ export function draw() {
     return;
   }
   const { view } = state;
+  document.body.classList.toggle('noacc', !state.accountId);
   if (view !== 'reveal' && view !== 'results') stopConfetti();
   if (view === 'play') closeSheet();
   updateMusic();

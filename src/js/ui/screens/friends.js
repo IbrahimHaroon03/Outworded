@@ -1,20 +1,22 @@
 // The Friends page: the leaderboard, your friends, requests, and people you've played with lately.
-import { hasUsername, explain, isUsername } from '../../account/firebase.js';
+import { hasUsername } from '../../account/firebase.js';
 import {
   acceptRequest,
+  askByUsername,
   askToBeFriends,
   cancelRequest,
-  findAccount,
   loadFriendLooks,
   loadFriendStats,
   rejectRequest,
   removeFriend,
 } from '../../account/friends.js';
 import { HOME_URL } from '../../config.js';
-import { cleanName } from '../../core/text.js';
+import { timeAgo } from '../../core/text.js';
+import { askWhoIsOnline } from '../../net/presence.js';
 import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
-import { accountBadge, accountLook, nameAndLevel } from '../playerColours.js';
+import { showStatuses, statusLine } from '../friendStatus.js';
+import { accountBadge, accountLook } from '../playerColours.js';
 import { shareText } from '../share.js';
 import { closeSheet, openSheet } from '../sheet.js';
 import { drawLeaderboard } from './leaderboard.js';
@@ -45,6 +47,7 @@ export function drawFriends() {
   $('fin2').hidden = !isSignedIn || isComparing;
   if (!isSignedIn) return;
   loadFriendLooks();
+  askWhoIsOnline();
   if (isComparing) {
     drawVersus(openFriend, goBackToFriends);
     return;
@@ -60,7 +63,7 @@ export function drawFriends() {
     ...requests.map(([id, name]) =>
       personRow(
         id,
-        name,
+        withTime(name, state.requestTimes[id]),
         actionButton('Accept', 'yes', () => acceptRequest(id), `Accept ${name}`),
         actionButton('Reject', '', () => rejectRequest(id), `Reject ${name}`),
       ),
@@ -71,7 +74,7 @@ export function drawFriends() {
     ...sent.map(([id, name]) =>
       personRow(
         id,
-        `${name} hasn’t replied yet`,
+        withTime(`${name} hasn’t replied yet`, state.sentTimes[id]),
         actionButton('Cancel', '', () => cancelRequest(id), `Cancel request to ${name}`),
       ),
     ),
@@ -80,7 +83,37 @@ export function drawFriends() {
 }
 const byName = people => Object.entries(people).sort((a, b) => a[1].localeCompare(b[1]));
 
-const personRow = (id, name, ...buttons) => make('div', 'fr', accountBadge(id, name), make('b', '', name), ...buttons);
+/** @param {string | HTMLElement} name  the name, or withTime() */
+const personRow = (id, name, ...buttons) =>
+  make(
+    'div',
+    'fr',
+    accountBadge(id, name.dataset?.name || name),
+    name.dataset ? name : make('b', '', name),
+    ...buttons,
+  );
+/** Words with when the request was sent underneath, if that's known. */
+function withTime(words, time) {
+  const element = make('div', 'nlv', make('b', '', words));
+  element.dataset.name = words;
+  if (time) {
+    const small = make('small', '', '');
+    small.dataset.since = time;
+    element.append(small);
+    fillTime(small);
+  }
+  return element;
+}
+const fillTime = small => {
+  small.textContent = `Sent ${timeAgo(+small.dataset.since)}`;
+};
+/** Keeps who's online and the times right while the page is open, without drawing it all again. */
+export function refreshFriends() {
+  if (!state.accountId) return;
+  askWhoIsOnline();
+  showStatuses();
+  for (const small of document.querySelectorAll('#friends [data-since]')) fillTime(small);
+}
 /** A button that can't be tapped twice while it's working. */
 function actionButton(text, className, action, label) {
   const button = makeButton(text, className, async () => {
@@ -95,7 +128,12 @@ function friendRow([id, name]) {
     makeButton('', 'open', () => openStats(id)),
     `See ${name}’s stats`,
   );
-  open.append(accountBadge(id, name), nameAndLevel(make('b', '', name), accountLook(id)));
+  const look = accountLook(id);
+  const words = make('div', 'nlv', make('b', '', name));
+  const under = make('div', 'under', statusLine(id));
+  if (look) under.prepend(make('small', 'lvl', `Lvl ${look.level}`));
+  words.append(under);
+  open.append(accountBadge(id, name), words);
   return make(
     'div',
     'fr',
@@ -136,35 +174,16 @@ function drawRecent() {
   );
 }
 
-/** Asks, then says how it went. Gives false if it didn't work, when the reason is already showing. */
 async function addFriend(id, name) {
-  const answer = await askToBeFriends(id, name);
-  if (answer) showFriendsMessage(answer);
-  return !!answer;
+  showFriendsMessage((await askToBeFriends(id, name)).say);
 }
 
 async function addByName(event) {
   event.preventDefault();
-  const name = $('fin').value.trim();
-  if (!isUsername(name)) {
-    showFriendsMessage('Type their username. It’s 3 to 16 letters or numbers, with no spaces.');
-    return;
-  }
-  if (name.toLowerCase() === state.friendCode.toLowerCase()) {
-    showFriendsMessage('That’s you!');
-    return;
-  }
   showFriendsMessage('Looking…');
-  try {
-    const account = await findAccount(name);
-    if (!account) {
-      showFriendsMessage(`There’s no account called ${name}. Check the spelling with them.`);
-      return;
-    }
-    if (await addFriend(account.uid, cleanName(account.name))) $('fin').value = '';
-  } catch (problem) {
-    showFriendsMessage(explain(problem));
-  }
+  const { worked, say } = await askByUsername($('fin').value);
+  showFriendsMessage(say);
+  if (worked) $('fin').value = '';
 }
 
 // ---------- one friend's stats beside yours ----------

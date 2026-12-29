@@ -291,6 +291,10 @@ label {
   background: var(--a);
   color: var(--dark);
 }
+/* While a page slides in, the part past the edge is cut off, or a phone may zoom out to fit it */
+main.sliding {
+  overflow-x: clip;
+}
 body.hasnav main {
   padding-bottom: calc(94px + env(safe-area-inset-bottom));
 }
