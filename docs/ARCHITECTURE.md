@@ -97,7 +97,7 @@ Two things keep this tidy:
 | Name cards that move | `wearCard` in `ui/shopArt.js`, and `15-moving-cards.css` |
 | Music packs | Tunes in `audio/packs.js`, instruments in `audio/instruments.js` |
 | Win effects | `ui/winEffects.js` and `ui/confetti.js` |
-| Swiping between the main pages | `app/swipePages.js` |
+| Swiping between the main pages, with two side by side | `app/swipePages.js` and `beside` in `ui/glide.js` |
 | Whether friends are online | `net/presence.js` and `ui/friendStatus.js` |
 | Notifications: this phone's side, the switches, and tapping one | `account/notifications.js`, `ui/notificationSettings.js`, `app/opened.js` and the end of `sw.js` |
 | Notifications: the program on Cloudflare that sends them, and its test | `cloudflare/` and `wrangler.jsonc` |

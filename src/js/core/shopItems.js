@@ -108,7 +108,7 @@ export const itemById = id => ITEMS.find(item => item.id === id);
 export const itemOf = (kind, id) => (itemById(id)?.kind === kind ? id : '');
 
 /** Coins for each thing. */
-export const EARN = { round: 5, win: 5, daily: 15, streak: 50, level: 50 };
+export const EARN = { round: 5, win: 5, daily: 15, streak: 50, level: 10 };
 export const STREAK_DAYS = 7;
 /** Rounds on your own need this many words, or finishing straight away over and over would be the quickest way to earn. */
 export const WORDS_ALONE = 3;

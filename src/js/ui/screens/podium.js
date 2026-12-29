@@ -13,7 +13,7 @@ import { save, state } from '../../state/store.js';
 import { throwConfetti } from '../confetti.js';
 import { $, make, scrollToTop } from '../dom.js';
 import { drawLevelCard } from '../levelCard.js';
-import { colourOf, effectOf, markOut, playerBadge } from '../playerColours.js';
+import { colourOf, effectOf, markOut, onBar, playerBadge } from '../playerColours.js';
 
 export const CROWN =
   '<svg width="44" height="34" viewBox="0 0 30 24" fill="#ffd84a"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg>';
@@ -79,7 +79,7 @@ function drawBar(side, rank, isOut) {
   if (isOut) markOut(name, shownName(side));
   const bar = make('div', 'b', points, side.average ? 'average' : side.score === 1 ? 'point' : 'points');
   element.append(
-    playerBadge(side.id, side.name),
+    onBar(playerBadge(side.id, side.name)),
     bar,
     make('div', 'f', name, make('small', '', plural(side.words.length, 'word'))),
   );

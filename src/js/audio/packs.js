@@ -21,7 +21,7 @@ const arcade = {
   kit: { kick: ['chipKick', 0.32], snare: ['chipSnare', 0.16], hat: ['chipHat', 0.09] },
   tunes: {
     home: {
-      bpm: 132,
+      bpm: 96,
       scale: 'C major',
       chords: 'C G Am Em F C F G',
       melody: [
@@ -40,7 +40,7 @@ const arcade = {
       kick: 'x.......x.......',
     },
     play: {
-      bpm: 156,
+      bpm: 112,
       scale: 'A minor',
       chords: 'Am G F E Am G F G',
       melody: [
@@ -60,7 +60,7 @@ const arcade = {
       hat: 'x.x.x.x.x.x.x.xx',
     },
     count: {
-      bpm: 172,
+      bpm: 128,
       scale: 'A minor',
       chords: 'Am Am Bb Bb Am Am F E',
       melody: [
@@ -81,7 +81,7 @@ const arcade = {
       waits: true,
     },
     podium: {
-      bpm: 144,
+      bpm: 106,
       scale: 'C major',
       chords: 'C Am F G C Am F C',
       melody: [
@@ -113,7 +113,7 @@ const jazz = {
   kit: { kick: ['softKick', 0.3], snare: ['brush', 0.16], hat: ['ride', 0.13], pedal: ['pedalHat', 0.13] },
   tunes: {
     home: {
-      bpm: 92,
+      bpm: 72,
       scale: 'C major',
       chords: 'Dm7 G7 Cmaj7 Am7 Dm7 G7 Cmaj7 A7',
       melody: [
@@ -133,7 +133,7 @@ const jazz = {
       snare: 'x..x..x..x..',
     },
     play: {
-      bpm: 148,
+      bpm: 108,
       scale: 'C minor',
       chords: 'Cm7 Cm7 Fm7 Cm7 Ab7 G7 Cm7 G7',
       melody: [
@@ -154,7 +154,7 @@ const jazz = {
       snare: '...x.....x.x',
     },
     count: {
-      bpm: 176,
+      bpm: 126,
       scale: 'A minor',
       chords: 'Am7 Am7 Dm7 Dm7 Am7 Am7 F7 E7',
       melody: [
@@ -176,7 +176,7 @@ const jazz = {
       waits: true,
     },
     podium: {
-      bpm: 132,
+      bpm: 98,
       scale: 'F major',
       chords: 'F7 Bb7 F7 F7 Bb7 Bb7 F7 C7',
       melody: [
@@ -215,7 +215,7 @@ const medieval = {
   kit: { kick: ['frameDrum', 0.42], snare: ['frameTap', 0.2], hat: ['tambourine', 0.16] },
   tunes: {
     home: {
-      bpm: 46,
+      bpm: 37,
       scale: 'D dorian',
       chords: 'Dm C Dm Am F C Dm Dm',
       melody: [
@@ -233,7 +233,7 @@ const medieval = {
       drones: true,
     },
     play: {
-      bpm: 106,
+      bpm: 74,
       scale: 'D dorian',
       chords: 'Dm C Dm Am Dm C Am Dm',
       melody: [
@@ -254,7 +254,7 @@ const medieval = {
       drones: true,
     },
     count: {
-      bpm: 118,
+      bpm: 86,
       scale: 'D minor',
       chords: 'Dm Dm Gm Gm Dm Dm Bb A',
       melody: [
@@ -277,7 +277,7 @@ const medieval = {
     },
     podium: {
       lead: ['horn', 0.24],
-      bpm: 92,
+      bpm: 66,
       scale: 'D major',
       chords: 'D A G D G D A D',
       melody: [
@@ -315,7 +315,7 @@ const synth = {
   kit: { kick: ['bigKick', 0.5], snare: ['bigSnare', 0.24], hat: ['clearHat', 0.16] },
   tunes: {
     home: {
-      bpm: 76,
+      bpm: 64,
       scale: 'A minor',
       chords: 'Am F C G Am F Dm E',
       melody: [
@@ -336,7 +336,7 @@ const synth = {
       hat: '....x.......x...',
     },
     play: {
-      bpm: 118,
+      bpm: 92,
       scale: 'E minor',
       chords: 'Em C G D Em C Am B',
       melody: [
@@ -357,7 +357,7 @@ const synth = {
       hat: '..x...x...x...x.',
     },
     count: {
-      bpm: 138,
+      bpm: 108,
       scale: 'C minor',
       chords: 'Cm Cm Ab Ab Fm Fm G G',
       melody: [
@@ -378,7 +378,7 @@ const synth = {
       waits: true,
     },
     podium: {
-      bpm: 112,
+      bpm: 88,
       scale: 'G major',
       chords: 'G D Em C G D C D',
       melody: [
@@ -411,7 +411,7 @@ const island = {
   kit: { kick: ['congaLow', 0.32], snare: ['congaHigh', 0.2], hat: ['shaker', 0.13] },
   tunes: {
     home: {
-      bpm: 92,
+      bpm: 72,
       scale: 'F major',
       chords: 'F Bb C F Dm Bb C F',
       melody: [
@@ -432,7 +432,7 @@ const island = {
       snare: '......x.......x.',
     },
     play: {
-      bpm: 126,
+      bpm: 94,
       scale: 'D major',
       chords: 'D G A D Bm G A A',
       melody: [
@@ -453,7 +453,7 @@ const island = {
       snare: '....x.x.....x.xx',
     },
     count: {
-      bpm: 142,
+      bpm: 110,
       scale: 'A minor',
       chords: 'Am G F E Am G F E',
       melody: [
@@ -474,7 +474,7 @@ const island = {
       waits: true,
     },
     podium: {
-      bpm: 112,
+      bpm: 86,
       scale: 'G major',
       chords: 'G C D G Em C D G',
       melody: [

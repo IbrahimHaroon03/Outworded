@@ -26,6 +26,7 @@ export const state = {
   avatar: '',
   border: 0,
   lookChangedAt: 0,
+  extraXp: null,
   tiles: '',
   card: '',
   winEffect: '',

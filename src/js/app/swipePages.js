@@ -1,12 +1,13 @@
-// Swiping left or right between the main pages. The page follows the finger, and the next one slides in once it's let go.
+// Swiping left or right between the main pages. The page follows the finger with the next one beside it, fading as they go.
 import { state } from '../state/store.js';
 import { TABS } from '../ui/bottomBar.js';
 import { $ } from '../ui/dom.js';
-import { canAnimate } from '../ui/glide.js';
+import { beside, canAnimate } from '../ui/glide.js';
 import { isComparingFriend } from '../ui/screens/friends.js';
 import { isPicking } from '../ui/screens/picker.js';
 import { isShopPageOpen } from '../ui/screens/shop.js';
 import { isSheetOpen } from '../ui/sheet.js';
+import { drawBeside } from './draw.js';
 import { openTab } from './navigation.js';
 
 const IS_IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -18,11 +19,13 @@ const FAST_ENOUGH = 0.2; // pixels a millisecond, over the last moments
 const FAST_MINIMUM = 18;
 const MOMENTS = 110; // milliseconds
 const STIFF = 0.22; // how much the page gives when there's nothing on that side
-const LEAVING = { duration: 110, easing: 'ease-in' };
-const RETURNING = { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' };
+const EASE = 'cubic-bezier(.22,.8,.3,1)';
+const SLOWEST = 340; // milliseconds to finish, less when there's less to go
+const QUICKEST = 200;
+const FADE = 0.65; // how much a page has faded by the time it's off the side
 
 let swipe = null; // { from: where it started, x, y, page, at: how far it's moved, isSideways, moves: the latest as [x, time] }
-let finishLeaving = null; // opens the next page now, while this one is still on its way out
+let finishMoving = null; // puts both pages where they're going straight away, while they're still on their way
 
 const canSwipe = target =>
   TABS.includes(state.view) &&
@@ -37,7 +40,7 @@ const canSwipe = target =>
 const neighbour = side => TABS[TABS.indexOf(state.view) + side];
 
 function start(event) {
-  finishLeaving?.();
+  finishMoving?.();
   if (swipe) stop();
   const [touch] = event.touches;
   if (event.touches.length > 1 || !canSwipe(event.target)) return;
@@ -69,13 +72,54 @@ function move(event) {
     swipe.isSideways = true;
     swipe.x = x; // so the page doesn't jump
     swipe.page.sliding?.cancel();
+    swipe.scrolled = scrollY;
     swipe.page.parentNode.classList.add('sliding');
   }
   event.preventDefault(); // it isn't a tap or a scroll any more
   const moved = x - swipe.x;
   swipe.at = moved * (neighbour(-Math.sign(moved)) ? 1 : STIFF);
   swipe.moves = [...swipe.moves.filter(([, time]) => event.timeStamp - time < MOMENTS), [x, event.timeStamp]];
-  swipe.page.style.transform = `translateX(${swipe.at}px)`;
+  showNext(neighbour(-Math.sign(moved)) || '');
+  place(swipe.page, swipe.at);
+  if (beside.page) place($(beside.page), swipe.at - Math.sign(swipe.at) * width());
+}
+
+const width = () => $(state.view).parentNode.offsetWidth;
+/** Where a page is and how faded, when it's this far from the middle. */
+const at = far => ({
+  transform: `translateX(${far.toFixed(1)}px)`,
+  opacity: 1 - FADE * Math.min(1, Math.abs(far) / width()),
+});
+const place = (page, far) => Object.assign(page.style, at(far));
+
+/** Puts the page on that side beside this one, as it'll look when it opens: from the top. */
+function showNext(next) {
+  if (beside.page === next) return;
+  hideNext();
+  if (!next) return;
+  beside.page = next;
+  const page = $(next);
+  drawBeside(next);
+  page.hidden = false;
+  float(page, swipe.scrolled);
+}
+/** Lifts a page out of the way of the open one. @param {number} top  pixels down from where a page usually starts */
+function float(page, top) {
+  const main = page.parentNode;
+  const { paddingTop, paddingLeft, paddingRight } = getComputedStyle(main);
+  page.classList.add('beside');
+  Object.assign(page.style, { top: `calc(${paddingTop} + ${top}px)`, left: paddingLeft, right: paddingRight });
+}
+function settle(page) {
+  page.classList.remove('beside');
+  Object.assign(page.style, { transform: '', opacity: '', top: '', left: '', right: '' });
+}
+function hideNext() {
+  if (!beside.page) return;
+  const page = $(beside.page);
+  settle(page);
+  page.hidden = beside.page !== state.view;
+  beside.page = '';
 }
 
 function end(event) {
@@ -84,55 +128,58 @@ function end(event) {
     swipe = null;
     return;
   }
-  const { from, page, at, moves } = swipe;
+  const { from, page, moves, scrolled } = swipe;
   const far = Math.abs(event.changedTouches[0].clientX - from); // all of it, with the part before the page moved
   const recent = moves.filter(([, time]) => event.timeStamp - time < MOMENTS);
   const speed = recent.length > 1 ? (recent.at(-1)[0] - recent[0][0]) / (event.timeStamp - recent[0][1]) : 0;
-  const isFast = Math.abs(speed) > FAST_ENOUGH && Math.abs(at) > FAST_MINIMUM && Math.sign(speed) === Math.sign(at);
-  const next = neighbour(-Math.sign(at));
+  const isFast = Math.abs(speed) > FAST_ENOUGH && far > FAST_MINIMUM && Math.sign(speed) === Math.sign(swipe.at);
+  const next = beside.page;
   if (!next || (far < page.offsetWidth * FAR_ENOUGH && !isFast)) {
     stop();
     return;
   }
+  const moved = swipe.at;
   swipe = null;
-  const { view } = state;
-  let isOpen = false;
-  const open = () => {
-    if (isOpen) return;
-    isOpen = true;
-    finishLeaving = null;
-    page.style.transform = '';
-    page.parentNode.classList.remove('sliding');
-    if (state.view === view) openTab(next);
+  const whole = Math.sign(moved) * width();
+  // The next page is the open one from here, and the old one finishes leaving
+  const old = state.view;
+  settle($(next));
+  beside.page = old;
+  beside.drawn = next;
+  openTab(next, true);
+  float(page, -scrolled);
+  bringTo($(next), moved - whole, 0, page, moved, whole);
+}
+
+/** Moves both pages the rest of the way, then leaves only the open one. */
+function bringTo(open, openFrom, openTo, other, otherFrom, otherTo) {
+  const main = open.parentNode;
+  const share = Math.abs(openFrom - openTo) / width();
+  const timing = { duration: Math.max(QUICKEST, SLOWEST * share), easing: EASE, fill: 'forwards' };
+  const moving = [];
+  finishMoving = () => {
+    finishMoving = null;
+    for (const animation of moving) animation.cancel();
+    settle(open);
+    hideNext();
+    main.classList.remove('sliding');
   };
-  if (!canAnimate(page)) {
-    open();
+  if (!canAnimate(open)) {
+    finishMoving();
     return;
   }
-  const away = [
-    { transform: `translateX(${at}px)`, opacity: 1 },
-    { transform: `translateX(${Math.sign(at) * page.offsetWidth * 0.7}px)`, opacity: 0 },
-  ];
-  const leaving = page.animate(away, LEAVING);
-  leaving.onfinish = open;
-  finishLeaving = () => {
-    leaving.cancel();
-    open();
-  };
+  moving.push(open.animate([at(openFrom), at(openTo)], timing));
+  if (other) moving.push(other.animate([at(otherFrom), at(otherTo)], timing));
+  moving[0].onfinish = () => finishMoving?.();
 }
 
 /** Puts the page back where it was. */
 function stop() {
-  const { page, at, isSideways } = swipe;
+  const { page, at: moved, isSideways } = swipe;
   swipe = null;
-  page.style.transform = '';
   if (!isSideways) return;
-  const settle = () => page.parentNode.classList.remove('sliding');
-  if (!canAnimate(page)) {
-    settle();
-    return;
-  }
-  page.animate([{ transform: `translateX(${at}px)` }, { transform: 'none' }], RETURNING).onfinish = settle;
+  const other = beside.page && $(beside.page);
+  bringTo(page, moved, 0, other, moved - Math.sign(moved) * width(), -Math.sign(moved) * width());
 }
 
 export function setUpSwipePages() {

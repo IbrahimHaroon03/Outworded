@@ -9,7 +9,7 @@ import { gameOfRound, longestWord, roundKey, roundName } from '../state/roundInf
 import { state } from '../state/store.js';
 import { throwConfetti } from '../ui/confetti.js';
 import { make } from '../ui/dom.js';
-import { colourOf, effectOf, markOut } from '../ui/playerColours.js';
+import { colourOf, effectOf, markOut, onBar } from '../ui/playerColours.js';
 import { letterTiles, onTvPage, showOnTvPage, tvBadge, whoStarts } from './tvParts.js';
 import { reportToPhones } from './tvReport.js';
 
@@ -35,6 +35,7 @@ export function drawTvPodium() {
     make('div', 'l', heading, make('div', 'st', ...order.map(place => bars[place].element))),
     make('div', 'rt', ...rows, ...longestWordBox(sides), make('p', 'foot', whoStarts(nextUp)))));
   shrinkHeading();
+  fitBars(bars);
   raiseBars(bars, ranked[0].score);
 }
 
@@ -54,13 +55,22 @@ function shrinkHeading() {
   for (let size = BIGGEST_HEADING; size > SMALLEST_HEADING && heading.scrollWidth > heading.clientWidth; size -= 3) heading.style.fontSize = `${size}px`;
 }
 
+const ABOVE_BAR = 120; // the crown, half a badge and a little space
+/** Makes the bars shorter if there isn't room for them under the heading, so the names are never pushed off the bottom. */
+function fitBars(bars) {
+  const names = Math.max(...bars.map(({ element }) => element.lastChild.offsetHeight));
+  const room = onTvPage('.pod').clientHeight - onTvPage('.pod .h').offsetHeight - names - ABOVE_BAR;
+  const share = Math.min(1, room / BAR_HEIGHTS[0]);
+  for (const bar of bars) bar.height *= share;
+}
+
 function drawBar(side, rank, isOut) {
   const element = make('div', 'pi'); const points = make('b', '', '0'); const name = make('b', '', side.name);
   const bar = make('div', 'bx', points, make('span', '', side.average ? 'average' : side.score === 1 ? 'point' : 'points'));
   if (isOut) markOut(name, side.name);
   element.style.setProperty('--c', colourOf(side.id));
   if (rank === 1 && side.score > 0) element.innerHTML = CROWN;
-  element.append(tvBadge(side.id, side.name, 92), bar, make('div', 'nm', name, make('span', '', plural(side.words.length, 'word'))));
+  element.append(onBar(tvBadge(side.id, side.name, 92)), bar, make('div', 'nm', name, make('span', '', plural(side.words.length, 'word'))));
   return { element, bar, points };
 }
 

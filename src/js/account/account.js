@@ -105,6 +105,7 @@ const forgetAccount = () =>
     line: '',
     lineStill: 0,
     musicPack: '',
+    extraXp: null,
     syncedAt: 0,
     publishedStats: '',
   });

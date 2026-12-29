@@ -47,3 +47,7 @@ export function slideIn(page, direction) {
   );
   page.sliding.onfinish = () => page.parentNode.classList.remove('sliding');
 }
+
+// ---------- two pages side by side, while someone swipes between them ----------
+/** `page` is on show as well as the open one, or ''. `drawn` has just been drawn, so opening it doesn't need to again. */
+export const beside = { page: '', drawn: '' };

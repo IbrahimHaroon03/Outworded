@@ -515,6 +515,7 @@ body.tv {
 #tv .cwrap {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 410px;
+  grid-template-rows: minmax(0, 1fr);
   gap: 46px;
   height: 100%;
   padding: 0 50px;
@@ -608,6 +609,8 @@ body.tv {
   gap: 10px;
 }
 #tv .pop {
+  position: relative;
+  z-index: 2;
   height: 46px;
   font-size: 40px;
 }
@@ -735,6 +738,7 @@ body.tv {
 #tv .pod {
   display: grid;
   grid-template-columns: 680px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 36px;
   height: 100%;
   padding: 0 54px;
