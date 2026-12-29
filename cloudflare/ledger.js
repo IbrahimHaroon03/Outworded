@@ -1,6 +1,6 @@
 // The rules for coins. A wallet is a plain object, kept in Cloudflare's storage by wallet.js and in memory by the app's tests.
 // Phones say what happened, and this decides what it's worth: each thing counts once, and there's a limit to a day's rounds.
-import { EARN, itemById, STREAK_DAYS } from '../src/js/core/shopItems.js';
+import { ANIMATED, EARN, priceOf, STREAK_DAYS } from '../src/js/core/shopItems.js';
 
 const ROUNDS_A_DAY = 60;
 const MOST_LEVELS_AT_ONCE = 3;
@@ -17,6 +17,7 @@ export const newWallet = () => ({
   days: [],
   streakAt: '',
   rounds: ['', 0],
+  keptBothWays: true,
 });
 
 const number = day => Math.round(Date.parse(`${day}T00:00:00Z`) / DAY);
@@ -62,13 +63,22 @@ function claimDaily(wallet, day, today) {
 
 /** Gives true if they now own it. */
 export function buy(wallet, id) {
-  const item = itemById(id);
-  if (!item) return false;
+  const price = priceOf(id, wallet.owned);
+  if (price === null) return false;
   if (wallet.owned.includes(id)) return true;
-  if (wallet.coins < item.price) return false;
-  wallet.coins -= item.price;
-  wallet.owned.push(id);
+  if (wallet.coins < price) return false;
+  wallet.coins -= price;
+  const still = id.replace(ANIMATED, '');
+  wallet.owned = [...new Set([...wallet.owned, still, id])];
   return true;
+}
+
+/** For a day, lines came both ways for one price. Anyone who bought one then keeps both. */
+export function keepBothWays(wallet) {
+  if (wallet.keptBothWays) return;
+  wallet.keptBothWays = true;
+  const lines = wallet.owned.filter(id => priceOf(id + ANIMATED) !== null).map(id => id + ANIMATED);
+  wallet.owned = [...new Set([...wallet.owned, ...lines])];
 }
 
 /** What the phone is told. */

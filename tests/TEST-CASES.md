@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 593 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 595 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1075,7 +1075,8 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SWIPE-05 | Move a little and let go slowly | It goes back |
 | SWIPE-06 | A short quick flick | Changes page |
 | SWIPE-07 | Scroll down, and go diagonally | Stays, and the page can scroll |
-| SWIPE-08 | Swipe from the very edge, on the vibration slider, and on the bar | Left to the phone, the slider and the bar |
+| SWIPE-08 | Swipe on the vibration slider, and on the bar | Left to the slider and the bar |
+| SWIPE-10 | Swipe from close to the edge, then in a curve as a thumb does, then short and slow | Changes page each time |
 | SWIPE-09 | Swipe with a panel open, and in the lobby | Nothing happens |
 
 ## Shop
@@ -1128,8 +1129,9 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SHOP-50 | Tap Name cards, then Animated and Not animated | Only those |
 | SHOP-51 | Open a win effect | A podium with you on top, and the effect over it |
 | SHOP-52 | Open a line and swipe | The letters are joined with it |
-| SHOP-57 | Open Lightning, swipe, then choose Still and swipe again | It changes shape by itself, then it doesn’t |
-| SHOP-58 | Tap Lines, then Animated and Not animated | Only those |
+| SHOP-57 | Open Lightning and swipe, then choose Still and swipe again | It changes shape by itself, then it doesn’t. Animated costs twice as much |
+| SHOP-59 | Buy the still Dots, look at Animated, buy that too, then swap back | The rest of the price, and each can be used |
+| SHOP-58 | Tap Lines, then Animated and Not animated | All twelve still ones, and the ten animated ones for twice as much |
 | SHOP-53 | Open a music pack and tap each part, with Music off in My settings | You hear it anyway, and tapping again stops it |
 | SHOP-54 | Buy and use Laser, Fish tank and Jazz café, then make a lobby with Sam | Sam sees the card move, and Ibrahim hears the jazz lobby music |
 | SHOP-55 | Start the round | Only Ibrahim has the laser line |

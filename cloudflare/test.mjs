@@ -241,7 +241,22 @@ is('signing out keeps them', await ask('Ib', 'coins', {}), [70, ['wood']]);
 await ask('Ib', 'forgetAll', {});
 is('deleting the account doesn’t', await ask('Ib', 'coins', {}), [0, []]);
 
-const { earn, newWallet } = await import('./ledger.js');
+const { buy, earn, keepBothWays, newWallet } = await import('./ledger.js');
+const lines = { ...newWallet(), coins: 2000 };
+is(
+  'an animated line comes with the still one',
+  [buy(lines, 'laser+'), lines.coins, lines.owned],
+  [true, 1100, ['laser', 'laser+']],
+);
+is('or it’s the rest of the price', [buy(lines, 'dotted'), buy(lines, 'dotted+'), lines.coins], [true, true, 700]);
+is(
+  'others have no animated one',
+  [buy(lines, 'rope+'), buy(lines, 'tank+'), buy(lines, 'wood+'), buy(lines, '+')],
+  [false, false, false, false],
+);
+const early = { ...newWallet(), keptBothWays: false, owned: ['wood', 'laser', 'rope'] };
+keepBothWays(early);
+is('early buyers keep both', early.owned, ['wood', 'laser', 'rope', 'laser+']);
 const wallet = newWallet();
 for (let day = 1; day <= 15; day++) {
   const date = `2026-12-${String(day).padStart(2, '0')}`;

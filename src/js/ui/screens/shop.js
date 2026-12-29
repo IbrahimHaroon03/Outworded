@@ -2,7 +2,18 @@
 import { tryMusic } from '../../audio/music.js';
 import { MOMENTS } from '../../audio/packs.js';
 import { buyItem, settleCoins } from '../../account/coins.js';
-import { EARN, itemById, itemOf, ITEMS, KINDS, KIND_NAMES, STREAK_DAYS } from '../../core/shopItems.js';
+import {
+  ANIMATED,
+  comesBothWays,
+  EARN,
+  itemById,
+  itemOf,
+  ITEMS,
+  KINDS,
+  KIND_NAMES,
+  priceOf,
+  STREAK_DAYS,
+} from '../../core/shopItems.js';
 import { neighbours } from '../../core/grid.js';
 import { withCommas } from '../../core/text.js';
 import { myLook } from '../../state/levels.js';
@@ -11,7 +22,7 @@ import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
 import { changeLook } from '../levelCard.js';
 import { accountBadge, nameAndLevel } from '../playerColours.js';
 import { coinIcon, effectPicture, recordPicture, wearCard } from '../shopArt.js';
-import { linePicture, middleOf, moveLine, setUpLine } from '../lines.js';
+import { isMyLineStill, linePicture, middleOf, moveLine, setUpLine } from '../lines.js';
 import { drawExamplePodium } from './examplePodium.js';
 import { previewEffect } from '../winEffects.js';
 
@@ -38,6 +49,7 @@ const BIG_WORD = 'PLANSOTERIDGEAMK';
 let page = ''; // '', 'coins', or an item's ID
 let category = 'all';
 let movement = 'all'; // or 'still' or 'moving', within Lines and Name cards
+let isAnimated = false; // which one is on show, for a line that comes both ways
 let message = '';
 let scrollBefore = 0;
 let stopPreview = () => {};
@@ -51,6 +63,10 @@ export function forgetShopPage() {
 function openPage(next) {
   if (!page) scrollBefore = scrollY;
   page = next;
+  const item = itemById(next);
+  if (item && comesBothWays(item)) {
+    isAnimated = isWearing(item) ? !isMyLineStill() : !(hasFilter() && movement === 'still');
+  }
   message = '';
   drawShop();
   scrollToTop();
@@ -62,7 +78,10 @@ export function closeShopPage() {
 }
 
 const owns = id => state.ownedItems.includes(id);
-const isInUse = ({ id, kind }) => state[SLOTS[kind]] === id;
+const isWearing = ({ id, kind }) => state[SLOTS[kind]] === id;
+/** The ID it's owned by. @param {boolean} animated  which one, if it comes both ways */
+const wareOf = (item, animated) => (animated && comesBothWays(item) ? item.id + ANIMATED : item.id);
+const isInUse = (item, animated) => isWearing(item) && (!comesBothWays(item) || animated !== isMyLineStill());
 /** Where what's being worn is kept. */
 const SLOTS = { tiles: 'tiles', card: 'card', effect: 'winEffect', line: 'line', music: 'musicPack' };
 
@@ -129,8 +148,10 @@ function shelves() {
     chip.setAttribute('aria-pressed', category === id);
     chips.append(chip);
   }
-  const isShown = ({ id, kind, moves }) => {
-    if (hasFilter() && movement !== 'all' && moves !== (movement === 'moving')) return false;
+  const isShown = item => {
+    const { id, kind, moves } = item;
+    const isOther = moves !== (movement === 'moving');
+    if (hasFilter() && movement !== 'all' && isOther && !comesBothWays(item)) return false;
     return category === 'all' || category === kind || (category === 'owned' && owns(id));
   };
   return [
@@ -153,24 +174,35 @@ function movementFilter() {
   }
   return row;
 }
-const kindOf = ({ kind, moves }) => (moves ? 'Animated' : KINDS[kind]);
 function itemCard(item) {
   const button = makeButton('', 'it', () => openPage(item.id));
+  // Under All, a line that comes both ways is one tile for both
+  const isEither = comesBothWays(item) && (movement === 'all' || !hasFilter());
+  const animated = item.moves && (isEither || !hasFilter() || movement !== 'still');
   button.append(
-    make('span', 'ph', picture(item)),
+    make('span', 'ph', picture(item, !animated)),
     make('b', '', item.name),
-    make('small', '', kindOf(item)),
-    itemState(item),
+    make('small', '', animated && !isEither ? 'Animated' : KINDS[item.kind]),
+    isEither ? eitherState(item) : itemState(item, animated),
   );
   return button;
 }
-const itemState = item =>
-  owns(item.id) ? make('span', 'cost own', isInUse(item) ? 'In use' : 'Yours') : price(item.price);
+function itemState(item, animated) {
+  const ware = wareOf(item, animated);
+  if (owns(ware)) return make('span', 'cost own', isInUse(item, animated) ? 'In use' : 'Yours');
+  return price(priceOf(ware, state.ownedItems));
+}
+function eitherState(item) {
+  if (owns(item.id)) return make('span', 'cost own', isWearing(item) ? 'In use' : 'Yours');
+  const from = price(item.price);
+  from.prepend('From ');
+  return from;
+}
 
-function picture({ id, kind }) {
+function picture({ id, kind }, isStill) {
   if (kind === 'tiles') return board(id, SMALL_WORDS[id], 3);
   if (kind === 'card') return nameCard(id);
-  if (kind === 'line') return make('span', 'efp', linePicture(id));
+  if (kind === 'line') return make('span', 'efp', linePicture(id, isStill));
   const box = make('span', 'efp');
   box.innerHTML = kind === 'music' ? recordPicture(id) : effectPicture(id);
   return box;
@@ -193,8 +225,8 @@ function nameCard(id) {
 // ---------- one item ----------
 function itemPage(item) {
   const big = make('div', `trial ${item.kind}`);
-  if (item.kind === 'tiles') big.append(tryBoard(item.id, itemOf('line', state.line)));
-  else if (item.kind === 'line') big.append(tryBoard(itemOf('tiles', state.tiles), item.id));
+  if (item.kind === 'tiles') big.append(tryBoard(item.id, itemOf('line', state.line), isMyLineStill()));
+  else if (item.kind === 'line') big.append(tryBoard(itemOf('tiles', state.tiles), item.id, !isAnimated));
   else if (item.kind === 'music') big.append(...listenTo(item.id));
   else if (item.kind === 'card') big.append(nameCard(item.id));
   else big.append(drawExamplePodium(), make('canvas'));
@@ -205,19 +237,20 @@ function itemPage(item) {
     card: 'Behind your name in the lobby',
     effect: 'Everyone sees it when you win',
   };
-  const choice = item.kind === 'line' && item.moves ? [stillOrMoving()] : [];
+  const choice = comesBothWays(item) ? [stillOrAnimated()] : [];
   return [backButton(), header(item.name), big, make('p', 'hint', hint[item.kind]), ...choice, ...actions(item)];
 }
 
-/** Lines that move can be kept still, for anyone who finds it distracting. */
-function stillOrMoving() {
+/** Picks which one to look at. It's only worn once they use it. */
+function stillOrAnimated() {
   const row = make('div', 'pickof');
-  for (const [still, name] of ['Animated', 'Still'].entries()) {
+  for (const [animated, name] of ['Still', 'Animated'].entries()) {
     const button = makeButton(name, '', () => {
-      changeLook({ lineStill: still });
+      isAnimated = !!animated;
+      message = '';
       drawShop();
     });
-    button.setAttribute('aria-pressed', !!state.lineStill === !!still);
+    button.setAttribute('aria-pressed', isAnimated === !!animated);
     row.append(button);
   }
   return row;
@@ -226,27 +259,30 @@ function stillOrMoving() {
 function actions(item) {
   const says = make('p', 'says', message);
   says.setAttribute('role', 'status');
-  if (owns(item.id)) {
-    const isOn = isInUse(item);
+  const ware = wareOf(item, isAnimated);
+  if (owns(ware)) {
+    const isOn = isInUse(item, isAnimated);
     const button = makeButton(isOn ? 'Take it off' : 'Use it', `wide buy${isOn ? ' off' : ''}`, () => {
-      changeLook({ [SLOTS[item.kind]]: isOn ? '' : item.id });
+      const which = comesBothWays(item) ? { lineStill: isAnimated ? 0 : 1 } : {};
+      changeLook({ [SLOTS[item.kind]]: isOn ? '' : item.id, ...which });
       message = '';
       drawShop();
     });
     return [button, says];
   }
-  const missing = item.price - state.coins;
+  const cost = priceOf(ware, state.ownedItems);
+  const missing = cost - state.coins;
   const button = makeButton('', 'wide buy', async () => {
     button.disabled = true;
-    message = await buyItem(item.id);
+    message = await buyItem(ware);
     if (state.view === 'shop' && page === item.id) drawShop();
   });
   if (missing > 0) {
     button.disabled = true;
     button.append('You need ', price(missing, 20), ' more');
-    return [button, make('p', 'says', `It costs ${withCommas(item.price)}`), says];
+    return [button, make('p', 'says', `It costs ${withCommas(cost)}`), says];
   }
-  button.append('Buy for ', price(item.price, 22));
+  button.append('Buy for ', price(cost, 22));
   return [button, message ? says : make('p', 'says', `You’ll have ${withCommas(-missing)} left`)];
 }
 
@@ -269,12 +305,12 @@ function listenTo(pack) {
 }
 
 /** A grid to swipe on, with the line joining the letters as in a round. Words don't count for anything. */
-function tryBoard(skin, lineLook) {
+function tryBoard(skin, lineLook, isStill) {
   const size = 4;
   const grid = board(skin, BIG_WORD, size);
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   line.setAttribute('class', 'line');
-  setUpLine(line, lineLook, !!state.lineStill);
+  setUpLine(line, lineLook, isStill);
   line.setAttribute('viewBox', `0 0 ${size} ${size}`);
   const box = make('div', 'try', grid, line);
   let trail = [];

@@ -1,6 +1,8 @@
 // The line that joins swiped letters, and the ones from the shop. Each is a few strokes on top of each other, the widest first.
 // Sizes are in tiles: a width of 0.1 is a tenth of one. They fade where they pass over a letter, so it can still be read.
+import { ANIMATED } from '../core/shopItems.js';
 import { wantsLessMovement } from '../device.js';
+import { state } from '../state/store.js';
 
 /** By shop item: [colour, width, strength, dashes, distance] for each stroke. The last is how far its dashes go in each turn, on ones that move. */
 const LINES = {
@@ -174,12 +176,15 @@ function flicker(places, time, stroke) {
   });
 }
 
+/** Whether the line this phone uses is the still one. */
+export const isMyLineStill = () => !!state.lineStill || !state.ownedItems.includes(state.line + ANIMATED);
+
 /** A small one for the shop. */
-export function linePicture(id) {
+export function linePicture(id, isStill) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 3 2.15');
   svg.setAttribute('class', 'line');
-  setUpLine(svg, id);
+  setUpLine(svg, id, isStill);
   moveLine(svg, [
     [0.4, 1.7],
     [1.1, 0.5],

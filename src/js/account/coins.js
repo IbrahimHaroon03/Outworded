@@ -1,6 +1,6 @@
 // Coins and what's been bought. The real amounts are kept on Cloudflare, so they can't be changed from a phone. This phone notes
 // what earned some, and passes it on when it can: an event stays in the list until Cloudflare has it.
-import { EARN, itemById, WORDS_ALONE } from '../core/shopItems.js';
+import { EARN, priceOf, WORDS_ALONE } from '../core/shopItems.js';
 import { levelFor } from '../core/looks.js';
 import { myXp } from '../state/levels.js';
 import { save, state } from '../state/store.js';
@@ -69,7 +69,7 @@ async function settle() {
 }
 function hear({ coins, owned }) {
   if (!Number.isInteger(coins) || !Array.isArray(owned)) return;
-  const next = owned.filter(itemById);
+  const next = owned.filter(id => priceOf(id) !== null);
   const hasChanged = state.coins !== coins || state.ownedItems.join() !== next.join();
   Object.assign(state, { coins, ownedItems: next });
   save();
