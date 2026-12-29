@@ -1,338 +1,504 @@
-// The music packs from the shop. Each has its own tune for every part of the game, written here as patterns of 16 steps a bar, four
-// bars long, and played by the same small band. Nothing is downloaded.
+// The music packs from the shop. Each has its own instruments (instruments.js) and a tune for each part of the game, written here
+// as patterns: one string for each bar, one letter for each step.
 //
 // In a melody each digit is a note of that bar's chord, 0 the lowest and going up through the octaves, so it always fits. A letter
-// is the note of the scale just above one: a is above 0, b above 1. A dot is a rest.
-// In a bass line 1, 3, 5, 6 and 8 are steps of the scale from the chord's lowest note.
-// The rest are drums and chords, where x plays. `loud` evens out the quieter tunes.
+// is the note of the scale just above one: a is above 0, b above 1. A dash holds the note, and a dot is a rest.
+// In a bass line 1, 3, 5, 6 and 8 are steps up from the chord's lowest note.
+// In the rest, x plays. `arp` picks out the chord one note at a time, by number.
+//
+// Bars are 16 steps, four to a beat. Jazz is 12, three to a beat, which is what makes it swing. Medieval is 12, six to a beat,
+// like a jig.
 
-const REST = '................';
-const FOUR = 'x...x...x...x...';
-const BACKBEAT = '....x.......x...';
-const EIGHTHS = 'x.x.x.x.x.x.x.x.';
-const OFFBEATS = '..x...x...x...x.';
-
-/** Which tune plays when. Home music carries on over Stats, Friends, Shop and Profile. */
-export const MOMENTS = { home: 'Home', lobby: 'Lobby', play: 'Round', count: 'Counting', podium: 'Podium' };
+/** Which tune plays when. The home one carries on over every page and into the lobby. */
+export const MOMENTS = { home: 'Home and lobby', play: 'Round', count: 'Counting', podium: 'Podium' };
 
 const arcade = {
-  volume: 1,
-  lead: ['square', 0.055, 1.7],
-  bass: ['triangle', 0.36, 1.7],
-  chord: ['square', 0.02, 1],
+  meter: 16,
+  perBeat: 4,
+  volume: 0.42,
+  low: 72,
+  play: { melody: ['chipLead', 0.34], bass: ['chipBass', 0.34], arp: ['chipArp', 0.17], chord: ['chipArp', 0.08] },
+  kit: { kick: ['chipKick', 0.32], snare: ['chipSnare', 0.16], hat: ['chipHat', 0.09] },
   tunes: {
     home: {
-      loud: 1.35,
-      bpm: 108,
+      bpm: 132,
       scale: 'C major',
-      chords: 'C Am F G',
-      melody: ['0.1.2.3.2.1.2...', '0.1.2.3.4.3.2...', '2.3.4.3.2.1.0...', '1.2.3.b.2...1...'],
-      bass: '1...5...1...5.8.',
-      arp: '0121012101210121',
-      hat: OFFBEATS,
+      chords: 'C G Am Em F C F G',
+      melody: [
+        '0-1-2-3-2-1-2---',
+        '1-2-3---2-1-0---',
+        '0-1-2-3-4-3-2---',
+        '3-2-1---2-------',
+        '1-2-3-4-3-2-1---',
+        '2-3-4---3-2-1---',
+        '1-2-3-4-5-4-3-2-',
+        '3---2---1---....',
+      ],
+      bass: '1.1.8.1.1.1.8.1.',
+      arp: '0120120120120120',
+      hat: '..x...x...x...x.',
       kick: 'x.......x.......',
     },
-    lobby: {
-      loud: 1.15,
-      bpm: 120,
-      scale: 'G major',
-      chords: 'G C Em D',
-      melody: ['0..1..2..1..2.3.', '2..1..0..1..2...', '0..1..2..3..4.3.', '2..1..2.b.1.0...'],
-      bass: '1..1..5.1..1..8.',
-      arp: '0.1.2.1.0.1.2.1.',
-      kick: FOUR,
-      hat: OFFBEATS,
-    },
     play: {
-      bpm: 126,
+      bpm: 156,
       scale: 'A minor',
-      chords: 'Am F G Em',
-      melody: ['3...2.3.4...3.2.', '3...2.1.2.......', '3...2.3.4...5.4.', '3.2.1.2.0.......'],
-      bass: '1.8.1.8.1.8.1.8.',
-      arp: '....0121....0121',
-      kick: FOUR,
-      snare: BACKBEAT,
-      hat: EIGHTHS,
+      chords: 'Am G F E Am G F G',
+      melody: [
+        '3-323-4-3-2-1-2-',
+        '3-323-4-3-2-1---',
+        '3-343-5-4-3-2-3-',
+        '4-3-2-3-2-1-0---',
+        '3-323-4-3-2-1-2-',
+        '3-323-4-5-4-3---',
+        '5-545-4-3-4-3-2-',
+        '3-4-5-4-3-4-5-6-',
+      ],
+      bass: '1181118111811181',
+      arp: '0121012101210121',
+      kick: 'x...x...x...x...',
+      snare: '....x.......x...',
+      hat: 'x.x.x.x.x.x.x.xx',
     },
     count: {
-      bpm: 144,
-      scale: 'E minor',
-      chords: 'Em C Am B',
-      melody: ['0.0.1.0.2.0.1.0.', '0.0.1.0.2.0.3.0.', '1.1.2.1.3.1.2.1.', '0.1.2.3.2.3.4.5.'],
-      bass: '1.111.111.111.11',
-      kick: FOUR,
-      snare: BACKBEAT,
-      hat: 'x.xxx.xxx.xxx.xx',
+      bpm: 172,
+      scale: 'A minor',
+      chords: 'Am Am Bb Bb Am Am F E',
+      melody: [
+        '0.0.0.1.0.0.2.1.',
+        '0.0.0.1.2.3.2.1.',
+        '0.0.0.1.0.0.2.1.',
+        '1.1.1.2.3.4.3.2.',
+        '3.3.3.4.3.3.5.4.',
+        '3.3.3.4.5.4.3.2.',
+        '4.3.2.3.4.3.2.3.',
+        '2.3.4.3.4.5.4.5.',
+      ],
+      bass: '1.1.1.1.1.1.1.8.',
+      arp: '0.2.1.2.0.2.1.2.',
+      kick: 'x...x...x...x...',
+      snare: '....x.......x.xx',
+      hat: 'xxxxxxxxxxxxxxxx',
       waits: true,
     },
     podium: {
-      bpm: 112,
+      bpm: 144,
       scale: 'C major',
-      chords: 'C F G C',
-      melody: ['0.001...2...3...', '2.223...4...3...', '1.112...3...4...', '5...4.3.2.3.....'],
-      bass: '1...1.5.8...5...',
-      arp: '0121012101210121',
+      chords: 'C Am F G C Am F C',
+      melody: [
+        '0-001---2---3---',
+        '3-332---3---4---',
+        '4-443---4---5---',
+        '5-4-3-4-3-2-3---',
+        '3-332---3---4---',
+        '4-443---4---5---',
+        '5-554---5---6---',
+        '6---5-4-6-------',
+      ],
+      bass: '1.1.5.5.8.8.5.5.',
+      arp: '0123012301230123',
       kick: 'x...x...x...x.x.',
-      snare: BACKBEAT,
-      hat: EIGHTHS,
+      snare: '....x.......x...',
+      hat: 'x.x.x.x.x.x.x.x.',
     },
   },
 };
 
 const jazz = {
-  volume: 1,
-  swing: 0.62,
-  lead: ['triangle', 0.13, 2.4],
-  bass: ['sine', 0.5, 3.2],
-  chord: ['triangle', 0.045, 2.2],
+  meter: 12,
+  perBeat: 3,
+  volume: 0.5,
+  low: 65,
+  chordFrom: 58,
+  play: { melody: ['trumpet', 0.33], bass: ['doubleBass', 0.5], chord: ['electricPiano', 0.16] },
+  kit: { kick: ['softKick', 0.3], snare: ['brush', 0.16], hat: ['ride', 0.13], pedal: ['pedalHat', 0.13] },
   tunes: {
     home: {
-      bpm: 88,
+      bpm: 92,
       scale: 'C major',
-      chords: 'Dm7 G7 Cmaj7 Am7',
-      melody: ['2...3.2.1.....0.', '..1.2.3.2.......', '3...2.b.1.....2.', '1...0...........'],
-      bass: '1...3...5...6...',
-      comp: '..x.......x.....',
-      hat: 'x...x.x.x...x.x.',
-    },
-    lobby: {
-      bpm: 108,
-      scale: 'F major',
-      chords: 'Fmaj7 Dm7 Gm7 C7',
-      melody: ['0.1.2...3.2.....', '..3.2.1.2.......', '0.1.2.3.4...3.2.', '1...2...0.......'],
-      bass: '1...3...5...3...',
-      comp: '......x.......x.',
-      hat: 'x...x.x.x...x.x.',
-      snare: '....x.......x...',
+      chords: 'Dm7 G7 Cmaj7 Am7 Dm7 G7 Cmaj7 A7',
+      melody: [
+        '2-----3--2-1',
+        '2--------...',
+        '..1..2--3--2',
+        '1-----0--...',
+        '2-----3--4-3',
+        '2--1-2---b-1',
+        '2-----------',
+        '............',
+      ],
+      bass: '1..3..5..6..',
+      comp: 'x-------x...',
+      hat: 'x..x.xx..x.x',
+      pedal: '...x.....x..',
+      snare: 'x..x..x..x..',
     },
     play: {
-      bpm: 126,
-      scale: 'D dorian',
-      chords: 'Dm7 Em7 Dm7 G7',
-      melody: ['3.....2.3.2.1...', '3.....2.1.2.....', '3.....2.3.4.5...', '4.3.2.b.1.......'],
-      bass: '1...5...8...5...',
-      comp: '..x...x.....x...',
-      hat: 'x...x.x.x...x.x.',
-      snare: BACKBEAT,
-      kick: 'x.......x.......',
+      bpm: 148,
+      scale: 'C minor',
+      chords: 'Cm7 Cm7 Fm7 Cm7 Ab7 G7 Cm7 G7',
+      melody: [
+        '3--3-23--2-1',
+        '2-----0--...',
+        '3--3-23--4-3',
+        '2--------...',
+        '4--4-34--3-2',
+        '3--2-1b--1-.',
+        '2-----0-1--.',
+        '............',
+      ],
+      bass: '1..5..6..8..',
+      comp: '..x...x....x',
+      hat: 'x..x.xx..x.x',
+      pedal: '...x.....x..',
+      kick: 'x.....x.....',
+      snare: '...x.....x.x',
     },
     count: {
-      bpm: 144,
+      bpm: 176,
       scale: 'A minor',
-      chords: 'Am7 Dm7 F7 E7',
-      melody: ['0.1.2.1.3.2.1.2.', '0.1.2.1.3.2.4.3.', '4.3.2.3.1.2.0.1.', '0.1.2.3.4.3.4.5.'],
-      bass: '1...3...5...6...',
-      comp: '..x...x...x...x.',
-      kick: FOUR,
-      snare: BACKBEAT,
-      hat: 'x.x.x.x.x.x.x.x.',
+      chords: 'Am7 Am7 Dm7 Dm7 Am7 Am7 F7 E7',
+      melody: [
+        '0-10-10-10-1',
+        '2-----1--...',
+        '0-10-10-10-1',
+        '2-----3--...',
+        '3-23-23-23-2',
+        '4-----3--...',
+        '4-34-34-34-3',
+        '5--4--5--6--',
+      ],
+      bass: '1..3..5..6..',
+      comp: 'x-..x-..x-..',
+      hat: 'x..x.xx..x.x',
+      pedal: '...x.....x..',
+      kick: 'x..x..x..x..',
+      snare: '...x.x...xxx',
       waits: true,
     },
     podium: {
-      bpm: 116,
-      scale: 'Bb major',
-      chords: 'Bbmaj7 Gm7 Cm7 F7',
-      melody: ['2.3.4.....3.4.5.', '4.....3.2.......', '2.3.4.....3.4.3.', '2...b...1...2...'],
-      bass: '1...3...5...6...',
-      comp: '..x...x...x...x.',
-      kick: 'x.......x.......',
-      snare: BACKBEAT,
-      hat: 'x...x.x.x...x.x.',
+      bpm: 132,
+      scale: 'F major',
+      chords: 'F7 Bb7 F7 F7 Bb7 Bb7 F7 C7',
+      melody: [
+        '1-23-----2-3',
+        '4--3--2--...',
+        '1-23-----2-3',
+        '5--4--3--...',
+        '4-45-----4-5',
+        '6--5--4--...',
+        '5--4-34--3-2',
+        '3--------...',
+      ],
+      bass: '1..3..5..6..',
+      comp: 'x-..x-.x--..',
+      hat: 'x..x.xx..x.x',
+      pedal: '...x.....x..',
+      kick: 'x.....x.....',
+      snare: '...x.....x..',
     },
   },
 };
 
 const medieval = {
-  volume: 1,
-  lead: ['triangle', 0.15, 2.6],
-  bass: ['triangle', 0.3, 4],
-  chord: ['triangle', 0.05, 2.6],
+  meter: 12,
+  perBeat: 6,
+  volume: 0.48,
+  low: 69,
+  chordFrom: 57,
+  play: {
+    melody: ['recorder', 0.26],
+    bass: ['lute', 0.34],
+    arp: ['lute', 0.36],
+    chord: ['lute', 0.22],
+    drone: ['drone', 0.1],
+  },
+  kit: { kick: ['frameDrum', 0.42], snare: ['frameTap', 0.2], hat: ['tambourine', 0.16] },
   tunes: {
     home: {
-      loud: 1.7,
-      bpm: 84,
+      bpm: 46,
       scale: 'D dorian',
-      chords: 'Dm C Dm Am',
-      melody: ['0...1.b.2...1...', '2...b.1.a...0...', '0...1.b.2...3...', '2.b.1.a.0.......'],
-      bass: '1.......5.......',
-      arp: '0...1...2...1...',
-      drone: 0.09,
-    },
-    lobby: {
-      loud: 1.3,
-      bpm: 104,
-      scale: 'G major',
-      chords: 'G D C D',
-      melody: ['0..a1.2...1.a.0.', '0..a1.2...3...2.', '3..c2.1...a.0.a.', '1..b2...1.a.0...'],
-      bass: '1...5...1...5...',
-      comp: '..x...x...x...x.',
-      kick: 'x.......x.......',
-      hat: '....x.......x...',
+      chords: 'Dm C Dm Am F C Dm Dm',
+      melody: [
+        '2---c-3---2-',
+        '2-b-1-2---..',
+        '2---c-3---4-',
+        '3---c-2---..',
+        '3---c-2-b-1-',
+        '2---b-1-a-0-',
+        '1---a-0-----',
+        '............',
+      ],
+      bass: '1.....5.....',
+      arp: '0.1.2.3.2.1.',
+      drones: true,
     },
     play: {
-      bpm: 120,
-      scale: 'E minor',
-      chords: 'Em D Em Bm',
-      melody: ['3.3.c.2.b.1.b.2.', '3.3.c.2.b.1.a...', '3.3.4.3.c.2.b.1.', '2.b.1.a.0...0...'],
-      bass: '1...5...1.1.5...',
-      comp: '..x...x...x...x.',
-      kick: 'x...x.x.x...x.x.',
-      snare: '....x.......x.xx',
+      bpm: 106,
+      scale: 'D dorian',
+      chords: 'Dm C Dm Am Dm C Am Dm',
+      melody: [
+        '3-c-3-4-3-c-',
+        '3-c-2-b-2-c-',
+        '3-c-3-4-c-3-',
+        '2-b-1-2---..',
+        '4-d-4-5-4-d-',
+        '4-3-c-3-2-b-',
+        '3-c-2-b-1-a-',
+        '0---1-0-----',
+      ],
+      bass: '1...1.5...5.',
+      comp: '..x.x...x.x.',
+      kick: 'x.....x...x.',
+      snare: '..x.x...x...',
+      hat: 'x.....x.....',
+      drones: true,
     },
     count: {
-      bpm: 132,
+      bpm: 118,
       scale: 'D minor',
-      chords: 'Dm Gm Bb A',
-      melody: ['0.a.1.a.0.a.1.2.', '0.a.1.a.0.a.1.2.', '1.b.2.b.1.b.2.3.', '2.3.2.3.4.3.4.5.'],
-      bass: '1.1.5.1.1.1.5.1.',
-      comp: 'x.....x.....x...',
-      kick: 'x.x.x...x.x.x...',
-      snare: '....x.......xxxx',
+      chords: 'Dm Dm Gm Gm Dm Dm Bb A',
+      melody: [
+        '0-0-0-a-0-..',
+        '0-0-0-1-a-0-',
+        '1-1-1-b-1-..',
+        '1-1-1-2-b-1-',
+        '3-3-3-c-3-..',
+        '3-3-3-4-c-3-',
+        '4-d-4-3-c-3-',
+        '3-4-3-4-5-4-',
+      ],
+      bass: '1.1.1.5.5.5.',
+      comp: 'x.....x.....',
+      kick: 'x...x.x...x.',
+      snare: '..x.x...xxxx',
+      hat: '......x.....',
+      drones: true,
       waits: true,
     },
     podium: {
-      bpm: 108,
+      lead: ['horn', 0.24],
+      bpm: 92,
       scale: 'D major',
-      chords: 'D G A D',
-      melody: ['0..00.1...2.....', '2..22.3...2.....', '1..11.2...3.....', '4..3..2.3.......'],
-      bass: '1...5...8...5...',
-      comp: 'x...x.x.x...x.x.',
-      kick: 'x...x.x.x...x.x.',
-      snare: 'x.xxx...x.xxx...',
+      chords: 'D A G D G D A D',
+      melody: [
+        '0---0-1---2-',
+        '3-----2-----',
+        '2---2-3---4-',
+        '3-----....0-',
+        '4---4-5---4-',
+        '4---3-2---3-',
+        '3---4-5---4-',
+        '5-----------',
+      ],
+      bass: '1.....5.....',
+      arp: '0.1.2.3.2.1.',
+      kick: 'x...x.x...x.',
+      snare: 'x.x.x.x.x.xx',
+      hat: 'x.....x.....',
     },
   },
 };
 
 const synth = {
-  volume: 1.35,
-  lead: ['sawtooth', 0.05, 2.6],
-  bass: ['sawtooth', 0.15, 0.9],
-  chord: ['sawtooth', 0.02, 1.2],
+  meter: 16,
+  perBeat: 4,
+  volume: 0.5,
+  low: 69,
+  chordFrom: 55,
+  play: {
+    melody: ['sawLead', 0.27],
+    bass: ['sawBass', 0.3],
+    arp: ['sawPluck', 0.17],
+    pad: ['sawPad', 0.085],
+    chord: ['sawPluck', 0.14],
+  },
+  kit: { kick: ['bigKick', 0.5], snare: ['bigSnare', 0.24], hat: ['clearHat', 0.16] },
   tunes: {
     home: {
-      loud: 1.6,
-      bpm: 84,
+      bpm: 76,
       scale: 'A minor',
-      chords: 'Am F C G',
-      melody: ['2.......3...2...', '1.......2.......', '3.......4...3...', '2...b...1.......'],
-      bass: '1.......1.....8.',
-      arp: '0.1.2.3.2.1.2.1.',
-      pad: 0.09,
-    },
-    lobby: {
-      bpm: 100,
-      scale: 'D minor',
-      chords: 'Dm Bb F C',
-      melody: ['0...1...2..1..2.', '3.......2.......', '0...1...2..3..4.', '3...2...1.......'],
-      bass: '1.1.1.1.1.1.1.8.',
-      arp: '0.1.2.1.0.1.2.1.',
-      pad: 0.07,
-      kick: FOUR,
-      hat: OFFBEATS,
+      chords: 'Am F C G Am F Dm E',
+      melody: [
+        '2-------3---2---',
+        '1-----------....',
+        '3-------4---3---',
+        '2-----------....',
+        '4-------3---2---',
+        '3-------1---....',
+        '2-------3-------',
+        '2---------------',
+      ],
+      bass: '1-----1---1-----',
+      arp: '0123212301232123',
+      pads: true,
+      kick: 'x.........x.....',
+      snare: '........x.......',
+      hat: '....x.......x...',
     },
     play: {
-      bpm: 116,
+      bpm: 118,
       scale: 'E minor',
-      chords: 'Em C G D',
-      melody: ['3.....2.3...4...', '3.....2.1.......', '3.....2.3...5...', '4...3...2.......'],
-      bass: '1.111.111.111.18',
-      comp: 'x.....x.....x...',
-      kick: FOUR,
-      snare: BACKBEAT,
-      hat: OFFBEATS,
-      pad: 0.05,
+      chords: 'Em C G D Em C Am B',
+      melody: [
+        '3-----2-3---4---',
+        '3---------------',
+        '3-----2-3---5---',
+        '4-------3-------',
+        '5-----4-5---6---',
+        '5-------4---3---',
+        '3-----4-5-------',
+        '4---3---2---....',
+      ],
+      bass: '..11..11..11..11',
+      comp: 'x-----x-----x---',
+      pads: true,
+      kick: 'x...x...x...x...',
+      snare: '....x.......x...',
+      hat: '..x...x...x...x.',
     },
     count: {
-      bpm: 136,
+      bpm: 138,
       scale: 'C minor',
-      chords: 'Cm Ab Fm G',
-      melody: ['0..0..1.0..0..2.', '0..0..1.0..0..3.', '1..1..2.1..1..3.', '2..2..3.4.4.5.5.'],
-      bass: '1111811118111181',
-      kick: FOUR,
-      snare: BACKBEAT,
-      hat: 'x.xxx.xxx.xxx.xx',
+      chords: 'Cm Cm Ab Ab Fm Fm G G',
+      melody: [
+        '0-----1-0-------',
+        '0-----1-2-------',
+        '1-----2-1-------',
+        '1-----2-3-------',
+        '2-----3-2-------',
+        '2-----3-4-------',
+        '3---4---5---4---',
+        '5---6---5---6---',
+      ],
+      bass: '1111111111111118',
+      arp: '0.2.1.2.0.2.1.2.',
+      kick: 'x...x...x...x...',
+      snare: '....x.......x...',
+      hat: '..x...x...x...xx',
       waits: true,
     },
     podium: {
       bpm: 112,
       scale: 'G major',
-      chords: 'G D Em C',
-      melody: ['2...3...4.....3.', '4...3...2.......', '2...3...4.....5.', '4...c...3.......'],
+      chords: 'G D Em C G D C D',
+      melody: [
+        '2---3---4-----5-',
+        '4-------3-------',
+        '4---5---6-----5-',
+        '4---------------',
+        '5---4---5-----6-',
+        '6-------5-------',
+        '5---6---7---6---',
+        '6---------------',
+      ],
       bass: '1.1.8.1.1.1.8.1.',
-      arp: '0.1.2.3.2.1.2.1.',
-      pad: 0.06,
-      kick: FOUR,
-      snare: BACKBEAT,
-      hat: EIGHTHS,
+      arp: '0123210101232101',
+      pads: true,
+      kick: 'x...x...x...x...',
+      snare: '....x.......x...',
+      hat: 'x.x.x.x.x.x.x.x.',
     },
   },
 };
 
 const island = {
-  volume: 0.9,
-  lead: ['sine', 0.2, 2.2],
-  sparkle: 0.05,
-  bass: ['sine', 0.5, 2],
-  chord: ['triangle', 0.055, 0.9],
+  meter: 16,
+  perBeat: 4,
+  volume: 0.45,
+  low: 72,
+  chordFrom: 60,
+  play: { melody: ['steelDrum', 0.46], bass: ['roundBass', 0.32], arp: ['marimba', 0.26], chord: ['chop', 0.24] },
+  kit: { kick: ['congaLow', 0.32], snare: ['congaHigh', 0.2], hat: ['shaker', 0.13] },
   tunes: {
     home: {
-      bpm: 84,
+      bpm: 92,
       scale: 'F major',
-      chords: 'F Bb C F',
-      melody: ['0..1..2...1.2...', '3..2..1...2.....', '0..1..2...3.2...', '1..a..0.........'],
-      bass: '1.....5.1.....5.',
-      comp: '....x.......x...',
-      hat: OFFBEATS,
-    },
-    lobby: {
-      bpm: 100,
-      scale: 'C major',
-      chords: 'C F G C',
-      melody: ['2..3..2.1..2....', '3..2..1.2.......', '1..2..3.2..1....', '0..1..2.0.......'],
-      bass: '1..1..5...5.1...',
-      comp: '..x...x...x...x.',
-      kick: 'x.......x.......',
-      hat: 'x..x..x.x..x..x.',
+      chords: 'F Bb C F Dm Bb C F',
+      melody: [
+        '0..1..2...1.2...',
+        '3..2..1...2.....',
+        '0..1..2...3.2...',
+        '1..a..0.........',
+        '2..3..4...3.2...',
+        '3..2..1...3.....',
+        '2..1..2...1.a...',
+        '0...............',
+      ],
+      bass: '1--..5--1-......',
+      comp: '....x.x.....x.x.',
+      arp: '0..1..2..1..2...',
+      hat: 'x.xxx.xxx.xxx.xx',
+      kick: '..........x..x..',
+      snare: '......x.......x.',
     },
     play: {
-      bpm: 116,
+      bpm: 126,
       scale: 'D major',
-      chords: 'D G A G',
-      melody: ['3..2..3.4...3...', '3..2..1.2.......', '3..4..3.2...3...', '4..3..2.1.......'],
-      bass: '1..1..5...5.1.8.',
+      chords: 'D G A D Bm G A A',
+      melody: [
+        '3..3..2.3..4..3.',
+        '3..2..1.2.......',
+        '3..3..4.5..4..3.',
+        '4..3..2.3.......',
+        '5..5..4.5..4..3.',
+        '4..3..2.4.......',
+        '3..4..5.4..3..4.',
+        '5..4..3.2.......',
+      ],
+      bass: '1--1--5---5-8-..',
       comp: '..x...x...x...x.',
-      kick: FOUR,
-      snare: '......x.......x.',
-      hat: 'x..x..x.x..x..x.',
+      arp: '0.12.0.10.12.0.1',
+      hat: 'x.xxx.xxx.xxx.xx',
+      kick: 'x..x....x..x....',
+      snare: '....x.x.....x.xx',
     },
     count: {
-      bpm: 132,
+      bpm: 142,
       scale: 'A minor',
-      chords: 'Am G F E',
-      melody: ['0.1.0.2.0.1.0.2.', '0.1.0.2.0.1.0.3.', '1.2.1.3.1.2.1.3.', '0.1.2.3.2.3.4.5.'],
-      bass: '1..1..1.1..1..8.',
+      chords: 'Am G F E Am G F E',
+      melody: [
+        '0.1.0..2..0.1...',
+        '0.1.0..2..3.2...',
+        '1.2.1..3..1.2...',
+        '1.2.1..3..4.3...',
+        '3.4.3..5..3.4...',
+        '3.4.3..5..6.5...',
+        '4.5.4..3..4.5...',
+        '5.4.5.6.5.4.5.6.',
+      ],
+      bass: '1--1--1-1--1--8-',
       comp: '..x...x...x...x.',
       kick: 'x..x..x.x..x..x.',
-      snare: '....x.......x.x.',
-      hat: EIGHTHS,
+      snare: '.x..xx.x.x..xx.x',
+      hat: 'xxxxxxxxxxxxxxxx',
       waits: true,
     },
     podium: {
-      bpm: 108,
+      bpm: 112,
       scale: 'G major',
-      chords: 'G C D G',
-      melody: ['0.1.2..3..2.3...', '4..3..2...3.....', '1.2.3..4..3.4...', '5..4..3.........'],
-      bass: '1..1..5...5.1.8.',
+      chords: 'G C D G Em C D G',
+      melody: [
+        '0.1.2..3..2.3...',
+        '4..3..2...3.....',
+        '1.2.3..4..3.4...',
+        '5..4..3.........',
+        '3.4.5..6..5.4...',
+        '5..4..3...4.....',
+        '4.5.6..5..4.3...',
+        '4..5..6.........',
+      ],
+      bass: '1--1--5---5-8-..',
       comp: '..x...x...x...x.',
-      kick: FOUR,
-      snare: '......x.......x.',
+      arp: '0.12.0.10.12.0.1',
       hat: 'x.xxx.xxx.xxx.xx',
+      kick: 'x..x....x..x....',
+      snare: '......x.....x.x.',
     },
   },
 };
 
 // ---------- reading them ----------
-const NOTES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const NAMES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const SCALES = {
   major: [0, 2, 4, 5, 7, 9, 11],
   minor: [0, 2, 3, 5, 7, 8, 10],
@@ -340,48 +506,67 @@ const SCALES = {
 };
 const CHORDS = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11] };
 const LOWEST_BASS = 36;
-const LOWEST_CHORD = 55;
-const LOWEST_MELODY = 67;
+const DRUMS = ['kick', 'snare', 'hat', 'pedal'];
 
-const noteOf = name => (NOTES[name[0]] + (name[1] === 'b' ? 11 : 0)) % 12;
+const noteOf = name => (NAMES[name[0]] + (name[1] === 'b' ? 11 : 0)) % 12;
 /** The first of these notes at or above a piano key. */
 const from = (lowest, note) => lowest + ((((note - lowest) % 12) + 12) % 12);
+/** How many steps a note lasts: itself, and the dashes after it. */
+const lengthAt = (pattern, step) => {
+  let end = step + 1;
+  while (pattern[end] === '-') end++;
+  return end - step;
+};
 
-function readTune({ chords, scale, melody, ...tune }, pack) {
-  const [home, mode] = scale.split(' ');
+/** Turns a tune into notes: for every step of every bar, [instrument, piano key or 0 for a drum, steps it lasts, volume, part]. */
+function readTune(tune, pack, id) {
+  const [home, mode] = tune.scale.split(' ');
   const inScale = SCALES[mode].map(step => (noteOf(home) + step) % 12);
   const above = key => {
     let next = key + 1;
     while (!inScale.includes(next % 12)) next++;
     return next;
   };
-  const bars = chords.split(' ').map((name, bar) => {
+  const { meter, play, kit, low, chordFrom = 60 } = pack;
+  const steps = [];
+  tune.chords.split(' ').forEach((name, bar) => {
     const [, root, kind] = /^([A-G]b?)(.*)$/.exec(name);
     const notes = CHORDS[kind].map(step => (noteOf(root) + step) % 12);
     const ladder = [];
-    for (let key = LOWEST_MELODY; ladder.length < 9; key++) if (notes.includes(key % 12)) ladder.push(key);
+    for (let key = low; ladder.length < 9; key++) if (notes.includes(key % 12)) ladder.push(key);
+    const chord = notes.map(note => from(chordFrom, note)).sort((a, b) => a - b);
     const bass = from(LOWEST_BASS, notes[0]);
-    const steps = { 1: 0, 3: CHORDS[kind][1], 5: 7, 6: 9, 8: 12 };
-    return {
-      chord: notes.map(note => from(LOWEST_CHORD, note)).sort((a, b) => a - b),
-      bass: [...tune.bass].map(step => (step === '.' ? 0 : bass + steps[step])),
-      melody: [...melody[bar]].map(letter => {
-        if (letter === '.') return 0;
-        return letter < 'a' ? ladder[letter] : above(ladder[letter.charCodeAt(0) - 97]);
-      }),
-    };
+    const up = { 1: 0, 3: CHORDS[kind][1], 5: 7, 6: 9, 8: 12 };
+    const pitchOf = letter => (letter < 'a' ? ladder[letter] : above(ladder[letter.charCodeAt(0) - 97]));
+
+    for (let step = 0; step < meter; step++) {
+      const now = [];
+      const add = (part, key, length, [instrument, volume] = play[part]) =>
+        now.push([instrument, key, length, volume, part]);
+      const isOn = pattern => pattern && !'.-'.includes(pattern[step]);
+      if (isOn(tune.melody[bar])) {
+        add('melody', pitchOf(tune.melody[bar][step]), lengthAt(tune.melody[bar], step), tune.lead || play.melody);
+      }
+      if (isOn(tune.bass)) add('bass', bass + up[tune.bass[step]], lengthAt(tune.bass, step));
+      if (isOn(tune.comp)) for (const key of chord) add('chord', key, lengthAt(tune.comp, step));
+      if (isOn(tune.arp)) {
+        const place = +tune.arp[step];
+        add('arp', chord[place % chord.length] + (place < chord.length ? 0 : 12) + (pack === arcade ? 12 : 0), 1);
+      }
+      if (step === 0 && tune.pads) for (const key of chord) add('pad', key, meter);
+      if (step === 0 && tune.drones && bar % 2 === 0) for (const key of [50, 57]) add('drone', key, meter * 2);
+      for (const drum of DRUMS) if (isOn(tune[drum])) add(drum, 0, 0, kit[drum]);
+      steps.push(now);
+    }
   });
-  return { ...tune, bars, pack };
+  const { bpm, waits = false } = tune;
+  return { pack: id, bpm, waits, perBeat: pack.perBeat, volume: pack.volume, steps };
 }
 
-const read = pack =>
-  Object.fromEntries(Object.entries(pack.tunes).map(([moment, tune]) => [moment, readTune(tune, pack)]));
 /** By shop item, then by moment. */
-export const PACKS = {
-  arcade: read(arcade),
-  jazz: read(jazz),
-  medieval: read(medieval),
-  synth: read(synth),
-  island: read(island),
-};
-export const isOn = (pattern = REST, step) => pattern[step] !== '.';
+export const PACKS = Object.fromEntries(
+  Object.entries({ arcade, jazz, medieval, synth, island }).map(([id, pack]) => [
+    id,
+    Object.fromEntries(Object.entries(pack.tunes).map(([moment, tune]) => [moment, readTune(tune, pack, id)])),
+  ]),
+);

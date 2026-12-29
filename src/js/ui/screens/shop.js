@@ -37,7 +37,7 @@ const BIG_WORD = 'PLANSOTERIDGEAMK';
 
 let page = ''; // '', 'coins', or an item's ID
 let category = 'all';
-let cards = 'all'; // or 'still' or 'moving', within Name cards
+let movement = 'all'; // or 'still' or 'moving', within Lines and Name cards
 let message = '';
 let scrollBefore = 0;
 let stopPreview = () => {};
@@ -130,24 +130,25 @@ function shelves() {
     chips.append(chip);
   }
   const isShown = ({ id, kind, moves }) => {
-    if (category === 'card' && cards !== 'all' && moves !== (cards === 'moving')) return false;
+    if (hasFilter() && movement !== 'all' && moves !== (movement === 'moving')) return false;
     return category === 'all' || category === kind || (category === 'owned' && owns(id));
   };
   return [
     chips,
-    ...(category === 'card' ? [cardFilter()] : []),
+    ...(hasFilter() ? [movementFilter()] : []),
     make('div', 'its', ...ITEMS.filter(isShown).map(itemCard)),
   ];
 }
-/** All the name cards, or only those that move or don't. */
-function cardFilter() {
+const hasFilter = () => category === 'card' || category === 'line';
+/** All of them, or only those that move or don't. */
+function movementFilter() {
   const row = make('div', 'pickof');
   for (const [id, name] of Object.entries({ all: 'All', still: 'Not animated', moving: 'Animated' })) {
     const button = makeButton(name, '', () => {
-      cards = id;
+      movement = id;
       drawShop();
     });
-    button.setAttribute('aria-pressed', cards === id);
+    button.setAttribute('aria-pressed', movement === id);
     row.append(button);
   }
   return row;
@@ -204,7 +205,22 @@ function itemPage(item) {
     card: 'Behind your name in the lobby',
     effect: 'Everyone sees it when you win',
   };
-  return [backButton(), header(item.name), big, make('p', 'hint', hint[item.kind]), ...actions(item)];
+  const choice = item.kind === 'line' && item.moves ? [stillOrMoving()] : [];
+  return [backButton(), header(item.name), big, make('p', 'hint', hint[item.kind]), ...choice, ...actions(item)];
+}
+
+/** Lines that move can be kept still, for anyone who finds it distracting. */
+function stillOrMoving() {
+  const row = make('div', 'pickof');
+  for (const [still, name] of ['Animated', 'Still'].entries()) {
+    const button = makeButton(name, '', () => {
+      changeLook({ lineStill: still });
+      drawShop();
+    });
+    button.setAttribute('aria-pressed', !!state.lineStill === !!still);
+    row.append(button);
+  }
+  return row;
 }
 
 function actions(item) {
@@ -258,7 +274,7 @@ function tryBoard(skin, lineLook) {
   const grid = board(skin, BIG_WORD, size);
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   line.setAttribute('class', 'line');
-  setUpLine(line, lineLook);
+  setUpLine(line, lineLook, !!state.lineStill);
   line.setAttribute('viewBox', `0 0 ${size} ${size}`);
   const box = make('div', 'try', grid, line);
   let trail = [];

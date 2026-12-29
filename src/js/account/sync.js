@@ -117,6 +117,7 @@ export const statsText = () =>
       c: state.card,
       e: state.winEffect,
       l: state.line,
+      i: state.lineStill,
       m: state.musicPack,
     },
   });
@@ -139,6 +140,7 @@ function mergeStats({ hist, best, days, kwon, look }) {
       card: look.c || '',
       winEffect: look.e || '',
       line: look.l || '',
+      lineStill: look.i || 0,
       musicPack: look.m || '',
     });
   }

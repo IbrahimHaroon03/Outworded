@@ -38,6 +38,7 @@ export const STATE_NAMES = {
   card: 'crd',
   winEffect: 'eff',
   line: 'lin',
+  lineStill: 'lis', // 1 for the version that doesn't move
   musicPack: 'mpk',
 
   // Coins (see account/coins.js)

@@ -1,7 +1,8 @@
 // The line that joins swiped letters, and the ones from the shop. Each is a few strokes on top of each other, the widest first.
 // Sizes are in tiles: a width of 0.1 is a tenth of one. They fade where they pass over a letter, so it can still be read.
+import { wantsLessMovement } from '../device.js';
 
-/** By shop item: [colour, width, strength, dashes, moves] for each stroke. `shape` bends the line on its way between letters. */
+/** By shop item: [colour, width, strength, dashes, distance] for each stroke. The last is how far its dashes go in each turn, on ones that move. */
 const LINES = {
   dotted: [['#fff', 0.15, 0.75, '0 0.25']],
   rope: [
@@ -57,17 +58,46 @@ const LINES = {
     ['#fff', 0.05, 1, '0 0.2', -0.2],
   ],
 };
-const SHAPES = { ripple: wave, zigzag: bolt };
+/** The ones that move, unless someone would rather have the still one above. `bend` is given the time, and which stroke it's for. */
+const MOVING = {
+  ripple: { strokes: LINES.ripple, bend: (places, time) => wave(places, time * 5) },
+  zigzag: { strokes: LINES.zigzag, bend: (places, time) => bolt(places, 1 + Math.floor(time * 9)) },
+  flame: {
+    strokes: [
+      ['#ff3d1a', 0.22, 0.4],
+      ['#ff8a1f', 0.13, 0.65],
+      ['#ffe07a', 0.05, 0.95],
+    ],
+    bend: (places, time, stroke) => flicker(places, time, stroke),
+  },
+  laser: { strokes: [...LINES.laser, ['#fff', 0.1, 0.95, '0.22 1.18', 1.4]] },
+  goldline: { strokes: [...LINES.goldline, ['#fff', 0.1, 0.9, '0.16 1.64', 1.8]] },
+  rainbow: {
+    strokes: ['#ff4d4d', '#ff9d42', '#ffe14a', '#4be37a', '#3ad0ff', '#4d7dff'].map((colour, i) => {
+      return [colour, 0.19, 0.85, `0 ${(i * 0.2).toFixed(1)} 0.2 ${(1 - i * 0.2).toFixed(1)}`, 1.2, 'butt'];
+    }),
+  },
+  frost: { strokes: [...LINES.frost.slice(0, 2), ['#fff', 0.17, 0.9, '0 0.33', 0.33]] },
+  dotted: { strokes: [['#fff', 0.15, 0.75, '0 0.25', 0.25]] },
+  cane: { strokes: LINES.cane },
+  sparks: { strokes: LINES.sparks },
+};
+const SHAPES = { ripple: places => wave(places, 0), zigzag: places => bolt(places, 0) };
 const USUAL = [['', 0.13, '']];
 
 let masks = 0;
-/** Draws the strokes, ready for `moveLine`. @param {SVGElement} svg  @param {string} id  a line from the shop, or '' */
-export function setUpLine(svg, id) {
-  const strokes = (LINES[id] || USUAL).map(([colour, width, strength, dashes, moves]) => {
-    const style = colour ? `stroke:${colour};stroke-opacity:${strength};stroke-width:${width}` : '';
+/** Draws the strokes, ready for `moveLine`.
+ * @param {SVGElement} svg  @param {string} id  a line from the shop, or ''  @param {boolean} isStill  the version that doesn't move */
+export function setUpLine(svg, id, isStill) {
+  const moving = isStill || wantsLessMovement() ? null : MOVING[id];
+  svg.look = { bend: moving ? moving.bend : SHAPES[id], isBending: !!moving?.bend, places: [] };
+  const strokes = (moving?.strokes || LINES[id] || USUAL).map(([colour, width, strength, dashes, by, cap]) => {
+    const moves = moving && by;
+    const style = colour
+      ? `stroke:${colour};stroke-opacity:${strength};stroke-width:${width}${cap ? `;stroke-linecap:${cap}` : ''}`
+      : '';
     return `<polyline style="${style}${dashes ? `;stroke-dasharray:${dashes}` : ''}${moves ? `;--by:${moves}` : ''}"${moves ? ' class="moves"' : ''}/>`;
   });
-  svg.dataset.shape = SHAPES[id] ? id : '';
   svg.classList.toggle('bought', !!LINES[id]);
   if (!LINES[id]) {
     svg.innerHTML = strokes.join('');
@@ -82,14 +112,27 @@ export function setUpLine(svg, id) {
 const LETTER = 0.34; // how far from the middle of a tile a line starts to fade
 /** @param {number[][]} places  the middle of each letter so far, in tiles: [x, y] */
 export function moveLine(svg, places) {
-  const bend = SHAPES[svg.dataset.shape];
-  const isShown = places.length > 1;
-  const points = (isShown && bend ? bend(places) : places)
-    .map(([x, y]) => `${+x.toFixed(3)},${+y.toFixed(3)}`)
-    .join(' ');
-  for (const stroke of svg.querySelectorAll('polyline')) stroke.setAttribute('points', isShown ? points : '');
+  const wasShown = svg.look.places.length > 1;
+  svg.look.places = places;
+  drawStrokes(svg, performance.now() / 1000);
   const gaps = svg.querySelector('.gaps');
   if (gaps) gaps.innerHTML = places.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${LETTER}"/>`).join('');
+  if (svg.look.isBending && places.length > 1 && !wasShown) keepBending(svg, svg.look);
+}
+function drawStrokes(svg, time) {
+  const { places, bend } = svg.look;
+  const write = points => points.map(([x, y]) => `${+x.toFixed(3)},${+y.toFixed(3)}`).join(' ');
+  svg.querySelectorAll('polyline').forEach((stroke, i) => {
+    stroke.setAttribute('points', places.length > 1 ? write(bend ? bend(places, time, i) : places) : '');
+  });
+}
+/** Redraws a line that changes shape, for as long as there's one to see. The shop draws its lines again when it's opened. */
+function keepBending(svg, look) {
+  requestAnimationFrame(now => {
+    if (svg.look !== look || look.places.length < 2 || !svg.getClientRects().length) return;
+    drawStrokes(svg, now / 1000);
+    keepBending(svg, look);
+  });
 }
 export const middleOf = (square, size) => [(square % size) + 0.5, Math.trunc(square / size) + 0.5];
 
@@ -110,14 +153,28 @@ function along(places, steps, offset) {
   }
   return points;
 }
-function wave(places) {
-  return along(places, 14, share => Math.sin(share * Math.PI * 4) * 0.075);
+/** A wave running along it. It's worked out from how far along each point is, so it flows through the corners. */
+function wave(places, moved) {
+  return along(places, 14, (share, step, part) => Math.sin((part + share) * Math.PI * 4 - moved) * 0.075);
 }
-function bolt(places) {
-  return along(places, 5, (share, step, part) => (step === 5 ? 0 : (step % 2 ? 0.1 : -0.1) * (part % 2 ? 1 : 0.8)));
+/** Jagged, and a different shape for each `turn`. */
+function bolt(places, turn) {
+  return along(places, 5, (share, step, part) => {
+    if (step === 5) return 0;
+    const random = Math.abs(Math.sin(part * 12.9 + step * 78.2 + turn * 37.7) * 43758.5) % 1;
+    return (step % 2 ? 1 : -1) * (turn ? 0.04 + random * 0.1 : 0.1);
+  });
+}
+/** Licks from side to side, the inside less than the outside. */
+function flicker(places, time, stroke) {
+  const size = [0.05, 0.035, 0.015][stroke];
+  return along(places, 9, (share, step, part) => {
+    const place = (part + share) * 9;
+    return (Math.sin(place - time * 13 + stroke) + Math.sin(place * 1.9 - time * 21 + stroke * 2)) * 0.5 * size;
+  });
 }
 
-/** A still for the shop. */
+/** A small one for the shop. */
 export function linePicture(id) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 3 2.15');

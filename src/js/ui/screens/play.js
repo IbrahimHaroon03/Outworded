@@ -77,7 +77,7 @@ function drawGrid(round, size) {
   grid.style.gridTemplateColumns = `repeat(${size},1fr)`;
   grid.replaceChildren(...board.letters.map(letter => make('b', '', tileText(letter))));
   $('line').setAttribute('viewBox', `0 0 ${size} ${size}`);
-  setUpLine($('line'), itemOf('line', state.line));
+  setUpLine($('line'), itemOf('line', state.line), !!state.lineStill);
 }
 const tiles = () => [...$('grid').children];
 

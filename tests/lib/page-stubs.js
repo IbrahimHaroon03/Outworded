@@ -295,8 +295,8 @@
       n.frequency = new Param(350);
       return n;
     }
-    createBuffer(a, b) {
-      return { getChannelData: () => new Float32Array(b) };
+    createBuffer(a, b, sampleRate) {
+      return { length: b, sampleRate, getChannelData: () => new Float32Array(b) };
     }
     createBufferSource() {
       const n = new AudioThing('noise');
@@ -305,6 +305,9 @@
       return n;
     }
   };
+
+  // The tests' clock can't hurry anything that runs in the background.
+  delete window.Worker;
 
   // ----- things a phone does -----
   if (options.vibrate !== false)

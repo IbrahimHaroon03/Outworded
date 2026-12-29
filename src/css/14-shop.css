@@ -568,11 +568,14 @@ h2 + .rw {
   padding: 0;
 }
 .line.bought .moves {
-  animation: line-moves 0.7s linear infinite;
+  animation: line-moves 0.9s linear infinite;
 }
 @keyframes line-moves {
+  from {
+    stroke-dashoffset: 0px;
+  }
   to {
-    stroke-dashoffset: calc(var(--by) * -1);
+    stroke-dashoffset: calc(var(--by) * -1px);
   }
 }
 

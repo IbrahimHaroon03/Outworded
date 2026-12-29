@@ -18,7 +18,7 @@ export const KIND_NAMES = {
 
 const ORDER = Object.keys(KINDS);
 
-/** By kind, the cheapest first. `moves` is for animated name cards. */
+/** By kind, the cheapest first. `moves` is for animated ones. */
 export const ITEMS = [
   ['wood', 'tiles', 'Wood', 300],
   ['stone', 'tiles', 'Stone', 300],
@@ -34,18 +34,18 @@ export const ITEMS = [
   ['galaxy', 'tiles', 'Galaxy', 600],
   ['magma', 'tiles', 'Magma', 600],
   ['neon', 'tiles', 'Neon', 600],
-  ['dotted', 'line', 'Dots', 200],
+  ['dotted', 'line', 'Dots', 200, true],
   ['rope', 'line', 'Rope', 250],
   ['road', 'line', 'Road', 300],
-  ['ripple', 'line', 'Ripple', 300],
-  ['goldline', 'line', 'Gold', 400],
-  ['frost', 'line', 'Frost', 400],
-  ['cane', 'line', 'Candy cane', 400],
-  ['laser', 'line', 'Laser', 450],
-  ['flame', 'line', 'Flame', 500],
-  ['zigzag', 'line', 'Lightning', 500],
-  ['rainbow', 'line', 'Rainbow', 600],
-  ['sparks', 'line', 'Sparks', 600],
+  ['ripple', 'line', 'Ripple', 300, true],
+  ['goldline', 'line', 'Gold', 400, true],
+  ['frost', 'line', 'Frost', 400, true],
+  ['cane', 'line', 'Candy cane', 400, true],
+  ['laser', 'line', 'Laser', 450, true],
+  ['flame', 'line', 'Flame', 500, true],
+  ['zigzag', 'line', 'Lightning', 500, true],
+  ['rainbow', 'line', 'Rainbow', 600, true],
+  ['sparks', 'line', 'Sparks', 600, true],
   ['sunset', 'card', 'Sunset', 250],
   ['waves', 'card', 'Waves', 250],
   ['forest', 'card', 'Forest', 250],

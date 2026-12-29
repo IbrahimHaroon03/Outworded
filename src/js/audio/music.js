@@ -8,7 +8,7 @@ import { itemOf } from '../core/shopItems.js';
 import { IS_TV } from '../device.js';
 import { PACKS } from './packs.js';
 import { audio, isAudioRunning, musicVolume, onAudioChange, unlockAudio } from './player.js';
-import { playStep, USUAL } from './tunes.js';
+import { areNextReady, playStep, USUAL } from './tunes.js';
 
 const CHECK_EVERY = 120;
 const WRITE_AHEAD = 0.35; // milliseconds, seconds
@@ -23,14 +23,14 @@ let step = 0;
 let nextStepAt = 0;
 let isHurrying = () => false;
 
-/** 'home', 'lobby', 'play', 'count' or 'podium', or '' for silence. */
+/** 'home', 'play', 'count' or 'podium', or '' for silence. The home tune carries on into the lobby. */
 function momentNow() {
   if (!state.settings.music || document.hidden || tvHasSound()) return '';
   const { view } = state;
-  if (view === 'play' || view === 'lobby') return view;
+  if (view === 'play') return view;
   if (view === 'reveal') return count?.startedAt && !count.done ? 'count' : 'podium';
   if (view === 'results') return 'podium';
-  return IS_TV && state.code ? 'lobby' : 'home';
+  return 'home';
 }
 /** A phone plays its owner's pack. A TV plays the host's. */
 const packNow = () => itemOf('music', IS_TV ? lookOf(hostId())?.music : state.musicPack);
@@ -63,7 +63,9 @@ export function updateMusic() {
   }
   if (!tune || !isAudioRunning()) return;
   if (nextStepAt < now) nextStepAt = now + 0.05;
-  const stepLength = 60 / (tune.bpm * (trying ? 1 : speed(moment))) / 4;
+  const stepLength = 60 / (tune.bpm * (trying ? 1 : speed(moment))) / (tune.perBeat || 4);
+  if (step === 0 && !areNextReady(tune, 0, 16)) nextStepAt = now + WRITE_AHEAD;
+  areNextReady(tune, step, 40);
   while (nextStepAt < now + WRITE_AHEAD) {
     playStep(tune, step++, nextStepAt, stepLength, !trying && !!count?.saidDouble);
     nextStepAt += stepLength;

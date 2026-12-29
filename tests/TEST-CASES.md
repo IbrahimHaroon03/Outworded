@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 591 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 593 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1128,10 +1128,12 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SHOP-50 | Tap Name cards, then Animated and Not animated | Only those |
 | SHOP-51 | Open a win effect | A podium with you on top, and the effect over it |
 | SHOP-52 | Open a line and swipe | The letters are joined with it |
+| SHOP-57 | Open Lightning, swipe, then choose Still and swipe again | It changes shape by itself, then it doesn’t |
+| SHOP-58 | Tap Lines, then Animated and Not animated | Only those |
 | SHOP-53 | Open a music pack and tap each part, with Music off in My settings | You hear it anyway, and tapping again stops it |
 | SHOP-54 | Buy and use Laser, Fish tank and Jazz café, then make a lobby with Sam | Sam sees the card move, and Ibrahim hears the jazz lobby music |
 | SHOP-55 | Start the round | Only Ibrahim has the laser line |
-| SHOP-56 | Read every music pack | Five parts each, four bars of sixteen steps, and no wrong notes |
+| SHOP-56 | Read every music pack | A tune for each moment, eight whole bars, and no instrument in two packs |
 
 ### Shop sizes
 
