@@ -1,9 +1,12 @@
 // The two panels for invites: picking friends to ask, and being asked.
+import { askByUsername } from '../account/friends.js';
 import { MODE_NAMES } from '../config.js';
 import { twoDigits } from '../core/text.js';
+import { statusOfFriend } from '../net/presence.js';
 import { state } from '../state/store.js';
 import { labelled, make, makeButton } from './dom.js';
-import { accountBadge, accountLook } from './playerColours.js';
+import { STATUS_WORDS } from './friendStatus.js';
+import { accountBadge } from './playerColours.js';
 import { lobbyMode, settingChips } from './screens/lobby.js';
 import { isSheetOpen, openSheet } from './sheet.js';
 
@@ -16,8 +19,6 @@ export const isListOpen = () => !!list && isSheetOpen() && list.element.isConnec
 /** @param {{ statusOf, invite, cancel, share }} actions  see app/invites.js */
 export function openInviteList(actions) {
   const element = make('div');
-  const share = makeButton('', 'sharelink', () => actions.share(share));
-  share.innerHTML = `${SHARE_ICON}<span>Send a link instead</span>`;
   const friends = Object.entries(state.friends).sort((a, b) => a[1].localeCompare(b[1]));
   list = {
     element,
@@ -26,7 +27,49 @@ export function openInviteList(actions) {
   };
   element.append(...list.rows.map(row => row.element));
   updateInviteList();
-  openSheet('Invite friends', [element, make('div', '', share)]);
+  openSheet('Invite friends', [element, linkButton(actions.share)]);
+}
+
+function linkButton(share) {
+  const button = makeButton('', 'sharelink', () => share(button));
+  button.innerHTML = `${SHARE_ICON}<span>Send a link instead</span>`;
+  return make('div', '', button);
+}
+
+/** For someone with no friends to pick from: how to change that, and the link. */
+export function openNoFriends(share) {
+  if (!state.accountId) {
+    openSheet('Invite friends', [
+      make('p', '', 'Create an account and add friends to invite them straight from here.'),
+      linkButton(share),
+    ]);
+    return;
+  }
+  const input = Object.assign(make('input'), { maxLength: 16, placeholder: 'Their username', autocomplete: 'off' });
+  for (const name of ['autocapitalize', 'autocorrect', 'spellcheck']) {
+    input.setAttribute(name, name === 'spellcheck' ? false : 'off');
+  }
+  labelled(input, 'Their username');
+  const add = makeButton('Add', '');
+  add.type = 'submit';
+  const message = make('p', 'said');
+  message.setAttribute('role', 'status');
+  const form = make('form', 'addone', input, add);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    add.disabled = true;
+    message.textContent = 'Looking…';
+    const { worked, say } = await askByUsername(input.value);
+    message.textContent = say;
+    if (worked) input.value = '';
+    add.disabled = false;
+  };
+  openSheet('Invite friends', [
+    make('p', '', 'You haven’t added any friends yet. Add one and you can invite them straight from here.'),
+    form,
+    message,
+    linkButton(share),
+  ]);
 }
 
 const WORDS = {
@@ -34,37 +77,32 @@ const WORDS = {
   yes: 'Joining…',
   no: 'Can’t play right now',
   busy: 'In another game',
+  dnd: STATUS_WORDS.dnd,
   none: 'No answer',
 };
-/** Puts every row right. Only the countdown changes in place, so a button isn't replaced while it's being tapped. */
+/** Puts every row right. The words change in place, so a button isn't replaced while it's being tapped. */
 export function updateInviteList() {
   if (!list) return;
   const { statusOf, invite, cancel } = list.actions;
   for (const row of list.rows) {
     const { id, name } = row;
-    const { status, left } = statusOf(id);
-    const look = accountLook(id);
-    if (row.shown !== status) {
-      row.shown = status;
+    const { status, left, canAsk } = statusOf(id);
+    const online = status ? '' : statusOfFriend(id);
+    const button = status === 'waiting' ? 'Cancel' : !canAsk || online === 'dnd' ? '' : status ? 'Try again' : 'Invite';
+    const shown = `${status} ${button}`;
+    if (row.shown !== shown) {
+      row.shown = shown;
       row.words = make('small', status);
-      const button =
-        status === 'waiting'
-          ? labelled(
-              makeButton('Cancel', 'off', () => cancel(id)),
-              `Cancel ${name}’s invite`,
-            )
-          : ['', 'none', 'busy'].includes(status)
-            ? labelled(
-                makeButton(status ? 'Try again' : 'Invite', '', () => invite(id)),
-                `Invite ${name}`,
-              )
-            : undefined;
+      const action = button === 'Cancel' ? cancel : invite;
+      const element = makeButton(button, button === 'Cancel' ? 'off' : '', () => action(id));
+      labelled(element, button === 'Cancel' ? `Cancel ${name}’s invite` : `Invite ${name}`);
       row.element.replaceChildren(
-        ...[accountBadge(id, name), make('div', '', make('b', '', name), row.words), button].filter(Boolean),
+        ...[accountBadge(id, name), make('div', '', make('b', '', name), row.words), button && element].filter(Boolean),
       );
     }
-    const words =
-      status === 'waiting' ? `Waiting, ${clock(left)} left` : WORDS[status] || (look ? `Lvl ${look.level}` : '');
+    const className = status || `isn ${online}`;
+    if (row.words.className !== className) row.words.className = className;
+    const words = status === 'waiting' ? `Waiting, ${clock(left)} left` : status ? WORDS[status] : STATUS_WORDS[online];
     if (row.words.textContent !== words) row.words.textContent = words;
   }
 }

@@ -163,7 +163,7 @@ async function saveRecord(F, record, online, friends) {
     }
     next.d = JSON.stringify(stats);
   }
-  const hasChanged = ['name', 'code', 'd', 'fr', 'sent', 'fm', 'r0'].some(
+  const hasChanged = ['name', 'code', 'd', 'fr', 'sent', 'sentAt', 'fm', 'r0'].some(
     key => JSON.stringify(next[key]) !== JSON.stringify(online[key]),
   );
   if (hasChanged) await F.setDoc(record, next);

@@ -6,7 +6,7 @@ export default {
     await t.step('LOBBY-02', 'A friend opens the invite link', 'They land in the lobby; both phones list both players and count “2 in the lobby”', async () => { b = await t.phone('Sam', { saved: saved(1), at: '#' + code }); await t.pass(700); t.check.is('host sees', await a.texts('#peers .pr b'), ['Ibrahim', 'Sam']); t.check.is('count', await b.text('#net'), '2 in the lobby'); t.check.that('start on', !(await a.page.isDisabled('#start'))); t.check.is('friend waits', await b.text('#start'), 'Waiting for Ibrahim to start'); }, { picture: true });
     await t.step('LOBBY-03', 'Another friend types the code on the home page', 'They join too', async () => { c = await t.phone('Zoe', { saved: saved(2) }); await c.fill('#code', code.toLowerCase()); await c.press('Enter'); await t.pass(700); t.check.is('three', await a.count('#peers .pr'), 3); });
     await t.step('LOBBY-03b', 'Tap the game code', 'Copies just the code', async () => { await a.tap('#lcode'); t.check.is('copied', await a.page.evaluate(() => navigator.clipboard.last), (await a.attr('#lcode', 'aria-label')).slice(10).replace(/ /g, '')); });
-    await t.step('LOBBY-05', 'Tap Invite friends on a computer, without an account', 'Copies a message with the link', async () => { await a.tap('#invite'); t.check.is('says', await a.text('#invite'), 'Copied!'); await t.pass(2100); });
+    await t.step('LOBBY-05', 'Tap Invite friends on a computer, without an account, then Send a link instead', 'Copies a message with the link', async () => { await a.tap('#invite'); await a.tap('.sharelink'); t.check.is('says', await a.text('.sharelink'), 'Copied!'); await t.pass(2100); await a.press('Escape'); });
     await t.step('LOBBY-06', 'The host taps Change', 'The game settings open', async () => { await a.tap('#change'); t.check.is('button', await a.text('#change'), 'Done'); t.check.that('friends can’t', !(await b.sees('#change'))); }, { picture: true });
     let n = 7;
     for (const [l, v, says] of [['size', 5, ['5 × 5', '1 min', '3 rounds']], ['size', 6, ['6 × 6', '1 min', '3 rounds']], ['min', 5, ['6 × 6', '5 min', '3 rounds']], ['ml', 4, ['6 × 6', '5 min', '4+ letters', '3 rounds']], ['n', 0, ['6 × 6', '5 min', '4+ letters', 'No round limit']], ['mode', 1, ['6 × 6', '5 min', '4+ letters']], ['mode', 2, ['2 teams', '6 × 6', '5 min', '4+ letters', 'No round limit']], ['av', 1, ['2 teams', 'Best average', '6 × 6', '5 min', '4+ letters', 'No round limit']], ['tm', 3, ['3 teams', 'Best average', '6 × 6', '5 min', '4+ letters', 'No round limit']], ['mode', 0, ['6 × 6', '5 min', '4+ letters', 'No round limit']]])
@@ -23,9 +23,9 @@ export default {
   },
   'Sharing on a phone': async t => {
     const p = await t.phone('Ib', { saved: saved(), share: true, context: { hasTouch: true, isMobile: true } });
-    await t.step('SHARE-01', 'Tap Invite friends on a phone, without an account', 'Opens the phone’s own share box with the link', async () => { await p.tap('#create'); await t.pass(200); await p.tap('#invite'); });
+    await t.step('SHARE-01', 'Tap Invite friends on a phone, without an account, then Send a link instead', 'Opens the phone’s own share box with the link', async () => { await p.tap('#create'); await t.pass(200); await p.tap('#invite'); await p.tap('.sharelink'); });
     const q = await t.phone('Sam', { saved: saved(1), noClipboard: true });
-    await t.step('SHARE-02', 'Tap Invite friends where copying is blocked', 'A box with the text to copy by hand', async () => { await q.tap('#create'); await t.pass(200); await q.tap('#invite'); t.check.is('says', await q.text('#invite span'), 'Copy the text below'); t.check.is('box', await q.count('#lobby textarea'), 1); });
+    await t.step('SHARE-02', 'Send the link where copying is blocked', 'A box with the text to copy by hand', async () => { await q.tap('#create'); await t.pass(200); await q.tap('#invite'); await q.tap('.sharelink'); t.check.is('says', await q.text('.sharelink span'), 'Copy the text below'); t.check.is('box', await q.count('#shb textarea'), 1); });
   },
   'Leaving on your own, and reopening': async t => {
     const p = await t.phone('Ib', { saved: saved() });

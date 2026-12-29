@@ -2,17 +2,19 @@
 // repeated until it's answered, so it still arrives if they open the app partway through, and nothing has to be stored online.
 import { INVITE_TOPIC, RELAYS, RELAY_OPTIONS } from '../config.js';
 import { areSettings, isRoundLimit, readGameCode } from '../core/settings.js';
+import { randomId } from '../core/random.js';
 import { state } from '../state/store.js';
 
 export const INVITE_LASTS = 60000;
 const BIGGEST_MESSAGE = 1000;
-const ANSWERS = ['yes', 'no', 'busy'];
+const ANSWERS = ['yes', 'no', 'busy', 'dnd'];
+const STATUSES = ['online', 'playing', 'dnd'];
 
 let clients = [];
 let listeningAs = '';
 
 /** Listens for this account, or stops after signing out. Can be called as often as you like.
- * @param {{ invited, stopped, answered }} on  each gets a message under readable names */
+ * @param {{ invited, stopped, answered, asked, heard }} on  each gets a message under readable names */
 export function listenForInvites(on) {
   if (listeningAs === state.accountId) return;
   for (const client of clients) client.end(true);
@@ -42,7 +44,9 @@ function receive(text, on) {
   if (!m || typeof m.from !== 'string' || !Object.keys(state.friends).includes(m.from)) return;
   if (!/^[a-z0-9]{6}$/.test(m.id)) return;
   const { id, from } = m;
-  if (m.stop) on.stopped({ id, from });
+  if (m.ask) on.asked({ id, from });
+  else if (STATUSES.includes(m.status)) on.heard({ from, status: m.status });
+  else if (m.stop) on.stopped({ id, from });
   else if (ANSWERS.includes(m.answer)) on.answered({ id, from, answer: m.answer });
   else {
     const code = readGameCode(m.code);
@@ -59,6 +63,10 @@ export const sendInvite = (to, { id, code, settings, rounds, left }) =>
   send(to, { id, code, i: settings, n: rounds, left });
 export const sendStop = (to, id) => send(to, { id, stop: 1 });
 export const sendAnswer = (to, id, answer) => send(to, { id, answer });
+
+/** Asks a friend whether they're online, and answers one who's asked. */
+export const sendQuestion = to => send(to, { id: randomId(6), ask: 1 });
+export const sendStatus = (to, id, status) => send(to, { id, status });
 
 /** Call when the page comes back into view: phones cut connections in the background. */
 export function wakeInvites() {

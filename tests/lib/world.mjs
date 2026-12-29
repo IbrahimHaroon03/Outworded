@@ -55,7 +55,7 @@ export class World {
     this.fontCss = fontCss;
     this.phones = [];
     this.now = Date.UTC(2026, 11, 28, 12, 0, 0);
-    this.db = makeDatabase();
+    this.db = makeDatabase(() => this.now);
     this.version = null;
     this.messages = [];
     this.seeds = 1;
@@ -109,6 +109,14 @@ export class World {
             body: JSON.stringify(d),
           })
         : r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' } });
+    }
+    if (u.hostname === 'firestore.googleapis.com' && !this.noTimes) {
+      const uid = (await r.request().headerValue('authorization'))?.slice(7);
+      return r.fulfill({
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization' },
+        body: JSON.stringify(this.db.listTimes(uid, u.pathname.split('/documents/')[1])),
+      });
     }
     if (u.origin !== ORIGIN)
       return this.outside?.[u.href]

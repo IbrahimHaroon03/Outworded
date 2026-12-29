@@ -5,7 +5,7 @@ import { state } from '../state/store.js';
 
 /**
  * Where things are kept online. What each person can read or change is set by firestore.rules.
- *   users/<account>                    name, code, d (their stats as text), sent (requests), fm (friends have been moved over)
+ *   users/<account>                    name, code, d (their stats as text), sent (requests), sentAt (when), fm (friends have been moved over)
  *   users/<account>/friends/<friend>   { name }
  *   users/<account>/inbox/<account>    { name }: a friend request
  *   users/<account>/stats/all          the summary friends can see
@@ -37,6 +37,25 @@ export const isUsername = text => /^[A-Za-z0-9_]{3,16}$/.test(text);
 export const hasUsername = () =>
   state.email.endsWith(USERNAME_DOMAIN) || (!!state.friendCode && state.friendCode === state.friendCode.toLowerCase());
 export const loginName = () => state.email.slice(0, -USERNAME_DOMAIN.length);
+
+const REST = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/`;
+/** When each record in a collection was made, as { id: time }. Google's library leaves this out, so it's asked for directly.
+ * Gives {} if that doesn't work. */
+export async function timesMade(path) {
+  try {
+    const { auth } = await firebase();
+    const reply = await fetch(`${REST}${path}?pageSize=300`, {
+      headers: { Authorization: `Bearer ${await auth.currentUser.getIdToken()}` },
+    });
+    if (!reply.ok) return {};
+    const { documents = [] } = await reply.json();
+    return Object.fromEntries(
+      documents.map(({ name, createTime }) => [name.split('/').at(-1), Date.parse(createTime)]),
+    );
+  } catch {
+    return {};
+  }
+}
 
 /** The rules said no. */
 export const wasDenied = problem => /permission-denied/.test(problem?.code);

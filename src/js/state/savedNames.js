@@ -57,6 +57,8 @@ export const STATE_NAMES = {
   friendLooks: 'fl', // { account: [avatar, border, level] }, as last heard
   friendRequests: 'req',
   sentRequests: 'sent',
+  requestTimes: 'reqt', // { account: when they sent it }
+  sentTimes: 'sentt', // { account: when you sent it }
   recentPlayers: 'recent', // [{ id, n: name }, …]
   postedDays: 'posted', // daily scores already on the leaderboard
   syncedAt: 'synced',
@@ -78,6 +80,7 @@ export const SETTING_NAMES = {
   vibration: 'vl', // 0 (off) to 5
   taunts: 'tau',
   borders: 'bor', // whether to show anyone's
+  doNotDisturb: 'dnd', // 1 stops invites
   countSpeed: 'cs', // 1 (slowest) to 5
   vibrationBefore: 'vp', // the strength to go back to when it's turned on again
 };

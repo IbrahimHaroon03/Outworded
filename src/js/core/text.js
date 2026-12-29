@@ -6,6 +6,17 @@ export const withCommas = n => n.toLocaleString('en-GB');
 export const oneDecimal = n => Math.round(n * 10) / 10;
 export const twoDigits = n => String(n).padStart(2, '0');
 
+/** How long ago a time was: "just now", "5 mins ago", "2 days ago". */
+export function timeAgo(time) {
+  const minutes = Math.floor((Date.now() - time) / 60000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${plural(minutes, 'min')} ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${plural(hours, 'hour')} ago`;
+  const days = Math.floor(hours / 24);
+  return days < 14 ? `${plural(days, 'day')} ago` : `${plural(Math.floor(days / 7), 'week')} ago`;
+}
+
 // 1st, 2nd, 3rd, 4th, 11th, 21st…
 export const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 

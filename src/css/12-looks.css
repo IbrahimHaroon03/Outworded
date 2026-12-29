@@ -238,6 +238,29 @@
   place-items: center;
 }
 
+/* The button that puts it on. It stays above the bar at the bottom of the screen while you scroll */
+#pick .sure {
+  position: sticky;
+  bottom: calc(94px + env(safe-area-inset-bottom));
+  z-index: 3;
+  margin-top: 16px;
+  transition:
+    opacity 0.2s,
+    transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1),
+    visibility 0.2s;
+}
+#pick .sure button {
+  margin: 0;
+  background: var(--good);
+  color: var(--dark);
+  box-shadow: 0 0 0 5px var(--bg);
+}
+#pick .hid {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+}
+
 /* After a round */
 .lvc {
   background: var(--box);

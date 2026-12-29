@@ -14,6 +14,7 @@ import { redraw } from '../state/redraw.js';
 import { save, state } from '../state/store.js';
 import { $, make, makeButton, scrollToTop } from '../ui/dom.js';
 import { TABS } from '../ui/bottomBar.js';
+import { slideIn } from '../ui/glide.js';
 import { playerBadge } from '../ui/playerColours.js';
 import { forgetLeaderboardDay } from '../ui/screens/leaderboard.js';
 import { closeFriendStats } from '../ui/screens/friends.js';
@@ -39,6 +40,7 @@ export function openTab(tab) {
 export const openPreviousTab = () => showTab(tabsBefore.pop() || 'home');
 
 function showTab(tab) {
+  const from = TABS.indexOf(state.view);
   closeFriendStats();
   forgetPicker();
   if (tab === 'home') $('name').value = state.name;
@@ -48,6 +50,7 @@ function showTab(tab) {
   save();
   redraw();
   scrollToTop();
+  if (from >= 0 && from !== TABS.indexOf(tab)) slideIn($(tab), Math.sign(TABS.indexOf(tab) - from));
   if (state.accountId && (tab === 'account' || tab === 'friends')) sync();
 }
 /** Opens Profile on the form for a new account, or for signing in. */

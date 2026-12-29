@@ -31,3 +31,19 @@ export function glide(box, oldHeight, direction) {
     TIMING,
   );
 }
+
+const PAGE_TIMING = { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' };
+/** Slides a page in from the side its button is on: -1 left, 1 right. */
+export function slideIn(page, direction) {
+  if (!canAnimate(page)) return;
+  page.sliding?.cancel();
+  page.parentNode.classList.add('sliding');
+  page.sliding = page.animate(
+    [
+      { opacity: 0, transform: `translateX(${direction * 28}%)` },
+      { opacity: 1, transform: 'none' },
+    ],
+    PAGE_TIMING,
+  );
+  page.sliding.onfinish = () => page.parentNode.classList.remove('sliding');
+}

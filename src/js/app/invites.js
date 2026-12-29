@@ -4,16 +4,19 @@ import { playEffect } from '../audio/effects.js';
 import { buzz } from '../audio/vibration.js';
 import { INVITE_URL } from '../config.js';
 import { randomId } from '../core/random.js';
+import { joinNames } from '../core/text.js';
 import { packSettings, unpackSettings } from '../core/settings.js';
 import { IS_TV } from '../device.js';
-import { INVITE_LASTS, listenForInvites, sendAnswer, sendInvite, sendStop } from '../net/inviteLink.js';
+import { INVITE_LASTS, listenForInvites, sendAnswer, sendInvite, sendStatus, sendStop } from '../net/inviteLink.js';
 import { friendsHere, friendsOnline } from '../net/room.js';
+import { askWhoIsOnline, noteStatus } from '../net/presence.js';
 import { nextSettings } from '../state/roundInfo.js';
 import { state } from '../state/store.js';
 import { isTyping } from '../ui/bottomBar.js';
 import { $ } from '../ui/dom.js';
-import { isListOpen, openInviteList, showInvitation, updateInviteList } from '../ui/invites.js';
+import { isListOpen, openInviteList, openNoFriends, showInvitation, updateInviteList } from '../ui/invites.js';
 import { showNotice } from '../ui/notice.js';
+import { refreshFriends } from '../ui/screens/friends.js';
 import { shareText } from '../ui/share.js';
 import { closeSheet } from '../ui/sheet.js';
 import { joinInvite } from './navigation.js';
@@ -21,22 +24,27 @@ import { joinInvite } from './navigation.js';
 const REPEAT_EVERY = 2000;
 const CHECK_EVERY = 500;
 const TIME_TO_ARRIVE = 20000; // after saying yes, before they can be invited again
+const WAIT_AFTER_NO = 10000; // in case they tapped Not now by accident
+const MISSED_SHOWS_FOR = 8000;
 const POP_HEIGHT = 7;
 
 // ---------- the ones this phone has sent ----------
-/** By friend: { id, code, endsAt, sentAt, answer: '' | 'yes' | 'no' | 'busy' | 'none', answeredAt } */
+/** By friend: { id, code, endsAt, sentAt, answer: '' | 'yes' | 'no' | 'busy' | 'dnd' | 'none', answeredAt } */
 let sent = {};
 
 const isHere = friend => friendsHere().some(({ accountId }) => accountId === friend);
 
-/** What to show beside a friend: { status, left }, where status is one of the answers, 'waiting', 'here' or ''. */
+/** What to show beside a friend: { status, left, canAsk }, where status is one of the answers, 'waiting', 'here' or ''. */
 function statusOf(friend) {
   if (isHere(friend)) return { status: 'here' };
   const invite = sent[friend];
-  if (!invite || invite.code !== state.code) return { status: '' };
+  if (!invite || invite.code !== state.code) return { status: '', canAsk: true };
   if (!invite.answer) return { status: 'waiting', left: Math.max(0, invite.endsAt - Date.now()) };
-  const wait = { yes: TIME_TO_ARRIVE, no: INVITE_LASTS }[invite.answer];
-  return { status: wait && Date.now() - invite.answeredAt > wait ? '' : invite.answer };
+  const { answer, answeredAt } = invite;
+  const since = Date.now() - answeredAt;
+  if (answer === 'yes') return since > TIME_TO_ARRIVE ? { status: '', canAsk: true } : { status: answer };
+  if (answer === 'dnd' && since > WAIT_AFTER_NO) return { status: '', canAsk: true };
+  return { status: answer, canAsk: answer !== 'dnd' && (answer !== 'no' || since > WAIT_AFTER_NO) };
 }
 
 function invite(friend) {
@@ -70,6 +78,7 @@ const SAYINGS = {
   yes: name => `${name} is joining`,
   no: name => `${name} can’t play right now`,
   busy: name => `${name} is in another game`,
+  dnd: name => `${name} has Do not disturb on`,
   none: name => `${name} didn’t answer`,
 };
 /** An invite has its answer: tells whoever sent it, unless they're in the middle of a round. */
@@ -81,14 +90,15 @@ function settle(friend, answer) {
   showNotice(friend, SAYINGS[answer](state.friends[friend]));
 }
 
-/** The lobby's Invite friends button. Without any friends to pick from, it goes straight to sharing a link. */
-function openInvites(button) {
+/** The lobby's Invite friends button. Without any friends to pick from, it says how to add some. */
+function openInvites() {
   const text = `Play Outworded with me! ${INVITE_URL}#${state.code}`;
   if (!state.accountId || !Object.keys(state.friends).length) {
-    shareText(button, text);
+    openNoFriends(target => shareText(target, text));
     return;
   }
   openInviteList({ statusOf, invite, cancel, share: target => shareText(target, text) });
+  askWhoIsOnline();
   loadFriendLooks();
 }
 
@@ -100,12 +110,29 @@ function reply(from, id, answer) {
   replies[id] = answer;
   sendAnswer(from, id, answer);
 }
-const isBusy = () =>
-  state.view === 'play' ||
-  state.view === 'reveal' ||
-  (!state.playingAlone && !!state.code && friendsOnline().length > 0);
+const isMidRound = () => state.view === 'play' || state.view === 'reveal';
+const isBusy = () => isMidRound() || (!state.playingAlone && !!state.code && friendsOnline().length > 0);
 
+let missed = []; // friends who invited this phone during a game
+/** Says who, as soon as there isn't a round in the way. */
+function showMissed() {
+  if (!missed.length || isMidRound() || document.hidden) return;
+  const friends = missed.filter(friend => state.friends[friend]);
+  missed = [];
+  if (!friends.length) return;
+  playEffect('pop', POP_HEIGHT);
+  const names = joinNames(friends.map(friend => state.friends[friend]));
+  showNotice(friends.at(-1), `${names} invited you to play`, MISSED_SHOWS_FOR);
+}
+
+let lastAsked = ''; // each question arrives once from every relay
 const events = {
+  asked({ id, from }) {
+    if (document.hidden || id === lastAsked) return;
+    lastAsked = id;
+    sendStatus(from, id, state.settings.doNotDisturb ? 'dnd' : isBusy() ? 'playing' : 'online');
+  },
+  heard: ({ from, status }) => noteStatus(from, status),
   invited({ id, from, code, settings, rounds, left }) {
     if (replies[id]) {
       if (replies[id] !== 'stopped') sendAnswer(from, id, replies[id]);
@@ -115,7 +142,12 @@ const events = {
       reply(from, id, 'yes');
       return;
     }
+    if (state.settings.doNotDisturb) {
+      reply(from, id, 'dnd');
+      return;
+    }
     if (isBusy()) {
+      if (!missed.includes(from)) missed.push(from);
       reply(from, id, 'busy');
       return;
     }
@@ -171,9 +203,12 @@ export const updateInvites = () => {
 
 export function setUpInvites() {
   if (IS_TV) return;
-  $('invite').onclick = ({ currentTarget }) => openInvites(currentTarget);
+  $('invite').onclick = openInvites;
   setInterval(() => {
     checkCurrent();
+    showMissed();
+    if (!document.hidden && isListOpen()) askWhoIsOnline();
+    if (!document.hidden && state.view === 'friends') refreshFriends();
     repeatInvites();
     updateInviteList();
   }, CHECK_EVERY);
