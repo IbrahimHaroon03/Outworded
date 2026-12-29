@@ -3,6 +3,7 @@ import { coinsFrom, noteWin } from '../account/coins.js';
 import { syncSoon } from '../account/sync.js';
 import { playEffect } from '../audio/effects.js';
 import { BORDERS, levelFor } from '../core/looks.js';
+import { EARN } from '../core/shopItems.js';
 import { withCommas } from '../core/text.js';
 import { wantsLessMovement } from '../device.js';
 import { myLook, myXp } from '../state/levels.js';
@@ -155,9 +156,13 @@ function earned(coins) {
   return [element];
 }
 
+/** So a bigger amount than usual makes sense. */
+const includes = coins => (coins ? [make('small', '', `Includes ${coins} coins for levelling up`)] : []);
+
 function drawResult(box, from, to, coins) {
   const now = levelFor(to);
   const before = levelFor(from);
+  const forLevels = coins ? (now.level - before.level) * EARN.level : 0;
   const unlocked = BORDERS.filter(({ level }) => level > before.level && level <= now.level).pop();
   const wentUp = now.level > before.level;
   box.className = `lvc${wentUp ? ' up' : ''}`;
@@ -171,6 +176,7 @@ function drawResult(box, from, to, coins) {
         make('b', '', `Lvl ${now.level}!`),
         make('small', '', `${unlocked.name} border unlocked`),
         ...earned(coins),
+        ...includes(forLevels),
       ),
       useButton(unlocked.level),
     );
@@ -184,7 +190,7 @@ function drawResult(box, from, to, coins) {
       ...earned(coins),
       make('span', 'xp', `+${to - from} XP`),
     ),
-    make('div', '', ...levelProgress(now, before)),
+    make('div', '', ...levelProgress(now, before), ...includes(forLevels)),
   );
 }
 

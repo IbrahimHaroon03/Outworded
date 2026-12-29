@@ -293,7 +293,12 @@ label {
 }
 /* While a page slides in, the part past the edge is cut off, or a phone may zoom out to fit it */
 main.sliding {
+  position: relative;
   overflow-x: clip;
+}
+main > .beside {
+  position: absolute;
+  will-change: transform;
 }
 /* Sideways is for changing page (app/swipePages.js) */
 body.hasnav {

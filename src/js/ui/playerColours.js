@@ -71,6 +71,11 @@ export function playerBadge(id, name) {
   element.dataset.who = id;
   return element;
 }
+/** For the top of a bar on a podium: an avatar or border gets a circle behind it that's part of the bar. */
+export function onBar(badge) {
+  if (badge.children.length) badge.classList.add('on-bar');
+  return badge;
+}
 /** The same for an account, outside any game. */
 export const accountBadge = (id, name) => badge(name, accountColour(id), accountLook(id));
 const accountColour = id => COLOURS[numberFrom(id) % COLOURS.length];

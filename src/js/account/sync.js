@@ -2,7 +2,7 @@
 import { dictionaryReady } from '../core/dictionary.js';
 import { randomCode } from '../core/random.js';
 import { dateKey, dayNumber } from '../game/daily.js';
-import { giveFirstBorder } from '../state/levels.js';
+import { giveFirstBorder, keepOldLevel } from '../state/levels.js';
 import { summariseStats } from '../game/stats.js';
 import { redraw } from '../state/redraw.js';
 import { save, state } from '../state/store.js';
@@ -88,6 +88,7 @@ async function syncEverything() {
     theirs = JSON.parse(online.d || '{}');
   } catch {}
   if (!(await resetTestStats(F, db, account, online))) mergeStats(theirs);
+  keepOldLevel(!snapshot.exists());
   giveFirstBorder();
   if (state.accountId !== account) return;
   if (online.code) state.friendCode = online.code;
@@ -109,6 +110,7 @@ export const statsText = () =>
     best: state.bestScores,
     kwon: state.knockoutsWon,
     days: state.days,
+    xp: state.extraXp,
     look: {
       a: state.avatar,
       b: state.border,
@@ -123,7 +125,7 @@ export const statsText = () =>
   });
 
 /** Adds saved stats to the ones on this phone. If both have the same round or day, the fuller one is kept. */
-function mergeStats({ hist, best, days, kwon, look }) {
+function mergeStats({ hist, best, days, kwon, look, xp }) {
   const merge = (theirs, ours, isBetter) => {
     for (const [key, value] of Object.entries(theirs || {})) if (isBetter(value, ours[key], key)) ours[key] = value;
   };
@@ -131,6 +133,7 @@ function mergeStats({ hist, best, days, kwon, look }) {
   merge(best, state.bestScores, (theirs, mine) => !mine || theirs.s > mine.s);
   merge(days, state.days, (theirs, mine) => !mine || theirs.s > mine.s || (theirs.s === mine.s && theirs.done));
   Object.assign(state.knockoutsWon, kwon || {});
+  if (Number.isInteger(xp)) state.extraXp = Math.max(xp, state.extraXp || 0);
   if (look && (look.t > state.lookChangedAt || !state.border)) {
     Object.assign(state, {
       avatar: look.a || '',

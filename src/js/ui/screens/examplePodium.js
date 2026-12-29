@@ -2,7 +2,7 @@
 import { plural } from '../../core/text.js';
 import { state } from '../../state/store.js';
 import { make } from '../dom.js';
-import { accountBadge } from '../playerColours.js';
+import { accountBadge, onBar } from '../playerColours.js';
 import { CROWN } from './podium.js';
 
 const OTHERS = { Sam: ['#ff9d42', 31, 11, 128], Zoe: ['#4be3a4', 22, 9, 104] };
@@ -28,7 +28,9 @@ function letterBadge(name) {
 }
 
 export function drawExamplePodium() {
-  const me = bar('You', MINE, state.accountId ? accountBadge(state.accountId, state.name) : make('span', 'av', 'Y'));
+  const badge = state.accountId ? onBar(accountBadge(state.accountId, state.name)) : make('span', 'av', 'Y');
+  badge.style.setProperty('--c', MINE[0]);
+  const me = bar('You', MINE, badge);
   me.classList.add('crowned');
   me.insertAdjacentHTML('afterbegin', CROWN);
   return make(

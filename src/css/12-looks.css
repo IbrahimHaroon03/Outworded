@@ -71,10 +71,24 @@
   font-size: 15px;
   margin: 2px 9px 2px 5px;
 }
-.st .av.rg {
-  margin-bottom: 9px;
-  box-shadow: none;
+/* On a bar, a circle in the bar's colour behind the avatar, half of it in the bar */
+.av.on-bar {
   z-index: 1;
+}
+.av.on-bar::before {
+  content: '';
+  position: absolute;
+  inset: -21%;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.st .av.on-bar {
+  box-shadow: none;
+}
+.st .av.on-bar + .b {
+  padding-top: 42px;
 }
 #stand.dressed {
   margin-top: 46px;
@@ -359,9 +373,21 @@
 #tv .c3 .pc .av.rg {
   margin: calc(var(--z) * 0.09) calc(var(--z) * 0.16);
 }
-#tv .pi .av.rg {
-  margin: 0 0 15px;
+#tv :is(.pi, .col) .av.on-bar {
+  margin: calc(var(--z) * 0.09) 0 calc(var(--z) * -0.41);
   box-shadow: none;
+}
+#tv .av.on-bar::before {
+  box-shadow: 0 0 0 6px var(--bg);
+}
+#tv .pi .av.on-bar + .bx {
+  padding-top: 64px;
+}
+#tv .col .av.on-bar + .pil {
+  padding-top: 60px;
+}
+#tv .many .av.on-bar + .pil {
+  padding-top: 40px;
 }
 #tv .nlv {
   line-height: 1.1;

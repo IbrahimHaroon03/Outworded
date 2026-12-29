@@ -61,22 +61,31 @@ const isBorder = border => BORDERS.some(({ level }) => level === border);
 export const bestBorder = level => BORDERS.filter(border => border.level <= level).pop().level;
 
 // ---------- levels ----------
-// Every point scored is one XP. Each level takes a little more than the one before. At about 30 points a round, that's one round
-// for the first level, five for the last, and 300 to get to the top. To make levels quicker or slower, change these two numbers.
+// Every point scored is one XP. Each level takes a little more than the one before: at about 60 points a round, that's one round
+// for the first level, three at level 10, seven at 30 and twenty near the top. To make levels quicker or slower, change these two
+// numbers, and then see `xpToKeepLevel`, or everyone's level will change.
 export const TOP_LEVEL = 100;
-const FIRST_LEVEL_XP = 30;
-const EXTRA_EACH_LEVEL = 1.25;
-const xpToLeave = level => Math.round(FIRST_LEVEL_XP + EXTRA_EACH_LEVEL * (level - 1));
+const FIRST_LEVEL_XP = 60;
+const EXTRA_EACH_LEVEL = 12;
+const xpToLeave = level => FIRST_LEVEL_XP + EXTRA_EACH_LEVEL * (level - 1);
 
 /** Where some XP gets you: { level, done: XP into this level, needed: XP the whole level takes, or 0 at the top }. */
-export function levelFor(xp) {
+export function levelFor(xp, xpFor = xpToLeave) {
   let level = 1;
   let done = Math.max(0, xp);
-  while (level < TOP_LEVEL && done >= xpToLeave(level)) {
-    done -= xpToLeave(level);
+  while (level < TOP_LEVEL && done >= xpFor(level)) {
+    done -= xpFor(level);
     level++;
   }
-  return { level, done, needed: level < TOP_LEVEL ? xpToLeave(level) : 0 };
+  return { level, done, needed: level < TOP_LEVEL ? xpFor(level) : 0 };
+}
+
+/** Levels were much quicker before version 94. Gives the extra XP that keeps someone where they were. */
+export function xpToKeepLevel(xp) {
+  const before = levelFor(xp, level => Math.round(30 + 1.25 * (level - 1)));
+  let same = before.needed ? (before.done / before.needed) * xpToLeave(before.level) : 0;
+  for (let level = 1; level < before.level; level++) same += xpToLeave(level);
+  return Math.max(0, Math.floor(same) - xp);
 }
 
 /** How someone looks to others, as [avatar or '', border, level, name card, win effect, music pack], the last three '' for none. It came from another phone, so gives null if it's not right. */

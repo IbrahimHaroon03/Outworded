@@ -224,20 +224,20 @@ is(
   [10, []],
 );
 is('today’s daily, once', await ask('Ib', 'coins', { events: [`daily:${now}`, `daily:${now}`] }), [25, []]);
-is('up a level', await ask('Ib', 'coins', { events: [], level: 24 }), [75, []]);
-is('a lower level, from a phone that’s behind', await ask('Ib', 'coins', { events: [], level: 3 }), [75, []]);
-is('not enough to buy', await ask('Ib', 'buy', { item: 'wood' }), [75, [], false]);
+is('up a level', await ask('Ib', 'coins', { events: [], level: 24 }), [35, []]);
+is('a lower level, from a phone that’s behind', await ask('Ib', 'coins', { events: [], level: 3 }), [35, []]);
+is('not enough to buy', await ask('Ib', 'buy', { item: 'wood' }), [35, [], false]);
 is(
   'sixty rounds a day at most',
   await ask('Ib', 'coins', { events: Array.from({ length: 60 }, (_, n) => `round:BCDFH-${n}`) }),
-  [370, []],
+  [330, []],
 );
-is('buy', await ask('Ib', 'buy', { item: 'wood' }), [70, ['wood'], true]);
-is('buy it twice', await ask('Ib', 'buy', { item: 'wood' }), [70, ['wood'], true]);
-is('something that isn’t for sale', await ask('Ib', 'buy', { item: 'toString' }), [70, ['wood'], false]);
+is('buy', await ask('Ib', 'buy', { item: 'wood' }), [30, ['wood'], true]);
+is('buy it twice', await ask('Ib', 'buy', { item: 'wood' }), [30, ['wood'], true]);
+is('something that isn’t for sale', await ask('Ib', 'buy', { item: 'toString' }), [30, ['wood'], false]);
 is('someone else’s is separate', await ask('Zoe', 'coins', {}), [0, []]);
 await ask('Ib', 'forget', { endpoint: 'x' });
-is('signing out keeps them', await ask('Ib', 'coins', {}), [70, ['wood']]);
+is('signing out keeps them', await ask('Ib', 'coins', {}), [30, ['wood']]);
 await ask('Ib', 'forgetAll', {});
 is('deleting the account doesn’t', await ask('Ib', 'coins', {}), [0, []]);
 

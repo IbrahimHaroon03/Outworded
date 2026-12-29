@@ -33,6 +33,7 @@ export const STATE_NAMES = {
   // How you look to others
   avatar: 'pic', // see core/looks.js, or ''
   border: 'bdr', // the level that unlocks it, or 0 before the first one is given
+  extraXp: 'xpx', // what keeps someone at the level they had before version 94, or null until it's been worked out
   lookChangedAt: 'lkt', // when any of these was last chosen, so the newest choice wins between phones
   tiles: 'skin', // the ones from the shop in use (see core/shopItems.js), or ''
   card: 'crd',

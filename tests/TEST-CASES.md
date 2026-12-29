@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 595 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 597 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -902,7 +902,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| LOOK-01 | Create an account after scoring 1,000 points | Profile shows Lvl 23, how much XP is left, and the Gold border |
+| LOOK-01 | Create an account after scoring 4,200 points | Profile shows Lvl 23, how much XP is left, and the Gold border |
 | LOOK-02 | Tap Change avatar | All 90, in nine themes |
 | LOOK-03 | Tap the red ninja, then Profile | It’s ringed, but nothing changes without the button |
 | LOOK-03b | Tap Profile | You still have the old one |
@@ -952,11 +952,18 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 |---|---|---|
 | LOOK-45 | Pick an avatar with the pictures blocked | The badge keeps its letter and nothing breaks |
 
+### A level from before levels got slower
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LOOK-60 | Update from version 93 with 1,000 points, then play on and sign in on another phone | Still level 23 on both, and the next points count |
+
 ### The rules behind it
 
 | Case | Do this | This should happen |
 |---|---|---|
-| LOOK-50 | Work out levels | About 300 rounds of 30 points reach level 100, and each level takes at least as much as the last |
+| LOOK-50 | Work out levels | About 1,070 rounds of 60 points reach level 100, and each level takes more than the last |
+| LOOK-53 | Work out the extra XP for someone who had a level before version 94 | They stay where they were: 1,000 points was level 23 |
 | LOOK-51 | Hear nonsense from another phone | Anything that isn’t a real avatar, border or level is ignored |
 | LOOK-52 | Check the lists | Ninety different avatars and ten borders |
 
@@ -1028,7 +1035,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | NOTE-02 | Create an account | One button, and no switches yet |
 | NOTE-03 | Tap it while Cloudflare can’t be reached | Says it didn’t work, and it stays off |
 | NOTE-04 | Tap it again | Four switches, with only Friends’ daily scores off, and the phone is listed |
-| NOTE-05 | Turn Daily reminder off and Friends’ daily scores on | Cloudflare is told once |
+| NOTE-05 | Turn Daily challenge reminder off and Friends’ daily scores on | Cloudflare is told once |
 | NOTE-06 | Turn Do not disturb on | No invites by notification either |
 | NOTE-07 | Sign out | This phone is forgotten |
 
@@ -1071,7 +1078,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SWIPE-01 | Swipe left four times from Home | Stats, Friends, Shop, then Profile, each lit on the bar |
 | SWIPE-02 | Swipe left again | Profile is the last, so it stays |
 | SWIPE-03 | Swipe right twice | Friends |
-| SWIPE-04 | Hold the page partway across | It follows the finger |
+| SWIPE-04 | Hold the page partway across | It follows the finger, with the next page beside it |
 | SWIPE-05 | Move a little and let go slowly | It goes back |
 | SWIPE-06 | A short quick flick | Changes page |
 | SWIPE-07 | Scroll down, and go diagonally | Stays, and the page can scroll |

@@ -31,16 +31,17 @@ import { checkVersion } from './version.js';
 // ---------- the main pages ----------
 let tabsBefore = []; // the ones to go back through, not counting Home
 
-export function openTab(tab) {
+/** @param {boolean} [isSwiped]  it's already on its way in, so it doesn't need to slide */
+export function openTab(tab, isSwiped) {
   const isTab = TABS.includes(state.view) && state.view !== 'home' && state.view !== tab;
   tabsBefore = tab === 'home' ? [] : tabsBefore.filter(other => other !== tab && other !== state.view);
   if (isTab && tab !== 'home') tabsBefore.push(state.view);
-  showTab(tab);
+  showTab(tab, isSwiped);
 }
 /** For the back gesture. */
 export const openPreviousTab = () => showTab(tabsBefore.pop() || 'home');
 
-function showTab(tab) {
+function showTab(tab, isSwiped) {
   const from = TABS.indexOf(state.view);
   closeFriendStats();
   forgetPicker();
@@ -52,7 +53,7 @@ function showTab(tab) {
   save();
   redraw();
   scrollToTop();
-  if (from >= 0 && from !== TABS.indexOf(tab)) slideIn($(tab), Math.sign(TABS.indexOf(tab) - from));
+  if (!isSwiped && from >= 0 && from !== TABS.indexOf(tab)) slideIn($(tab), Math.sign(TABS.indexOf(tab) - from));
   if (state.accountId && (tab === 'account' || tab === 'friends')) sync();
   if (tab === 'shop') refreshShop();
 }

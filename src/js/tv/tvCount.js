@@ -13,7 +13,7 @@ import { redraw } from '../state/redraw.js';
 import { state } from '../state/store.js';
 import { make, replayClass } from '../ui/dom.js';
 import { gridPicture } from '../ui/gridPicture.js';
-import { colourOf } from '../ui/playerColours.js';
+import { colourOf, onBar } from '../ui/playerColours.js';
 import { addSparks } from '../ui/sparks.js';
 import { drawTvPodium } from './tvPodium.js';
 import { isNewPicture, letterTiles, onTvPage, showOnTvPage, tvBadge } from './tvParts.js';
@@ -105,7 +105,7 @@ function drawGrid(word) {
 
 const badgeSize = isMany => (isMany ? 56 : 88);
 function drawColumn({ id, name, words }, isMany) {
-  const column = make('div', 'col', make('div', 'pop'), tvBadge(id, name, badgeSize(isMany)), make('div', 'pil', make('b', '', '0')),
+  const column = make('div', 'col', make('div', 'pop'), onBar(tvBadge(id, name, badgeSize(isMany))), make('div', 'pil', make('b', '', '0')),
     make('div', 'nm', make('b', '', name), make('small', '', plural(words.length, 'word'))));
   column.style.setProperty('--c', colourOf(id));
   return column;
@@ -113,7 +113,7 @@ function drawColumn({ id, name, words }, isMany) {
 /** Moves the columns to the scores so far. The tallest gets whatever room is left, so the names never slide off the bottom. */
 function drawColumns(word) {
   const { sides, totals, highest } = count; const badge = badgeSize(sides.length > MANY); const box = onTvPage('.cols');
-  const lowest = badge * 0.5 + 70; const room = box.clientHeight - 54 - badge * 0.5 - (box.querySelector('.nm')?.offsetHeight || 0); const tallest = Math.max(lowest + 10, room);
+  const lowest = badge * 0.5 + 86; const room = box.clientHeight - 54 - badge * 0.5 - (box.querySelector('.nm')?.offsetHeight || 0); const tallest = Math.max(lowest + 10, room);
   [...box.children].forEach((column, i) => {
     const [pop, , pillar] = column.children; const side = sides[i];
     pillar.style.height = `${lowest + (tallest - lowest) * totals[i] / highest}px`;

@@ -8,6 +8,7 @@ import { drawTvPlay } from '../tv/tvPlay.js';
 import { drawShowOnTv } from '../tv/showOnTv.js';
 import { drawBottomBar, drawRequestBadge } from '../ui/bottomBar.js';
 import { drawNotificationSettings } from '../ui/notificationSettings.js';
+import { beside } from '../ui/glide.js';
 import { stopConfetti } from '../ui/confetti.js';
 import { $ } from '../ui/dom.js';
 import { drawBreakdown } from '../ui/screens/breakdown.js';
@@ -45,6 +46,9 @@ const PAGES = {
   shop: drawShop,
 };
 
+/** Draws one of the main pages while another is open, for sliding in beside it. */
+export const drawBeside = page => PAGES[page]();
+
 export function draw() {
   if (IS_TV) {
     drawOnTv();
@@ -55,10 +59,11 @@ export function draw() {
   if (view !== 'reveal' && view !== 'results') stopConfetti();
   if (view === 'play') closeSheet();
   updateMusic();
-  for (const page in PAGES) $(page).hidden = page !== view;
+  for (const page in PAGES) $(page).hidden = page !== view && page !== beside.page;
   if (view !== 'home') releaseHeight();
   if (view !== 'shop') forgetShopPage();
-  PAGES[view]?.();
+  if (beside.drawn !== view) PAGES[view]?.();
+  beside.drawn = '';
   drawRequestBadge();
   drawTauntBar();
   drawBottomBar(); // after the page, as it makes the page a little longer

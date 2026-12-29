@@ -7,7 +7,7 @@ import { isIPhoneBrowser } from './install.js';
 export const NOTIFICATION_SWITCHES = [
   ['nin', 'Game invites', ''],
   ['nrq', 'Friend requests', ''],
-  ['nrm', 'Daily reminder', 'At 12 pm, if you haven’t played'],
+  ['nrm', 'Daily challenge reminder', 'At 12 pm, if you haven’t played'],
   ['nsc', 'Friends’ daily scores', 'When a friend finishes'],
 ];
 
