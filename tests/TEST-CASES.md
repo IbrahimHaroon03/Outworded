@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 552 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 562 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -982,8 +982,9 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| INV-20 | Invite Sam while he’s playing a Time challenge | He isn’t interrupted, and the list says In another game |
-| INV-21 | Sam finishes, and Ibrahim tries again | It shows over his score, and he can join |
+| INV-20 | Invite Sam while he’s playing a Time challenge | He isn’t interrupted, and the list still says In a game, and that he’ll see it after |
+| INV-21 | Sam finishes | Ibrahim’s open list goes back to Online with Invite |
+| INV-22 | Ibrahim invites him again | It shows over his score, and he can join |
 
 ### Missed invites, Do not disturb and who’s online
 
@@ -991,7 +992,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 |---|---|---|
 | ON-01 | Open Friends | Online beside each friend straight away |
 | ON-02 | Sam starts a Time challenge and Zoe puts her phone away | In a game, and Offline, within a second |
-| ON-03 | Invite Sam during his round, twice | Nothing on his phone yet |
+| ON-03 | Invite Sam during his round, then close the list | Nothing on his phone yet |
 | ON-04 | Sam finishes | “Ibrahim invited you 1 min ago, while you were in a game” at the top, once |
 | ON-05 | Zoe comes back and turns on Do not disturb | Ibrahim sees it, with no Invite button |
 | ON-06 | An invite reaches her anyway | She isn’t asked, and the sender hears why |
@@ -1060,3 +1061,19 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | NOTE-40 | Use a version that has no address for Cloudflare | Nothing about notifications shows |
+
+## Swiping
+
+### Swiping between pages
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SWIPE-01 | Swipe left three times from Home | Stats, Friends, then Profile, each lit on the bar |
+| SWIPE-02 | Swipe left again | Profile is the last, so it stays |
+| SWIPE-03 | Swipe right | Friends |
+| SWIPE-04 | Hold the page partway across | It follows the finger |
+| SWIPE-05 | Move a little and let go slowly | It goes back |
+| SWIPE-06 | A short quick flick | Changes page |
+| SWIPE-07 | Scroll down, and go diagonally | Stays, and the page can scroll |
+| SWIPE-08 | Swipe from the very edge, on the vibration slider, and on the bar | Left to the phone, the slider and the bar |
+| SWIPE-09 | Swipe with a panel open, and in the lobby | Nothing happens |

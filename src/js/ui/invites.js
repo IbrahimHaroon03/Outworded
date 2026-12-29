@@ -76,7 +76,6 @@ const WORDS = {
   here: 'In the lobby',
   yes: 'Joining…',
   no: 'Can’t play right now',
-  busy: 'In another game',
   dnd: STATUS_WORDS.dnd,
   none: 'No answer',
 };
@@ -87,27 +86,31 @@ export function updateInviteList() {
   for (const row of list.rows) {
     const { id, name } = row;
     const { status, left, wait, canAsk } = statusOf(id);
-    const online = status ? '' : statusOfFriend(id);
+    const isBusy = status === 'busy';
+    const online = isBusy ? 'playing' : status ? '' : statusOfFriend(id);
     const button = status === 'waiting' ? 'Cancel' : !canAsk || online === 'dnd' ? '' : status ? 'Try again' : 'Invite';
     const shown = `${status} ${button}`;
     if (row.shown !== shown) {
       row.shown = shown;
       row.words = make('small', status);
+      const note = isBusy ? make('small', 'after', 'They’ll see your invite after') : '';
       const action = button === 'Cancel' ? cancel : invite;
       const element = makeButton(button, button === 'Cancel' ? 'off' : '', () => action(id));
       labelled(element, button === 'Cancel' ? `Cancel ${name}’s invite` : `Invite ${name}`);
       row.element.replaceChildren(
-        ...[accountBadge(id, name), make('div', '', make('b', '', name), row.words), button && element].filter(Boolean),
+        ...[accountBadge(id, name), make('div', '', make('b', '', name), row.words, note), button && element].filter(
+          Boolean,
+        ),
       );
     }
-    const className = status || `isn ${online || 'checking'}`;
+    const className = (!isBusy && status) || `isn ${online || 'checking'}`;
     if (row.words.className !== className) row.words.className = className;
     const words =
       status === 'waiting'
         ? `Waiting, ${clock(left)} left`
         : wait
           ? `Can’t play. Ask again in ${Math.ceil(wait / 1000)}s`
-          : status
+          : status && !isBusy
             ? WORDS[status]
             : STATUS_WORDS[online];
     if (row.words.textContent !== words) row.words.textContent = words;

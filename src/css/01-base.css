@@ -295,6 +295,10 @@ label {
 main.sliding {
   overflow-x: clip;
 }
+/* Sideways is for changing page (app/swipePages.js) */
+body.hasnav {
+  touch-action: pan-y pinch-zoom;
+}
 body.hasnav main {
   padding-bottom: calc(94px + env(safe-area-inset-bottom));
 }
