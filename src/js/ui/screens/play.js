@@ -18,7 +18,7 @@ import { friendsHere, isPlaying, tell } from '../../net/room.js';
 import { boardFor, currentSettings, gameOfRound, resultsOf, roundKey, roundName } from '../../state/roundInfo.js';
 import { save, state } from '../../state/store.js';
 import { $, labelled, make } from '../dom.js';
-import { middleOf, moveLine, setUpLine } from '../lines.js';
+import { isMyLineStill, middleOf, moveLine, setUpLine } from '../lines.js';
 import { playerBadge } from '../playerColours.js';
 
 const FLASH_FOR = 180;
@@ -77,7 +77,7 @@ function drawGrid(round, size) {
   grid.style.gridTemplateColumns = `repeat(${size},1fr)`;
   grid.replaceChildren(...board.letters.map(letter => make('b', '', tileText(letter))));
   $('line').setAttribute('viewBox', `0 0 ${size} ${size}`);
-  setUpLine($('line'), itemOf('line', state.line), !!state.lineStill);
+  setUpLine($('line'), itemOf('line', state.line), isMyLineStill());
 }
 const tiles = () => [...$('grid').children];
 

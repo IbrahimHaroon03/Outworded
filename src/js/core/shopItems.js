@@ -18,7 +18,11 @@ export const KIND_NAMES = {
 
 const ORDER = Object.keys(KINDS);
 
-/** By kind, the cheapest first. `moves` is for animated ones. */
+/** An animated line is owned as its line's ID with this after it. It comes with the still one, and costs this many times as much. */
+export const ANIMATED = '+';
+const TIMES_AS_MUCH = 2;
+
+/** By kind, the cheapest first. `moves` is for animated ones: a name card always moves, and a line comes both ways. */
 export const ITEMS = [
   ['wood', 'tiles', 'Wood', 300],
   ['stone', 'tiles', 'Stone', 300],
@@ -88,6 +92,16 @@ export const ITEMS = [
 ]
   .map(([id, kind, name, price, moves = false]) => ({ id, kind, name, price, moves }))
   .sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.price - b.price);
+
+export const comesBothWays = item => item.kind === 'line' && item.moves;
+/** What someone pays for this ID, or null if it isn't for sale. If they have the still one, the animated one is just the rest. */
+export function priceOf(id, owned = []) {
+  const isAnimated = id.endsWith(ANIMATED);
+  const item = itemById(isAnimated ? id.slice(0, -1) : id);
+  if (!item || (isAnimated && !comesBothWays(item))) return null;
+  if (!isAnimated) return item.price;
+  return item.price * TIMES_AS_MUCH - (owned.includes(item.id) ? item.price : 0);
+}
 
 export const itemById = id => ITEMS.find(item => item.id === id);
 /** The ID if it's a real item of this kind, or ''. */
