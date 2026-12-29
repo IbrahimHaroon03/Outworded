@@ -90,6 +90,7 @@ Two things keep this tidy:
 | A sound or the music | `audio/effects.js` or `audio/tunes.js` |
 | The speed of the count | `game/count.js` |
 | The TV's pages | `tv/` |
+| Swiping between the main pages | `app/swipePages.js` |
 | Whether friends are online | `net/presence.js` and `ui/friendStatus.js` |
 | Notifications: this phone's side, the switches, and tapping one | `account/notifications.js`, `ui/notificationSettings.js`, `app/opened.js` and the end of `sw.js` |
 | Notifications: the program on Cloudflare that sends them, and its test | `notifications/` and `wrangler.jsonc` |

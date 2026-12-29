@@ -36,6 +36,9 @@ let sent = {};
 
 const isHere = friend => friendsHere().some(({ accountId }) => accountId === friend);
 
+const TIME_TO_HEAR = 3000; // that they're in a game, in case the invite got there first
+const isStillPlaying = (friend, since) => statusOfFriend(friend) === 'playing' || since < TIME_TO_HEAR;
+
 /** What to show beside a friend: { status, left, wait, canAsk }, where status is one of the answers, 'waiting', 'here' or ''. */
 function statusOf(friend) {
   if (isHere(friend)) return { status: 'here' };
@@ -50,6 +53,8 @@ function statusOf(friend) {
     const wait = Math.max(0, WAIT_AFTER_NO - since);
     return { status: answer, wait, canAsk: !wait };
   }
+  // Their phone tells them when their game ends, and then they can be asked again
+  if (answer === 'busy') return isStillPlaying(friend, since) ? { status: answer } : { status: '', canAsk: true };
   return { status: answer, canAsk: answer !== 'dnd' };
 }
 
@@ -87,10 +92,22 @@ function repeatInvites() {
 const SAYINGS = {
   yes: name => `${name} is joining`,
   no: name => `${name} can’t play right now`,
-  busy: name => `${name} is in another game`,
+  busy: name => `${name} is in a game. They’ll see your invite after`,
   dnd: name => `${name} has Do not disturb on`,
   none: name => `${name} didn’t answer`,
 };
+/** Tells whoever sent an invite when a friend who was in a game has finished it. */
+function checkBusy() {
+  for (const [friend, { code, answer, answeredAt }] of Object.entries(sent)) {
+    if (answer !== 'busy' || isStillPlaying(friend, Date.now() - answeredAt)) continue;
+    delete sent[friend];
+    const canCome = statusOfFriend(friend) === 'online' && !isHere(friend);
+    if (!canCome || code !== state.code || state.view !== 'lobby' || isListOpen()) continue;
+    playEffect('pop', POP_HEIGHT);
+    showNotice(friend, `${state.friends[friend]} has finished their game`);
+  }
+}
+
 /** An invite has its answer: tells whoever sent it, unless they're in the middle of a round. */
 function settle(friend, answer) {
   Object.assign(sent[friend], { answer, answeredAt: Date.now() });
@@ -226,6 +243,7 @@ export function setUpInvites() {
     keepUp();
     if (!document.hidden && state.view === 'friends') refreshFriends();
     repeatInvites();
+    checkBusy();
     updateInviteList();
   }, CHECK_EVERY);
 }

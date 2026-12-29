@@ -247,3 +247,10 @@
   background: #5cc8ff;
   color: var(--dark);
 }
+
+/* Under "In a game", once they've been invited */
+.iv .after {
+  display: block;
+  font-weight: 500;
+  color: #eaf2ff;
+}

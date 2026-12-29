@@ -24,6 +24,7 @@ import {
 } from './app/navigation.js';
 import { setUpOpened } from './app/opened.js';
 import { sitOut, startGame, watchAgain } from './app/round.js';
+import { setUpSwipePages } from './app/swipePages.js';
 import { checkVersion, setUpVersionCheck } from './app/version.js';
 import { setUpMusic } from './audio/music.js';
 import { setUpAudio, unlockAudio } from './audio/player.js';
@@ -92,6 +93,7 @@ function setUpEverything() {
   setUpAloneButtons();
   setUpNavigation();
   setUpBackGesture();
+  if (!IS_TV) setUpSwipePages();
   setUpTvReport();
   setUpShowOnTv();
   setUpLookAtTv();
