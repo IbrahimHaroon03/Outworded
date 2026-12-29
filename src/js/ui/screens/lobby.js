@@ -1,6 +1,6 @@
 // The lobby: the game's settings and code, who's here, and the Start button.
 import { changeLobbySetting, passHostTo, removePlayer } from '../../net/host.js';
-import { INVITE_URL, MODE, MODE_NAMES, TEAM_COLOURS, TEAM_NAMES, TEAM_SHORT_NAMES } from '../../config.js';
+import { MODE, MODE_NAMES, TEAM_COLOURS, TEAM_NAMES, TEAM_SHORT_NAMES } from '../../config.js';
 import { lettersLabel } from '../../core/settings.js';
 import { cleanName, plural } from '../../core/text.js';
 import { isSittingOut, knockoutLabel, stillIn } from '../../game/knockouts.js';
@@ -17,7 +17,7 @@ import { isIPhoneBrowser } from '../install.js';
 import { showVibration } from '../mySettings.js';
 import { lookOf, markOut, nameAndLevel, playerBadge } from '../playerColours.js';
 import { showChoices } from '../segments.js';
-import { copyCode, copyText, shareText } from '../share.js';
+import { copyCode } from '../share.js';
 
 let openRow = ''; // whose options are showing on the host's phone
 export const closeOptions = () => {
@@ -237,9 +237,7 @@ export function setUpLobby({ start, leave, watch }) {
     };
   }
   $('useav').onclick = () => changeLobbySetting('average', 1);
-  $('lcode').onclick = () => copyCode($('lcode'), state.code);
-  $('copylink').onclick = ({ target }) => copyText(target, `${INVITE_URL}#${state.code}`);
-  $('invite').onclick = ({ target }) => shareText(target, `Play Outworded with me! ${INVITE_URL}#${state.code}`);
+  $('lcode').onclick = () => copyCode(state.code);
   $('start').onclick = start;
   $('watch').onclick = watch;
   $('change').onclick = () => {

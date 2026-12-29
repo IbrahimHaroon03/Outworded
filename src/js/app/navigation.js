@@ -92,6 +92,13 @@ export function joinWithCode(typed) {
   else if (hasName()) enterLobby(code);
 }
 
+/** Goes into the lobby a friend has invited this phone to. */
+export function joinInvite(code) {
+  state.activeRound = null;
+  clearCount();
+  enterLobby(code);
+}
+
 /** Goes into a lobby. `isMine` when this phone has just made it. */
 function enterLobby(code, isMine) {
   if (state.playingAlone) {

@@ -5,6 +5,7 @@ import { AWAY_LIMIT } from '../config.js';
 import { dictionary } from '../core/dictionary.js';
 import { IS_TV } from '../device.js';
 import { closeRoom, connect, listening, room } from '../net/room.js';
+import { wakeInvites } from '../net/inviteLink.js';
 import { settingsOfRound } from '../state/roundInfo.js';
 import { save, state } from '../state/store.js';
 import { $ } from '../ui/dom.js';
@@ -56,6 +57,7 @@ export function setUpAway() {
     listening.since = listening.hostAt = Date.now();
     if (!room && state.code && !state.playingAlone) connect();
     else room?.wake();
+    wakeInvites();
     checkVersion();
     if (Date.now() - state.syncedAt > SYNC_AFTER) syncSoon();
   });
@@ -64,6 +66,7 @@ export function setUpAway() {
     // an iPhone going back to a page it kept
     if (!event.persisted || document.hidden) return;
     comeBack();
+    wakeInvites();
     room?.wake();
   });
   setInterval(() => {

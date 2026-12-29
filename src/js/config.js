@@ -1,7 +1,7 @@
 // Fixed values used across the app. Nothing here changes while it runs.
 
 // Raise this with every update. The build writes it into version.txt too, and phones only play together on the same version.
-export const VERSION = 81;
+export const VERSION = 82;
 
 export const HOME_URL = location.origin + location.pathname;
 export const INVITE_URL = `${HOME_URL}?v=${VERSION}`;
@@ -17,6 +17,7 @@ export const RELAYS = window.RELAYS || [
 export const RELAY_OPTIONS = { reconnectPeriod: 2500, connectTimeout: 8000, keepalive: 20, clean: true };
 export const GAME_TOPIC = 'letter-rattle-7qx2/v1/';
 export const TV_TOPIC = GAME_TOPIC + 'tv/';
+export const INVITE_TOPIC = GAME_TOPIC + 'invite/';
 
 // How long someone can be off the page before they leave the lobby.
 export const AWAY_LIMIT = window.AWAY || 120000;

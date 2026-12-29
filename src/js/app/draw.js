@@ -20,6 +20,7 @@ import { closeSheet } from '../ui/sheet.js';
 import { drawTauntBar } from '../ui/tauntBar.js';
 import { runClock } from './round.js';
 import { quitAlone } from './alone.js';
+import { updateInvites } from './invites.js';
 import { prepareBack } from './backGesture.js';
 
 /** One for each `state.view`, which is also the page's id. */
@@ -56,6 +57,7 @@ export function draw() {
   drawTauntBar();
   drawBottomBar(); // after the page, as it makes the page a little longer
   prepareBack();
+  updateInvites();
 }
 
 function drawOnTv() {
