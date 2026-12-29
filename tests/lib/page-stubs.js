@@ -344,6 +344,7 @@
     note('video', this.src.split('/').pop(), this.muted);
     return Promise.resolve();
   };
+  window.PUSH_URL = '';
   if (options.push) {
     const answers = { permission: options.push.permission || 'default' };
     window.PUSH_URL = 'https://push.test/';
