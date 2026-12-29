@@ -66,7 +66,7 @@ export function drawPodium(sides, knockout) {
   found.textContent = new Set(sides.flatMap(({ words }) => words)).size;
   possible.textContent = count.board.words.length;
   $('stand').classList.toggle('dressed', !!$('stand').querySelector('.rg'));
-  drawLevelCard($('plvl'), count.round);
+  drawLevelCard($('plvl'), count.round, wantsLessMovement() ? 0 : PODIUM_SETTLED * 1000);
   raiseBars(bars, ranked[0].score);
 }
 

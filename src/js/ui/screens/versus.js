@@ -73,11 +73,11 @@ function mainRows(mine, theirs) {
     compare('Most words in a round', ({ mw }) => number(mw)),
     compare('Average score', ({ av }) => number(av)),
     compare('Average words', stats => number(averageWords(stats))),
+    compare('Rounds played', ({ n }) => number(n)),
     compare('Words found', ({ w }) => number(w)),
     compare('Longest word', ({ lw }) => byWord(lw[0])),
     compare('Best daily challenge score', ({ db }) => number(db)),
     compare('Daily streak', ({ st }) => days(st)),
-    compare('Rounds played', ({ n }) => number(n)),
     compare('Knockouts won', ({ ko }) => number(ko)),
   ];
 }
