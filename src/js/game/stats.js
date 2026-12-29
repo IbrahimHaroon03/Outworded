@@ -1,10 +1,12 @@
 // Personal stats: one small record for every round played, and everything the Stats page shows, worked out from them.
+import { packLook, readLook } from '../core/looks.js';
 import { packSettings, settingsInCode, unpackSettings, MINUTES } from '../core/settings.js';
 import { byLength, oneDecimal } from '../core/text.js';
 import { countLengths } from '../core/words.js';
 import { settingsOfRound } from '../state/roundInfo.js';
 import { state } from '../state/store.js';
 import { bestDaily, dailyStreak, dateKey, dayNumber } from './daily.js';
+import { myLook } from '../state/levels.js';
 import { highScoreFor } from './highScores.js';
 import { scoreRound } from './scoring.js';
 
@@ -104,6 +106,7 @@ function modeOf(record, settings) {
  * Everything the Stats page shows. The names are short as friends' phones read this same summary online.
  *   n rounds, hs highest score, hn its words, hz hi hm its board size, minutes and mode, mw most words, av average score,
  *   w words found, db best daily, st streak, sd last daily's date, ko knockouts won, ln words of each length, lx length unknown,
+ *   lk avatar, border and level,
  *   tc Time challenge high scores as [size, minutes, shortest word, points, words], lw longest words
  * With `forFriends`, words from today's daily are left out, or they'd give it away.
  */
@@ -134,6 +137,7 @@ export function summariseStats(forFriends) {
     ko: Object.keys(state.knockoutsWon).length,
     ln: lengths,
     lx: add(({ lx }) => lx || 0),
+    lk: packLook(myLook()),
     tc: allHighScores(),
     lw: [...new Set(records.flatMap(({ w }) => w))]
       .filter(word => !secret.has(word))
@@ -174,6 +178,7 @@ export function readFriendStats(theirs) {
   stats.lw = list(theirs.lw)
     .filter(word => /^[a-z]{3,20}$/.test(word))
     .slice(0, 5);
+  stats.look = readLook(theirs.lk);
   const isDate = /^\d{4}-\d\d-\d\d$/.test(theirs.sd);
   if (!isDate || dayNumber(dateKey()) - dayNumber(theirs.sd) > 1) stats.st = 0; // they've missed a day since
   return stats;

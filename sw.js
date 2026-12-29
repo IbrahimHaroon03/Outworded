@@ -15,5 +15,5 @@ async function font(e){const c=await caches.open(C),hit=await c.match(e.request.
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
   if(e.request.mode==='navigate'&&/\/tv\/?$/i.test(u.pathname))return;                              // the TV's short address isn't the game's page
   if(e.request.mode==='navigate'&&u.origin===location.origin)e.respondWith(page(e));
-  else if(u.origin===location.origin&&u.pathname.includes('/defs/'))e.respondWith(font(e));          // definitions already looked up work offline
+  else if(u.origin===location.origin&&/\/(defs|pics)\//.test(u.pathname))e.respondWith(font(e));       // definitions and pictures already seen work offline
   else if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))e.respondWith(font(e))});

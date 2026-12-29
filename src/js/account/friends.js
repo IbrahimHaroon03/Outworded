@@ -1,6 +1,7 @@
 // Friends and requests. A request is a note in the other person's `inbox`. Saying yes puts each of you in the other's `friends`,
 // which is also what lets a friend see your daily scores.
 import { cleanName } from '../core/text.js';
+import { packLook } from '../core/looks.js';
 import { readFriendStats } from '../game/stats.js';
 import { save, state } from '../state/store.js';
 import { explain, firebase, sayInstead, wasDenied } from './firebase.js';
@@ -37,7 +38,10 @@ export async function syncFriends(F, db, account, online) {
   for (const friend of list.docs) friends[friend.id] = cleanName(friend.data().name);
   if (Object.keys(state.sentRequests).some(id => friends[id])) showMessage(''); // someone has said yes
   if (!online.fm) await moveOldFriends(F, db, account, online.fr, friends);
-  if (sortedIds(friends) !== sortedIds(state.friends)) forgetLeaderboards();
+  if (sortedIds(friends) !== sortedIds(state.friends)) {
+    forgetLeaderboards();
+    looksLoadedAt = 0;
+  }
   state.friends = friends;
   state.sentRequests = Object.fromEntries(Object.entries(online.sent || {}).filter(([id]) => !friends[id]));
   state.friendRequests = {};
@@ -177,6 +181,19 @@ export function rememberPlayer({ accountId, name: theirName }) {
   save();
 }
 
+const LOOKS_LAST = 60000;
+let looksLoadedAt = 0;
+/** Fetches every friend's avatar, border and level now and then, and redraws if any have changed. */
+export async function loadFriendLooks() {
+  if (!state.accountId || Date.now() - looksLoadedAt < LOOKS_LAST) return;
+  looksLoadedAt = Date.now();
+  const before = JSON.stringify(state.friendLooks);
+  await Promise.all(Object.keys(state.friends).map(loadFriendStats));
+  if (JSON.stringify(state.friendLooks) === before) return;
+  save();
+  whenChanged();
+}
+
 const statsOfFriends = {};
 /** What's known about a friend's stats so far: { stats, problem } */
 export const friendStats = id => statsOfFriends[id] || {};
@@ -186,6 +203,7 @@ export async function loadFriendStats(id) {
     const { F, db } = await firebase();
     const online = await F.getDoc(F.doc(db, 'users', id, 'stats', 'all'));
     known.stats = online.exists() ? readFriendStats(JSON.parse(online.data().d)) : null;
+    if (known.stats?.look) state.friendLooks[id] = packLook(known.stats.look);
     known.problem = online.exists()
       ? ''
       : `${state.friends[id]}’s stats will show here after they next open Outworded.`;

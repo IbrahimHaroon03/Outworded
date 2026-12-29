@@ -1,0 +1,77 @@
+// Choosing an avatar or a border: two pages that open from Profile.
+import { BORDERS, THEMES } from '../../core/looks.js';
+import { myLook } from '../../state/levels.js';
+import { state } from '../../state/store.js';
+import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
+import { changeLook } from '../levelCard.js';
+import { avatarPicture } from '../pictures.js';
+import { tryOnBorder } from '../playerColours.js';
+
+const BACK_ARROW =
+  '<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>';
+const PADLOCK =
+  '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+let open = ''; // 'avatar', 'border' or ''
+let whenClosed = () => {};
+export const isPicking = () => !!open;
+export const forgetPicker = () => {
+  open = '';
+};
+
+/** @param {'avatar' | 'border'} what  @param {() => void} drawProfile */
+export function openPicker(what, drawProfile) {
+  open = what;
+  whenClosed = drawProfile;
+  drawPicker();
+  drawProfile();
+  scrollToTop();
+}
+export function closePicker() {
+  open = '';
+  whenClosed();
+  scrollToTop();
+}
+
+function drawPicker() {
+  const back = labelled(makeButton('Profile', 'fback', closePicker), 'Back to profile');
+  back.insertAdjacentHTML('afterbegin', BACK_ARROW);
+  $('pick').replaceChildren(
+    back,
+    ...(open === 'avatar'
+      ? [make('h1', '', 'Avatar'), ...THEMES.flatMap(drawTheme)]
+      : [make('h1', '', 'Border'), make('div', 'bords', ...BORDERS.map(drawBorder))]),
+  );
+}
+
+/** A choice that shows as picked when it's tapped. */
+function choice(className, isPicked, onPick) {
+  const button = makeButton('', className, () => {
+    onPick();
+    for (const other of $('pick').querySelectorAll('[aria-pressed]')) {
+      other.setAttribute('aria-pressed', other === button);
+    }
+  });
+  button.setAttribute('aria-pressed', isPicked);
+  return button;
+}
+
+function drawTheme({ name, avatars }) {
+  const buttons = avatars.map(avatar => {
+    const button = choice('', state.avatar === avatar.id, () => changeLook({ avatar: avatar.id }));
+    button.append(avatarPicture(avatar.id));
+    return labelled(button, avatar.name);
+  });
+  return [make('h2', '', name), make('div', 'faces', ...buttons)];
+}
+
+function drawBorder({ level, name }) {
+  const mine = myLook();
+  const button = choice('', mine.border === level, () => changeLook({ border: level }));
+  button.append(tryOnBorder(level), make('b', '', name), make('small', '', `Lvl ${level}`));
+  if (level <= mine.level) return labelled(button, `${name} border`);
+  button.disabled = true;
+  button.removeAttribute('aria-pressed');
+  button.insertAdjacentHTML('beforeend', `<span class="pl">${PADLOCK}</span>`);
+  return labelled(button, `${name} border, unlocks at level ${level}`);
+}

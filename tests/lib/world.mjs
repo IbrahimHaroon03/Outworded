@@ -16,6 +16,7 @@ const TYPES = {
   js: 'text/javascript',
   json: 'application/json',
   png: 'image/png',
+  webp: 'image/webp',
   txt: 'text/plain',
   mp4: 'video/mp4',
   webmanifest: 'application/json',

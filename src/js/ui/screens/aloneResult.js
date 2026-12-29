@@ -8,6 +8,7 @@ import { highScoreFor } from '../../game/highScores.js';
 import { currentSettings } from '../../state/roundInfo.js';
 import { state } from '../../state/store.js';
 import { $ } from '../dom.js';
+import { drawLevelCard } from '../levelCard.js';
 import { showLengthBars } from '../wordParts.js';
 import { drawLeaderboard } from './leaderboard.js';
 
@@ -55,6 +56,7 @@ export function drawAloneResult(me, possibleWords) {
   bestValue.textContent = beatOld ? last.old : best?.s || 'None yet';
   possible.textContent = possibleWords;
   showLengthBars('slens', countLengths(me.words), '', settings.minLetters);
+  drawLevelCard($('slvl'), state.round);
   $('arc').setAttribute('stroke', last.top ? GOLD : BLUE);
   fillRing(last.s, howFar);
 }

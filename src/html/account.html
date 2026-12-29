@@ -1,5 +1,6 @@
 <section id="account" hidden>
-  <h1 style="font-size:36px">Profile</h1>
+  <div id="pick" hidden></div>
+  <h1 style="font-size:36px" id="ach">Profile</h1>
   <div id="acout">
     <p>Save your stats so you never lose them, use them on any phone, and see how your friends did in the daily challenge.</p>
     <form id="acform">
@@ -28,11 +29,15 @@
     <p style="font-size:14px;color:#a9c2ee">No email needed. People you play with can see your username, and friends can see your stats and daily scores. Accounts are stored by Google Firebase.</p>
   </div>
   <div id="acin">
-    <div class="card">
+    <div class="card" id="mecard">
+      <div id="meface"></div>
       <h2 id="acwho"></h2>
       <p><small id="acmail2"></small></p>
+      <p id="melvl"></p>
+      <div id="mexp"></div>
+      <div class="row"><button id="pickav">Change avatar</button><button id="pickbo">Change border</button></div>
+      <button class="wide" id="acren">Change username</button>
       <p><small id="acsync" role="status"></small></p>
-      <button class="wide" id="acren" style="margin-top:12px">Change username</button>
     </div>
   </div>
   <details class="opt mine" open></details>

@@ -8,7 +8,7 @@ import { nextSettings } from '../state/roundInfo.js';
 import { unpackSettings } from '../core/settings.js';
 import { state } from '../state/store.js';
 import { $, make } from '../ui/dom.js';
-import { markOut } from '../ui/playerColours.js';
+import { lookOf, markOut, nameAndLevel } from '../ui/playerColours.js';
 import { lobbyMode, modeIcon, settingChips } from '../ui/screens/lobby.js';
 import { isNewPicture, showOnTvPage, tvBadge, whoStarts } from './tvParts.js';
 import { currentStep, markStep } from './tvReport.js';
@@ -56,7 +56,7 @@ function listPlayers({ teams }) {
     && friend.round.startsAt + unpackSettings(friend.round.settings).minutes * 60000 > now;
   return friendsHere().map(friend => ({
     id: friend.id, name: cleanName(friend.name), online: friend.online, isHost: friend.id === host, label: knockoutLabel(friend.id),
-    team: teams ? state.teamChoices[friend.id] : undefined, isInRound: isInRound(friend),
+    team: teams ? state.teamChoices[friend.id] : undefined, isInRound: isInRound(friend), look: lookOf(friend.id),
   })).sort((a, b) => b.isHost - a.isHost || (a.id < b.id ? -1 : 1));
 }
 
@@ -101,12 +101,12 @@ function qrPicture(address, light, dark) {
   return `<svg viewBox="0 0 ${full} ${full}" shape-rendering="crispEdges" role="img" aria-label="Scan to join"><path fill="${light}" d="M0 0h${full}v${full}H0z"/><path fill="${dark}" d="${shape}"/></svg>`;
 }
 
-function drawRow({ id, name, label, isHost, online, isInRound }) {
-  const nameText = make('b', '', name); const row = make('div', 'r', tvBadge(id, name), nameText); const add = (text, className) => row.append(make('em', className, text));
+function drawRow({ id, name, label, isHost, online, isInRound, look }) {
+  const nameText = make('b', '', name); const row = make('div', 'r', tvBadge(id, name), nameAndLevel(nameText, look)); const add = (text, className) => row.append(make('em', className, text));
   if (label === 'Out') markOut(nameText, name);
-  if (isHost) add('Host');
   if (label === 'Winner') add('Winner');
   if (!online) add('Away', 'aw'); else if (isInRound) add('Playing', 'aw');
+  if (isHost) add('Host');
   return row;
 }
 

@@ -10,12 +10,17 @@ import {
 import { explain, hasUsername, isUsername, USERNAME_DOMAIN } from '../../account/firebase.js';
 import { isSyncing, syncProblem } from '../../account/sync.js';
 import { settingName } from '../../state/savedNames.js';
+import { levelFor } from '../../core/looks.js';
+import { myXp } from '../../state/levels.js';
 import { redraw } from '../../state/redraw.js';
 import { save, state } from '../../state/store.js';
 import { $, make, makeButton, scrollToTop } from '../dom.js';
+import { levelProgress } from '../levelCard.js';
 import { showVibration } from '../mySettings.js';
+import { accountBadge } from '../playerColours.js';
 import { showChoices } from '../segments.js';
 import { closeSheet, openSheet } from '../sheet.js';
+import { forgetPicker, isPicking, openPicker } from './picker.js';
 
 const SHORTEST_PASSWORD = 8;
 const JUST_NOW = 9e4;
@@ -27,15 +32,28 @@ export function drawProfile() {
   showChoices('#account .mine', ({ k }) => state.settings[settingName(k)]);
   $('acend').hidden = $('acin').hidden = !isSignedIn;
   $('acout').hidden = isSignedIn;
+  if (!isSignedIn) forgetPicker();
+  const isPicker = isPicking();
+  $('pick').hidden = !isPicker;
+  $('ach').hidden = isPicker;
+  document.querySelector('#account .mine').hidden = isPicker;
   if (!isSignedIn) {
     drawForm();
     return;
   }
+  if (isPicker) $('acend').hidden = $('acin').hidden = true;
+  drawMyLevel();
   $('acwho').textContent = state.name;
   $('acmail2').textContent = hasUsername() ? '' : state.email;
   $('acsync').textContent =
     syncProblem ||
     (isSyncing() && !state.syncedAt ? 'Saving your stats…' : state.syncedAt ? `Stats saved ${whenSaved()}` : '');
+}
+function drawMyLevel() {
+  const progress = levelFor(myXp());
+  $('meface').replaceChildren(accountBadge(state.accountId, state.name));
+  $('melvl').textContent = `Lvl ${progress.level}`;
+  $('mexp').replaceChildren(...levelProgress(progress));
 }
 const whenSaved = () =>
   Date.now() - state.syncedAt < JUST_NOW
@@ -307,6 +325,8 @@ export function setUpProfile(go) {
   $('acpass2').onblur = () => comparePasswords(true);
   $('acform').onsubmit = submitForm;
   $('acren').onclick = openRename;
+  $('pickav').onclick = () => openPicker('avatar', drawProfile);
+  $('pickbo').onclick = () => openPicker('border', drawProfile);
   $('acforgot').onclick = openForgotten;
   $('acsignout').onclick = openSignOut;
   $('acdel').onclick = openDelete;

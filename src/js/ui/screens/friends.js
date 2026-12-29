@@ -5,6 +5,7 @@ import {
   askToBeFriends,
   cancelRequest,
   findAccount,
+  loadFriendLooks,
   loadFriendStats,
   rejectRequest,
   removeFriend,
@@ -13,7 +14,7 @@ import { HOME_URL } from '../../config.js';
 import { cleanName } from '../../core/text.js';
 import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
-import { accountBadge } from '../playerColours.js';
+import { accountBadge, accountLook, nameAndLevel } from '../playerColours.js';
 import { shareText } from '../share.js';
 import { closeSheet, openSheet } from '../sheet.js';
 import { drawLeaderboard } from './leaderboard.js';
@@ -43,6 +44,7 @@ export function drawFriends() {
   $('fout').hidden = isSignedIn;
   $('fin2').hidden = !isSignedIn || isComparing;
   if (!isSignedIn) return;
+  loadFriendLooks();
   if (isComparing) {
     drawVersus(openFriend, goBackToFriends);
     return;
@@ -93,7 +95,7 @@ function friendRow([id, name]) {
     makeButton('', 'open', () => openStats(id)),
     `See ${name}’s stats`,
   );
-  open.append(accountBadge(id, name), make('b', '', name));
+  open.append(accountBadge(id, name), nameAndLevel(make('b', '', name), accountLook(id)));
   return make(
     'div',
     'fr',

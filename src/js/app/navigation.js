@@ -17,6 +17,7 @@ import { TABS } from '../ui/bottomBar.js';
 import { playerBadge } from '../ui/playerColours.js';
 import { forgetLeaderboardDay } from '../ui/screens/leaderboard.js';
 import { closeFriendStats } from '../ui/screens/friends.js';
+import { forgetPicker } from '../ui/screens/picker.js';
 import { closeLobbySettings, closeOptions, giveHostTo } from '../ui/screens/lobby.js';
 import { chooseForm, showFormMessage } from '../ui/screens/profile.js';
 import { closeSheet, openSheet } from '../ui/sheet.js';
@@ -39,6 +40,7 @@ export const openPreviousTab = () => showTab(tabsBefore.pop() || 'home');
 
 function showTab(tab) {
   closeFriendStats();
+  forgetPicker();
   if (tab === 'home') $('name').value = state.name;
   state.view = tab;
   forgetLeaderboardDay();

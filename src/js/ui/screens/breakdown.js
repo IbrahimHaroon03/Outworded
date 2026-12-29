@@ -5,11 +5,13 @@ import { knockoutHeadline, knockoutResult } from '../../game/knockouts.js';
 import { overallScores, scoreRound, sidesOf, teamOf } from '../../game/scoring.js';
 import { recordRound } from '../../game/stats.js';
 import { countLengths, lengthClass } from '../../core/words.js';
+import { tvOnPodium } from '../../net/tvLink.js';
 import { stillPlaying } from '../../net/room.js';
 import { boardFor, currentSettings, everydayWords, roundKey, roundName } from '../../state/roundInfo.js';
 import { redraw } from '../../state/redraw.js';
 import { save, state } from '../../state/store.js';
 import { $, make } from '../dom.js';
+import { drawLevelCard } from '../levelCard.js';
 import { drawRoundButtons } from '../roundButtons.js';
 import { showLengthBars, showLongestWord, tappable, wordChip } from '../wordParts.js';
 import { aloneTitle, drawAloneResult } from './aloneResult.js';
@@ -57,6 +59,9 @@ export async function drawBreakdown(goBack) {
   $('mlens').hidden = playingAlone || !me;
   if (me && !playingAlone) showLengthBars('mlens', countLengths(me.words), '', currentSettings().minLetters);
   drawRoundButtons();
+  // The podium has this too, so here it's for when there isn't one on this phone.
+  $('blvl').hidden = true;
+  if (!playingAlone && (tvOnPodium() || sidesOf(round).length < 2)) drawLevelCard($('blvl'), round);
   drawMyWords(me, players.length > 1, round);
   drawOthersWords(players.filter(player => player !== me));
   if (playingAlone) {
