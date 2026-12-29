@@ -24,14 +24,24 @@
 #shop .qm {
   margin: 0 8px 0 auto;
 }
+/* As tall as the question mark, but with room around it to tap */
 #shop .bal {
+  position: relative;
   flex: none;
-  min-height: 44px;
-  padding: 0 15px 0 11px;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  min-height: 0;
+  padding: 0 12px 0 7px;
   border-radius: 99px;
   background: var(--box);
   font-size: 16.5px;
   opacity: 1;
+}
+#shop .bal::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
 }
 #shop > .card:first-of-type {
   margin-top: 12px;
