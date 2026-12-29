@@ -4,12 +4,23 @@
 export const KINDS = { tiles: 'Tiles', card: 'Name card', effect: 'Win effect' };
 export const KIND_NAMES = { tiles: 'Tiles', card: 'Name cards', effect: 'Win effects' };
 
+const ORDER = Object.keys(KINDS);
+
+/** By kind, the cheapest first. */
 export const ITEMS = [
   ['wood', 'tiles', 'Wood', 300],
   ['stone', 'tiles', 'Stone', 300],
   ['chalk', 'tiles', 'Chalkboard', 350],
   ['candy', 'tiles', 'Candy', 450],
   ['ice', 'tiles', 'Ice', 450],
+  ['news', 'tiles', 'Newspaper', 300],
+  ['brick', 'tiles', 'Brick', 300],
+  ['denim', 'tiles', 'Denim', 350],
+  ['grass', 'tiles', 'Grass', 350],
+  ['marble', 'tiles', 'Marble', 450],
+  ['royal', 'tiles', 'Royal', 600],
+  ['galaxy', 'tiles', 'Galaxy', 600],
+  ['magma', 'tiles', 'Magma', 600],
   ['neon', 'tiles', 'Neon', 600],
   ['sunset', 'card', 'Sunset', 250],
   ['waves', 'card', 'Waves', 250],
@@ -17,12 +28,28 @@ export const ITEMS = [
   ['night', 'card', 'Night sky', 350],
   ['honey', 'card', 'Honeycomb', 350],
   ['lava', 'card', 'Lava', 400],
+  ['beach', 'card', 'Beach', 250],
+  ['peaks', 'card', 'Mountains', 250],
+  ['race', 'card', 'Finish line', 300],
+  ['blossom', 'card', 'Cherry blossom', 350],
+  ['city', 'card', 'City at night', 350],
+  ['reef', 'card', 'Under the sea', 400],
+  ['aurora', 'card', 'Northern lights', 400],
+  ['crown', 'card', 'Crowns', 600],
   ['snow', 'effect', 'Snowfall', 500],
   ['leaves', 'effect', 'Autumn leaves', 500],
   ['balloons', 'effect', 'Balloons', 600],
   ['gold', 'effect', 'Gold rain', 700],
   ['fireworks', 'effect', 'Fireworks', 800],
-].map(([id, kind, name, price]) => ({ id, kind, name, price }));
+  ['petals', 'effect', 'Rose petals', 500],
+  ['bubbles', 'effect', 'Bubbles', 500],
+  ['stars', 'effect', 'Falling stars', 600],
+  ['planes', 'effect', 'Paper planes', 600],
+  ['butterflies', 'effect', 'Butterflies', 700],
+  ['lanterns', 'effect', 'Lanterns', 700],
+]
+  .map(([id, kind, name, price]) => ({ id, kind, name, price }))
+  .sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.price - b.price);
 
 export const itemById = id => ITEMS.find(item => item.id === id);
 /** The ID if it's a real item of this kind, or ''. */

@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 583 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 584 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1068,8 +1068,8 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| SWIPE-01 | Swipe left four times from Home | Stats, Friends, Profile, then Shop, each lit on the bar |
-| SWIPE-02 | Swipe left again | Shop is the last, so it stays |
+| SWIPE-01 | Swipe left four times from Home | Stats, Friends, Shop, then Profile, each lit on the bar |
+| SWIPE-02 | Swipe left again | Profile is the last, so it stays |
 | SWIPE-03 | Swipe right twice | Friends |
 | SWIPE-04 | Hold the page partway across | It follows the finger |
 | SWIPE-05 | Move a little and let go slowly | It goes back |
@@ -1084,13 +1084,14 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| SHOP-01 | Tap Shop, the last button on the bar, without an account | Everything’s there to look at, with a button to create an account |
+| SHOP-01 | Tap Shop, second to last on the bar, without an account | Everything’s there to look at, with a button to create an account |
 | SHOP-02 | Create an account and open it again | 0 coins |
 | SHOP-03 | Tap each kind | Only those show |
 | SHOP-04 | Tap the coins | How to earn them |
 | SHOP-05 | Use the phone’s back gesture | The shop, not Profile |
 | SHOP-06 | Open an item you can’t afford | Says how much more you need, and can’t be bought |
-| SHOP-07 | Swipe across its letters | They light up, then go back |
+| SHOP-07 | Swipe across its letters | Nothing is lit until then. They light up with a line joining them, then go back |
+| SHOP-08 | Swipe to a letter and back | It’s let go of, as in a round |
 
 ### Earning coins
 

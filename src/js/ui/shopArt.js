@@ -23,7 +23,85 @@ function burst(x, y, radius, colour) {
 }
 const each = (places, draw) => places.map(place => draw(...place)).join('');
 const LEAF = 'M0-9C6-5 6 4 0 9C-6 4-6-5 0-9z';
+const STAR = 'M0-9l2.700 5.700 6.200.8-4.600 4.300 1.200 6.200L0 4l-5.500 3 1.200-6.200L-8.900-2.500l6.200-.8z';
+const WING = 'M0 0C4-10 15-11 14-3 13 2 6 2 0 0 6 1 11 6 8 9 4 12 1 6 0 0z';
 const PICTURES = {
+  petals: () =>
+    each(
+      [
+        [20, 20, 40],
+        [48, 14, 120],
+        [78, 22, 10],
+        [104, 16, 80],
+        [32, 48, 150],
+        [62, 44, 60],
+        [92, 50, 130],
+        [18, 68, 20],
+        [74, 68, 100],
+      ],
+      (x, y, turn) =>
+        `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M0-8C7-8 9 3 0 9-9 3-7-8 0-8z" fill="#e8415f"/><path d="M0-4C4-3 4 3 0 6" fill="none" stroke="#ff8fa3" stroke-width="1.500"/></g>`,
+    ),
+  bubbles: () =>
+    each(
+      [
+        [24, 24, 11],
+        [58, 18, 7],
+        [90, 30, 13],
+        [42, 54, 9],
+        [74, 62, 6],
+        [106, 62, 8],
+        [16, 62, 5],
+      ],
+      (x, y, r) =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="#8fdcff33" stroke="#bfeaff" stroke-width="1.600"/><circle cx="${x - r * 0.35}" cy="${y - r * 0.4}" r="${r * 0.22}" fill="#fff"/>`,
+    ),
+  stars: () =>
+    each(
+      [
+        [24, 24, 1.1],
+        [58, 16, 0.8],
+        [92, 26, 1.3],
+        [42, 54, 1.4],
+        [76, 58, 0.9],
+        [106, 60, 0.8],
+        [14, 60, 0.7],
+      ],
+      (x, y, size) => `<path transform="translate(${x} ${y}) rotate(${x}) scale(${size})" d="${STAR}" fill="#ffd84a"/>`,
+    ),
+  planes: () =>
+    each(
+      [
+        [30, 28, 1.2, -14],
+        [84, 22, 0.9, -8],
+        [62, 56, 1.4, -18],
+        [104, 58, 0.8, -10],
+      ],
+      (x, y, size, turn) =>
+        `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})"><path d="M15 0L-13-9l5 9z" fill="#fff"/><path d="M15 0L-8 0l-5 9z" fill="#b9cdea"/><path d="M-8 0l-2 8 5-5z" fill="#8aa5cf"/></g>`,
+    ),
+  butterflies: () =>
+    each(
+      [
+        [32, 26, '#ff9d42', 10],
+        [86, 24, '#5cc8ff', -15],
+        [56, 56, '#ffd84a', -5],
+        [102, 60, '#ff7a6b', 20],
+      ],
+      (x, y, colour, turn) =>
+        `<g transform="translate(${x} ${y}) rotate(${turn})"><g fill="${colour}"><path d="${WING}"/><path transform="scale(-1 1)" d="${WING}"/></g><path d="M0-5V8" stroke="#081630" stroke-width="2" stroke-linecap="round"/></g>`,
+    ),
+  lanterns: () =>
+    each(
+      [
+        [26, 34, 1.1],
+        [62, 24, 0.9],
+        [94, 42, 1.3],
+        [54, 62, 0.8],
+      ],
+      (x, y, size) =>
+        `<g transform="translate(${x} ${y}) scale(${size})"><circle r="17" fill="#ffb34a" opacity=".22"/><path d="M-9-11H9L7 10H-7z" fill="#ff9a3c"/><path d="M-5-11H5L4 10H-4z" fill="#ffd27a"/><path d="M-7 10H7v3H-7z" fill="#a8501a"/></g>`,
+    ),
   fireworks: () => burst(38, 36, 24, '#ffd84a') + burst(84, 28, 19, '#5cc8ff') + burst(72, 60, 14, '#ff7a6b'),
   gold: () =>
     each(
