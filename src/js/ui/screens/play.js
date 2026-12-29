@@ -7,6 +7,7 @@ import { TEAM_COLOURS } from '../../config.js';
 import { unpackWords } from '../../core/bits.js';
 import { dictionary } from '../../core/dictionary.js';
 import { findPath, neighbours, tileText } from '../../core/grid.js';
+import { itemOf } from '../../core/shopItems.js';
 import { cleanName, twoDigits, wordsAndPoints } from '../../core/text.js';
 import { lengthClass, totalPoints } from '../../core/words.js';
 import { canVibrate } from '../../device.js';
@@ -70,7 +71,8 @@ function tipFor({ round, watching }, { minLetters }) {
 function drawGrid(round, size) {
   board = boardFor(state.code, round);
   const grid = $('grid');
-  grid.className = `grid s${size}`;
+  const skin = itemOf('tiles', state.tiles);
+  grid.className = `grid s${size}${skin ? ` skin-${skin}` : ''}`;
   grid.style.gridTemplateColumns = `repeat(${size},1fr)`;
   grid.replaceChildren(...board.letters.map(letter => make('b', '', tileText(letter))));
   $('line').setAttribute('viewBox', `0 0 ${size} ${size}`);

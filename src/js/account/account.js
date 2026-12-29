@@ -1,4 +1,5 @@
 // Creating an account, signing in and out, changing a username and deleting an account.
+import { settleCoins } from './coins.js';
 import { forgetEveryPhone, forgetThisPhone } from './notifications.js';
 import { randomId } from '../core/random.js';
 import { cleanName } from '../core/text.js';
@@ -94,6 +95,13 @@ const forgetAccount = () =>
     sentTimes: {},
     recentPlayers: [],
     postedDays: {},
+    coins: 0,
+    ownedItems: [],
+    waitingCoins: [],
+    coinNotes: [],
+    tiles: '',
+    card: '',
+    winEffect: '',
     syncedAt: 0,
     publishedStats: '',
   });
@@ -108,6 +116,7 @@ async function signOutOnline() {
 export async function signOut() {
   await syncFinished();
   if (!(await sync())) return false;
+  await settleCoins();
   await forgetThisPhone();
   await signOutOnline();
   cancelSync();

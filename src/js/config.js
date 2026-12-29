@@ -1,7 +1,7 @@
 // Fixed values used across the app. Nothing here changes while it runs.
 
 // Raise this with every update. The build writes it into version.txt too, and phones only play together on the same version.
-export const VERSION = 86;
+export const VERSION = 87;
 
 export const HOME_URL = location.origin + location.pathname;
 export const INVITE_URL = `${HOME_URL}?v=${VERSION}`;
@@ -19,7 +19,7 @@ export const GAME_TOPIC = 'letter-rattle-7qx2/v1/';
 export const TV_TOPIC = GAME_TOPIC + 'tv/';
 export const INVITE_TOPIC = GAME_TOPIC + 'invite/';
 
-// The program on Cloudflare that sends notifications (notifications/). If this is empty, the app has no notifications. Tests set
+// The program on Cloudflare that sends notifications and looks after coins (cloudflare/). If this is empty, there are none. Tests set
 // window.PUSH_URL before the page loads.
 export const PUSH_URL = window.PUSH_URL ?? 'https://outworded.ibrahim-haroon03.workers.dev/';
 

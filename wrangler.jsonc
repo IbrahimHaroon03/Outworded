@@ -1,12 +1,20 @@
 {
-  // Settings for the notification sender on Cloudflare (notifications/). Nothing here is secret.
+  // Settings for the program on Cloudflare (cloudflare/), which sends notifications and looks after coins. Nothing here is secret.
   "name": "outworded",
-  "main": "notifications/worker.js",
+  "main": "cloudflare/worker.js",
   "compatibility_date": "2025-10-01",
   "workers_dev": true,
   "preview_urls": false,
-  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "STORE", "class_name": "Store" },
+      { "name": "WALLET", "class_name": "Wallet" },
+    ],
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Store"] },
+    { "tag": "v2", "new_sqlite_classes": ["Wallet"] },
+  ],
   // Looks for daily reminders to send every 15 minutes, as it's 12 pm at different times in different places.
-  "triggers": { "crons": ["*/15 * * * *"] }
+  "triggers": { "crons": ["*/15 * * * *"] },
 }

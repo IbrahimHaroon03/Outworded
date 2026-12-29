@@ -9,6 +9,7 @@ import { unpackSettings } from '../core/settings.js';
 import { state } from '../state/store.js';
 import { $, make } from '../ui/dom.js';
 import { lookOf, markOut, nameAndLevel } from '../ui/playerColours.js';
+import { wearCard } from '../ui/shopArt.js';
 import { lobbyMode, modeIcon, settingChips } from '../ui/screens/lobby.js';
 import { isNewPicture, showOnTvPage, tvBadge, whoStarts } from './tvParts.js';
 import { currentStep, markStep } from './tvReport.js';
@@ -102,7 +103,7 @@ function qrPicture(address, light, dark) {
 }
 
 function drawRow({ id, name, label, isHost, online, isInRound, look }) {
-  const nameText = make('b', '', name); const row = make('div', 'r', tvBadge(id, name), nameAndLevel(nameText, look)); const add = (text, className) => row.append(make('em', className, text));
+  const nameText = make('b', '', name); const row = wearCard(make('div', 'r', tvBadge(id, name), nameAndLevel(nameText, look)), look?.card); const add = (text, className) => row.append(make('em', className, text));
   if (label === 'Out') markOut(nameText, name);
   if (label === 'Winner') add('Winner');
   if (!online) add('Away', 'aw'); else if (isInRound) add('Playing', 'aw');

@@ -1,5 +1,5 @@
 // Runs the notification sender on this computer with a pretend Google and pretend phones, and unlocks what the phones get.
-//   npm i --no-save miniflare@4 http_ece && node notifications/test.mjs
+//   npm i --no-save miniflare@4 http_ece && node cloudflare/test.mjs
 import { build } from 'esbuild';
 import * as ece from 'http_ece';
 import { Miniflare } from 'miniflare';
@@ -40,7 +40,7 @@ async function outside(request) {
 }
 
 const { outputFiles } = await build({
-  entryPoints: ['notifications/worker.js'],
+  entryPoints: ['cloudflare/worker.js'],
   bundle: true,
   format: 'esm',
   external: ['cloudflare:workers'],
@@ -50,7 +50,7 @@ const mf = new Miniflare({
   modules: true,
   script: outputFiles[0].text,
   compatibilityDate: '2025-10-01',
-  durableObjects: { STORE: { className: 'Store', useSQLite: true } },
+  durableObjects: { STORE: { className: 'Store', useSQLite: true }, WALLET: { className: 'Wallet', useSQLite: true } },
   outboundService: outside,
 });
 
@@ -206,6 +206,48 @@ took();
 await say('Sam', 'forget', { endpoint: 'https://fcm.googleapis.com/Sam' });
 await new Promise(then => setTimeout(then, 8500));
 is('but you can', await say('Ib', 'invite', { to: account('Sam'), code: 'BCDFG' }), false);
+
+// ---------- coins ----------
+const ask = async (who, action, body) => {
+  const headers = { authorization: `Bearer ${signIn(account(who))}` };
+  const reply = await mf.dispatchFetch(`https://x/${action}`, { method: 'POST', body: JSON.stringify(body), headers });
+  const { coins, owned, bought } = await reply.json();
+  return bought === undefined ? [coins, owned] : [coins, owned, bought];
+};
+const now = new Date().toISOString().slice(0, 10);
+is('everyone starts from 0, whatever their level', await ask('Ib', 'coins', { events: [], level: 23 }), [0, []]);
+is('a round and a win', await ask('Ib', 'coins', { events: ['round:BCDFG-1', 'win:BCDFG-1'], level: 23 }), [10, []]);
+is('the same again', await ask('Ib', 'coins', { events: ['round:BCDFG-1', 'win:BCDFG-1'], level: 23 }), [10, []]);
+is(
+  'a win without its round, and nonsense',
+  await ask('Ib', 'coins', { events: ['win:BCDFG-2', 'coins:999', 5, null, 'daily:2030-01-01'], level: 'x' }),
+  [10, []],
+);
+is('today’s daily, once', await ask('Ib', 'coins', { events: [`daily:${now}`, `daily:${now}`] }), [25, []]);
+is('up a level', await ask('Ib', 'coins', { events: [], level: 24 }), [75, []]);
+is('a lower level, from a phone that’s behind', await ask('Ib', 'coins', { events: [], level: 3 }), [75, []]);
+is('not enough to buy', await ask('Ib', 'buy', { item: 'wood' }), [75, [], false]);
+is(
+  'sixty rounds a day at most',
+  await ask('Ib', 'coins', { events: Array.from({ length: 60 }, (_, n) => `round:BCDFH-${n}`) }),
+  [370, []],
+);
+is('buy', await ask('Ib', 'buy', { item: 'wood' }), [70, ['wood'], true]);
+is('buy it twice', await ask('Ib', 'buy', { item: 'wood' }), [70, ['wood'], true]);
+is('something that isn’t for sale', await ask('Ib', 'buy', { item: 'toString' }), [70, ['wood'], false]);
+is('someone else’s is separate', await ask('Zoe', 'coins', {}), [0, []]);
+await ask('Ib', 'forget', { endpoint: 'x' });
+is('signing out keeps them', await ask('Ib', 'coins', {}), [70, ['wood']]);
+await ask('Ib', 'forgetAll', {});
+is('deleting the account doesn’t', await ask('Ib', 'coins', {}), [0, []]);
+
+const { earn, newWallet } = await import('./ledger.js');
+const wallet = newWallet();
+for (let day = 1; day <= 15; day++) {
+  const date = `2026-12-${String(day).padStart(2, '0')}`;
+  earn(wallet, [`daily:${date}`], 5, date);
+}
+is('fifteen days in a row has two streak bonuses', wallet.coins, 15 * 15 + 2 * 50);
 
 await mf.dispose();
 console.log(failed ? `${failed} FAILED` : 'all right');

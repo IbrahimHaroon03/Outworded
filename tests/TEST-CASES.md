@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 562 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 583 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1068,12 +1068,60 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| SWIPE-01 | Swipe left three times from Home | Stats, Friends, then Profile, each lit on the bar |
-| SWIPE-02 | Swipe left again | Profile is the last, so it stays |
-| SWIPE-03 | Swipe right | Friends |
+| SWIPE-01 | Swipe left four times from Home | Stats, Friends, Profile, then Shop, each lit on the bar |
+| SWIPE-02 | Swipe left again | Shop is the last, so it stays |
+| SWIPE-03 | Swipe right twice | Friends |
 | SWIPE-04 | Hold the page partway across | It follows the finger |
 | SWIPE-05 | Move a little and let go slowly | It goes back |
 | SWIPE-06 | A short quick flick | Changes page |
 | SWIPE-07 | Scroll down, and go diagonally | Stays, and the page can scroll |
 | SWIPE-08 | Swipe from the very edge, on the vibration slider, and on the bar | Left to the phone, the slider and the bar |
 | SWIPE-09 | Swipe with a panel open, and in the lobby | Nothing happens |
+
+## Shop
+
+### Looking round the shop
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SHOP-01 | Tap Shop, the last button on the bar, without an account | Everything’s there to look at, with a button to create an account |
+| SHOP-02 | Create an account and open it again | 0 coins |
+| SHOP-03 | Tap each kind | Only those show |
+| SHOP-04 | Tap the coins | How to earn them |
+| SHOP-05 | Use the phone’s back gesture | The shop, not Profile |
+| SHOP-06 | Open an item you can’t afford | Says how much more you need, and can’t be bought |
+| SHOP-07 | Swipe across its letters | They light up, then go back |
+
+### Earning coins
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SHOP-10 | Open the shop at level 24, having played before | Everyone starts from 0 |
+| SHOP-11 | Win a round against Sam | +10 in the level box, and 10 in the shop. Sam gets 5 |
+| SHOP-12 | Look at Sam’s | 5, or 55 if he went up a level |
+
+### Earning on your own
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SHOP-20 | Finish a Time challenge with no words | No coins, or it would be the quickest way to earn |
+| SHOP-21 | Finish one with three words, while Cloudflare can’t be reached | They’re kept, and arrive later |
+| SHOP-22 | Play the daily | 15 more |
+
+### Buying and using
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SHOP-30 | Open Wood with 1,500 coins | Buy for 300, leaving 1,200 |
+| SHOP-31 | Buy it while Cloudflare can’t be reached | Says so, and nothing is spent |
+| SHOP-32 | Buy it, then Use it | Use it, then Take it off. It’s under Yours |
+| SHOP-33 | Buy and use Sunset and Snowfall | 450 left |
+| SHOP-34 | Play with Sam and a TV | Sam and the TV see the name card in the lobby |
+| SHOP-35 | Start the round | Only Ibrahim’s grid is wood |
+| SHOP-36 | Reopen the app on another phone | Everything bought is there and in use |
+
+### Shop sizes
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SHOP-40 | Open it on a small phone | Nothing runs off the side |

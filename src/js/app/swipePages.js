@@ -1,10 +1,11 @@
-// Swiping left or right between the four main pages. The page follows the finger, and the next one slides in once it's let go.
+// Swiping left or right between the main pages. The page follows the finger, and the next one slides in once it's let go.
 import { state } from '../state/store.js';
 import { TABS } from '../ui/bottomBar.js';
 import { $ } from '../ui/dom.js';
 import { canAnimate } from '../ui/glide.js';
 import { isComparingFriend } from '../ui/screens/friends.js';
 import { isPicking } from '../ui/screens/picker.js';
+import { isShopPageOpen } from '../ui/screens/shop.js';
 import { isSheetOpen } from '../ui/sheet.js';
 import { openTab } from './navigation.js';
 
@@ -24,7 +25,8 @@ const canSwipe = target =>
   !isSheetOpen() &&
   !isPicking() &&
   !isComparingFriend() &&
-  !target.closest('#nav, input[type=range], input:focus, textarea') &&
+  !isShopPageOpen() &&
+  !target.closest('#nav, .chs, input[type=range], input:focus, textarea') &&
   (window.visualViewport?.scale ?? 1) < 1.01; // not while zoomed in
 
 /** The page on that side: -1 left, 1 right. */

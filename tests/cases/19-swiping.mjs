@@ -25,9 +25,9 @@ const place = p => p.page.evaluate(() => document.querySelector('main > section:
 export default {
   'Swiping between pages': async t => {
     const p = await t.phone('Ib', { saved: saved(0) });
-    await t.step('SWIPE-01', 'Swipe left three times from Home', 'Stats, Friends, then Profile, each lit on the bar', async () => { for (const tab of ['stats', 'friends', 'account']) { await finger(p, [300, 400], [120, 410]); await p.settle(); await t.pass(200); t.check.is(tab, await view(p), tab); t.check.is('in place', await place(p), ''); } });
-    await t.step('SWIPE-02', 'Swipe left again', 'Profile is the last, so it stays', async () => { await finger(p, [300, 400], [60, 400]); await p.settle(); t.check.is('page', await view(p), 'account'); t.check.is('in place', await place(p), ''); });
-    await t.step('SWIPE-03', 'Swipe right', 'Friends', async () => { await finger(p, [80, 400], [280, 400]); await p.settle(); t.check.is('page', await view(p), 'friends'); });
+    await t.step('SWIPE-01', 'Swipe left four times from Home', 'Stats, Friends, Profile, then Shop, each lit on the bar', async () => { for (const tab of ['stats', 'friends', 'account', 'shop']) { await finger(p, [300, 400], [120, 410]); await p.settle(); await t.pass(200); t.check.is(tab, await view(p), tab); t.check.is('in place', await place(p), ''); } });
+    await t.step('SWIPE-02', 'Swipe left again', 'Shop is the last, so it stays', async () => { await finger(p, [300, 400], [60, 400]); await p.settle(); t.check.is('page', await view(p), 'shop'); t.check.is('in place', await place(p), ''); });
+    await t.step('SWIPE-03', 'Swipe right twice', 'Friends', async () => { await finger(p, [80, 400], [280, 400]); await p.settle(); await finger(p, [80, 400], [280, 400]); await p.settle(); t.check.is('page', await view(p), 'friends'); });
     await t.step('SWIPE-04', 'Hold the page partway across', 'It follows the finger', async () => { await finger(p, [300, 400], [200, 400], { lift: false }); t.check.has('moved', await place(p), /translateX\(-(8|9)\d/); }, { picture: true });
     await t.step('SWIPE-05', 'Move a little and let go slowly', 'It goes back', async () => { await finger(p, [300, 400], [250, 400], { hold: 200 }); await p.settle(); t.check.is('page', await view(p), 'friends'); t.check.is('in place', await place(p), ''); });
     await t.step('SWIPE-06', 'A short quick flick', 'Changes page', async () => { await finger(p, [300, 400], [240, 400], { quick: true }); await p.settle(); t.check.is('page', await view(p), 'account'); });

@@ -1,0 +1,75 @@
+// The rules for coins. A wallet is a plain object, kept in Cloudflare's storage by wallet.js and in memory by the app's tests.
+// Phones say what happened, and this decides what it's worth: each thing counts once, and there's a limit to a day's rounds.
+import { EARN, itemById, STREAK_DAYS } from '../src/js/core/shopItems.js';
+
+const ROUNDS_A_DAY = 60;
+const MOST_LEVELS_AT_ONCE = 3;
+const DAYS_REMEMBERED = 14;
+const DAY = 864e5;
+const ROUND = /^(round|win):([A-Z]{5}-\d{1,3})$/;
+const DAILY = /^daily:(\d{4}-\d{2}-\d{2})$/;
+
+export const newWallet = () => ({
+  coins: 0,
+  owned: [],
+  level: 0,
+  claimed: {},
+  days: [],
+  streakAt: '',
+  rounds: ['', 0],
+});
+
+const number = day => Math.round(Date.parse(`${day}T00:00:00Z`) / DAY);
+
+/** Adds whatever these are worth. @param {string[]} events  @param {number} [level]  @param {string} today  '2026-12-29' in UTC */
+export function earn(wallet, events, level, today) {
+  for (const key in wallet.claimed)
+    if (number(today) - number(wallet.claimed[key]) > DAYS_REMEMBERED) delete wallet.claimed[key];
+  if (wallet.rounds[0] !== today) wallet.rounds = [today, 0];
+  for (const event of events) {
+    const isRound = ROUND.exec(event);
+    const isDaily = DAILY.exec(event);
+    if (isRound) claimRound(wallet, event, isRound, today);
+    else if (isDaily) claimDaily(wallet, isDaily[1], today);
+  }
+  if (!Number.isInteger(level) || level < 1 || level > 100) return;
+  // The first time only notes the level, so nobody is paid for ones they already had
+  if (wallet.level && level > wallet.level)
+    wallet.coins += EARN.level * Math.min(MOST_LEVELS_AT_ONCE, level - wallet.level);
+  wallet.level = Math.max(wallet.level, level);
+}
+
+function claimRound(wallet, event, [, what, key], today) {
+  if (wallet.claimed[event]) return;
+  if (what === 'win' && !wallet.claimed[`round:${key}`]) return;
+  if (what === 'round' && ++wallet.rounds[1] > ROUNDS_A_DAY) return;
+  wallet.claimed[event] = today;
+  wallet.coins += EARN[what];
+}
+
+function claimDaily(wallet, day, today) {
+  if (wallet.days.includes(day) || !(Math.abs(number(day) - number(today)) <= 2)) return;
+  wallet.days = [...wallet.days, day].sort().slice(-DAYS_REMEMBERED);
+  wallet.coins += EARN.daily;
+  const played = new Set(wallet.days.map(number));
+  let run = 0;
+  while (played.has(number(day) - run)) run++;
+  const isDue = !wallet.streakAt || number(day) - number(wallet.streakAt) >= STREAK_DAYS;
+  if (run < STREAK_DAYS || !isDue) return;
+  wallet.streakAt = day;
+  wallet.coins += EARN.streak;
+}
+
+/** Gives true if they now own it. */
+export function buy(wallet, id) {
+  const item = itemById(id);
+  if (!item) return false;
+  if (wallet.owned.includes(id)) return true;
+  if (wallet.coins < item.price) return false;
+  wallet.coins -= item.price;
+  wallet.owned.push(id);
+  return true;
+}
+
+/** What the phone is told. */
+export const summary = ({ coins, owned }) => ({ coins, owned });

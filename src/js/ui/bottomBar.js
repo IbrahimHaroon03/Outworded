@@ -1,9 +1,9 @@
-// The bar at the bottom: Home, Stats, Friends and Profile.
+// The bar at the bottom: Home, Stats, Friends, Profile and Shop.
 import { plural } from '../core/text.js';
 import { state } from '../state/store.js';
 import { $ } from './dom.js';
 
-export const TABS = ['home', 'stats', 'friends', 'account'];
+export const TABS = ['home', 'stats', 'friends', 'account', 'shop'];
 const TEXT_BOXES = 'input:not([type=range]),textarea';
 
 /** @param {(tab: string) => void} openTab */
@@ -26,7 +26,7 @@ export function setUpBottomBar(openTab) {
 }
 export const isTyping = () => document.body.classList.contains('typing');
 
-/** Shows the bar on the four main pages, with the open one lit. */
+/** Shows the bar on the main pages, with the open one lit. */
 export function drawBottomBar() {
   const isTab = TABS.includes(state.view);
   $('nav').hidden = !isTab;

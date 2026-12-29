@@ -13,7 +13,7 @@ import { save, state } from '../../state/store.js';
 import { throwConfetti } from '../confetti.js';
 import { $, make, scrollToTop } from '../dom.js';
 import { drawLevelCard } from '../levelCard.js';
-import { colourOf, markOut, playerBadge } from '../playerColours.js';
+import { colourOf, effectOf, markOut, playerBadge } from '../playerColours.js';
 
 const CROWN =
   '<svg width="44" height="34" viewBox="0 0 30 24" fill="#ffd84a"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg>';
@@ -125,7 +125,7 @@ function raiseBars(bars, bestScore) {
       for (const { element } of bars) element.classList.add('crowned');
       if (bestScore > 0) {
         playEffect('win');
-        throwConfetti();
+        throwConfetti(effectOf(bars[0].side));
       }
     }
     if (seconds < PODIUM_SETTLED || !isCrowned) requestAnimationFrame(frame);
