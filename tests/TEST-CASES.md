@@ -214,7 +214,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | LOBBY-01 | Tap Create lobby in Classic | A lobby with a 5-letter code, your name with a Host label, and Start greyed out until someone joins |
 | LOBBY-02 | A friend opens the invite link | They land in the lobby; both phones list both players and count “2 in the lobby” |
 | LOBBY-03 | Another friend types the code on the home page | They join too |
-| LOBBY-03b | Tap the button beside the game code | Copies just the code, and shows a tick for two seconds |
+| LOBBY-03b | Tap the game code | Copies just the code, and the tiles turn green for a moment |
 | LOBBY-04 | Tap Copy link | Copies the invite link and says “Copied!” for two seconds |
 | LOBBY-05 | Tap Invite on a computer | Copies a message with the link |
 | LOBBY-06 | The host taps Change | The game settings open |

@@ -83,6 +83,20 @@
   margin: 9px 0 12px;
 }
 
+/* What the colours in Compare mean */
+.vkey {
+  text-align: center;
+  font-size: 14px;
+  margin: 12px 0 0;
+  color: #bcd0f5;
+}
+.vkey b:first-child {
+  color: var(--ya);
+}
+.vkey b {
+  color: var(--yb);
+}
+
 /* Profile */
 #mecard {
   text-align: center;
@@ -116,6 +130,7 @@
   margin: 0 0 10px;
 }
 .xpbar {
+  position: relative;
   height: 12px;
   border-radius: 9px;
   background: #0b1d42;
@@ -123,10 +138,15 @@
   margin: 9px 0 6px;
 }
 .xpbar i {
-  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
   height: 100%;
   border-radius: 9px;
   background: #5cc8ff;
+}
+.xpbar .got {
+  background: var(--good);
 }
 
 /* Choosing one */

@@ -25,21 +25,18 @@ export async function copyText(button, text) {
   }, SAY_COPIED_FOR);
 }
 
-let tickTimer = 0;
-/** The same for the button beside the game code, which only has an icon. It turns into a tick. */
-export async function copyCode(button, code) {
+const SHOW_GREEN_FOR = 1200;
+let greenTimer = 0;
+/** Copies the game code when it's tapped. The tiles turn green for a moment. */
+export async function copyCode(tiles, code) {
   try {
     await navigator.clipboard.writeText(code);
   } catch {
     return; // the code is right there to read
   }
-  button.classList.add('done');
-  button.setAttribute('aria-label', 'Code copied');
-  clearTimeout(tickTimer);
-  tickTimer = setTimeout(() => {
-    button.classList.remove('done');
-    button.setAttribute('aria-label', 'Copy code');
-  }, SAY_COPIED_FOR);
+  tiles.classList.add('done');
+  clearTimeout(greenTimer);
+  greenTimer = setTimeout(() => tiles.classList.remove('done'), SHOW_GREEN_FOR);
 }
 
 /** Opens the phone's own share box. On a computer, or if that fails, copies the text instead. */

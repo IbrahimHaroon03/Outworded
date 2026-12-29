@@ -70,41 +70,16 @@
 #lround:empty {
   display: none;
 }
-.codebox {
+#lcode {
   display: flex;
   gap: 7px;
   margin: 16px 0 19px;
+  cursor: pointer;
 }
-#lcode {
-  flex: 5;
-  display: flex;
-  gap: 7px;
-}
-#copycode {
-  flex: 0 0 44px;
-  height: 58px;
-  min-height: 0;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: #08163099;
-}
-#copycode svg {
-  width: 24px;
-  height: 24px;
-  pointer-events: none;
-}
-#copycode svg:last-child,
-#copycode.done svg:first-child {
-  display: none;
-}
-#copycode.done svg:last-child {
-  display: block;
-}
-#copycode.done {
+/* Tapping the code copies it */
+#lcode.done b {
   background: var(--good);
-  color: var(--dark);
+  box-shadow: 0 5px 0 #1f9c6b;
 }
 #lcode b {
   flex: 1;
