@@ -1,8 +1,9 @@
-// Sends notifications to phones that don't have Outworded open. It runs on Cloudflare; everything else about accounts stays in
-// Firebase. Each request comes with the Firebase sign-in of whoever is sending it, which is checked here before anything happens.
+// Sends notifications to phones that don't have Outworded open, and looks after coins. It runs on Cloudflare; everything else
+// about accounts stays in Firebase. Each request comes with the Firebase sign-in of whoever is sending it, which is checked here before anything happens.
 import { checkSignIn } from './signIn.js';
 import { cleanName } from './text.js';
 export { Store } from './store.js';
+export { Wallet } from './wallet.js';
 
 const SITE = 'https://ibrahimharoon03.github.io';
 const NAMES = 'https://firestore.googleapis.com/v1/projects/outworded-3f5c5/databases/(default)/documents/codes/';
@@ -19,7 +20,12 @@ const isAccount = id => typeof id === 'string' && /^[A-Za-z0-9]{20,40}$/.test(id
 const actions = {
   phone: (store, me, body) => store.savePhone(me, body),
   forget: (store, me, { endpoint }) => store.forgetPhone(me, String(endpoint)),
-  forgetAll: (store, me) => store.forgetAccount(me),
+  forgetAll: async (store, me, body, wallet) => {
+    await wallet.forget();
+    return store.forgetAccount(me);
+  },
+  coins: (store, me, { events, level }, wallet) => wallet.earn(events, level),
+  buy: (store, me, { item }, wallet) => wallet.buy(item),
   invite: (store, me, { to, code, about }) => isAccount(to) && store.invite(me, to, String(code), String(about || '')),
   request: async (store, me, { to, name }) => isAccount(to) && store.request(me, to, await provenName(me, name)),
   finished: (store, me, { day, streak }) => store.finished(me, String(day), streak),
@@ -51,7 +57,9 @@ export default {
       body = JSON.parse(text);
     } catch {}
     if (!body || typeof body !== 'object') return answer({ error: 'not understood' }, 400);
-    return answer({ done: !!(await actions[action](store, me, body)) });
+    const wallet = env.WALLET.get(env.WALLET.idFromName(me));
+    const result = await actions[action](store, me, body, wallet);
+    return answer({ done: !!result, ...(typeof result === 'object' ? result : {}) });
   },
 
   async scheduled(event, env) {

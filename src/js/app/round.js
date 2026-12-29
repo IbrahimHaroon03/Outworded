@@ -8,6 +8,7 @@ import { packSettings } from '../core/settings.js';
 import { syncSoon } from '../account/sync.js';
 import { IS_TV } from '../device.js';
 import { clearCount } from '../game/count.js';
+import { noteRound } from '../account/coins.js';
 import { recordAlone } from '../game/highScores.js';
 import { isSittingOut, nextKnockout } from '../game/knockouts.js';
 import { scoreRound, storeResult } from '../game/scoring.js';
@@ -28,6 +29,7 @@ import {
 } from '../state/roundInfo.js';
 import { redraw } from '../state/redraw.js';
 import { save, state } from '../state/store.js';
+import { myLook } from '../state/levels.js';
 import { throwConfetti } from '../ui/confetti.js';
 import { scrollToTop } from '../ui/dom.js';
 import { showClock } from '../ui/screens/play.js';
@@ -148,7 +150,10 @@ export function finishRound() {
   state.round = round;
   state.view = watching || playedWithOthers(round) ? 'reveal' : 'results';
   clearCount();
-  if (!watching) recordRound(state.code, round);
+  if (!watching) {
+    recordRound(state.code, round);
+    noteRound(roundKey(round));
+  }
   save();
   if (!watching) syncSoon();
   tell(roundOver(watching));
@@ -157,7 +162,7 @@ export function finishRound() {
   scrollToTop();
   if (!watching && state.playingAlone && state.lastAlone?.top && state.lastAlone.old) {
     // beat an earlier high score
-    throwConfetti();
+    throwConfetti(myLook()?.effect);
     setTimeout(() => playEffect('win'), 700);
   }
 }

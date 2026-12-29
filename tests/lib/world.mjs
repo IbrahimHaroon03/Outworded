@@ -1,4 +1,5 @@
 // One sealed test world: some phones and TVs, one clock that only moves when told to, and one set of messages between them.
+import { buy, earn, newWallet, summary } from '../../cloudflare/ledger.js';
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -119,12 +120,20 @@ export class World {
       });
     }
     if (u.hostname === 'push.test') {
-      // the program on Cloudflare: notifications/test.mjs tests the real one
+      // the program on Cloudflare: cloudflare/test.mjs tests the real one
       const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization' };
       if (this.pushDown) return r.abort();
       if (r.request().method() === 'POST') {
         const from = (await r.request().headerValue('authorization')).slice(7);
-        (this.pushed ||= []).push([u.pathname.slice(1), from, r.request().postDataJSON()]);
+        const [what, body] = [u.pathname.slice(1), r.request().postDataJSON()];
+        (this.pushed ||= []).push([what, from, body]);
+        const wallet = ((this.wallets ||= {})[from] ||= newWallet());
+        if (what === 'coins') earn(wallet, body.events, body.level, new Date(this.now).toISOString().slice(0, 10));
+        const bought = what === 'buy' ? { bought: buy(wallet, body.item) } : {};
+        if (what === 'coins' || what === 'buy') {
+          const reply = JSON.stringify({ done: true, ...bought, ...summary(wallet) });
+          return r.fulfill({ contentType: 'application/json', headers, body: reply });
+        }
       }
       return r.fulfill({ contentType: 'application/json', headers, body: '{"key":"KEY","done":true}' });
     }

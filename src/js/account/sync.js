@@ -109,7 +109,14 @@ export const statsText = () =>
     best: state.bestScores,
     kwon: state.knockoutsWon,
     days: state.days,
-    look: { a: state.avatar, b: state.border, t: state.lookChangedAt },
+    look: {
+      a: state.avatar,
+      b: state.border,
+      t: state.lookChangedAt,
+      s: state.tiles,
+      c: state.card,
+      e: state.winEffect,
+    },
   });
 
 /** Adds saved stats to the ones on this phone. If both have the same round or day, the fuller one is kept. */
@@ -122,7 +129,14 @@ function mergeStats({ hist, best, days, kwon, look }) {
   merge(days, state.days, (theirs, mine) => !mine || theirs.s > mine.s || (theirs.s === mine.s && theirs.done));
   Object.assign(state.knockoutsWon, kwon || {});
   if (look && (look.t > state.lookChangedAt || !state.border)) {
-    Object.assign(state, { avatar: look.a || '', border: look.b || 0, lookChangedAt: look.t || 0 });
+    Object.assign(state, {
+      avatar: look.a || '',
+      border: look.b || 0,
+      lookChangedAt: look.t || 0,
+      tiles: look.s || '',
+      card: look.c || '',
+      winEffect: look.e || '',
+    });
   }
 }
 

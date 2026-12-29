@@ -33,7 +33,16 @@ export const STATE_NAMES = {
   // How you look to others
   avatar: 'pic', // see core/looks.js, or ''
   border: 'bdr', // the level that unlocks it, or 0 before the first one is given
-  lookChangedAt: 'lkt', // when either was last chosen, so the newest choice wins between phones
+  lookChangedAt: 'lkt', // when any of these was last chosen, so the newest choice wins between phones
+  tiles: 'skin', // the ones from the shop in use (see core/shopItems.js), or ''
+  card: 'crd',
+  winEffect: 'eff',
+
+  // Coins (see account/coins.js)
+  coins: 'coin', // as last heard from Cloudflare
+  ownedItems: 'own',
+  waitingCoins: 'cw', // what's earned some, until Cloudflare has been told
+  coinNotes: 'cn', // the last few of those, told or not
 
   // By round. The key is 'CODE-round'
   roundSettings: 'rset', // packed settings

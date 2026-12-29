@@ -2,6 +2,7 @@
 import './device.js';
 import { onFriendsChange, hasNewRequests } from './account/friends.js';
 import { onLeaderboard } from './account/leaderboard.js';
+import { onCoinsChange, settleCoins } from './account/coins.js';
 import { keepPhoneListed } from './account/notifications.js';
 import { isSyncing, onSynced, sync } from './account/sync.js';
 import { openDaily, quitAlone, setUpAloneButtons } from './app/alone.js';
@@ -56,6 +57,7 @@ import { refreshDaily, setUpHome } from './ui/screens/home.js';
 import { drawLeaderboard, setUpLeaderboard } from './ui/screens/leaderboard.js';
 import { setUpLobby } from './ui/screens/lobby.js';
 import { isLastTenSeconds, setUpPlay } from './ui/screens/play.js';
+import { drawShop, setUpShop } from './ui/screens/shop.js';
 import { drawProfile, setUpProfile } from './ui/screens/profile.js';
 import { setUpTauntBar } from './ui/tauntBar.js';
 
@@ -101,8 +103,12 @@ function setUpEverything() {
 
 function setUpAccounts() {
   const createAccount = () => openAccountForm(true);
+  onCoinsChange(() => {
+    if (state.view === 'shop') drawShop();
+  });
   onSynced(() => {
     keepPhoneListed();
+    settleCoins();
     if (state.view === 'account') drawProfile();
     else if (state.view === 'friends') drawFriends();
     else if (state.view === 'home') refreshDaily();
@@ -118,6 +124,7 @@ function setUpAccounts() {
   });
   setUpProfile(openTab);
   setUpFriends(createAccount);
+  setUpShop(createAccount);
   setUpLeaderboard({
     playDaily: openDaily,
     createAccount: () => {

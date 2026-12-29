@@ -1,4 +1,5 @@
 // Avatars, borders and levels: what there is, and what it takes to get it. The pictures are in pics/, by the same IDs.
+import { itemOf } from './shopItems.js';
 
 /** Each avatar's ID is its theme's letter and its place in the list, such as w1. New ones can only go on the end. */
 export const THEMES = [
@@ -78,15 +79,17 @@ export function levelFor(xp) {
   return { level, done, needed: level < TOP_LEVEL ? xpToLeave(level) : 0 };
 }
 
-/** How someone looks to others, as [avatar or '', border, level]. It came from another phone, so gives null if it's not right. */
+/** How someone looks to others, as [avatar or '', border, level, name card or '', win effect or '']. It came from another phone, so gives null if it's not right. */
 export function readLook(look) {
   if (!Array.isArray(look)) return null;
-  const [avatar, border, level] = look;
+  const [avatar, border, level, card, effect] = look;
   if (!Number.isInteger(level) || level < 1 || level > TOP_LEVEL) return null;
   return {
     avatar: isAvatar(avatar) ? avatar : '',
     border: isBorder(border) && border <= level ? border : BORDERS[0].level,
     level,
+    card: itemOf('card', card),
+    effect: itemOf('effect', effect),
   };
 }
-export const packLook = look => look && [look.avatar, look.border, look.level];
+export const packLook = look => look && [look.avatar, look.border, look.level, look.card, look.effect];

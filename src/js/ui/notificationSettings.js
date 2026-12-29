@@ -1,5 +1,6 @@
 // The Notifications part of My settings: a button to turn them on, then a switch for each kind.
-import { hasSender, notificationStatus, turnOnNotifications } from '../account/notifications.js';
+import { hasCloud } from '../account/cloud.js';
+import { notificationStatus, turnOnNotifications } from '../account/notifications.js';
 import { isIPhoneBrowser } from './install.js';
 
 /** The switches: [short setting name, title, note] */
@@ -11,7 +12,7 @@ export const NOTIFICATION_SWITCHES = [
 ];
 
 export const notificationPanel = rows =>
-  hasSender()
+  hasCloud()
     ? `<div class="nots"><h3>Notifications</h3><p></p><button class="wide">Turn on notifications</button><div class="nsw">${rows}</div></div>`
     : '';
 

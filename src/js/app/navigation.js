@@ -18,6 +18,7 @@ import { slideIn } from '../ui/glide.js';
 import { playerBadge } from '../ui/playerColours.js';
 import { forgetLeaderboardDay } from '../ui/screens/leaderboard.js';
 import { closeFriendStats } from '../ui/screens/friends.js';
+import { forgetShopPage, refreshShop } from '../ui/screens/shop.js';
 import { forgetPicker } from '../ui/screens/picker.js';
 import { closeLobbySettings, closeOptions, giveHostTo } from '../ui/screens/lobby.js';
 import { chooseForm, showFormMessage } from '../ui/screens/profile.js';
@@ -27,7 +28,7 @@ import { codeInAddress, updateAddress } from './address.js';
 import { stopClock } from './round.js';
 import { checkVersion } from './version.js';
 
-// ---------- the four main pages ----------
+// ---------- the main pages ----------
 let tabsBefore = []; // the ones to go back through, not counting Home
 
 export function openTab(tab) {
@@ -43,6 +44,7 @@ function showTab(tab) {
   const from = TABS.indexOf(state.view);
   closeFriendStats();
   forgetPicker();
+  forgetShopPage();
   if (tab === 'home') $('name').value = state.name;
   state.view = tab;
   forgetLeaderboardDay();
@@ -52,6 +54,7 @@ function showTab(tab) {
   scrollToTop();
   if (from >= 0 && from !== TABS.indexOf(tab)) slideIn($(tab), Math.sign(TABS.indexOf(tab) - from));
   if (state.accountId && (tab === 'account' || tab === 'friends')) sync();
+  if (tab === 'shop') refreshShop();
 }
 /** Opens Profile on the form for a new account, or for signing in. */
 export function openAccountForm(isNew) {

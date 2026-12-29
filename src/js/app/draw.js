@@ -17,6 +17,7 @@ import { drawHome, releaseHeight } from '../ui/screens/home.js';
 import { drawLobby } from '../ui/screens/lobby.js';
 import { drawPlay } from '../ui/screens/play.js';
 import { drawProfile } from '../ui/screens/profile.js';
+import { drawShop, forgetShopPage } from '../ui/screens/shop.js';
 import { drawStats } from '../ui/screens/stats.js';
 import { closeSheet } from '../ui/sheet.js';
 import { drawTauntBar } from '../ui/tauntBar.js';
@@ -41,6 +42,7 @@ const PAGES = {
   stats: drawStats,
   account: drawProfile,
   friends: drawFriends,
+  shop: drawShop,
 };
 
 export function draw() {
@@ -55,6 +57,7 @@ export function draw() {
   updateMusic();
   for (const page in PAGES) $(page).hidden = page !== view;
   if (view !== 'home') releaseHeight();
+  if (view !== 'shop') forgetShopPage();
   PAGES[view]?.();
   drawRequestBadge();
   drawTauntBar();

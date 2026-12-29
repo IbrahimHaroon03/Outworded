@@ -1,4 +1,5 @@
 // The box after a round: the XP you earned and how far it is to the next level, or the border you've just unlocked.
+import { coinsFrom, noteWin } from '../account/coins.js';
 import { syncSoon } from '../account/sync.js';
 import { playEffect } from '../audio/effects.js';
 import { BORDERS, levelFor } from '../core/looks.js';
@@ -9,9 +10,10 @@ import { tell } from '../net/room.js';
 import { roundKey } from '../state/roundInfo.js';
 import { save, state } from '../state/store.js';
 import { make, makeButton, replayClass } from './dom.js';
+import { coinIcon } from './shopArt.js';
 import { redrawMyBadges, tryOnBorder } from './playerColours.js';
 
-/** Puts on an avatar or border: { avatar } or { border }. */
+/** Puts something on: { avatar }, { border }, or a shop item as { tiles }, { card } or { winEffect }. */
 export function changeLook(change) {
   Object.assign(state, change, { lookChangedAt: Date.now() });
   save();
@@ -60,34 +62,36 @@ export function drawLevelCard(box, round, wait = 0) {
   const key = `${box.id} ${roundKey(round)}`; // a phone showing the podium on a TV has two of these, and only sees one
   box.hidden = !state.accountId || !record;
   if (box.hidden || counting === key) return;
+  noteWin(roundKey(round));
   const to = myXp();
   const from = to - record.s;
+  const coins = coinsFrom(roundKey(round), levelFor(to).level - levelFor(from).level);
   if (played.has(key) || !record.s || wantsLessMovement()) {
-    drawResult(box, from, to);
+    drawResult(box, from, to, coins);
     return;
   }
   counting = key;
-  const show = drawCounting(box, from, to);
+  const show = drawCounting(box, from, to, coins);
   setTimeout(() => {
     whenOnScreen(box, () => {
-      if (counting === key) countUp(from, to, show, () => finish(box, key, from, to));
+      if (counting === key) countUp(from, to, show, () => finish(box, key, from, to, coins));
     });
   }, wait);
 }
-function finish(box, key, from, to) {
+function finish(box, key, from, to, coins) {
   if (counting !== key) return;
   counting = '';
   played.add(key);
-  drawResult(box, from, to);
+  drawResult(box, from, to, coins);
 }
 
 /** The bar partway through going up. Gives a function that shows any amount of XP. */
-function drawCounting(box, from, to) {
+function drawCounting(box, from, to, coins) {
   const heading = make('b');
   const progress = make('div');
   let shown = 0;
   box.className = 'lvc counting';
-  box.replaceChildren(make('div', 't', heading, make('span', '', `+${to - from} XP`)), progress);
+  box.replaceChildren(make('div', 't', heading, ...earned(coins), make('span', 'xp', `+${to - from} XP`)), progress);
   const before = levelFor(from);
   const [bar, words] = levelProgress(before, before);
   progress.append(bar, words);
@@ -143,7 +147,15 @@ function whenOnScreen(box, then) {
   watcher.observe(box);
 }
 
-function drawResult(box, from, to) {
+/** The coins a round earned, if any. */
+function earned(coins) {
+  if (!coins) return [];
+  const element = make('span', 'cost', `+${coins}`);
+  element.insertAdjacentHTML('afterbegin', coinIcon(18));
+  return [element];
+}
+
+function drawResult(box, from, to, coins) {
   const now = levelFor(to);
   const before = levelFor(from);
   const unlocked = BORDERS.filter(({ level }) => level > before.level && level <= now.level).pop();
@@ -153,13 +165,25 @@ function drawResult(box, from, to) {
     box.classList.add('new');
     box.replaceChildren(
       tryOnBorder(unlocked.level),
-      make('div', '', make('b', '', `Lvl ${now.level}!`), make('small', '', `${unlocked.name} border unlocked`)),
+      make(
+        'div',
+        '',
+        make('b', '', `Lvl ${now.level}!`),
+        make('small', '', `${unlocked.name} border unlocked`),
+        ...earned(coins),
+      ),
       useButton(unlocked.level),
     );
     return;
   }
   box.replaceChildren(
-    make('div', 't', make('b', '', `Lvl ${now.level}${wentUp ? '!' : ''}`), make('span', '', `+${to - from} XP`)),
+    make(
+      'div',
+      't',
+      make('b', '', `Lvl ${now.level}${wentUp ? '!' : ''}`),
+      ...earned(coins),
+      make('span', 'xp', `+${to - from} XP`),
+    ),
     make('div', '', ...levelProgress(now, before)),
   );
 }

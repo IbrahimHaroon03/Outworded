@@ -16,6 +16,7 @@ import { openPodium } from '../ui/screens/count.js';
 import { goBackToFriends, isComparingFriend } from '../ui/screens/friends.js';
 import { areOptionsOpen, closeLobbySettings, closeOptions, drawLobby, isEditingLobby } from '../ui/screens/lobby.js';
 import { closePicker, isPicking } from '../ui/screens/picker.js';
+import { closeShopPage, isShopPageOpen } from '../ui/screens/shop.js';
 import { closeSheet, isSheetOpen } from '../ui/sheet.js';
 import { redraw } from '../state/redraw.js';
 import { updateAddress } from './address.js';
@@ -73,6 +74,7 @@ function goBack() {
   const { view } = state;
   if (isSheetOpen()) closeSheet();
   else if (view === 'friends' && isComparingFriend()) goBackToFriends();
+  else if (view === 'shop' && isShopPageOpen()) closeShopPage();
   else if (view === 'account' && isPicking()) closePicker();
   else if (TABS.includes(view) && view !== 'home') openPreviousTab();
   else if (view === 'results') backFromBreakdown();

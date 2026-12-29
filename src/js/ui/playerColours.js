@@ -56,6 +56,9 @@ export function lookOf(id) {
 /** The same for an account, outside any game. */
 export const accountLook = id => (id === state.accountId ? myLook() : readLook(state.friendLooks[id]));
 
+/** The win effect of whoever came first, or of the first in their team who has one. @param {{ id, members }} side */
+export const effectOf = side => (side.members || [side]).map(({ id }) => lookOf(id)?.effect).find(Boolean) || '';
+
 function badge(name, colour, look) {
   const element = make('span', 'av', ([...name][0] || '?').toUpperCase());
   element.style.setProperty('--c', colour);

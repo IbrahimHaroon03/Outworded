@@ -161,7 +161,8 @@
   margin: 22px 0 8px;
 }
 #fone .fback,
-#pick .fback {
+#pick .fback,
+#shop .fback {
   display: flex;
   align-items: center;
   gap: 9px;

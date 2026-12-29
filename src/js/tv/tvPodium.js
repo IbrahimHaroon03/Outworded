@@ -9,7 +9,7 @@ import { gameOfRound, longestWord, roundKey, roundName } from '../state/roundInf
 import { state } from '../state/store.js';
 import { throwConfetti } from '../ui/confetti.js';
 import { make } from '../ui/dom.js';
-import { colourOf, markOut } from '../ui/playerColours.js';
+import { colourOf, effectOf, markOut } from '../ui/playerColours.js';
 import { letterTiles, onTvPage, showOnTvPage, tvBadge, whoStarts } from './tvParts.js';
 import { reportToPhones } from './tvReport.js';
 
@@ -105,7 +105,7 @@ function raiseBars(bars, bestScore) {
     if (seconds > CROWN_AT && !isCrowned) {
       isCrowned = true;
       for (const { element } of bars) element.classList.add('crowned');
-      if (bestScore > 0) { playEffect('win'); throwConfetti(); }
+      if (bestScore > 0) { playEffect('win'); throwConfetti(effectOf(bars[0].side)); }
     }
     if (seconds < PODIUM_SETTLED || !isCrowned) requestAnimationFrame(frame);
   };

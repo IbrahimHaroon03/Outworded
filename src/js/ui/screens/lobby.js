@@ -16,6 +16,7 @@ import { $, labelled, make, makeButton } from '../dom.js';
 import { isIPhoneBrowser } from '../install.js';
 import { showVibration } from '../mySettings.js';
 import { lookOf, markOut, nameAndLevel, playerBadge } from '../playerColours.js';
+import { wearCard } from '../shopArt.js';
 import { showChoices } from '../segments.js';
 import { copyCode } from '../share.js';
 
@@ -155,7 +156,8 @@ function drawTeam(name, team, members) {
 /** One player's row, with their labels. The host also gets a ••• button with options for them. */
 function drawPlayer({ id, name, friend, isOutdated }, { settings, host, isHost, busy }) {
   const nameText = make('b', '', name);
-  const row = make('div', 'pr', playerBadge(id, name), nameAndLevel(nameText, lookOf(id)));
+  const look = lookOf(id);
+  const row = wearCard(make('div', 'pr', playerBadge(id, name), nameAndLevel(nameText, look)), look?.card);
   const label = knockoutLabel(id);
   const add = (text, className) => row.append(make('i', className, text));
   if (isOutdated) add('Needs to update', 'x');

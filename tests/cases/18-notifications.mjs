@@ -9,7 +9,7 @@ const make = async (t, p, name) => {
   await t.pass(3500);
 };
 const phone = (t, name, i, push = {}, set = {}, at = '') => t.phone(name, { saved: saved(i, set, { name: '' }), push: { phone: name, ...push }, at });
-const took = (t, what) => (t.world.pushed || []).splice(0).filter(([kind]) => !what || kind === what);
+const took = (t, what) => (t.world.pushed || []).splice(0).filter(([kind]) => (what ? kind === what : kind !== 'coins'));
 const on = '#account .nots';
 
 export default {

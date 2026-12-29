@@ -90,10 +90,14 @@ Two things keep this tidy:
 | A sound or the music | `audio/effects.js` or `audio/tunes.js` |
 | The speed of the count | `game/count.js` |
 | The TV's pages | `tv/` |
+| The shop: items, prices and what earns coins | `core/shopItems.js` |
+| The shop's pages, and its pictures | `ui/screens/shop.js`, `ui/shopArt.js` and `14-shop.css` |
+| Coins on this phone, and the rules for them on Cloudflare | `account/coins.js`, `cloudflare/ledger.js` and `cloudflare/wallet.js` |
+| Win effects | `ui/winEffects.js` and `ui/confetti.js` |
 | Swiping between the main pages | `app/swipePages.js` |
 | Whether friends are online | `net/presence.js` and `ui/friendStatus.js` |
 | Notifications: this phone's side, the switches, and tapping one | `account/notifications.js`, `ui/notificationSettings.js`, `app/opened.js` and the end of `sw.js` |
-| Notifications: the program on Cloudflare that sends them, and its test | `notifications/` and `wrangler.jsonc` |
+| Notifications: the program on Cloudflare that sends them, and its test | `cloudflare/` and `wrangler.jsonc` |
 | Inviting friends: how invites travel, what happens, and the two panels | `net/inviteLink.js`, `app/invites.js` and `ui/invites.js` |
 | Avatars, borders, what level unlocks each, and how much XP a level takes | `core/looks.js` |
 | Avatars and borders: choosing them, and the box after a round | `ui/screens/picker.js` and `ui/levelCard.js` |

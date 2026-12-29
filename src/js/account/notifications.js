@@ -1,15 +1,13 @@
-// Notifications while the app is closed. A small program on Cloudflare (notifications/) sends them: this tells it where this phone
+// Notifications while the app is closed. A small program on Cloudflare (cloudflare/) sends them: this tells it where this phone
 // is and what it wants, and lets it know about things friends should hear about. If it can't be reached, only notifications stop.
 import { PUSH_URL } from '../config.js';
 import { dailyStreak, dateKey } from '../game/daily.js';
-import { IS_TV } from '../device.js';
 import { save, state } from '../state/store.js';
-import { firebase } from './firebase.js';
+import { askCloud, hasCloud } from './cloud.js';
 
 const SOON = 1500;
 const TELL_AGAIN_AFTER = 7 * 864e5;
 
-export const hasSender = () => !!PUSH_URL && !IS_TV;
 const isPossible = () => 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator;
 /** 'none' (this browser can't), 'blocked', 'off' or 'on'. */
 export function notificationStatus() {
@@ -18,21 +16,8 @@ export function notificationStatus() {
   return state.wantsNotifications && Notification.permission === 'granted' ? 'on' : 'off';
 }
 
-/** Sends one thing to Cloudflare. Gives true if it worked. */
-async function tell(what, body) {
-  if (!hasSender() || !state.accountId) return false;
-  try {
-    const { auth } = await firebase();
-    const reply = await fetch(PUSH_URL + what, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${await auth.currentUser.getIdToken()}`, 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    return reply.ok && !!(await reply.json()).done;
-  } catch {
-    return false;
-  }
-}
+/** Tells Cloudflare one thing. Gives true if it worked. */
+const tell = async (what, body) => !!(await askCloud(what, body))?.done;
 
 // ---------- things friends should hear about ----------
 export const notifyInvite = (to, code, about) => tell('invite', { to, code, about });
@@ -98,7 +83,7 @@ async function listPhone() {
 let timer = 0;
 /** Call this whenever something may have changed. */
 export function keepPhoneListed() {
-  if (!hasSender() || !state.accountId || notificationStatus() !== 'on') return;
+  if (!hasCloud() || !state.accountId || notificationStatus() !== 'on') return;
   clearTimeout(timer);
   timer = setTimeout(listPhone, SOON);
 }
@@ -106,7 +91,7 @@ export function keepPhoneListed() {
 /** Before signing out: this phone stops getting them. */
 export async function forgetThisPhone() {
   clearTimeout(timer);
-  if (!hasSender() || !state.wantsNotifications || !isPossible()) return;
+  if (!hasCloud() || !state.wantsNotifications || !isPossible()) return;
   try {
     const phone = await subscription(false);
     if (phone) {
