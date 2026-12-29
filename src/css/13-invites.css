@@ -1,0 +1,168 @@
+/* Inviting friends, and being invited */
+
+/* A friend's row, with how their invite is going */
+.iv {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--in);
+  border-radius: 16px;
+  padding: 9px 10px;
+  margin-top: 9px;
+  min-height: 62px;
+}
+.iv .av {
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+  margin: 0 8px 0 5px;
+}
+.iv > div {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.iv b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.iv small {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffd84a;
+}
+.iv .waiting,
+.iv .none,
+.iv .busy {
+  color: #bcd0f5;
+}
+.iv .here,
+.iv .yes {
+  color: var(--good);
+}
+.iv .no {
+  color: #ff9fae;
+}
+#shb .iv button {
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 15px;
+  font-size: 15px;
+  border-radius: 13px;
+  background: #5cc8ff;
+  color: var(--dark);
+}
+#shb .iv .off {
+  background: #0b1d42;
+  color: #fff;
+}
+#shb .sharelink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 16px;
+  background: var(--ice);
+  color: var(--dark);
+}
+.sharelink svg {
+  width: 21px;
+  height: 21px;
+}
+.sharelink > * {
+  pointer-events: none;
+}
+
+/* Someone wants you to play */
+.asked {
+  text-align: center;
+}
+.asked .av {
+  display: grid;
+  width: 84px;
+  height: 84px;
+  font-size: 44px;
+  margin: 38px auto;
+}
+.asked .chips {
+  justify-content: center;
+}
+.asked .chips span {
+  background: #0b1d42;
+  color: #fff;
+}
+.asked .chips .mode {
+  color: var(--dark);
+}
+.timeleft {
+  height: 11px;
+  border-radius: 9px;
+  background: #0b1d42;
+  overflow: hidden;
+  margin: 16px 0;
+}
+.timeleft i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: #ffd84a;
+  transition: width 0.5s linear;
+}
+.asked .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#shb .asked button {
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  font-size: 17px;
+}
+#shb .asked .off {
+  background: #0b1d42;
+}
+#shb .asked .yes {
+  background: var(--good);
+  color: var(--dark);
+}
+
+/* How they answered, at the top of the page for a few seconds */
+#notice {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  top: calc(12px + env(safe-area-inset-top));
+  max-width: 440px;
+  margin: 0 auto;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px 9px 10px;
+  border-radius: 18px;
+  background: #eaf2ff;
+  color: var(--dark);
+  font-weight: 700;
+  box-shadow: 0 8px 26px #000b;
+}
+#notice[hidden] {
+  display: none;
+}
+#notice .av {
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+  margin: 2px 9px 2px 6px;
+}
+#notice.in {
+  animation: noticein 0.3s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+@keyframes noticein {
+  from {
+    transform: translateY(-90px);
+  }
+}

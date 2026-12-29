@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 503 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 517 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -214,9 +214,8 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | LOBBY-01 | Tap Create lobby in Classic | A lobby with a 5-letter code, your name with a Host label, and Start greyed out until someone joins |
 | LOBBY-02 | A friend opens the invite link | They land in the lobby; both phones list both players and count “2 in the lobby” |
 | LOBBY-03 | Another friend types the code on the home page | They join too |
-| LOBBY-03b | Tap the game code | Copies just the code, and the tiles turn green for a moment |
-| LOBBY-04 | Tap Copy link | Copies the invite link and says “Copied!” for two seconds |
-| LOBBY-05 | Tap Invite on a computer | Copies a message with the link |
+| LOBBY-03b | Tap the game code | Copies just the code |
+| LOBBY-05 | Tap Invite friends on a computer, without an account | Copies a message with the link |
 | LOBBY-06 | The host taps Change | The game settings open |
 | LOBBY-07 | The host changes size to 5 | Everyone’s lobby shows 5 × 5, 1 min, 3 rounds |
 | LOBBY-08 | The host changes size to 6 | Everyone’s lobby shows 6 × 6, 1 min, 3 rounds |
@@ -242,8 +241,8 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| SHARE-01 | Tap Invite on a phone | Opens the phone’s own share box with the link |
-| SHARE-02 | Tap Copy link where copying is blocked | A box with the text to copy by hand |
+| SHARE-01 | Tap Invite friends on a phone, without an account | Opens the phone’s own share box with the link |
+| SHARE-02 | Tap Invite friends where copying is blocked | A box with the text to copy by hand |
 
 ### Leaving on your own, and reopening
 
@@ -957,3 +956,35 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | LOOK-50 | Work out levels | About 300 rounds of 30 points reach level 100, and each level takes at least as much as the last |
 | LOOK-51 | Hear nonsense from another phone | Anything that isn’t a real avatar, border or level is ignored |
 | LOOK-52 | Check the lists | Ninety different avatars and ten borders |
+
+## Invites
+
+### Inviting friends
+
+| Case | Do this | This should happen |
+|---|---|---|
+| INV-01 | Create a lobby and tap Invite friends | Your friends with Invite beside each, and Send a link instead |
+| INV-02 | Invite Sam | Sam’s phone asks if he wants to join, with the mode, settings and a bar going down, and no countdown |
+| INV-03 | Sam taps Join | He’s in the lobby, and Ibrahim’s list says so |
+| INV-04 | Invite Zoe, close the list, and Zoe taps Not now | “Zoe can’t play right now” at the top of Ibrahim’s phone for a few seconds |
+| INV-05 | Open the list again | Zoe’s answer is there, with no button to ask again straight away |
+| INV-06 | Sam, who isn’t the host, invites a friend | He can. Only Ibrahim is his friend, and he’s in the lobby |
+| INV-07 | Invite Maryam, who doesn’t answer for a minute | The question goes from her phone, and the list says No answer with Try again |
+| INV-08 | Try again, then Cancel | It shows on her phone, then goes |
+| INV-09 | Maryam taps the page behind the question instead of answering | That counts as Not now |
+| INV-10 | Invite someone whose phone has no connection for the first 20 seconds | They still get it |
+| INV-11 | Ibrahim leaves the lobby while an invite is waiting | The invite goes from the other phone |
+
+### Inviting someone who’s busy
+
+| Case | Do this | This should happen |
+|---|---|---|
+| INV-20 | Invite Sam while he’s playing a Time challenge | He isn’t interrupted, and the list says In another game |
+| INV-21 | Sam finishes, and Ibrahim tries again | It shows over his score, and he can join |
+
+### Invites that aren’t real
+
+| Case | Do this | This should happen |
+|---|---|---|
+| INV-30 | Hear invites from a stranger, with a bad code, bad settings or too long to answer | Nothing shows |
+| INV-31 | Hear a proper one | It shows |

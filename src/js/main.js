@@ -9,6 +9,7 @@ import { checkAway, setUpAway } from './app/away.js';
 import { setUpBackGesture } from './app/backGesture.js';
 import { draw } from './app/draw.js';
 import { setUpFinishButton } from './app/finishButton.js';
+import { setUpInvites } from './app/invites.js';
 import { roomEvents } from './app/heard.js';
 import {
   followLink,
@@ -84,6 +85,7 @@ function setUpEverything() {
   setUpChoices();
   setUpHome({ play: playChosenMode, join: joinWithCode, handOver: handOverToApp });
   setUpLobby({ start: startGame, leave: () => leaveGame(), watch: watchAgain });
+  setUpInvites();
   setUpFinishButton();
   setUpAloneButtons();
   setUpNavigation();

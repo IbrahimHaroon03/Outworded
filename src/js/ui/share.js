@@ -25,19 +25,8 @@ export async function copyText(button, text) {
   }, SAY_COPIED_FOR);
 }
 
-const SHOW_GREEN_FOR = 1200;
-let greenTimer = 0;
-/** Copies the game code when it's tapped. The tiles turn green for a moment. */
-export async function copyCode(tiles, code) {
-  try {
-    await navigator.clipboard.writeText(code);
-  } catch {
-    return; // the code is right there to read
-  }
-  tiles.classList.add('done');
-  clearTimeout(greenTimer);
-  greenTimer = setTimeout(() => tiles.classList.remove('done'), SHOW_GREEN_FOR);
-}
+/** Copies the game code when it's tapped. If copying is blocked, the code is right there to read. */
+export const copyCode = code => navigator.clipboard?.writeText(code).catch(() => {});
 
 /** Opens the phone's own share box. On a computer, or if that fails, copies the text instead. */
 export async function shareText(button, text) {

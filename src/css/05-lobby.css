@@ -76,11 +76,6 @@
   margin: 16px 0 19px;
   cursor: pointer;
 }
-/* Tapping the code copies it */
-#lcode.done b {
-  background: var(--good);
-  box-shadow: 0 5px 0 #1f9c6b;
-}
 #lcode b {
   flex: 1;
   height: 58px;
