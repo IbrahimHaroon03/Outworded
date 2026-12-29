@@ -4,6 +4,7 @@ import { canVibrate } from '../device.js';
 import { redraw } from '../state/redraw.js';
 import { settingName } from '../state/savedNames.js';
 import { save, state } from '../state/store.js';
+import { NOTIFICATION_SWITCHES, notificationPanel, setUpNotificationSettings } from './notificationSettings.js';
 import { watchHighlight } from './segments.js';
 
 const SWITCHES = [
@@ -25,8 +26,9 @@ const VIBRATION_ROW =
 
 /** Fills in each panel (class `mine`). */
 export function setUpMySettings() {
-  const content = `<summary>${ICON}<span>My settings</span><small>Only on your phone</small></summary>${SWITCHES.map(switchRow).join('')}${canVibrate() ? VIBRATION_ROW : ''}`;
+  const content = `<summary>${ICON}<span>My settings</span><small>Only on your phone</small></summary>${SWITCHES.map(switchRow).join('')}${canVibrate() ? VIBRATION_ROW : ''}${notificationPanel(NOTIFICATION_SWITCHES.map(switchRow).join(''))}`;
   for (const panel of document.querySelectorAll('.mine')) panel.innerHTML = content;
+  setUpNotificationSettings();
   for (const slider of document.querySelectorAll('.vs1 input')) {
     slider.oninput = () => {
       state.settings.vibration = +slider.value;

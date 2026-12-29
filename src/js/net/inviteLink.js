@@ -8,7 +8,7 @@ import { state } from '../state/store.js';
 export const INVITE_LASTS = 60000;
 const BIGGEST_MESSAGE = 1000;
 const ANSWERS = ['yes', 'no', 'busy', 'dnd'];
-const STATUSES = ['online', 'playing', 'dnd'];
+const STATUSES = ['online', 'playing', 'dnd', 'offline'];
 
 let clients = [];
 let listeningAs = '';
@@ -24,7 +24,14 @@ export function listenForInvites(on) {
   const topic = INVITE_TOPIC + listeningAs;
   clients = RELAYS.map(address => {
     const client = mqtt.connect(address, RELAY_OPTIONS);
-    client.on('connect', () => client.subscribe(topic, () => {}));
+    client.on('connect', () =>
+      client.subscribe(topic, () => {
+        client.isListening = true;
+      }),
+    );
+    client.on('close', () => {
+      client.isListening = false;
+    });
     client.on('error', () => {});
     client.on('message', (_, data) => {
       if (listeningAs === state.accountId && data.length <= BIGGEST_MESSAGE) receive(data.toString(), on);
@@ -44,7 +51,7 @@ function receive(text, on) {
   if (!m || typeof m.from !== 'string' || !Object.keys(state.friends).includes(m.from)) return;
   if (!/^[a-z0-9]{6}$/.test(m.id)) return;
   const { id, from } = m;
-  if (m.ask) on.asked({ id, from });
+  if (m.ask) on.asked({ id, from, status: STATUSES.includes(m.status) ? m.status : 'online' });
   else if (STATUSES.includes(m.status)) on.heard({ from, status: m.status });
   else if (m.stop) on.stopped({ id, from });
   else if (ANSWERS.includes(m.answer)) on.answered({ id, from, answer: m.answer });
@@ -64,9 +71,11 @@ export const sendInvite = (to, { id, code, settings, rounds, left }) =>
 export const sendStop = (to, id) => send(to, { id, stop: 1 });
 export const sendAnswer = (to, id, answer) => send(to, { id, answer });
 
-/** Asks a friend whether they're online, and answers one who's asked. */
-export const sendQuestion = to => send(to, { id: randomId(6), ask: 1 });
-export const sendStatus = (to, id, status) => send(to, { id, status });
+/** Asks a friend whether they're online, while saying what this phone is doing. The other only says. */
+export const sendQuestion = (to, status) => send(to, { id: randomId(6), ask: 1, status });
+export const sendStatus = (to, status) => send(to, { id: randomId(6), status });
+/** How many relays could bring an answer right now. */
+export const connectionCount = () => clients.filter(client => client.connected && client.isListening).length;
 
 /** Call when the page comes back into view: phones cut connections in the background. */
 export function wakeInvites() {

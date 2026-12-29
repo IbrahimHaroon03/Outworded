@@ -12,7 +12,6 @@ import {
 } from '../../account/friends.js';
 import { HOME_URL } from '../../config.js';
 import { timeAgo } from '../../core/text.js';
-import { askWhoIsOnline } from '../../net/presence.js';
 import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
 import { showStatuses, statusLine } from '../friendStatus.js';
@@ -47,7 +46,6 @@ export function drawFriends() {
   $('fin2').hidden = !isSignedIn || isComparing;
   if (!isSignedIn) return;
   loadFriendLooks();
-  askWhoIsOnline();
   if (isComparing) {
     drawVersus(openFriend, goBackToFriends);
     return;
@@ -110,7 +108,6 @@ const fillTime = small => {
 /** Keeps who's online and the times right while the page is open, without drawing it all again. */
 export function refreshFriends() {
   if (!state.accountId) return;
-  askWhoIsOnline();
   showStatuses();
   for (const small of document.querySelectorAll('#friends [data-since]')) fillTime(small);
 }

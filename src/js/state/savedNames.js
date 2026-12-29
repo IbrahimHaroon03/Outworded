@@ -62,6 +62,8 @@ export const STATE_NAMES = {
   recentPlayers: 'recent', // [{ id, n: name }, …]
   postedDays: 'posted', // daily scores already on the leaderboard
   syncedAt: 'synced',
+  wantsNotifications: 'ntf', // 1 once they've been turned on here
+  phoneListed: 'ntl', // { text, at }: what the notification sender was last told
   statsResetFor: 'r0', // see account/testStatsReset.js
   publishedStats: 'pub', // the summary friends can see, as last sent
 };
@@ -81,6 +83,10 @@ export const SETTING_NAMES = {
   taunts: 'tau',
   borders: 'bor', // whether to show anyone's
   doNotDisturb: 'dnd', // 1 stops invites
+  notifyInvites: 'nin',
+  notifyRequests: 'nrq',
+  notifyReminder: 'nrm',
+  notifyScores: 'nsc',
   countSpeed: 'cs', // 1 (slowest) to 5
   vibrationBefore: 'vp', // the strength to go back to when it's turned on again
 };

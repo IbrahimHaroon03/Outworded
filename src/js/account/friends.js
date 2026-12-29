@@ -6,6 +6,7 @@ import { readFriendStats } from '../game/stats.js';
 import { save, state } from '../state/store.js';
 import { explain, firebase, isUsername, sayInstead, timesMade, wasDenied } from './firebase.js';
 import { forgetLeaderboards } from './leaderboard.js';
+import { notifyRequest } from './notifications.js';
 import { syncFinished } from './sync.js';
 
 /** True if the database still has the rules from before friend requests. */
@@ -153,6 +154,7 @@ async function sendRequest(F, db, account, id, name) {
     state.sentRequests[id] = name;
     state.sentTimes[id] = Date.now();
     await saveSentRequests(F, db);
+    notifyRequest(id);
   }
   return `Request sent to ${name}. You’ll be friends once they accept.`;
 }

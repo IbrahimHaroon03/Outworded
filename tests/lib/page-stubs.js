@@ -344,12 +344,39 @@
     note('video', this.src.split('/').pop(), this.muted);
     return Promise.resolve();
   };
+  if (options.push) {
+    const answers = { permission: options.push.permission || 'default' };
+    window.PUSH_URL = 'https://push.test/';
+    window.PushManager = function () {};
+    window.Notification = {
+      get permission() {
+        return answers.permission;
+      },
+      requestPermission: async () => (answers.permission = options.push.answer || 'granted'),
+    };
+  }
   navigator.serviceWorker &&
     Object.defineProperty(navigator, 'serviceWorker', {
       value: {
         register: async u => {
           note('worker', u);
         },
+        addEventListener: (what, then) => {
+          if (what === 'message') window.__tapNotification = open => then({ data: { open } });
+        },
+        ready: Promise.resolve({
+          pushManager: {
+            getSubscription: async () => window.__subscription || null,
+            subscribe: async ({ applicationServerKey }) => {
+              const endpoint = `https://fcm.googleapis.com/${options.push?.phone}`;
+              const about = { endpoint, keys: { p256dh: applicationServerKey, auth: 'secret' } };
+              const unsubscribe = async () => {
+                window.__subscription = null;
+              };
+              return (window.__subscription = { endpoint, toJSON: () => about, unsubscribe });
+            },
+          },
+        }),
       },
       configurable: true,
     });

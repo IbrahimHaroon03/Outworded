@@ -1,4 +1,5 @@
 // Draws whichever page is open. Anything that changes `state` calls redraw(), which ends up here.
+import { keepPhoneListed } from '../account/notifications.js';
 import { updateMusic } from '../audio/music.js';
 import { IS_TV } from '../device.js';
 import { state } from '../state/store.js';
@@ -6,6 +7,7 @@ import { drawTv } from '../tv/tvPage.js';
 import { drawTvPlay } from '../tv/tvPlay.js';
 import { drawShowOnTv } from '../tv/showOnTv.js';
 import { drawBottomBar, drawRequestBadge } from '../ui/bottomBar.js';
+import { drawNotificationSettings } from '../ui/notificationSettings.js';
 import { stopConfetti } from '../ui/confetti.js';
 import { $ } from '../ui/dom.js';
 import { drawBreakdown } from '../ui/screens/breakdown.js';
@@ -59,6 +61,8 @@ export function draw() {
   drawBottomBar(); // after the page, as it makes the page a little longer
   prepareBack();
   updateInvites();
+  drawNotificationSettings();
+  keepPhoneListed();
 }
 
 function drawOnTv() {

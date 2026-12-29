@@ -118,6 +118,16 @@ export class World {
         body: JSON.stringify(this.db.listTimes(uid, u.pathname.split('/documents/')[1])),
       });
     }
+    if (u.hostname === 'push.test') {
+      // the program on Cloudflare: notifications/test.mjs tests the real one
+      const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization' };
+      if (this.pushDown) return r.abort();
+      if (r.request().method() === 'POST') {
+        const from = (await r.request().headerValue('authorization')).slice(7);
+        (this.pushed ||= []).push([u.pathname.slice(1), from, r.request().postDataJSON()]);
+      }
+      return r.fulfill({ contentType: 'application/json', headers, body: '{"key":"KEY","done":true}' });
+    }
     if (u.origin !== ORIGIN)
       return this.outside?.[u.href]
         ? r.fulfill({ contentType: 'text/javascript', body: this.outside[u.href] })

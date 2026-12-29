@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 533 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 552 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -970,7 +970,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | INV-02 | Invite Sam | Sam’s phone asks if he wants to join, with the mode, settings and a bar going down, and no countdown |
 | INV-03 | Sam taps Join | He’s in the lobby, and Ibrahim’s list says so |
 | INV-04 | Invite Zoe, close the list, and Zoe taps Not now | “Zoe can’t play right now” at the top of Ibrahim’s phone for a few seconds |
-| INV-05 | Open the list again | Zoe’s answer is there, with Try again after ten seconds |
+| INV-05 | Open the list again | Zoe’s answer is there, counting down to when she can be asked again, then Try again |
 | INV-06 | Sam, who isn’t the host, invites a friend | He can. Only Ibrahim is his friend, and he’s in the lobby |
 | INV-07 | Invite Maryam, who doesn’t answer for a minute | The question goes from her phone, and the list says No answer with Try again |
 | INV-08 | Try again, then Cancel | It shows on her phone, then goes |
@@ -989,13 +989,15 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| ON-01 | Open Friends | Online beside each friend |
-| ON-02 | Sam starts a Time challenge and Zoe puts her phone away | In a game, and Offline |
+| ON-01 | Open Friends | Online beside each friend straight away |
+| ON-02 | Sam starts a Time challenge and Zoe puts her phone away | In a game, and Offline, within a second |
 | ON-03 | Invite Sam during his round, twice | Nothing on his phone yet |
-| ON-04 | Sam finishes | “Ibrahim invited you to play” at the top, once |
+| ON-04 | Sam finishes | “Ibrahim invited you 1 min ago, while you were in a game” at the top, once |
 | ON-05 | Zoe comes back and turns on Do not disturb | Ibrahim sees it, with no Invite button |
 | ON-06 | An invite reaches her anyway | She isn’t asked, and the sender hears why |
+| ON-06b | Her phone dies, so it can’t say it’s going | Offline within 20 seconds of looking |
 | ON-07 | Turn it off | She can be invited again |
+| ON-08 | Reopen the app and go straight to Friends | Checking…, never a gap, then who’s online |
 
 ### Inviting with no friends yet
 
@@ -1014,3 +1016,47 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 |---|---|---|
 | INV-30 | Hear invites from a stranger, with a bad code, bad settings or too long to answer | Nothing shows |
 | INV-31 | Hear a proper one | It shows |
+
+## Notifications
+
+### Turning notifications on
+
+| Case | Do this | This should happen |
+|---|---|---|
+| NOTE-01 | Open Profile without an account | No Notifications in My settings |
+| NOTE-02 | Create an account | One button, and no switches yet |
+| NOTE-03 | Tap it while Cloudflare can’t be reached | Says it didn’t work, and it stays off |
+| NOTE-04 | Tap it again | Four switches, with only Friends’ daily scores off, and the phone is listed |
+| NOTE-05 | Turn Daily reminder off and Friends’ daily scores on | Cloudflare is told once |
+| NOTE-06 | Turn Do not disturb on | No invites by notification either |
+| NOTE-07 | Sign out | This phone is forgotten |
+
+### When they can’t be turned on
+
+| Case | Do this | This should happen |
+|---|---|---|
+| NOTE-10 | Say no when the phone asks | Explains where to allow them |
+
+### What friends hear about
+
+| Case | Do this | This should happen |
+|---|---|---|
+| NOTE-20 | Send a friend request | Cloudflare is told |
+| NOTE-21 | Invite him while he has the app open | Only the app asks him |
+| NOTE-22 | He puts his phone away, and gets invited again | He gets a notification with the game in it |
+| NOTE-23 | He taps it | He goes into the lobby |
+| NOTE-24 | Tap a friend request notification while in a lobby | It doesn’t pull him out |
+
+### Finishing the daily, and opening from a notification
+
+| Case | Do this | This should happen |
+|---|---|---|
+| NOTE-30 | Finish today’s daily | Cloudflare hears once, with the streak |
+| NOTE-31 | Tap a daily reminder with the app closed | It opens on Home with Daily picked, and the address is tidied |
+| NOTE-32 | Tap one about friends with the app open | Friends opens |
+
+### Without a sender
+
+| Case | Do this | This should happen |
+|---|---|---|
+| NOTE-40 | Use a version that has no address for Cloudflare | Nothing about notifications shows |

@@ -191,6 +191,9 @@
   margin-right: 5px;
   background: #6d84b0;
 }
+.isn.checking::before {
+  opacity: 0.45;
+}
 .isn.online::before {
   background: var(--good);
 }
@@ -223,4 +226,24 @@
 /* Do not disturb is only about invites, which need an account */
 .noacc .is-dnd {
   display: none;
+}
+
+/* Notifications, in My settings */
+.noacc .nots {
+  display: none;
+}
+.nots h3 {
+  font:
+    400 21px/1.2 'Lilita One',
+    Rubik,
+    sans-serif;
+  margin: 20px 0 6px;
+}
+.nots p:empty {
+  display: none;
+}
+.nots .wide {
+  margin: 6px 0 4px;
+  background: #5cc8ff;
+  color: var(--dark);
 }

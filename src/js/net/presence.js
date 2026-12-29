@@ -1,36 +1,59 @@
-// Whether friends are online. While someone is looking at a list of friends, their phone asks each of them every few seconds.
-// Anyone with Outworded open in front of them answers, so nothing about it is ever stored.
+// Whether friends are online. Phones with Outworded open in front of them tell their friends when that starts, ends or changes,
+// and ask everyone now and then in case a message was lost. It starts as soon as the app opens, so the Friends page already
+// knows. Nothing about it is ever stored.
 import { state } from '../state/store.js';
-import { sendQuestion } from './inviteLink.js';
+import { connectionCount, sendQuestion, sendStatus } from './inviteLink.js';
 
-const ASK_EVERY = 6000;
+const ASK_EVERY = { watching: 6000, otherwise: 20000 };
 const TIME_TO_ANSWER = 3000;
-const ANSWER_LASTS = 15000;
+const CHANCES = 2; // questions in a row without an answer before someone counts as offline
+const FORGET_AFTER = 60000; // without being able to ask
 
-let askedSince = 0; // when this spell of asking began
 let askedAt = 0;
-let heard = {}; // { friend: { status, at } }
+let connectedTo = 0; // how many relays there were last time
+let told = ''; // the last status friends were told
+let heard = {}; // { friend: { status: '' | 'online' | 'playing' | 'dnd' | 'offline', at, missed } }
 
-/** Asks again if it's time to. Call this often while a list of friends is showing. */
-export function askWhoIsOnline() {
+/** Call this often. It tells friends about any change, and asks them about theirs when it's time to.
+ * @param {string} status  this phone's own  @param {boolean} isWatching  whether a list of friends is showing */
+export function keepUpWithFriends(status, isWatching) {
   const now = Date.now();
-  if (now - askedAt < ASK_EVERY) return;
-  if (now - askedAt > ANSWER_LASTS) {
-    heard = {};
-    askedSince = now;
+  const connections = connectionCount();
+  if (now - askedAt > FORGET_AFTER) heard = {};
+  if (!connections) connectedTo = 0;
+  if (!connections || status === 'offline') {
+    if (told !== status && connections) tellFriends(status);
+    return;
   }
-  askedAt = now;
-  for (const friend of Object.keys(state.friends)) sendQuestion(friend);
+  const isNewConnection = connections > connectedTo;
+  connectedTo = connections;
+  const wait = isWatching ? ASK_EVERY.watching : ASK_EVERY.otherwise;
+  if (isNewConnection || now - askedAt >= wait) {
+    askedAt = now;
+    for (const friend of Object.keys(state.friends)) {
+      const known = (heard[friend] ||= { status: '', at: 0, missed: 0 });
+      if (!isNewConnection || !known.missed) known.missed++;
+      sendQuestion(friend, status);
+    }
+    told = status;
+  } else if (told !== status) tellFriends(status);
+}
+function tellFriends(status) {
+  told = status;
+  for (const friend of Object.keys(state.friends)) sendStatus(friend, status);
 }
 
-/** @param {'online' | 'playing' | 'dnd'} status */
 export const noteStatus = (friend, status) => {
-  heard[friend] = { status, at: Date.now() };
+  heard[friend] = { status, at: Date.now(), missed: 0 };
 };
 
-/** 'online', 'playing', 'dnd', 'offline', or '' while waiting for the first answer. */
+/** 'online', 'playing', 'dnd' or 'offline', or '' for the moment it takes to find out after the app opens. */
 export function statusOfFriend(friend) {
-  const answer = heard[friend];
-  if (answer && Date.now() - answer.at < ANSWER_LASTS) return answer.status;
-  return Date.now() - askedSince < TIME_TO_ANSWER ? '' : 'offline';
+  const known = heard[friend];
+  if (!known) return '';
+  const hasHadTime = Date.now() - askedAt > TIME_TO_ANSWER;
+  if (known.status) {
+    return known.missed > CHANCES || (known.missed === CHANCES && hasHadTime) ? 'offline' : known.status;
+  }
+  return known.missed > 1 || hasHadTime ? 'offline' : '';
 }
