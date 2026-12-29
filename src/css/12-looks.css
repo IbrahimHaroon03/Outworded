@@ -40,10 +40,10 @@
   max-width: 100%;
 }
 .lvl,
-.nlv .lvl {
+.nlv small.lvl {
   font-size: 13.5px;
   font-weight: 700;
-  color: #ffd84a;
+  color: #ffd84a !important;
 }
 
 /* Room for the bigger borders, on every row so the names still line up */
@@ -251,6 +251,17 @@
 }
 .lvc.up {
   box-shadow: inset 0 0 0 3px #ffd84a;
+}
+.lvc .t b {
+  transform-origin: 0 60%;
+}
+.lvc .t b.pop {
+  animation: lvlpop 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@keyframes lvlpop {
+  40% {
+    transform: scale(1.35);
+  }
 }
 .lvc.new {
   display: flex;

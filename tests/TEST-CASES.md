@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 502 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 503 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -214,6 +214,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | LOBBY-01 | Tap Create lobby in Classic | A lobby with a 5-letter code, your name with a Host label, and Start greyed out until someone joins |
 | LOBBY-02 | A friend opens the invite link | They land in the lobby; both phones list both players and count “2 in the lobby” |
 | LOBBY-03 | Another friend types the code on the home page | They join too |
+| LOBBY-03b | Tap the button beside the game code | Copies just the code, and shows a tick for two seconds |
 | LOBBY-04 | Tap Copy link | Copies the invite link and says “Copied!” for two seconds |
 | LOBBY-05 | Tap Invite on a computer | Copies a message with the link |
 | LOBBY-06 | The host taps Change | The game settings open |
@@ -927,7 +928,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | LOOK-20 | Finish a round | Under Found and Possible: your Lvl, the XP you earned and how far to go |
-| LOOK-21 | Reach level 5 | A gold box with the Bronze border and Use it |
+| LOOK-21 | Reach level 5 | The bar fills, the number changes, then a gold box with the Bronze border and Use it |
 | LOOK-22 | Open Breakdown | The box isn’t shown twice |
 
 ### On your own

@@ -17,7 +17,7 @@ import { isIPhoneBrowser } from '../install.js';
 import { showVibration } from '../mySettings.js';
 import { lookOf, markOut, nameAndLevel, playerBadge } from '../playerColours.js';
 import { showChoices } from '../segments.js';
-import { copyText, shareText } from '../share.js';
+import { copyCode, copyText, shareText } from '../share.js';
 
 let openRow = ''; // whose options are showing on the host's phone
 export const closeOptions = () => {
@@ -237,6 +237,7 @@ export function setUpLobby({ start, leave, watch }) {
     };
   }
   $('useav').onclick = () => changeLobbySetting('average', 1);
+  $('copycode').onclick = $('lcode').onclick = () => copyCode($('copycode'), state.code);
   $('copylink').onclick = ({ target }) => copyText(target, `${INVITE_URL}#${state.code}`);
   $('invite').onclick = ({ target }) => shareText(target, `Play Outworded with me! ${INVITE_URL}#${state.code}`);
   $('start').onclick = start;

@@ -323,6 +323,7 @@
       writeText: async t => {
         if (options.noClipboard) throw new Error('blocked');
         note('copy', t);
+        navigator.clipboard.last = t;
       },
     },
     configurable: true,

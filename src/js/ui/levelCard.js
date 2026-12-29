@@ -1,12 +1,14 @@
 // The box after a round: the XP you earned and how far it is to the next level, or the border you've just unlocked.
 import { syncSoon } from '../account/sync.js';
+import { playEffect } from '../audio/effects.js';
 import { BORDERS, levelFor } from '../core/looks.js';
 import { withCommas } from '../core/text.js';
+import { wantsLessMovement } from '../device.js';
 import { myLook, myXp } from '../state/levels.js';
 import { tell } from '../net/room.js';
 import { roundKey } from '../state/roundInfo.js';
 import { save, state } from '../state/store.js';
-import { make, makeButton } from './dom.js';
+import { make, makeButton, replayClass } from './dom.js';
 import { redrawMyBadges, tryOnBorder } from './playerColours.js';
 
 /** Puts on an avatar or border: { avatar } or { border }. */
@@ -27,13 +29,110 @@ export function levelProgress({ level, done, needed }) {
   ];
 }
 
-export function drawLevelCard(box, round) {
+const LEVEL_TAKES = 1800; // milliseconds to fill a whole level
+const SHORTEST = 1400;
+const LONGEST = 4000;
+const AFTERWARDS = 500; // the full bar stays a moment before any new border takes its place
+const POP_HEIGHT = 7;
+const played = new Set(); // the rounds whose XP has been counted up already
+let counting = ''; // the one that's going up now
+
+/**
+ * Draws the box. The first time for each round, once it's on screen, the bar fills by what you earned.
+ * @param {HTMLElement} box  @param {number} round
+ * @param {number} [wait]  milliseconds before it can start, so it doesn't talk over the podium
+ */
+export function drawLevelCard(box, round, wait = 0) {
   const record = state.history[roundKey(round)];
+  const key = `${box.id} ${roundKey(round)}`; // a phone showing the podium on a TV has two of these, and only sees one
   box.hidden = !state.accountId || !record;
-  if (box.hidden) return;
-  const xp = myXp();
-  const now = levelFor(xp);
-  const before = levelFor(xp - record.s);
+  if (box.hidden || counting === key) return;
+  const to = myXp();
+  const from = to - record.s;
+  if (played.has(key) || !record.s || wantsLessMovement()) {
+    drawResult(box, from, to);
+    return;
+  }
+  counting = key;
+  const show = drawCounting(box, from, to);
+  setTimeout(() => {
+    whenOnScreen(box, () => {
+      if (counting === key) countUp(from, to, show, () => finish(box, key, from, to));
+    });
+  }, wait);
+}
+function finish(box, key, from, to) {
+  if (counting !== key) return;
+  counting = '';
+  played.add(key);
+  drawResult(box, from, to);
+}
+
+/** The bar partway through going up. Gives a function that shows any amount of XP. */
+function drawCounting(box, from, to) {
+  const heading = make('b');
+  const progress = make('div');
+  let shown = 0;
+  box.className = 'lvc counting';
+  box.replaceChildren(make('div', 't', heading, make('span', '', `+${to - from} XP`)), progress);
+  const [bar, words] = levelProgress(levelFor(from));
+  progress.append(bar, words);
+  const show = xp => {
+    const now = levelFor(xp);
+    heading.textContent = `Lvl ${now.level}`;
+    const [newBar, newWords] = levelProgress(now);
+    bar.firstChild.style.width = newBar.firstChild.style.width;
+    words.textContent = newWords.textContent;
+    if (shown && now.level > shown) {
+      box.classList.add('up');
+      replayClass(heading, 'pop');
+      playEffect('pop', POP_HEIGHT);
+    }
+    shown = now.level;
+  };
+  show(from);
+  return show;
+}
+
+/** Counts from one amount to the other, taking longer the more levels it goes through. */
+function countUp(from, to, show, then) {
+  const levels = levelPosition(to) - levelPosition(from);
+  const takes = Math.min(LONGEST, Math.max(SHORTEST, levels * LEVEL_TAKES));
+  const startedAt = performance.now();
+  const frame = now => {
+    const time = Math.min(1, Math.max(0, (now - startedAt) / takes));
+    show(Math.round(from + (to - from) * (1 - (1 - time) ** 2)));
+    if (time < 1) requestAnimationFrame(frame);
+    else setTimeout(then, AFTERWARDS);
+  };
+  requestAnimationFrame(frame);
+}
+/** 23.5 is halfway through level 23. */
+const levelPosition = xp => {
+  const { level, done, needed } = levelFor(xp);
+  return level + (needed ? done / needed : 0);
+};
+
+/** Waits until most of the box can be seen, above the bar at the bottom. */
+function whenOnScreen(box, then) {
+  if (!window.IntersectionObserver) {
+    then();
+    return;
+  }
+  const watcher = new IntersectionObserver(
+    entries => {
+      if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
+      watcher.disconnect();
+      then();
+    },
+    { threshold: 0.6, rootMargin: '0px 0px -90px' },
+  );
+  watcher.observe(box);
+}
+
+function drawResult(box, from, to) {
+  const now = levelFor(to);
+  const before = levelFor(from);
   const unlocked = BORDERS.filter(({ level }) => level > before.level && level <= now.level).pop();
   const wentUp = now.level > before.level;
   box.className = `lvc${wentUp ? ' up' : ''}`;
@@ -47,8 +146,8 @@ export function drawLevelCard(box, round) {
     return;
   }
   box.replaceChildren(
-    make('div', 't', make('b', '', `Lvl ${now.level}${wentUp ? '!' : ''}`), make('span', '', `+${record.s} XP`)),
-    ...levelProgress(now),
+    make('div', 't', make('b', '', `Lvl ${now.level}${wentUp ? '!' : ''}`), make('span', '', `+${to - from} XP`)),
+    make('div', '', ...levelProgress(now)),
   );
 }
 
