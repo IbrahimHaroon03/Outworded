@@ -15,7 +15,7 @@ import { $, make, scrollToTop } from '../dom.js';
 import { drawLevelCard } from '../levelCard.js';
 import { colourOf, effectOf, markOut, playerBadge } from '../playerColours.js';
 
-const CROWN =
+export const CROWN =
   '<svg width="44" height="34" viewBox="0 0 30 24" fill="#ffd84a"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg>';
 const TALL_BARS = [250, 184, 128];
 const SHORT_BARS = [164, 128, 98];

@@ -29,6 +29,8 @@ export const state = {
   tiles: '',
   card: '',
   winEffect: '',
+  line: '',
+  musicPack: '',
   coins: 0,
   ownedItems: [],
   waitingCoins: [],

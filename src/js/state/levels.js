@@ -5,7 +5,7 @@ import { state } from './store.js';
 
 export const myXp = () => Object.values(state.history).reduce((sum, { s }) => sum + (s || 0), 0);
 
-/** { avatar, border, level, card, effect }, or null without an account. */
+/** { avatar, border, level, card, effect, music }, or null without an account. */
 export function myLook() {
   if (!state.accountId) return null;
   const { level } = levelFor(myXp());
@@ -16,6 +16,7 @@ export function myLook() {
     level,
     card: itemOf('card', state.card),
     effect: itemOf('effect', state.winEffect),
+    music: itemOf('music', state.musicPack),
   };
 }
 

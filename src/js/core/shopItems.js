@@ -1,12 +1,24 @@
 // The shop: what's for sale, and how coins are earned. The app and the program on Cloudflare both use this, so prices always agree.
 // An item's ID is saved on phones, so it can't change. `name` and `price` can.
 
-export const KINDS = { tiles: 'Tiles', card: 'Name card', effect: 'Win effect' };
-export const KIND_NAMES = { tiles: 'Tiles', card: 'Name cards', effect: 'Win effects' };
+export const KINDS = {
+  tiles: 'Tiles',
+  line: 'Line',
+  card: 'Name card',
+  effect: 'Win effect',
+  music: 'Music pack',
+};
+export const KIND_NAMES = {
+  tiles: 'Tiles',
+  line: 'Lines',
+  card: 'Name cards',
+  effect: 'Win effects',
+  music: 'Music',
+};
 
 const ORDER = Object.keys(KINDS);
 
-/** By kind, the cheapest first. */
+/** By kind, the cheapest first. `moves` is for animated name cards. */
 export const ITEMS = [
   ['wood', 'tiles', 'Wood', 300],
   ['stone', 'tiles', 'Stone', 300],
@@ -22,6 +34,18 @@ export const ITEMS = [
   ['galaxy', 'tiles', 'Galaxy', 600],
   ['magma', 'tiles', 'Magma', 600],
   ['neon', 'tiles', 'Neon', 600],
+  ['dotted', 'line', 'Dots', 200],
+  ['rope', 'line', 'Rope', 250],
+  ['road', 'line', 'Road', 300],
+  ['ripple', 'line', 'Ripple', 300],
+  ['goldline', 'line', 'Gold', 400],
+  ['frost', 'line', 'Frost', 400],
+  ['cane', 'line', 'Candy cane', 400],
+  ['laser', 'line', 'Laser', 450],
+  ['flame', 'line', 'Flame', 500],
+  ['zigzag', 'line', 'Lightning', 500],
+  ['rainbow', 'line', 'Rainbow', 600],
+  ['sparks', 'line', 'Sparks', 600],
   ['sunset', 'card', 'Sunset', 250],
   ['waves', 'card', 'Waves', 250],
   ['forest', 'card', 'Forest', 250],
@@ -36,6 +60,15 @@ export const ITEMS = [
   ['reef', 'card', 'Under the sea', 400],
   ['aurora', 'card', 'Northern lights', 400],
   ['crown', 'card', 'Crowns', 600],
+  ['tide', 'card', 'Rolling sea', 700, true],
+  ['rain', 'card', 'Rainstorm', 700, true],
+  ['snowy', 'card', 'Snowy hills', 700, true],
+  ['embers', 'card', 'Embers', 800, true],
+  ['sky', 'card', 'Hot air balloons', 800, true],
+  ['tank', 'card', 'Fish tank', 900, true],
+  ['warp', 'card', 'Space flight', 900, true],
+  ['drive', 'card', 'Night drive', 1000, true],
+  ['shine', 'card', 'Liquid gold', 1200, true],
   ['snow', 'effect', 'Snowfall', 500],
   ['leaves', 'effect', 'Autumn leaves', 500],
   ['balloons', 'effect', 'Balloons', 600],
@@ -47,8 +80,13 @@ export const ITEMS = [
   ['planes', 'effect', 'Paper planes', 600],
   ['butterflies', 'effect', 'Butterflies', 700],
   ['lanterns', 'effect', 'Lanterns', 700],
+  ['arcade', 'music', 'Arcade', 800],
+  ['jazz', 'music', 'Jazz café', 800],
+  ['medieval', 'music', 'Medieval', 800],
+  ['island', 'music', 'Island', 800],
+  ['synth', 'music', 'Night synth', 900],
 ]
-  .map(([id, kind, name, price]) => ({ id, kind, name, price }))
+  .map(([id, kind, name, price, moves = false]) => ({ id, kind, name, price, moves }))
   .sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.price - b.price);
 
 export const itemById = id => ITEMS.find(item => item.id === id);

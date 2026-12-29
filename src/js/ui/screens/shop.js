@@ -1,6 +1,8 @@
 // The Shop: everything for sale, a page for each item where it can be tried, and a page about coins.
+import { tryMusic } from '../../audio/music.js';
+import { MOMENTS } from '../../audio/packs.js';
 import { buyItem, settleCoins } from '../../account/coins.js';
-import { EARN, itemById, ITEMS, KINDS, KIND_NAMES, STREAK_DAYS } from '../../core/shopItems.js';
+import { EARN, itemById, itemOf, ITEMS, KINDS, KIND_NAMES, STREAK_DAYS } from '../../core/shopItems.js';
 import { neighbours } from '../../core/grid.js';
 import { withCommas } from '../../core/text.js';
 import { myLook } from '../../state/levels.js';
@@ -8,7 +10,9 @@ import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
 import { changeLook } from '../levelCard.js';
 import { accountBadge, nameAndLevel } from '../playerColours.js';
-import { coinIcon, effectPicture, wearCard } from '../shopArt.js';
+import { coinIcon, effectPicture, recordPicture, wearCard } from '../shopArt.js';
+import { linePicture, middleOf, moveLine, setUpLine } from '../lines.js';
+import { drawExamplePodium } from './examplePodium.js';
 import { previewEffect } from '../winEffects.js';
 
 const BACK_ARROW =
@@ -33,6 +37,7 @@ const BIG_WORD = 'PLANSOTERIDGEAMK';
 
 let page = ''; // '', 'coins', or an item's ID
 let category = 'all';
+let cards = 'all'; // or 'still' or 'moving', within Name cards
 let message = '';
 let scrollBefore = 0;
 let stopPreview = () => {};
@@ -59,7 +64,7 @@ export function closeShopPage() {
 const owns = id => state.ownedItems.includes(id);
 const isInUse = ({ id, kind }) => state[SLOTS[kind]] === id;
 /** Where what's being worn is kept. */
-const SLOTS = { tiles: 'tiles', card: 'card', effect: 'winEffect' };
+const SLOTS = { tiles: 'tiles', card: 'card', effect: 'winEffect', line: 'line', music: 'musicPack' };
 
 export function drawShop() {
   stopPreview();
@@ -73,6 +78,7 @@ export function drawShop() {
     ...(item ? itemPage(item) : page === 'coins' ? coinsPage() : [header('Shop'), ...shelves()]),
   );
   if (item?.kind === 'effect') stopPreview = previewEffect($('shop').querySelector('canvas'), item.id);
+  if (item?.kind === 'music') stopPreview = () => tryMusic();
 }
 
 function accountCard() {
@@ -121,15 +127,36 @@ function shelves() {
     chip.setAttribute('aria-pressed', category === id);
     chips.append(chip);
   }
-  const isShown = ({ id, kind }) => category === 'all' || category === kind || (category === 'owned' && owns(id));
-  return [chips, make('div', 'its', ...ITEMS.filter(isShown).map(itemCard))];
+  const isShown = ({ id, kind, moves }) => {
+    if (category === 'card' && cards !== 'all' && moves !== (cards === 'moving')) return false;
+    return category === 'all' || category === kind || (category === 'owned' && owns(id));
+  };
+  return [
+    chips,
+    ...(category === 'card' ? [cardFilter()] : []),
+    make('div', 'its', ...ITEMS.filter(isShown).map(itemCard)),
+  ];
 }
+/** All the name cards, or only those that move or don't. */
+function cardFilter() {
+  const row = make('div', 'pickof');
+  for (const [id, name] of Object.entries({ all: 'All', still: 'Not animated', moving: 'Animated' })) {
+    const button = makeButton(name, '', () => {
+      cards = id;
+      drawShop();
+    });
+    button.setAttribute('aria-pressed', cards === id);
+    row.append(button);
+  }
+  return row;
+}
+const kindOf = ({ kind, moves }) => (moves ? 'Animated' : KINDS[kind]);
 function itemCard(item) {
   const button = makeButton('', 'it', () => openPage(item.id));
   button.append(
     make('span', 'ph', picture(item)),
     make('b', '', item.name),
-    make('small', '', KINDS[item.kind]),
+    make('small', '', kindOf(item)),
     itemState(item),
   );
   return button;
@@ -140,12 +167,17 @@ const itemState = item =>
 function picture({ id, kind }) {
   if (kind === 'tiles') return board(id, SMALL_WORDS[id], 3);
   if (kind === 'card') return nameCard(id);
+  if (kind === 'line') return make('span', 'efp', linePicture(id));
   const box = make('span', 'efp');
-  box.innerHTML = effectPicture(id);
+  box.innerHTML = kind === 'music' ? recordPicture(id) : effectPicture(id);
   return box;
 }
 function board(skin, letters, size) {
-  const grid = make('span', `grid tb skin-${skin}`, ...[...letters].map(letter => make('b', '', letter)));
+  const grid = make(
+    'span',
+    `grid tb${skin ? ` skin-${skin}` : ''}`,
+    ...[...letters].map(letter => make('b', '', letter)),
+  );
   grid.style.gridTemplateColumns = `repeat(${size},1fr)`;
   return grid;
 }
@@ -157,12 +189,16 @@ function nameCard(id) {
 
 // ---------- one item ----------
 function itemPage(item) {
-  const big = make('div', `big ${item.kind}`);
-  if (item.kind === 'tiles') big.append(tryBoard(item.id));
+  const big = make('div', `trial ${item.kind}`);
+  if (item.kind === 'tiles') big.append(tryBoard(item.id, itemOf('line', state.line)));
+  else if (item.kind === 'line') big.append(tryBoard(itemOf('tiles', state.tiles), item.id));
+  else if (item.kind === 'music') big.append(...listenTo(item.id));
   else if (item.kind === 'card') big.append(nameCard(item.id));
-  else big.append(make('canvas'));
+  else big.append(drawExamplePodium(), make('canvas'));
   const hint = {
     tiles: 'Swipe the letters to try them',
+    line: 'Swipe the letters to try it',
+    music: 'Tap one to hear it',
     card: 'Behind your name in the lobby',
     effect: 'Everyone sees it when you win',
   };
@@ -196,20 +232,41 @@ function actions(item) {
   return [button, message ? says : make('p', 'says', `You’ll have ${withCommas(-missing)} left`)];
 }
 
+/** A record, and a button for each part of the game to hear its tune. */
+function listenTo(pack) {
+  const record = make('div', 'record');
+  record.innerHTML = recordPicture(pack);
+  const buttons = Object.entries(MOMENTS).map(([moment, name]) => {
+    const button = makeButton(name, '', () => {
+      const isOn = button.getAttribute('aria-pressed') === 'true';
+      for (const other of buttons) other.setAttribute('aria-pressed', !isOn && other === button);
+      record.classList.toggle('on', !isOn);
+      if (isOn) tryMusic();
+      else tryMusic(pack, moment);
+    });
+    button.setAttribute('aria-pressed', false);
+    return button;
+  });
+  return [record, make('div', 'hear', ...buttons)];
+}
+
 /** A grid to swipe on, with the line joining the letters as in a round. Words don't count for anything. */
-function tryBoard(skin) {
+function tryBoard(skin, lineLook) {
   const size = 4;
   const grid = board(skin, BIG_WORD, size);
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   line.setAttribute('class', 'line');
+  setUpLine(line, lineLook);
   line.setAttribute('viewBox', `0 0 ${size} ${size}`);
   const box = make('div', 'try', grid, line);
   let trail = [];
   let last = null; // where the finger was
   const draw = () => {
     [...grid.children].forEach((tile, square) => tile.classList.toggle('on', trail.includes(square)));
-    const points = trail.map(square => `${(square % size) + 0.5},${Math.trunc(square / size) + 0.5}`).join(' ');
-    line.innerHTML = trail.length > 1 ? `<polyline points="${points}"/>` : '';
+    moveLine(
+      line,
+      trail.map(square => middleOf(square, size)),
+    );
   };
   /** The square there, or -1. Once it's moving, only the middle of a square counts, so corners aren't picked by accident. */
   const squareAt = (x, y) => {
