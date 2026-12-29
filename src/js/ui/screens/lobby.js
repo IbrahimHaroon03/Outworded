@@ -15,7 +15,7 @@ import { showCountSpeed } from '../countSpeed.js';
 import { $, labelled, make, makeButton } from '../dom.js';
 import { isIPhoneBrowser } from '../install.js';
 import { showVibration } from '../mySettings.js';
-import { markOut, playerBadge } from '../playerColours.js';
+import { lookOf, markOut, nameAndLevel, playerBadge } from '../playerColours.js';
 import { showChoices } from '../segments.js';
 import { copyText, shareText } from '../share.js';
 
@@ -155,15 +155,15 @@ function drawTeam(name, team, members) {
 /** One player's row, with their labels. The host also gets a ••• button with options for them. */
 function drawPlayer({ id, name, friend, isOutdated }, { settings, host, isHost, busy }) {
   const nameText = make('b', '', name);
-  const row = make('div', 'pr', playerBadge(id, name), nameText);
+  const row = make('div', 'pr', playerBadge(id, name), nameAndLevel(nameText, lookOf(id)));
   const label = knockoutLabel(id);
   const add = (text, className) => row.append(make('i', className, text));
   if (isOutdated) add('Needs to update', 'x');
   else if (friend && !friend.online) add('Away');
-  if (id === host) add('Host', 'h');
   if (label === 'Out') markOut(nameText, name);
   else if (label) add(label, 'h');
   if (busy.some(player => player.id === id)) add('Playing');
+  if (id === host) add('Host', 'h');
 
   const canMove = settings.teams && !isOutdated && teamChoice(id) !== undefined;
   if (!isHost || !(friend || canMove)) return row;

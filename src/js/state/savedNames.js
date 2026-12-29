@@ -30,6 +30,11 @@ export const STATE_NAMES = {
   favouriteLines: 'tl', // bookmarked lines, the newest first
   myEmojis: 'te', // the five on the bar, or null for the usual ones
 
+  // How you look to others
+  avatar: 'pic', // see core/looks.js, or ''
+  border: 'bdr', // the level that unlocks it, or 0 before the first one is given
+  lookChangedAt: 'lkt', // when either was last chosen, so the newest choice wins between phones
+
   // By round. The key is 'CODE-round'
   roundSettings: 'rset', // packed settings
   roundGames: 'mt', // [first round of its game, rounds in the game]
@@ -49,6 +54,7 @@ export const STATE_NAMES = {
   email: 'email',
   friendCode: 'fcode',
   friends: 'fr', // { account: name }
+  friendLooks: 'fl', // { account: [avatar, border, level] }, as last heard
   friendRequests: 'req',
   sentRequests: 'sent',
   recentPlayers: 'recent', // [{ id, n: name }, …]
@@ -71,6 +77,7 @@ export const SETTING_NAMES = {
   music: 'mus',
   vibration: 'vl', // 0 (off) to 5
   taunts: 'tau',
+  borders: 'bor', // whether to show anyone's
   countSpeed: 'cs', // 1 (slowest) to 5
   vibrationBefore: 'vp', // the strength to go back to when it's turned on again
 };

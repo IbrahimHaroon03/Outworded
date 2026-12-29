@@ -160,7 +160,8 @@
 #fone h2 {
   margin: 22px 0 8px;
 }
-#fone .fback {
+#fone .fback,
+#pick .fback {
   display: flex;
   align-items: center;
   gap: 9px;

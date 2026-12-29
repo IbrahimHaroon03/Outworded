@@ -12,6 +12,7 @@ import { roundKey } from '../../state/roundInfo.js';
 import { save, state } from '../../state/store.js';
 import { throwConfetti } from '../confetti.js';
 import { $, make, scrollToTop } from '../dom.js';
+import { drawLevelCard } from '../levelCard.js';
 import { colourOf, markOut, playerBadge } from '../playerColours.js';
 
 const CROWN =
@@ -64,6 +65,8 @@ export function drawPodium(sides, knockout) {
   const [found, possible] = $('facts').querySelectorAll('b');
   found.textContent = new Set(sides.flatMap(({ words }) => words)).size;
   possible.textContent = count.board.words.length;
+  $('stand').classList.toggle('dressed', !!$('stand').querySelector('.rg'));
+  drawLevelCard($('plvl'), count.round);
   raiseBars(bars, ranked[0].score);
 }
 

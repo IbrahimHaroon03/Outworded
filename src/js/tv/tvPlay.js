@@ -8,7 +8,7 @@ import { friendsHere, isGoneForGood, isPlaying } from '../net/room.js';
 import { boardFor, currentSettings, gameOfRound, isListed, playerList, resultsOf, roundKey, roundName } from '../state/roundInfo.js';
 import { state } from '../state/store.js';
 import { $, make, replayClass } from '../ui/dom.js';
-import { colourOf } from '../ui/playerColours.js';
+import { colourOf, lookOf } from '../ui/playerColours.js';
 import { isNewPicture, onTvPage, showOnTvPage, tvBadge } from './tvParts.js';
 import { markStep } from './tvReport.js';
 
@@ -19,7 +19,7 @@ export function drawTvPlay() {
   const playing = state.activeRound;
   if (!playing) return;
   const everyone = listPlayers(playing.round); const players = everyone.slice(0, MOST_PLAYERS);
-  if (isNewPicture(JSON.stringify(['play', playing.round, players.map(({ id, name, team }) => [id, name, team]), everyone.length]))) {
+  if (isNewPicture(JSON.stringify(['play', playing.round, players.map(({ id, name, team }) => [id, name, team, lookOf(id)]), everyone.length]))) {
     wordsShown = {};
     drawPage(playing.round, players);
     drawTvClock();

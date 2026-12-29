@@ -86,6 +86,7 @@ const forgetAccount = () =>
     email: '',
     friendCode: '',
     friends: {},
+    friendLooks: {},
     friendRequests: {},
     sentRequests: {},
     recentPlayers: [],
@@ -108,6 +109,7 @@ export async function signOut() {
   cancelSync();
   forgetAccount();
   Object.assign(state, { history: {}, bestScores: {}, knockoutsWon: {}, days: {}, results: {}, lastAlone: null });
+  Object.assign(state, { avatar: '', border: 0, lookChangedAt: 0 });
   forgetLeaderboards();
   return true;
 }

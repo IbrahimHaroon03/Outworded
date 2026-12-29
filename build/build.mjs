@@ -88,6 +88,7 @@ const version = option('--version') || read('js', 'config.js').match(/VERSION = 
 // What the page loads separately.
 const OTHER_FILES = [
   'defs',
+  'pics',
   'fb.js',
   'qr.js',
   'sw.js',

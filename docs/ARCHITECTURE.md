@@ -29,6 +29,7 @@ GitHub Pages then serves the files in the top folder exactly as they are.
 | `src/vendor/` | Other people's code: the message relay library (MQTT.js) |
 | `build/` | The script that joins it all into `index.html` |
 | `tests/` | The automatic tests, and `TEST-CASES.md`, the list of everything the app should do |
+| `pics/` | The avatars and borders, as small pictures. `art/` has the drawings they're made from |
 | `defs/`, `fb.js`, `qr.js`, `sw.js`, `awake.mp4`, `awake-cast.mp4`, `tv/` | Loaded separately, only when needed |
 
 ## The layers in `src/js/`
@@ -89,6 +90,8 @@ Two things keep this tidy:
 | A sound or the music | `audio/effects.js` or `audio/tunes.js` |
 | The speed of the count | `game/count.js` |
 | The TV's pages | `tv/` |
+| Avatars, borders, what level unlocks each, and how much XP a level takes | `core/looks.js` |
+| Avatars and borders: choosing them, and the box after a round | `ui/screens/picker.js` and `ui/levelCard.js` |
 | Taunts: the ready-made lines, and what's allowed | `core/taunts.js` and `core/badWords.js` |
 | Taunts: the bar, the panel and how they appear | `ui/tauntBar.js`, `ui/tauntSheet.js` and `ui/showTaunt.js` |
 

@@ -1,0 +1,320 @@
+/* Avatars, borders and levels */
+
+/* A badge with an avatar over its letter, and a border around that. The border's picture is bigger, with the badge in its middle */
+.av {
+  position: relative;
+}
+.av.pic {
+  color: transparent;
+}
+.av .face,
+.av .ring {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.av .face {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.av .ring {
+  width: 218%;
+  height: 224%;
+  left: -59%;
+  top: -62%;
+}
+
+/* A name with a level underneath */
+.nlv {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+.nlv > b {
+  max-width: 100%;
+}
+.lvl,
+.nlv .lvl {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffd84a;
+}
+
+/* Room for the bigger borders, on every row so the names still line up */
+#peers .pr > .av {
+  margin: 0 12px 0 6px;
+}
+.fr .av {
+  margin: 0 8px 0 4px;
+}
+#rest .av,
+.board .av {
+  margin: 0 6px 0 4px;
+}
+#riv .av.rg {
+  width: 25px;
+  height: 25px;
+  font-size: 13px;
+  margin: 2.5px 8px 2.5px 5px;
+}
+#rest .av.rg,
+.board .av.rg,
+#tstrip .av.rg {
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+  margin: 2px 9px 2px 5px;
+}
+.st .av.rg {
+  margin-bottom: 9px;
+  box-shadow: none;
+  z-index: 1;
+}
+#stand.dressed {
+  margin-top: 46px;
+}
+.vh .av.rg {
+  margin: 9px 0 12px;
+}
+
+/* Profile */
+#mecard {
+  text-align: center;
+  padding-top: 40px;
+}
+#meface .av {
+  width: 92px;
+  height: 92px;
+  font-size: 48px;
+  margin-bottom: 34px;
+}
+#acwho {
+  font-size: 29px;
+  margin: 0;
+}
+#melvl {
+  color: #ffd84a;
+  font-weight: 700;
+  margin: 3px 0 0;
+}
+#mecard .row {
+  margin: 14px 0 10px;
+}
+#mecard .row button {
+  background: var(--pale);
+  padding: 0 4px;
+  font-size: 15.5px;
+  white-space: nowrap;
+}
+#mecard .wide {
+  margin: 0 0 10px;
+}
+.xpbar {
+  height: 12px;
+  border-radius: 9px;
+  background: #0b1d42;
+  overflow: hidden;
+  margin: 9px 0 6px;
+}
+.xpbar i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: #5cc8ff;
+}
+
+/* Choosing one */
+#pick h1 {
+  font-size: 36px;
+  margin: 12px 0 0;
+}
+#pick h2 {
+  margin: 18px 0 10px;
+}
+.faces {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 11px;
+}
+.faces button {
+  position: relative;
+  min-height: 0;
+  padding: 0 0 100%;
+  border-radius: 50%;
+  background: var(--box);
+}
+.faces .face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.faces [aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 6.5px #fff;
+}
+.bords {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+.bords button {
+  position: relative;
+  background: var(--box);
+  color: #fff;
+  border-radius: 19px;
+  padding: 30px 0 10px;
+  font-size: 15px;
+}
+.bords button:last-child {
+  grid-column: 1 / -1;
+}
+.bords .av {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  font-size: 25px;
+  margin: 0 auto 27px;
+}
+.bords b,
+.bords small {
+  display: block;
+}
+.bords small {
+  color: #a9c2ee;
+  font-weight: 500;
+}
+.bords [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px #5cc8ff;
+}
+.bords button:disabled {
+  opacity: 1;
+  background: #152a50;
+  color: #a9c2ee;
+}
+.bords button:disabled .av {
+  opacity: 0.38;
+}
+.bords .pl {
+  position: absolute;
+  left: 50%;
+  top: 54px;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  background: #081630;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+/* After a round */
+.lvc {
+  background: var(--box);
+  border-radius: 18px;
+  padding: 12px 16px;
+  margin: 10px 0;
+  text-align: left;
+}
+.lvc .t {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+.lvc b {
+  font:
+    400 20px/1.2 'Lilita One',
+    Rubik,
+    sans-serif;
+}
+.lvc .t span {
+  color: var(--good);
+}
+.lvc small {
+  display: block;
+  color: #a9c2ee;
+  font-size: 14px;
+}
+.lvc.up b {
+  color: #ffd84a;
+  font-size: 23px;
+}
+.lvc.up {
+  box-shadow: inset 0 0 0 3px #ffd84a;
+}
+.lvc.new {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lvc.new > div {
+  flex: 1;
+}
+.lvc.new .av {
+  width: 50px;
+  height: 50px;
+  font-size: 26px;
+  margin: 24px 14px;
+}
+.lvc button {
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+  background: #5cc8ff;
+  color: var(--dark);
+  border-radius: 14px;
+}
+
+/* On a TV */
+#tv .av .ring,
+#tv .av .face {
+  display: block;
+}
+/* A badge with a border is a little smaller, so it takes up about the same room */
+#tv .av.rg {
+  width: calc(var(--z) * 0.82);
+  height: calc(var(--z) * 0.82);
+  font-size: calc(var(--z) * 0.43);
+  margin: calc(var(--z) * 0.09) calc(var(--z) * 0.22) calc(var(--z) * 0.09) calc(var(--z) * 0.14);
+}
+#tv .r .av:not(.rg) {
+  margin: 0 calc(var(--z) * 0.13) 0 calc(var(--z) * 0.05);
+}
+#tv .rr .av {
+  margin: 0 calc(var(--z) * 0.04) 0 0;
+}
+#tv .rr .av.rg {
+  margin: calc(var(--z) * 0.09) calc(var(--z) * 0.14) calc(var(--z) * 0.09) calc(var(--z) * 0.08);
+}
+#tv .pc .av.rg {
+  margin: calc(var(--z) * 0.05) 0 calc(var(--z) * 0.2);
+}
+#tv .c2 .pc .av.rg,
+#tv .c3 .pc .av.rg {
+  margin: calc(var(--z) * 0.09) calc(var(--z) * 0.16);
+}
+#tv .pi .av.rg {
+  margin: 0 0 15px;
+  box-shadow: none;
+}
+#tv .nlv {
+  line-height: 1.1;
+}
+#tv .r .nlv b {
+  line-height: 1.12;
+}
+#tv .lvl {
+  font-size: 0.6em;
+}

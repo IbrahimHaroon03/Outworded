@@ -3,7 +3,9 @@ import { VERSION } from '../config.js';
 import { areSettings, packSettings } from '../core/settings.js';
 import { totalPoints } from '../core/words.js';
 import { lastKnockout, lastRound, lastTeamRound, myResult, roundKey, settingsOfRound } from '../state/roundInfo.js';
+import { myLook } from '../state/levels.js';
 import { state } from '../state/store.js';
+import { packLook, readLook } from '../core/looks.js';
 import { readTaunt } from '../core/taunts.js';
 import { isGame, isTaunt } from './checks.js';
 
@@ -56,6 +58,7 @@ export function writePhoneState(extra) {
     lb: extra.backToLobby,
     sk: extra.skipCount,
     tt: extra.taunt,
+    lk: packLook(myLook()),
   };
 }
 
@@ -93,6 +96,7 @@ export function readPhoneState(m, clockGap) {
     round,
     backToLobby: m.lb,
     skipCount: m.sk,
+    look: readLook(m.lk),
     taunt: isTaunt(m.tt) ? { ...readTaunt(m.tt[0], m.tt[2]), sentAt: m.tt[1], at: m.tt[1] + clockGap } : null,
   };
 }

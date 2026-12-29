@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 478 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 502 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -895,3 +895,64 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | SIT-20 | Play the next round | The TV follows it to the podium, and the phones move on to Breakdown |
+
+## Avatars levels borders
+
+### Choosing an avatar and border
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LOOK-01 | Create an account after scoring 1,000 points | Profile shows Lvl 23, how much XP is left, and the Gold border |
+| LOOK-02 | Tap Change avatar | All 90, in nine themes |
+| LOOK-03 | Tap the red ninja, then Profile | It’s ringed, and shows on Profile |
+| LOOK-04 | Tap Change border | Ten, with the six above your level locked |
+| LOOK-05 | Pick Silver, one you’ve already passed | You wear Silver |
+| LOOK-05b | Open Change avatar and use the phone’s back gesture | Profile, not Home |
+| LOOK-06 | Reopen the app | Both are still there |
+| LOOK-07 | Turn Borders off in My settings, then on | Your avatar stays and the border goes, then comes back |
+| LOOK-08 | Sign out, then sign in on another phone | Cleared here, and the avatar and border come back there |
+
+### In a game
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LOOK-10 | Join a lobby with two accounts and someone without | Avatars, borders and Lvl under the name, Host at the end, and a letter for the one without |
+| LOOK-11 | Show it on a TV | The TV lobby has the same |
+| LOOK-12 | Play a round | Avatars and borders beside the word counts, on phones and the TV |
+| LOOK-13 | Finish it, with the podium on the TV | Avatars on the TV’s podium. Sam’s phone says a border is unlocked; Zoe’s has no level box |
+| LOOK-14 | Tap Use it | “In use”, and the others see it |
+
+### After a round on phones
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LOOK-20 | Finish a round | Under Found and Possible: your Lvl, the XP you earned and how far to go |
+| LOOK-21 | Reach level 5 | A gold box with the Bronze border and Use it |
+| LOOK-22 | Open Breakdown | The box isn’t shown twice |
+
+### On your own
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LOOK-30 | Finish a Time challenge | The level box is under High score and Possible |
+
+### Friends
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LOOK-40 | Become friends and open Friends | Their avatar, border and Lvl |
+| LOOK-41 | Compare stats | Both badges at the top |
+
+### When a picture can’t load
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LOOK-45 | Pick an avatar with the pictures blocked | The badge keeps its letter and nothing breaks |
+
+### The rules behind it
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LOOK-50 | Work out levels | About 300 rounds of 30 points reach level 100, and each level takes at least as much as the last |
+| LOOK-51 | Hear nonsense from another phone | Anything that isn’t a real avatar, border or level is ignored |
+| LOOK-52 | Check the lists | Ninety different avatars and ten borders |

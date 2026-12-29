@@ -1,8 +1,12 @@
-// Each player's colour and round badge. Worked out the same way on every phone, so nobody has to be told.
+// Each player's colour and round badge. Colours are worked out the same way on every phone, so nobody has to be told.
 import { TEAM_COLOURS } from '../config.js';
+import { readLook } from '../core/looks.js';
+import { IS_TV } from '../device.js';
+import { myLook } from '../state/levels.js';
 import { friendsHere } from '../net/room.js';
 import { state } from '../state/store.js';
 import { make } from './dom.js';
+import { dressUp } from './pictures.js';
 
 const COLOURS = [
   '#c08cff',
@@ -41,16 +45,48 @@ export function colourOf(id) {
   return UNKNOWN;
 }
 
-function badge(name, colour) {
+const looks = {}; // everyone's from this game, so they stay on the podium after someone leaves
+/** A player's { avatar, border, level }, or null if they have no account. */
+export function lookOf(id) {
+  if (id === state.playerId) return IS_TV ? null : myLook();
+  const friend = friendsHere().find(peer => peer.id === id);
+  if (friend) looks[id] = friend.look;
+  return looks[id] || null;
+}
+/** The same for an account, outside any game. */
+export const accountLook = id => (id === state.accountId ? myLook() : readLook(state.friendLooks[id]));
+
+function badge(name, colour, look) {
   const element = make('span', 'av', ([...name][0] || '?').toUpperCase());
   element.style.setProperty('--c', colour);
+  if (look) dressUp(element, look, IS_TV || !!state.settings.borders);
   return element;
 }
-/** The circle with a player's first letter. */
-export const playerBadge = (id, name) => badge(name, colourOf(id));
+/** A player's avatar and border, or a circle with their first letter. */
+export function playerBadge(id, name) {
+  const element = badge(name, colourOf(id), lookOf(id));
+  element.dataset.who = id;
+  return element;
+}
 /** The same for an account, outside any game. */
-export const accountBadge = (id, name) => badge(name, COLOURS[numberFrom(id) % COLOURS.length]);
+export const accountBadge = (id, name) => badge(name, accountColour(id), accountLook(id));
+const accountColour = id => COLOURS[numberFrom(id) % COLOURS.length];
+/** Your own, in a border you may not be wearing. */
+export function tryOnBorder(border) {
+  const element = badge(state.name, accountColour(state.accountId));
+  dressUp(element, { ...myLook(), border }, true);
+  return element;
+}
+/** Draws your badges on this page again, after a change. */
+export function redrawMyBadges() {
+  for (const old of document.querySelectorAll(`.av[data-who="${state.playerId}"]`)) {
+    old.replaceWith(playerBadge(state.playerId, state.name));
+  }
+}
 
+/** A name with the player's level underneath, if they have one. */
+export const nameAndLevel = (name, look) =>
+  look ? make('div', 'nlv', name, make('small', 'lvl', `Lvl ${look.level}`)) : name;
 /** Shows a name in red, for someone knocked out. It's still read aloud as out. */
 export function markOut(element, name) {
   element.classList.add('outn');

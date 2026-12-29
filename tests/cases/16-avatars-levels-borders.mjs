@@ -1,0 +1,79 @@
+import { saved, startRound, findWords, endRound, untilPodium } from '../lib/players.mjs';
+import { BORDERS, levelFor, readLook, THEMES } from '../../src/js/core/looks.js';
+
+// One earlier round worth this many points.
+const withXp = xp => ({
+  hist: { 'BCDFG-1': { i: 2, s: xp, n: 15, ln: { 3: 15 }, w: ['plant'], solo: 0, dy: 0, p: 3, won: 1, pos: 1, tie: 0 } },
+});
+const make = async (t, p, name) => {
+  await p.tap('#nav [data-t=account]');
+  await p.fill('#acname', name);
+  await p.fill('#acpass', 'password1');
+  await p.fill('#acpass2', 'password1');
+  await p.tap('#acgo');
+  await t.pass(3500);
+};
+const pictures = (p, box) => p.page.evaluate(b => [...document.querySelectorAll(`${b} .av img`)].map(i => i.src.match(/pics\/(.*)\.webp/)[1]), box);
+const join = async (t, host, others) => {
+  await host.tap('#nav [data-t=home]');
+  await host.tap('#create');
+  await t.pass(400);
+  const code = (await host.attr('#lcode', 'aria-label')).slice(10).replace(/ /g, '');
+  for (const p of others) {
+    if (await p.sees('#nav [data-t=home]')) await p.tap('#nav [data-t=home]');
+    await p.fill('#code', code);
+    await p.press('Enter');
+  }
+  await t.pass(3000);
+};
+
+export default {
+  'Choosing an avatar and border': async t => {
+    const p = await t.phone('Ib', { saved: saved(0, {}, { ...withXp(1000), name: '' }) });
+    await t.step('LOOK-01', 'Create an account after scoring 1,000 points', 'Profile shows Lvl 23, how much XP is left, and the Gold border', async () => { await make(t, p, 'Ibrahim'); t.check.is('level', await p.text('#melvl'), 'Lvl 23'); t.check.has('left', await p.text('#mexp'), /^\d+ XP to lvl 24$/); t.check.is('picture', await pictures(p, '#meface'), ['border-20']); }, { picture: true });
+    await t.step('LOOK-02', 'Tap Change avatar', 'All 90, in nine themes', async () => { await p.tap('#pickav'); await t.pass(200); t.check.is('themes', await p.count('#pick h2'), 9); t.check.is('avatars', await p.count('.faces button'), 90); t.check.that('settings hidden', !(await p.sees('#account .mine'))); }, { picture: true });
+    await t.step('LOOK-03', 'Tap the red ninja, then Profile', 'It’s ringed, and shows on Profile', async () => { await p.tap('.faces [aria-label="Red ninja"]'); t.check.is('ringed', await p.count('.faces [aria-pressed=true]'), 1); await p.tap('#pick .fback'); t.check.is('picture', await pictures(p, '#meface'), ['n2', 'border-20']); }, { picture: true });
+    await t.step('LOOK-04', 'Tap Change border', 'Ten, with the six above your level locked', async () => { await p.tap('#pickbo'); await t.pass(200); t.check.is('borders', await p.count('.bords button'), 10); t.check.is('locked', await p.count('.bords button:disabled'), 6); t.check.is('says when', await p.attr('.bords button:last-child', 'aria-label'), 'Legend border, unlocks at level 100'); }, { picture: true });
+    await t.step('LOOK-05', 'Pick Silver, one you’ve already passed', 'You wear Silver', async () => { await p.tap('.bords [aria-label="Silver border"]'); await p.tap('#pick .fback'); t.check.is('picture', await pictures(p, '#meface'), ['n2', 'border-10']); });
+    await t.step('LOOK-05b', 'Open Change avatar and use the phone’s back gesture', 'Profile, not Home', async () => { await p.tap('#pickav'); await t.pass(50); await p.page.evaluate(() => history.back()); await p.page.waitForTimeout(60); await t.pass(200); t.check.that('profile', (await p.sees('#mecard')) && !(await p.sees('#pick'))); });
+    await t.step('LOOK-06', 'Reopen the app', 'Both are still there', async () => { await t.pass(3000); await p.reload(); await t.pass(3000); await p.tap('#nav [data-t=account]'); t.check.is('picture', await pictures(p, '#meface'), ['n2', 'border-10']); });
+    await t.step('LOOK-07', 'Turn Borders off in My settings, then on', 'Your avatar stays and the border goes, then comes back', async () => { await p.tap('#account [data-k=bor] [data-v="0"]'); t.check.is('off', await pictures(p, '#meface'), ['n2']); await p.tap('#account [data-k=bor] [data-v="1"]'); t.check.is('on', await pictures(p, '#meface'), ['n2', 'border-10']); });
+    await t.step('LOOK-08', 'Sign out, then sign in on another phone', 'Cleared here, and the avatar and border come back there', async () => { await p.tap('#acsignout'); await p.tap('#shb .end'); await t.pass(3000); t.check.is('cleared', [(await p.saved_()).pic, (await p.saved_()).bdr], ['', 0]); const q = await t.phone('Ib2', { saved: saved(1, {}, { name: '' }) }); await q.tap('#nav [data-t=account]'); await q.tap('#tin'); await q.fill('#acname', 'Ibrahim'); await q.fill('#acpass', 'password1'); await q.tap('#acgo'); await t.pass(3500); t.check.is('picture', await pictures(q, '#meface'), ['n2', 'border-10']); t.check.is('level', await q.text('#melvl'), 'Lvl 23'); });
+  },
+  'In a game': async t => {
+    const p = await t.phone('Ib', { saved: saved(0, {}, { ...withXp(4600), name: '' }) }), q = await t.phone('Sam', { saved: saved(1, {}, { ...withXp(120), name: '' }) }), r = await t.phone('Zoe', { saved: saved(2) });
+    await make(t, p, 'Ibrahim'); await make(t, q, 'Sam'); await p.tap('#pickav'); await p.tap('.faces [aria-label="Panda"]'); await p.tap('#pick .fback'); await q.tap('#pickav'); await q.tap('.faces [aria-label="Parrot"]');
+    await t.step('LOOK-10', 'Join a lobby with two accounts and someone without', 'Avatars, borders and Lvl under the name, Host at the end, and a letter for the one without', async () => { await join(t, p, [q, r]); const rows = await r.texts('#peers .pr'); t.check.has('Ibrahim', rows.find(x => x.includes('Ibrahim')), /Ibrahim ?\n?Lvl 66 ?\n?Host$/); t.check.that('no level without an account', !rows[0].includes('Lvl')); t.check.is('pictures', (await pictures(r, '#peers')).sort(), ['b3', 'border-1', 'border-65', 'w1']); }, { picture: true });
+    const tv = await t.phone('TV', { size: [1280, 720], at: '?tv' }); await t.pass(500);
+    await t.step('LOOK-11', 'Show it on a TV', 'The TV lobby has the same', async () => { const code = (await tv.texts('.card .tl b')).join(''); await p.tap('#tvd summary'); await p.fill('#tvc', code); await p.tap('#tvj'); await t.pass(4000); t.check.is('levels', (await tv.texts('#tv .lvl')).sort(), ['Lvl 4', 'Lvl 66']); t.check.is('pictures', (await pictures(tv, '#tv')).sort(), ['b3', 'border-1', 'border-65', 'w1']); }, { picture: true });
+    await t.step('LOOK-12', 'Play a round', 'Avatars and borders beside the word counts, on phones and the TV', async () => { await startRound(t, p); await findWords(t, [p, q, r], [[0, 1, 2], [3, 4, 5], [6]]); await t.pass(500); t.check.is('phone', (await pictures(r, '#riv')).sort(), ['b3', 'border-1', 'border-65', 'w1']); t.check.is('TV', (await pictures(tv, '#tv')).sort(), ['b3', 'border-1', 'border-65', 'w1']); }, { picture: true });
+    await t.step('LOOK-13', 'Finish it, with the podium on the TV', 'Avatars on the TV’s podium. Sam’s phone says a border is unlocked; Zoe’s has no level box', async () => { await endRound(t, p); await untilPodium(t, tv, '.pod'); await t.pass(5000); t.check.is('TV', (await pictures(tv, '#tv')).sort(), ['b3', 'border-1', 'border-65', 'w1']); t.check.has('unlocked', await q.text('#blvl'), 'Bronze border unlocked'); t.check.that('no box', !(await r.sees('#blvl'))); }, { picture: true });
+    await t.step('LOOK-14', 'Tap Use it', '“In use”, and the others see it', async () => { await q.tap('#blvl button'); t.check.is('button', await q.text('#blvl button'), 'In use'); await t.pass(1000); await p.tap('.ends .tolobby >> visible=true').catch(() => {}); t.check.is('saved', (await q.saved_()).bdr, 5); });
+  },
+  'After a round on phones': async t => {
+    const p = await t.phone('Ib', { saved: saved(0, {}, { ...withXp(1200), name: '' }) }), q = await t.phone('Sam', { saved: saved(1, {}, { ...withXp(120), name: '' }) });
+    await make(t, p, 'Ibrahim'); await make(t, q, 'Sam'); await join(t, p, [q]);
+    await t.step('LOOK-20', 'Finish a round', 'Under Found and Possible: your Lvl, the XP you earned and how far to go', async () => { await startRound(t, p); await findWords(t, [p, q], [[0], [1, 2, 3]]); await endRound(t, p); await untilPodium(t, p); await t.pass(4000); t.check.has('box', await p.text('#plvl'), /^Lvl \d+!? ?\n?\+\d+ XP/); t.check.that('below', await p.page.evaluate(() => document.querySelector('#plvl').getBoundingClientRect().top >= document.querySelector('#facts').getBoundingClientRect().bottom)); }, { picture: true });
+    await t.step('LOOK-21', 'Reach level 5', 'A gold box with the Bronze border and Use it', async () => { t.check.has('box', await q.text('#plvl'), 'Bronze border unlocked'); await q.tap('#plvl button'); t.check.is('on the podium', (await pictures(q, '#stand')).includes('border-5'), true); }, { picture: true });
+    await t.step('LOOK-22', 'Open Breakdown', 'The box isn’t shown twice', async () => { await p.tap('#podium .ends button:has-text("Breakdown")'); await t.pass(500); t.check.that('hidden', !(await p.sees('#blvl'))); });
+  },
+  'On your own': async t => {
+    const p = await t.phone('Ib', { saved: saved(0, { solo: 1 }, { ...withXp(300), name: '' }) });
+    await t.step('LOOK-30', 'Finish a Time challenge', 'The level box is under High score and Possible', async () => { await make(t, p, 'Ibrahim'); await p.tap('#nav [data-t=home]'); await p.tap('#create'); await t.pass(3600); await p.type((await p.words(t.dictionary)).slice(0, 2).map(x => x.w)); await p.tap('#finish'); await p.tap('#finish'); await t.pass(2000); t.check.has('box', await p.text('#slvl'), /XP/); }, { picture: true });
+  },
+  'Friends': async t => {
+    const p = await t.phone('Ib', { saved: saved(0, {}, { ...withXp(1000), name: '' }) }), q = await t.phone('Sam', { saved: saved(1, {}, { ...withXp(4600), name: '' }) });
+    await make(t, p, 'Ibrahim'); await make(t, q, 'Sam'); await q.tap('#pickav'); await q.tap('.faces [aria-label="Eagle"]'); await t.pass(3500);
+    await t.step('LOOK-40', 'Become friends and open Friends', 'Their avatar, border and Lvl', async () => { await p.tap('#nav [data-t=friends]'); await p.fill('#fin', 'Sam'); await p.tap('#addf button'); await t.pass(400); await q.tap('#nav [data-t=friends]'); await t.pass(47000); await q.tap('#freq .yes'); await t.pass(62000); await t.pass(47000); t.check.has('level', await p.text('#frl'), 'Lvl 66'); t.check.is('pictures', await pictures(p, '#frl'), ['b2', 'border-65']); }, { picture: true });
+    await t.step('LOOK-41', 'Compare stats', 'Both badges at the top', async () => { await p.tap('#frl .open'); await t.pass(500); t.check.is('pictures', await pictures(p, '#fone .vh'), ['border-20', 'b2', 'border-65']); }, { picture: true });
+  },
+  'When a picture can’t load': async t => {
+    const p = await t.phone('Ib', { saved: saved(0, {}, { ...withXp(300), name: '' }) }); await p.page.route('**/pics/**', r => r.abort());
+    await t.step('LOOK-45', 'Pick an avatar with the pictures blocked', 'The badge keeps its letter and nothing breaks', async () => { await make(t, p, 'Ibrahim'); await p.tap('#pickav'); await p.tap('.faces [aria-label="Panda"]'); await p.tap('#pick .fback'); t.check.is('letter', await p.text('#meface .av'), 'I'); t.check.is('still showing', await p.count('#meface .av.pic'), 0); }, { picture: true });
+  },
+  'The rules behind it': async t => {
+    await t.step('LOOK-50', 'Work out levels', 'About 300 rounds of 30 points reach level 100, and each level takes at least as much as the last', async () => { t.check.is('start', levelFor(0).level, 1); t.check.is('299 rounds', levelFor(299 * 30).level, 99); t.check.is('302 rounds', levelFor(302 * 30).level, 100); let last = 0, fine = true; for (let xp = 0; xp < 9100; xp++) { const { needed, level } = levelFor(xp); if (level < 100 && needed < last) fine = false; last = needed || last; } t.check.that('never gets easier', fine); });
+    await t.step('LOOK-51', 'Hear nonsense from another phone', 'Anything that isn’t a real avatar, border or level is ignored', async () => { t.check.is('not a look', [readLook('x'), readLook([]), readLook(['w1', 1, 101]), readLook(['w1', 1, 'x'])], [null, null, null, null]); t.check.is('made-up avatar and a border too high', readLook(['<img>', 100, 3]), { avatar: '', border: 1, level: 3 }); });
+    await t.step('LOOK-52', 'Check the lists', 'Ninety different avatars and ten borders', async () => { t.check.is('avatars', new Set(THEMES.flatMap(x => x.avatars.map(a => a.id + a.name))).size, 90); t.check.is('borders', BORDERS.length, 10); });
+  },
+};
