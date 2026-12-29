@@ -97,13 +97,15 @@ function price(coins, size = 17) {
   return element;
 }
 function header(title) {
-  const coins = labelled(
-    makeButton('', 'bal', () => openPage('coins')),
-    `${state.coins} coins. How to earn them`,
-  );
+  const openCoins = () => openPage('coins');
+  const coins = labelled(makeButton('', 'bal', openCoins), `${state.coins} coins`);
   coins.append(price(state.coins, 20));
-  if (page === 'coins') coins.disabled = true;
-  return make('div', 'hd', make('h1', '', title), coins);
+  if (page === 'coins') {
+    coins.disabled = true;
+    return make('div', 'hd', make('h1', '', title), coins);
+  }
+  const help = labelled(makeButton('?', 'qm', openCoins), 'How to earn coins');
+  return make('div', 'hd', make('h1', '', title), help, coins);
 }
 function backButton() {
   const back = labelled(makeButton('Shop', 'fback', closeShopPage), 'Back to the shop');
