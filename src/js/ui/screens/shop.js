@@ -1,8 +1,8 @@
 // The Shop: everything for sale, a page for each item where it can be tried, and a page about coins.
 import { buyItem, settleCoins } from '../../account/coins.js';
 import { EARN, itemById, ITEMS, KINDS, KIND_NAMES, STREAK_DAYS } from '../../core/shopItems.js';
+import { neighbours } from '../../core/grid.js';
 import { withCommas } from '../../core/text.js';
-import { dateKey, dayNumber } from '../../game/daily.js';
 import { myLook } from '../../state/levels.js';
 import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
@@ -13,7 +13,6 @@ import { previewEffect } from '../winEffects.js';
 
 const BACK_ARROW =
   '<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>';
-const FEATURED = ['neon', 'fireworks', 'night', 'candy', 'gold', 'lava', 'ice', 'balloons', 'chalk'];
 const SMALL_WORDS = {
   wood: 'OAKTREESB',
   stone: 'ROCKYSETA',
@@ -21,6 +20,14 @@ const SMALL_WORDS = {
   candy: 'SWEETIESA',
   ice: 'FROSTYICE',
   neon: 'WORDSAREN',
+  news: 'HEADLINES',
+  brick: 'BUILDINGS',
+  denim: 'STITCHING',
+  grass: 'GARDENING',
+  marble: 'SCULPTURE',
+  royal: 'CROWNJEWE',
+  galaxy: 'STARLIGHT',
+  magma: 'VOLCANOES',
 };
 const BIG_WORD = 'PLANSOTERIDGEAMK';
 
@@ -115,14 +122,7 @@ function shelves() {
     chips.append(chip);
   }
   const isShown = ({ id, kind }) => category === 'all' || category === kind || (category === 'owned' && owns(id));
-  const featured = category === 'all' && ITEMS.find(({ id }) => id === featuredItem());
-  const items = ITEMS.filter(isShown).filter(item => item !== featured);
-  return [featured && featuredCard(featured), chips, make('div', 'its', ...items.map(itemCard))].filter(Boolean);
-}
-/** A different one each week, skipping any they have. */
-function featuredItem() {
-  const left = FEATURED.filter(id => !owns(id));
-  return left[Math.floor(dayNumber(dateKey()) / 7) % left.length];
+  return [chips, make('div', 'its', ...ITEMS.filter(isShown).map(itemCard))];
 }
 function itemCard(item) {
   const button = makeButton('', 'it', () => openPage(item.id));
@@ -132,19 +132,6 @@ function itemCard(item) {
     make('small', '', KINDS[item.kind]),
     itemState(item),
   );
-  return button;
-}
-function featuredCard(item) {
-  const button = makeButton('', 'ft', () => openPage(item.id));
-  const words = make(
-    'span',
-    '',
-    make('small', 'tag', 'This week'),
-    make('b', '', item.name),
-    make('small', '', KINDS[item.kind]),
-    itemState(item),
-  );
-  button.append(make('span', 'ph', picture(item)), words);
   return button;
 }
 const itemState = item =>
@@ -209,33 +196,62 @@ function actions(item) {
   return [button, message ? says : make('p', 'says', `You’ll have ${withCommas(-missing)} left`)];
 }
 
-/** A grid to swipe on. Words don't count for anything. */
+/** A grid to swipe on, with the line joining the letters as in a round. Words don't count for anything. */
 function tryBoard(skin) {
-  const grid = board(skin, BIG_WORD, 4);
-  grid.classList.add('try');
-  let isDown = false;
-  const touch = ({ clientX, clientY }) => {
-    const tile = document.elementFromPoint(clientX, clientY);
-    if (tile?.parentNode === grid) tile.classList.add('on');
+  const size = 4;
+  const grid = board(skin, BIG_WORD, size);
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  line.setAttribute('class', 'line');
+  line.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  const box = make('div', 'try', grid, line);
+  let trail = [];
+  let last = null; // where the finger was
+  const draw = () => {
+    [...grid.children].forEach((tile, square) => tile.classList.toggle('on', trail.includes(square)));
+    const points = trail.map(square => `${(square % size) + 0.5},${Math.trunc(square / size) + 0.5}`).join(' ');
+    line.innerHTML = trail.length > 1 ? `<polyline points="${points}"/>` : '';
+  };
+  /** The square there, or -1. Once it's moving, only the middle of a square counts, so corners aren't picked by accident. */
+  const squareAt = (x, y) => {
+    const { left, top, width } = grid.getBoundingClientRect();
+    const [across, down] = [((x - left) / width) * size, ((y - top) / width) * size];
+    const [column, row] = [Math.floor(across), Math.floor(down)];
+    if (column < 0 || row < 0 || column >= size || row >= size) return -1;
+    if (trail.length && Math.hypot(across - column - 0.5, down - row - 0.5) > 0.4) return -1;
+    return row * size + column;
+  };
+  const reach = square => {
+    if (square < 0 || square === trail.at(-1)) return;
+    if (trail.length > 1 && square === trail.at(-2)) trail.pop();
+    else if (!trail.length || (!trail.includes(square) && neighbours(size)[trail.at(-1)].includes(square))) {
+      trail.push(square);
+    }
   };
   const clear = () => {
-    isDown = false;
-    for (const tile of grid.children) tile.classList.remove('on');
+    trail = [];
+    last = null;
+    draw();
   };
-  grid.addEventListener('pointerdown', event => {
-    clear();
-    isDown = true;
+  box.addEventListener('pointerdown', event => {
     event.preventDefault();
-    grid.setPointerCapture(event.pointerId);
-    touch(event);
+    clear();
+    box.setPointerCapture(event.pointerId);
+    last = [event.clientX, event.clientY];
+    reach(squareAt(...last));
+    draw();
   });
-  grid.addEventListener('pointermove', event => {
-    if (isDown) touch(event);
+  box.addEventListener('pointermove', ({ clientX: x, clientY: y }) => {
+    if (!last) return;
+    const steps = Math.max(1, Math.ceil(Math.hypot(x - last[0], y - last[1]) / 6)); // a quick swipe can jump over a square
+    for (let i = 1; i <= steps; i++) {
+      reach(squareAt(last[0] + ((x - last[0]) * i) / steps, last[1] + ((y - last[1]) * i) / steps));
+    }
+    last = [x, y];
+    draw();
   });
-  grid.addEventListener('pointerup', clear);
-  grid.addEventListener('pointercancel', clear);
-  for (const tile of [...grid.children].slice(0, 4)) tile.classList.add('on');
-  return grid;
+  box.addEventListener('pointerup', clear);
+  box.addEventListener('pointercancel', clear);
+  return box;
 }
 
 // ---------- coins ----------

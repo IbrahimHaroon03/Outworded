@@ -204,7 +204,212 @@ function fireworks(width, height) {
   });
 }
 
-const EFFECTS = { gold, snow, leaves, balloons, fireworks };
+// ---------- more that fall ----------
+function petals(width, height) {
+  return many(Math.min(100, 45 + width / 10), () => {
+    const [size, flip, colour] = [random(7, 13), random(1, 2.6), pick(['#e8415f', '#d42e4e', '#f56a82'])];
+    return falling(width, height, {
+      speed: [42, 88],
+      sway: [26, 62],
+      paint(pen, time) {
+        pen.scale(0.3 + 0.7 * Math.abs(Math.cos(time * flip)), 1);
+        pen.fillStyle = colour;
+        pen.beginPath();
+        pen.moveTo(0, -size);
+        pen.bezierCurveTo(size, -size, size * 1.1, size * 0.4, 0, size);
+        pen.bezierCurveTo(-size * 1.1, size * 0.4, -size, -size, 0, -size);
+        pen.fill();
+      },
+    });
+  });
+}
+function starShape(pen, size) {
+  pen.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const [angle, far] = [(i * Math.PI) / 5 - Math.PI / 2, i % 2 ? size * 0.45 : size];
+    pen.lineTo(Math.cos(angle) * far, Math.sin(angle) * far);
+  }
+  pen.closePath();
+  pen.fill();
+}
+function stars(width, height) {
+  return many(Math.min(90, 40 + width / 11), () => {
+    const [size, twinkle, colour] = [random(6, 14), random(2, 5), pick(['#ffd84a', '#ffe99a', '#ffc02e'])];
+    return falling(width, height, {
+      speed: [60, 140],
+      sway: [4, 18],
+      paint(pen, time) {
+        pen.globalAlpha *= 0.7 + 0.3 * Math.sin(time * twinkle);
+        pen.fillStyle = colour;
+        starShape(pen, size);
+      },
+    });
+  });
+}
+
+// ---------- more that rise ----------
+/** Goes up from the bottom, swaying. `paint` draws it at 0, 0. */
+function rising(width, height, { size, speed, sway, late, paint }) {
+  const [x, startsAt, pace, phase] = [
+    random(0, width),
+    random(0, late),
+    random(...speed) * Math.max(1, height / 760),
+    random(0, 7),
+  ];
+  return (pen, now) => {
+    const time = now - startsAt;
+    if (time < 0) return true;
+    const y = height + size * 2 - pace * time;
+    if (y < -size * 3) return false;
+    pen.translate(x + Math.sin(time * 1.2 + phase) * sway, y);
+    paint(pen, time + phase);
+    return true;
+  };
+}
+function bubbles(width, height) {
+  return many(Math.min(90, 34 + width / 14), () => {
+    const size = random(5, 22);
+    return rising(width, height, {
+      size,
+      speed: [80, 170],
+      sway: 16,
+      late: 5,
+      paint(pen, time) {
+        pen.scale(1 + Math.sin(time * 4) * 0.05, 1 - Math.sin(time * 4) * 0.05);
+        circle(pen, size, '#8fdcff2e');
+        pen.strokeStyle = '#c9eeff';
+        pen.lineWidth = 1.6;
+        pen.stroke();
+        pen.translate(-size * 0.35, -size * 0.4);
+        circle(pen, size * 0.2, '#fff');
+      },
+    });
+  });
+}
+function lanterns(width, height) {
+  return many(Math.min(40, 15 + width / 36), () => {
+    const size = random(11, 20) * (width > 900 ? 1.5 : 1);
+    return rising(width, height, {
+      size: size * 1.5,
+      speed: [60, 115],
+      sway: 10,
+      late: 6,
+      paint(pen, time) {
+        const glow = 0.18 + 0.07 * Math.sin(time * 5);
+        for (const reach of [2.1, 1.5]) circle(pen, size * reach, `rgba(255,170,70,${glow * 0.7})`);
+        const trapezium = (top, bottom, colour) => {
+          pen.fillStyle = colour;
+          pen.beginPath();
+          pen.moveTo(-top, -size);
+          pen.lineTo(top, -size);
+          pen.lineTo(bottom, size);
+          pen.lineTo(-bottom, size);
+          pen.fill();
+        };
+        trapezium(size * 0.85, size * 0.65, '#ff9a3c');
+        trapezium(size * 0.48, size * 0.36, '#ffd27a');
+        pen.fillStyle = '#a8501a';
+        pen.fillRect(-size * 0.65, size, size * 1.3, size * 0.25);
+      },
+    });
+  });
+}
+
+// ---------- things that fly across ----------
+/** Crosses from one side to the other. `paint` draws it facing right. */
+function crossing(width, height, { size, speed, wave, late, paint }) {
+  const [side, startsAt, pace, phase] = [
+    pick([-1, 1]),
+    random(0, late),
+    random(...speed) * Math.max(1, width / 420),
+    random(0, 7),
+  ];
+  const [from, climbs] = [random(height * 0.12, height * 0.8), random(-0.05, 0.2)];
+  return (pen, now) => {
+    const time = now - startsAt;
+    if (time < 0) return true;
+    const gone = pace * time - size * 2;
+    if (gone > width + size * 2) return false;
+    const swing = time * 1.7 + phase;
+    pen.translate(side > 0 ? gone : width - gone, from - gone * climbs + Math.sin(swing) * wave);
+    pen.scale(side, 1);
+    pen.rotate(-climbs + (Math.cos(swing) * wave) / 130);
+    paint(pen, time + phase);
+    return true;
+  };
+}
+function planes(width, height) {
+  return many(Math.min(44, 22 + width / 45), () => {
+    const size = random(14, 26) * (width > 900 ? 1.4 : 1);
+    const fold = (pen, colour, ...points) => {
+      pen.fillStyle = colour;
+      pen.beginPath();
+      for (const [x, y] of points) pen.lineTo(x * size, y * size);
+      pen.fill();
+    };
+    return crossing(width, height, {
+      size,
+      speed: [95, 190],
+      wave: 18,
+      late: 5.5,
+      paint(pen) {
+        fold(pen, '#8aa5cf', [-0.5, 0], [-0.62, 0.5], [-0.3, 0.18]);
+        fold(pen, '#b9cdea', [1, 0], [-0.5, 0], [-0.85, 0.58]);
+        fold(pen, '#ffffff', [1, 0], [-0.85, -0.58], [-0.5, 0]);
+      },
+    });
+  });
+}
+function butterflies(width, height) {
+  return many(Math.min(40, 16 + width / 40), () => {
+    const size = random(10, 19) * (width > 900 ? 1.4 : 1);
+    const [colour, flaps] = [pick(['#ff9d42', '#5cc8ff', '#ffd84a', '#ff7a6b', '#4be3a4']), random(9, 14)];
+    return crossing(width, height, {
+      size,
+      speed: [50, 105],
+      wave: 34,
+      late: 4,
+      paint(pen, time) {
+        pen.rotate(Math.PI / 2.6);
+        const open = 0.25 + 0.75 * Math.abs(Math.cos(time * flaps * 0.5));
+        pen.fillStyle = colour;
+        for (const wing of [-open, open]) {
+          pen.save();
+          pen.scale(wing, 1);
+          pen.beginPath();
+          pen.moveTo(0, 0);
+          pen.bezierCurveTo(size * 0.35, -size, size * 1.3, -size * 1.05, size * 1.2, -size * 0.25);
+          pen.bezierCurveTo(size * 1.1, size * 0.2, size * 0.5, size * 0.15, 0, 0);
+          pen.bezierCurveTo(size * 0.6, size * 0.1, size, size * 0.55, size * 0.65, size * 0.85);
+          pen.bezierCurveTo(size * 0.3, size * 1.05, size * 0.08, size * 0.5, 0, 0);
+          pen.fill();
+          pen.restore();
+        }
+        pen.strokeStyle = '#0b1d42';
+        pen.lineWidth = size * 0.16;
+        pen.lineCap = 'round';
+        pen.beginPath();
+        pen.moveTo(0, -size * 0.45);
+        pen.lineTo(0, size * 0.6);
+        pen.stroke();
+      },
+    });
+  });
+}
+
+const EFFECTS = {
+  gold,
+  snow,
+  leaves,
+  balloons,
+  fireworks,
+  petals,
+  stars,
+  bubbles,
+  lanterns,
+  planes,
+  butterflies,
+};
 
 /** Plays one on a canvas. Gives a function that stops it. */
 export function playOn(canvas, effect, { width, height, sharpness, whenDone }) {

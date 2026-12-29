@@ -1,9 +1,9 @@
-// The bar at the bottom: Home, Stats, Friends, Profile and Shop.
+// The bar at the bottom: Home, Stats, Friends, Shop and Profile.
 import { plural } from '../core/text.js';
 import { state } from '../state/store.js';
 import { $ } from './dom.js';
 
-export const TABS = ['home', 'stats', 'friends', 'account', 'shop'];
+export const TABS = ['home', 'stats', 'friends', 'shop', 'account'];
 const TEXT_BOXES = 'input:not([type=range]),textarea';
 
 /** @param {(tab: string) => void} openTab */

@@ -184,7 +184,8 @@
 }
 
 /* The line joining swiped letters */
-#line {
+#line,
+.try .line {
   --m: 5px;
   position: absolute;
   inset: calc(var(--m) * -1);
@@ -198,10 +199,11 @@
 #grid.s6 + #line {
   --m: 3.5px;
 }
-#line polyline {
+#line polyline,
+.try .line polyline {
   fill: none;
-  stroke: #d9ebff;
-  stroke-opacity: 0.35;
+  stroke: var(--line, #d9ebff);
+  stroke-opacity: var(--line-strength, 0.35);
   stroke-width: 0.13;
   stroke-linecap: round;
   stroke-linejoin: round;
