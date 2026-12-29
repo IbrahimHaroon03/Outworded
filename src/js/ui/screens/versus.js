@@ -23,6 +23,7 @@ export function drawVersus(friendId, goBack) {
   const top = [
     back,
     make('div', 'vh', person('a', state.accountId, state.name, 'You'), person('b', friendId, name, name)),
+    make('p', 'vkey', make('b', '', 'Blue'), ' means you’re ahead. ', make('b', '', 'Orange'), ` means ${name} is.`),
   ];
   const rest = theirs
     ? [

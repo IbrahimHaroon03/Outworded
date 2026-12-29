@@ -19,19 +19,32 @@ export function changeLook(change) {
   syncSoon();
 }
 
-/** The bar for how far through a level you are, and the words that go with it. */
-export function levelProgress({ level, done, needed }) {
-  const fill = make('i');
-  fill.style.width = `${needed ? (done / needed) * 100 : 100}%`;
+/**
+ * The bar for how far through a level you are, and the words that go with it.
+ * @param {{ level: number, done: number, needed: number }} now
+ * @param {{ level: number, done: number, needed: number }} [before]  where you were: what you've earned since is in green
+ */
+export function levelProgress(now, before) {
+  const { level, done, needed } = now;
+  const bar = make('div', 'xpbar', make('i'), make('i'));
+  fillBar(bar, now, before);
   return [
-    make('div', 'xpbar', fill),
+    bar,
     make('small', '', needed ? `${withCommas(needed - done)} XP to lvl ${level + 1}` : 'You’ve reached the top level'),
   ];
 }
+/** The first part is everything so far in this level. The second, on top of it, is what was there before. */
+function fillBar(bar, now, before) {
+  const share = ({ done, needed }) => `${needed ? (done / needed) * 100 : 100}%`;
+  const [all, old] = bar.children;
+  all.style.width = share(now);
+  all.className = before ? 'got' : '';
+  old.style.width = before?.level === now.level ? share(before) : '0%';
+}
 
-const LEVEL_TAKES = 1800; // milliseconds to fill a whole level
-const SHORTEST = 1400;
-const LONGEST = 4000;
+const LEVEL_TAKES = 3600; // milliseconds to fill a whole level
+const SHORTEST = 2600;
+const LONGEST = 7000;
 const AFTERWARDS = 500; // the full bar stays a moment before any new border takes its place
 const POP_HEIGHT = 7;
 const played = new Set(); // the rounds whose XP has been counted up already
@@ -75,14 +88,14 @@ function drawCounting(box, from, to) {
   let shown = 0;
   box.className = 'lvc counting';
   box.replaceChildren(make('div', 't', heading, make('span', '', `+${to - from} XP`)), progress);
-  const [bar, words] = levelProgress(levelFor(from));
+  const before = levelFor(from);
+  const [bar, words] = levelProgress(before, before);
   progress.append(bar, words);
   const show = xp => {
     const now = levelFor(xp);
     heading.textContent = `Lvl ${now.level}`;
-    const [newBar, newWords] = levelProgress(now);
-    bar.firstChild.style.width = newBar.firstChild.style.width;
-    words.textContent = newWords.textContent;
+    fillBar(bar, now, before);
+    words.textContent = levelProgress(now)[1].textContent;
     if (shown && now.level > shown) {
       box.classList.add('up');
       replayClass(heading, 'pop');
@@ -147,7 +160,7 @@ function drawResult(box, from, to) {
   }
   box.replaceChildren(
     make('div', 't', make('b', '', `Lvl ${now.level}${wentUp ? '!' : ''}`), make('span', '', `+${to - from} XP`)),
-    make('div', '', ...levelProgress(now)),
+    make('div', '', ...levelProgress(now, before)),
   );
 }
 

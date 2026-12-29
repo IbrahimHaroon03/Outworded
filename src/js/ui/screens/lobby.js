@@ -237,7 +237,7 @@ export function setUpLobby({ start, leave, watch }) {
     };
   }
   $('useav').onclick = () => changeLobbySetting('average', 1);
-  $('copycode').onclick = $('lcode').onclick = () => copyCode($('copycode'), state.code);
+  $('lcode').onclick = () => copyCode($('lcode'), state.code);
   $('copylink').onclick = ({ target }) => copyText(target, `${INVITE_URL}#${state.code}`);
   $('invite').onclick = ({ target }) => shareText(target, `Play Outworded with me! ${INVITE_URL}#${state.code}`);
   $('start').onclick = start;
