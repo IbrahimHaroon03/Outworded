@@ -58,6 +58,28 @@
   color: var(--dark);
 }
 
+/* Animated or not */
+.pickof {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 12px;
+  border-radius: 15px;
+  background: #0b1d42;
+}
+.pickof button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 6px;
+  font-size: 14.5px;
+  border-radius: 12px;
+  background: none;
+}
+.pickof [aria-pressed='true'] {
+  background: #5cc8ff;
+  color: var(--dark);
+}
+
 /* Everything else */
 .its {
   display: grid;
@@ -152,21 +174,39 @@
 }
 
 /* One item */
-#shop .big {
+#shop .trial {
   background: #0e2147;
   border-radius: 24px;
   padding: 18px;
   overflow: hidden;
 }
-#shop .big.effect {
+#shop .trial.effect {
   padding: 0;
 }
-.big canvas {
-  display: block;
-  width: 100%;
-  height: 330px;
+#shop .trial.effect {
+  position: relative;
+  height: 390px;
 }
-.big .try {
+.trial canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.podex {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px;
+}
+.podex .f {
+  background: var(--box);
+}
+.trial .try {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -177,18 +217,18 @@
 .try .grid {
   margin: calc(var(--m) * -1);
 }
-.big .ncard {
+.trial .ncard {
   border-radius: 18px;
   padding: 11px 13px;
 }
-.big .ncard .av {
+.trial .ncard .av {
   flex: none;
   width: 38px;
   height: 38px;
   font-size: 20px;
   margin: 0 8px 0 6px;
 }
-.big .ncard b {
+.trial .ncard b {
   font-size: 17px;
 }
 #shop .hint,
@@ -507,4 +547,59 @@ h2 + .rw {
 .lvc.new .cost {
   font-size: 14.5px;
   color: #ffd84a;
+}
+
+/* Lines from the shop */
+.efp .line {
+  padding: 0;
+}
+.line.bought .moves {
+  animation: line-moves 0.7s linear infinite;
+}
+@keyframes line-moves {
+  to {
+    stroke-dashoffset: calc(var(--by) * -1);
+  }
+}
+
+/* Listening to a music pack */
+.record svg {
+  display: block;
+  width: 100%;
+  height: 150px;
+}
+.record.on svg {
+  animation: record-turns 0.9s ease-in-out infinite alternate;
+}
+@keyframes record-turns {
+  from {
+    transform: rotate(-5deg) scale(0.98);
+  }
+  to {
+    transform: rotate(5deg) scale(1.03);
+  }
+}
+.hear {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.hear button {
+  min-height: 46px;
+  padding: 0 17px;
+  font-size: 15.5px;
+  border-radius: 14px;
+  background: var(--in);
+}
+.hear [aria-pressed='true'] {
+  background: #ffd84a;
+  color: var(--dark);
+}
+@media (prefers-reduced-motion: reduce) {
+  .line.bought .moves,
+  .record.on svg {
+    animation: none;
+  }
 }

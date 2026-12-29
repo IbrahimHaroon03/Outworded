@@ -13,7 +13,7 @@ import { make, makeButton, replayClass } from './dom.js';
 import { coinIcon } from './shopArt.js';
 import { redrawMyBadges, tryOnBorder } from './playerColours.js';
 
-/** Puts something on: { avatar }, { border }, or a shop item as { tiles }, { card } or { winEffect }. */
+/** Puts something on: { avatar }, { border }, or a shop item as { tiles }, { line }, { card }, { winEffect } or { musicPack }. */
 export function changeLook(change) {
   Object.assign(state, change, { lookChangedAt: Date.now() });
   save();

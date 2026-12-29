@@ -1,12 +1,60 @@
-// Pictures for the shop: the coin, a small still of each win effect, and putting a name card behind a row.
+// Pictures for the shop: the coin, a small still of each win effect, a record for each music pack, and putting a name card behind a row.
+import { make } from './dom.js';
+
 export const coinIcon = size =>
   `<svg class="cn" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="10.500" fill="#b97a00"/><circle cx="12" cy="11.500" r="10.500" fill="#ffc93a"/><circle cx="12" cy="11.500" r="7.500" fill="#ffe07a"/><path d="M7.800 8.500l1.900 6 2.300-5 2.300 5 1.900-6" fill="none" stroke="#a86a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-/** Shows a name card behind an element, if there is one. The colours are in 14-shop.css. */
+/** The layers of each name card that moves, and how each one goes: l and r across, d and u down and up. See 15-moving-cards.css. */
+const MOVING = {
+  tide: ['l', 'r', 'l'],
+  rain: ['l', 'd'],
+  snowy: ['still', 'd', 'd'],
+  embers: ['l', 'u', 'u'],
+  sky: ['l', 'l'],
+  tank: ['still', 'l', 'r', 'u'],
+  warp: ['l', 'l', 'l'],
+  drive: ['l', 'l', 'bob'],
+  shine: ['glint', 'sweep'],
+};
+/** Shows a name card behind an element, if there is one. The pictures are in the CSS. */
 export function wearCard(element, card) {
-  if (card) element.dataset.card = card;
+  if (!card) return element;
+  element.dataset.card = card;
+  if (!MOVING[card]) return element;
+  const layers = make('span', 'cardfilm', ...MOVING[card].map(way => make('s', way)));
+  layers.setAttribute('aria-hidden', true);
+  layers.style.setProperty('--t', (performance.now() / 1000).toFixed(2));
+  element.classList.add('moving');
+  element.append(layers);
   return element;
 }
+
+const DISC = (label, detail) =>
+  `<circle cx="60" cy="40" r="31" fill="#0a1226"/><circle cx="60" cy="40" r="25" fill="none" stroke="#24355e" stroke-width="1.500"/><circle cx="60" cy="40" r="20" fill="none" stroke="#24355e" stroke-width="1.500"/><circle cx="60" cy="40" r="15" fill="${label}"/>${detail}`;
+/** A record for each music pack. */
+const RECORDS = {
+  arcade: [
+    '#ff6f91',
+    '<path d="M50 46h20v5H50z" fill="#fff"/><path d="M60 46V36" stroke="#fff" stroke-width="3"/><circle cx="60" cy="34" r="4.500" fill="#ffe07a"/>',
+  ],
+  jazz: [
+    '#ffc04a',
+    '<path d="M56 48V32l10-2v14" fill="none" stroke="#4a2a0e" stroke-width="2.400"/><circle cx="53.500" cy="48" r="3" fill="#4a2a0e"/><circle cx="63.500" cy="44" r="3" fill="#4a2a0e"/>',
+  ],
+  medieval: [
+    '#4e8f5b',
+    '<path d="M52 31h16v9c0 5-4 8-8 10-4-2-8-5-8-10z" fill="#f3e7c4"/><path d="M60 32v16M53 38h14" stroke="#4e8f5b" stroke-width="2.200"/>',
+  ],
+  synth: [
+    '#2b2f7a',
+    '<circle cx="60" cy="39" r="9" fill="#ff9d42"/><path d="M50 40h20M50 43.500h20M51 47h18" stroke="#2b2f7a" stroke-width="1.600"/>',
+  ],
+  island: [
+    '#5cc8ff',
+    '<path d="M59 50q0-8 3-13" stroke="#7a4a1e" stroke-width="2.600" fill="none"/><path d="M62 37q-9-6-13 1 7-2 13-1zq-3-8-9-8 4 4 9 8zq4-8 9-6-5 2-9 6zq8-4 11 3-5-4-11-3z" fill="#1f8f4e"/>',
+  ],
+};
+export const recordPicture = id => `<svg viewBox="0 0 120 80" aria-hidden="true">${DISC(...RECORDS[id])}</svg>`;
 
 function burst(x, y, radius, colour) {
   let shape = '';

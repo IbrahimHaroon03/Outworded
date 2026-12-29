@@ -13,8 +13,8 @@ export const onAudioChange = then => {
 export const isAudioRunning = () => audio?.state === 'running';
 
 /** We try as soon as the page opens. Where a phone won't allow sound before a touch, the very first touch starts it. */
-export function unlockAudio() {
-  if (!state.settings.sound && !state.settings.music) return;
+export function unlockAudio(always) {
+  if (always !== true && !state.settings.sound && !state.settings.music) return;
   if (!audio) {
     const Engine = window.AudioContext || window.webkitAudioContext;
     if (!Engine) return;

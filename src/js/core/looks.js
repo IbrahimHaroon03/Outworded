@@ -79,10 +79,10 @@ export function levelFor(xp) {
   return { level, done, needed: level < TOP_LEVEL ? xpToLeave(level) : 0 };
 }
 
-/** How someone looks to others, as [avatar or '', border, level, name card or '', win effect or '']. It came from another phone, so gives null if it's not right. */
+/** How someone looks to others, as [avatar or '', border, level, name card, win effect, music pack], the last three '' for none. It came from another phone, so gives null if it's not right. */
 export function readLook(look) {
   if (!Array.isArray(look)) return null;
-  const [avatar, border, level, card, effect] = look;
+  const [avatar, border, level, card, effect, music] = look;
   if (!Number.isInteger(level) || level < 1 || level > TOP_LEVEL) return null;
   return {
     avatar: isAvatar(avatar) ? avatar : '',
@@ -90,6 +90,7 @@ export function readLook(look) {
     level,
     card: itemOf('card', card),
     effect: itemOf('effect', effect),
+    music: itemOf('music', music),
   };
 }
-export const packLook = look => look && [look.avatar, look.border, look.level, look.card, look.effect];
+export const packLook = look => look && [look.avatar, look.border, look.level, look.card, look.effect, look.music];

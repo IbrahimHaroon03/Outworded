@@ -18,6 +18,7 @@ import { friendsHere, isPlaying, tell } from '../../net/room.js';
 import { boardFor, currentSettings, gameOfRound, resultsOf, roundKey, roundName } from '../../state/roundInfo.js';
 import { save, state } from '../../state/store.js';
 import { $, labelled, make } from '../dom.js';
+import { middleOf, moveLine, setUpLine } from '../lines.js';
 import { playerBadge } from '../playerColours.js';
 
 const FLASH_FOR = 180;
@@ -76,6 +77,7 @@ function drawGrid(round, size) {
   grid.style.gridTemplateColumns = `repeat(${size},1fr)`;
   grid.replaceChildren(...board.letters.map(letter => make('b', '', tileText(letter))));
   $('line').setAttribute('viewBox', `0 0 ${size} ${size}`);
+  setUpLine($('line'), itemOf('line', state.line));
 }
 const tiles = () => [...$('grid').children];
 
@@ -165,9 +167,9 @@ function drawWord() {
   });
   const size = board?.size || 4;
   const text = typed || spelled();
-  $('line').firstChild.setAttribute(
-    'points',
-    trail.map(square => `${(square % size) + 0.5},${Math.trunc(square / size) + 0.5}`).join(' '),
+  moveLine(
+    $('line'),
+    trail.map(square => middleOf(square, size)),
   );
   if (text || !flashTimer) $('word').replaceChildren(...(text ? [make('span', '', text)] : []));
 }

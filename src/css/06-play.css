@@ -200,7 +200,7 @@
   --m: 3.5px;
 }
 #line polyline,
-.try .line polyline {
+.line polyline {
   fill: none;
   stroke: var(--line, #d9ebff);
   stroke-opacity: var(--line-strength, 0.35);

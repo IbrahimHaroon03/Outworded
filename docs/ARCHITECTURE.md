@@ -93,6 +93,9 @@ Two things keep this tidy:
 | The shop: items, prices and what earns coins | `core/shopItems.js` |
 | The shop's pages, and its pictures | `ui/screens/shop.js`, `ui/shopArt.js` and `14-shop.css` |
 | Coins on this phone, and the rules for them on Cloudflare | `account/coins.js`, `cloudflare/ledger.js` and `cloudflare/wallet.js` |
+| Lines from the shop | `ui/lines.js` |
+| Name cards that move | `wearCard` in `ui/shopArt.js`, and `15-moving-cards.css` |
+| Music packs | `audio/packs.js`, played by `audio/tunes.js` |
 | Win effects | `ui/winEffects.js` and `ui/confetti.js` |
 | Swiping between the main pages | `app/swipePages.js` |
 | Whether friends are online | `net/presence.js` and `ui/friendStatus.js` |

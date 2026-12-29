@@ -102,6 +102,8 @@ const forgetAccount = () =>
     tiles: '',
     card: '',
     winEffect: '',
+    line: '',
+    musicPack: '',
     syncedAt: 0,
     publishedStats: '',
   });

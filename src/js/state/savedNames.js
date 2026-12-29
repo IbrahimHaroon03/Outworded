@@ -37,6 +37,8 @@ export const STATE_NAMES = {
   tiles: 'skin', // the ones from the shop in use (see core/shopItems.js), or ''
   card: 'crd',
   winEffect: 'eff',
+  line: 'lin',
+  musicPack: 'mpk',
 
   // Coins (see account/coins.js)
   coins: 'coin', // as last heard from Cloudflare

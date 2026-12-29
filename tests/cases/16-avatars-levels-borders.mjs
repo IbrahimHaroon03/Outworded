@@ -77,7 +77,7 @@ export default {
   },
   'The rules behind it': async t => {
     await t.step('LOOK-50', 'Work out levels', 'About 300 rounds of 30 points reach level 100, and each level takes at least as much as the last', async () => { t.check.is('start', levelFor(0).level, 1); t.check.is('299 rounds', levelFor(299 * 30).level, 99); t.check.is('302 rounds', levelFor(302 * 30).level, 100); let last = 0, fine = true; for (let xp = 0; xp < 9100; xp++) { const { needed, level } = levelFor(xp); if (level < 100 && needed < last) fine = false; last = needed || last; } t.check.that('never gets easier', fine); });
-    await t.step('LOOK-51', 'Hear nonsense from another phone', 'Anything that isn’t a real avatar, border or level is ignored', async () => { t.check.is('not a look', [readLook('x'), readLook([]), readLook(['w1', 1, 101]), readLook(['w1', 1, 'x'])], [null, null, null, null]); t.check.is('made-up avatar and a border too high', readLook(['<img>', 100, 3]), { avatar: '', border: 1, level: 3, card: '', effect: '' }); });
+    await t.step('LOOK-51', 'Hear nonsense from another phone', 'Anything that isn’t a real avatar, border or level is ignored', async () => { t.check.is('not a look', [readLook('x'), readLook([]), readLook(['w1', 1, 101]), readLook(['w1', 1, 'x'])], [null, null, null, null]); t.check.is('made-up avatar and a border too high', readLook(['<img>', 100, 3]), { avatar: '', border: 1, level: 3, card: '', effect: '', music: '' }); });
     await t.step('LOOK-52', 'Check the lists', 'Ninety different avatars and ten borders', async () => { t.check.is('avatars', new Set(THEMES.flatMap(x => x.avatars.map(a => a.id + a.name))).size, 90); t.check.is('borders', BORDERS.length, 10); });
   },
 };
