@@ -7,6 +7,7 @@ import {
   signOut,
   startAgain,
 } from '../../account/account.js';
+import { hasBadName, NAME_NOT_ALLOWED } from '../../core/badWords.js';
 import { explain, hasUsername, isUsername, USERNAME_DOMAIN } from '../../account/firebase.js';
 import { isSyncing, syncProblem } from '../../account/sync.js';
 import { settingName } from '../../state/savedNames.js';
@@ -132,6 +133,7 @@ function problemWith(name, password, usesEmail) {
       'acname',
     ];
   }
+  if (isCreating && hasBadName(name)) return [NAME_NOT_ALLOWED, 'acname'];
   if (isCreating && password.length < SHORTEST_PASSWORD) {
     return ['Your password needs at least 8 characters.', 'acpass'];
   }

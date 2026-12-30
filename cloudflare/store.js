@@ -1,6 +1,7 @@
 // What has to be remembered to send notifications: each phone's address, which ones it wants, who its owner's friends are, and the
 // last daily they finished. It's all deleted when someone signs out or deletes their account.
 import { DurableObject } from 'cloudflare:workers';
+import { hasBadWord } from '../src/js/core/badWords.js';
 import { clean, cleanName } from './text.js';
 import { isPushAddress, makeKeys, push } from './webPush.js';
 
@@ -129,7 +130,7 @@ export class Store extends DurableObject {
     if (!name || !/^[A-Z]{5}$/.test(code) || !this.allow(`invite ${from} ${to}`, 8)) return false;
     const message = {
       title: `${name} wants to play`,
-      body: [clean(about, 60), 'Tap to join.'].filter(Boolean).join('. '),
+      body: [hasBadWord(about) ? '' : clean(about, 60), 'Tap to join.'].filter(Boolean).join('. '),
       tag: `invite-${from}`,
       open: `#${code}`,
       until: Date.now() + 5 * MINUTE * 1000,

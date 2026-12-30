@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 627 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 634 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -780,6 +780,23 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | RESET-06 | Change the username away and back | Not cleared a second time |
 
 ## Taunts
+
+### The filter
+
+| Case | Do this | This should happen |
+|---|---|---|
+| FILTER-01 | Check 348 rude lines, plain and disguised | All stopped |
+| FILTER-02 | Check 268 harmless ones, some that look rude | None stopped |
+| FILTER-03 | Check the word list | Hardly any of it is stopped |
+
+### Rude names
+
+| Case | Do this | This should happen |
+|---|---|---|
+| FILTER-10 | Check 40 rude names, and 104 real ones from around the world | Only the rude ones are stopped |
+| FILTER-11 | Type a rude name and tap Create lobby, then a real one | It says so and stays on Home. The real one works |
+| FILTER-12 | Create an account with a rude username, then change a real one to a rude one | Neither works |
+| FILTER-13 | Someone whose name was already rude, or with a changed copy of the app, is in your lobby and taunts | You see Player instead |
 
 ### Taunts
 

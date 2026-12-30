@@ -299,11 +299,18 @@ is(
   [buy(packs, 'pack-knights'), buy(packs, 'pack-assassins'), packs.coins, packs.owned.length],
   [true, false, 2280, 10],
 );
-const claims = newWallet();
+const { cleanName } = await import('./text.js');
+is('rude names in notifications', ['BigDick', 'Sam', 'Ishita', ''].map(cleanName), [
+  'Someone',
+  'Sam',
+  'Ishita',
+  'Someone',
+]);
+const achiever = newWallet();
 const claimed = ['double-digits', 'double-digits', 'first-win', 'x', 'curator'].map(id => `achievement:${id}`);
-earn(claims, claimed, 5, '2026-12-30');
-earn(claims, claimed, 5, '2027-03-30');
-is('coins from achievements, once each', [claims.coins, claims.achievements], [1100, ['double-digits', 'curator']]);
+earn(achiever, claimed, 5, '2026-12-30');
+earn(achiever, claimed, 5, '2027-03-30');
+is('coins from achievements, once each', [achiever.coins, achiever.achievements], [1100, ['double-digits', 'curator']]);
 is('achievement rewards aren’t for sale', buy({ ...newWallet(), coins: 9000, level: 99 }, 'border-angel'), false);
 const words = { ...newWallet(), level: 5 };
 earn(words, ['round:BCDFG-1:9999', 'round:BCDFG-1:5', 'round:BCDFG-2', 'round:BCDFG-3:0'], 5, '2026-12-30');
