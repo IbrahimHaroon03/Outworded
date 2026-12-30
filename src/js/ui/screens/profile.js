@@ -20,6 +20,13 @@ import { showVibration } from '../mySettings.js';
 import { accountBadge, titleTag } from '../playerColours.js';
 import { showChoices } from '../segments.js';
 import { closeSheet, openSheet } from '../sheet.js';
+import {
+  areAchievementsOpen,
+  drawAchievements,
+  forgetAchievements,
+  openAchievements,
+  rewardsWaiting,
+} from './achievements.js';
 import { forgetPicker, isPicking, openPicker, setUpPicker } from './picker.js';
 
 const SHORTEST_PASSWORD = 8;
@@ -32,9 +39,14 @@ export function drawProfile() {
   showChoices('#account .mine', ({ k }) => state.settings[settingName(k)]);
   $('acend').hidden = $('acin').hidden = !isSignedIn;
   $('acout').hidden = isSignedIn;
-  if (!isSignedIn) forgetPicker();
-  const isPicker = isPicking();
-  $('pick').hidden = !isPicker;
+  if (!isSignedIn) {
+    forgetPicker();
+    forgetAchievements();
+  }
+  const isPicker = isPicking() || areAchievementsOpen(); // another page is over this one
+  $('pick').hidden = !isPicking();
+  $('achs').hidden = !areAchievementsOpen();
+  if (areAchievementsOpen()) drawAchievements();
   $('ach').hidden = isPicker;
   document.querySelector('#account .mine').hidden = isPicker;
   if (!isSignedIn) {
@@ -56,6 +68,11 @@ function drawMyLevel() {
   const { title } = myLook();
   $('metitle').replaceChildren(...(title ? [titleTag(title)] : []));
   $('mexp').replaceChildren(...levelProgress(progress));
+  const waiting = rewardsWaiting();
+  const badge = $('acach').lastChild;
+  badge.hidden = !waiting;
+  badge.textContent = waiting;
+  $('acach').setAttribute('aria-label', waiting ? `Achievements, ${waiting} to claim` : 'Achievements');
 }
 const whenSaved = () =>
   Date.now() - state.syncedAt < JUST_NOW
@@ -330,6 +347,7 @@ export function setUpProfile(go, openShopAt) {
   $('acpass2').onblur = () => comparePasswords(true);
   $('acform').onsubmit = submitForm;
   $('acren').onclick = openRename;
+  $('acach').onclick = () => openAchievements(drawProfile);
   $('pickav').onclick = () => openPicker('avatar', drawProfile);
   $('pickbo').onclick = () => openPicker('border', drawProfile);
   $('pickti').onclick = () => openShopAt('title');

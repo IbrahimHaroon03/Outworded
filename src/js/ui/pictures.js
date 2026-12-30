@@ -2,7 +2,9 @@
 // if it never comes, the badge keeps its letter.
 import { FOLDER_URL } from '../config.js';
 import { wantsLessMovement } from '../device.js';
+import { make } from './dom.js';
 import { canBorderMove, movingBorder } from './movingBorders.js';
+import { canAvatarMove, movingAvatar } from './movingAvatars.js';
 
 const PLAIN = 1;
 const arrived = new Set();
@@ -24,28 +26,40 @@ function picture(file, className, whenHere) {
   return image;
 }
 
-export const avatarPicture = id => picture(id, 'face', () => {});
+export function avatarPicture(id, whenHere = () => {}) {
+  const still = picture(id, 'face', whenHere);
+  if (!canAvatarMove(id) || wantsLessMovement()) return still;
+  // The one that moves goes in its place once all its pictures are here
+  const box = make('span', 'face', still);
+  swapWhenHere(still, whenLoaded => movingAvatar(id, file => picture(file, '', whenLoaded())));
+  return box;
+}
 
 /** Puts someone's avatar over a badge's letter, and their border around it. */
 export function dressUp(badge, { avatar, border, moving }, showsBorder) {
-  if (avatar) badge.append(picture(avatar, 'face', () => badge.classList.add('pic')));
+  if (avatar) badge.append(avatarPicture(avatar, () => badge.classList.add('pic')));
   if (!showsBorder || (border === PLAIN && !avatar)) return;
   const still = picture(`border-${border}`, 'ring', () => {});
   badge.append(still);
-  if (border > PLAIN) badge.classList.add('rg');
+  if (border !== PLAIN) badge.classList.add('rg');
   if (moving && canBorderMove(border) && !wantsLessMovement()) putMovingBorder(border, still);
 }
 /** Swaps a border for the one that moves, once all its pictures are here. */
-function putMovingBorder(level, still) {
+const putMovingBorder = (border, still) =>
+  swapWhenHere(still, whenLoaded => movingBorder(border, file => picture(file, '', whenLoaded())));
+
+/** Puts something in place of a still picture once all of its own have arrived.
+ * @param {(whenLoaded: () => () => void) => HTMLElement} build  asks `whenLoaded` for what each picture should call when it's here */
+function swapWhenHere(still, build) {
   let waiting = 1; // for the pictures, and one more until they've all been asked for
-  let ring = null;
+  let moving = null;
   const whenHere = () => {
     waiting--;
-    if (!waiting) still.replaceWith(ring);
+    if (!waiting) still.replaceWith(moving);
   };
-  ring = movingBorder(level, file => {
+  moving = build(() => {
     waiting++;
-    return picture(file, '', whenHere);
+    return whenHere;
   });
   whenHere();
 }

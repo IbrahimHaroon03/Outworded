@@ -45,6 +45,7 @@ import { reportToPhones, setUpTvReport } from './tv/tvReport.js';
 import { drawRequestBadge, isTyping, setUpBottomBar, TABS } from './ui/bottomBar.js';
 import { setUpDefinitions } from './ui/definitions.js';
 import { $ } from './ui/dom.js';
+import { setUpItemPanel } from './ui/itemPanel.js';
 import { setUpInstall } from './ui/install.js';
 import { setUpLookAtTv } from './ui/lookAtTv.js';
 import { setUpCountSpeed } from './ui/countSpeed.js';
@@ -57,6 +58,7 @@ import { refreshDaily, setUpHome } from './ui/screens/home.js';
 import { drawLeaderboard, setUpLeaderboard } from './ui/screens/leaderboard.js';
 import { setUpLobby } from './ui/screens/lobby.js';
 import { isLastTenSeconds, setUpPlay } from './ui/screens/play.js';
+import { setUpAchievements, tellCompleted } from './ui/screens/achievements.js';
 import { drawShop, setUpShop, showInShop } from './ui/screens/shop.js';
 import { drawProfile, setUpProfile } from './ui/screens/profile.js';
 import { setUpTauntBar } from './ui/tauntBar.js';
@@ -79,6 +81,7 @@ function setUpEverything() {
   setUpMusic(isLastTenSeconds);
   setUpAudio();
   setUpSheet();
+  setUpItemPanel();
   setUpScoringGuide();
   setUpDefinitions();
   setInterval(() => {
@@ -109,6 +112,7 @@ function setUpAccounts() {
   onSynced(() => {
     keepPhoneListed();
     settleCoins();
+    if (state.view !== 'play' && state.view !== 'reveal') tellCompleted();
     if (state.view === 'account') drawProfile();
     else if (state.view === 'friends') drawFriends();
     else if (state.view === 'home') refreshDaily();
@@ -126,6 +130,7 @@ function setUpAccounts() {
     openTab('shop');
     showInShop(category);
   });
+  setUpAchievements(() => openTab('account'));
   setUpFriends(createAccount);
   setUpShop(createAccount);
   setUpLeaderboard({

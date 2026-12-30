@@ -1,9 +1,11 @@
 // Choosing an avatar or a border: two pages that open from Profile.
 import { BORDERS, THEMES } from '../../core/looks.js';
-import { borderItem, ITEMS } from '../../core/shopItems.js';
+import { borderItem, ITEMS, REWARDS } from '../../core/shopItems.js';
+import { owns } from '../../state/owned.js';
 import { myLook } from '../../state/levels.js';
 import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
+import { borderOf } from '../itemPictures.js';
 import { changeLook } from '../levelCard.js';
 import { avatarPicture } from '../pictures.js';
 import { tryOn } from '../playerColours.js';
@@ -55,8 +57,9 @@ function drawPicker() {
       : [
           make('h1', '', 'Border'),
           makeButton('Animated borders in the shop', 'wide', () => openShopAt('border')),
+          ...wonBorders(),
           make('div', 'bords', ...BORDERS.map(drawBorder)),
-          make('div', '', ...movingChoice()),
+          make('div', 'moving-choice', ...movingChoice()),
         ]),
     make('div', 'sure hid', makeButton(open === 'avatar' ? 'Change avatar' : 'Change border', 'wide', change)),
   );
@@ -69,7 +72,7 @@ function change() {
   closePicker();
 }
 
-const ownsMoving = level => state.ownedItems.includes(borderItem(level));
+const ownsMoving = border => owns(borderItem(border));
 const isNew = () => chosen !== inUse() || (open === 'border' && ownsMoving(chosen) && isStill === !!myLook().moving);
 const showButton = () => $('pick').querySelector('.sure').classList.toggle('hid', !isNew());
 
@@ -93,13 +96,27 @@ function movingChoice() {
 }
 const drawMovingChoice = () =>
   $('pick')
-    .querySelector('.bords')
-    .nextSibling.replaceChildren(...movingChoice());
+    .querySelector('.moving-choice')
+    .replaceChildren(...movingChoice());
+
+/** Borders they've been given by achievements, which come before the ones from levels. */
+function wonBorders() {
+  const won = REWARDS.filter(({ id, kind }) => kind === 'border' && owns(id));
+  if (!won.length) return [];
+  const buttons = won.map(item => {
+    const button = choice(borderOf(item));
+    button.append(tryOn({ border: borderOf(item), moving: true }), make('b', '', item.name));
+    return labelled(button, `${item.name} border`);
+  });
+  return [make('h2', '', 'From achievements'), make('div', 'bords won', ...buttons), make('h2', '', 'From levels')];
+}
 
 /** Avatars they've bought, and the way to more. */
 function drawBought() {
-  const bought = ITEMS.filter(({ id, kind }) => kind === 'avatar' && state.ownedItems.includes(id));
+  const bought = ITEMS.filter(({ id, kind }) => kind === 'avatar' && owns(id));
+  const won = REWARDS.filter(({ id, kind }) => kind === 'avatar' && owns(id));
   return [
+    ...(won.length ? drawTheme({ name: 'From achievements', avatars: won }) : []),
     ...(bought.length ? drawTheme({ name: 'From the shop', avatars: bought }) : []),
     makeButton('More avatars in the shop', 'wide', () => openShopAt('avatar')),
   ];

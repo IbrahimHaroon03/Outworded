@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 604 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 620 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1107,6 +1107,8 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SHOP-01 | Tap Shop, second to last on the bar, without an account | Everything’s there to look at, with a button to create an account |
 | SHOP-02 | Create an account and open it again | 0 coins |
 | SHOP-03 | Tap each kind | Only those show |
+| SHOP-60 | Tap each tier under Titles, then All | Only those, with one price for them all at the top |
+| SHOP-61 | Tap All, then See all beside Avatars | Every avatar |
 | SHOP-04 | Tap the question mark beside the coins | How to earn them |
 | SHOP-05 | Use the phone’s back gesture | The shop, not Profile |
 | SHOP-06 | Open an item you can’t afford | Says how much more you need, and can’t be bought |
@@ -1133,10 +1135,10 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| SHOP-30 | Open Wood with 1,500 coins | Buy for 300, leaving 1,200 |
+| SHOP-30 | Open Wood with 1,400 coins | Buy for 200, leaving 1,200 |
 | SHOP-31 | Buy it while Cloudflare can’t be reached | Says so, and nothing is spent |
 | SHOP-32 | Buy it, then Use it | Use it, then Take it off. It’s under Yours |
-| SHOP-33 | Buy and use Sunset and Snowfall | 450 left |
+| SHOP-33 | Buy and use Sunset and Snowfall | 600 left |
 | SHOP-34 | Play with Sam and a TV | Sam and the TV see the name card in the lobby |
 | SHOP-35 | Start the round | Only Ibrahim’s grid is wood |
 | SHOP-36 | Reopen the app on another phone | Everything bought is there and in use |
@@ -1145,12 +1147,12 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| SHOP-50 | Tap Name cards, then Animated and Not animated | Only those |
+| SHOP-50 | Tap Name cards, then Epic and Common | Every epic one moves, and no common one does |
 | SHOP-51 | Open a win effect | A podium with you on top, and the effect over it |
 | SHOP-52 | Open a line and swipe | The letters are joined with it |
-| SHOP-57 | Open Lightning and swipe, then choose Still and swipe again | It changes shape by itself, then it doesn’t. Animated costs twice as much |
+| SHOP-57 | Open Lightning and swipe, then choose Still and swipe again | It changes shape by itself, then it doesn’t. The animated one is in a higher tier |
 | SHOP-59 | Buy the still Dots, look at Animated, buy that too, then swap back | The rest of the price, and each can be used |
-| SHOP-58 | Tap Lines, then Animated and Not animated | All twelve still ones, and the ten animated ones for twice as much |
+| SHOP-58 | Tap Lines, then each tier | Still and animated ones are apart, each in its own tier |
 | SHOP-53 | Open a music pack and tap each part, with Music off in My settings | You hear it anyway, and tapping again stops it |
 | SHOP-54 | Buy and use Laser, Fish tank and Wild West, then make a lobby with Sam | Sam sees the card move, and Ibrahim hears the Wild West lobby music |
 | SHOP-55 | Start the round | Only Ibrahim has the laser line |
@@ -1161,3 +1163,34 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | SHOP-40 | Open it on a small phone | Nothing runs off the side |
+
+## Achievements
+
+### What there is
+
+| Case | Do this | This should happen |
+|---|---|---|
+| ACH-01 | Read the list | Ten of each, every reward is different, is in the right tier and can’t be bought |
+
+### Completing and claiming
+
+| Case | Do this | This should happen |
+|---|---|---|
+| ACH-10 | Create an account after playing for a while | It says what they’ve completed already, and the button on Profile says how many to claim |
+| ACH-11 | Tap Achievements | The ones to claim are first, and the reward is at the end of each |
+| ACH-12 | Tap each tab | Ten each, and seven completed |
+| ACH-13 | Tap Claim on Machine | The robot is theirs, with a button to use it |
+| ACH-14 | Tap the reward of one that isn’t completed, a win effect | It plays on the podium, and says how far they’ve got |
+| ACH-15 | Use the back gesture | Profile, wearing the robot, with 6 left to claim |
+| ACH-16 | Look at Avatar, then Yours in the shop | The robot is in both. It isn’t for sale |
+| ACH-17 | Finish the 25th round | It says so, but only once the round’s over. Tapping it on a main page opens Achievements |
+| ACH-18 | Sign in on another phone | The robot is claimed there too, and it isn’t told again about the others |
+
+### Wearing the hard ones
+
+| Case | Do this | This should happen |
+|---|---|---|
+| ACH-30 | Put on Grandmaster, Phoenix, Angel, Dragon’s cave, Flowering vine, Solid gold and Thunderstorm | All on |
+| ACH-31 | Make a lobby with Sam and a TV | Both see all of it |
+| ACH-32 | Play a round | Gold tiles and leaves along the line |
+| ACH-33 | Go to Border on Profile | The five from achievements are there. Taking Angel off goes back to the best from a level |

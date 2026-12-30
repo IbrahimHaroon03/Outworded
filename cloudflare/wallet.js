@@ -1,15 +1,16 @@
 // One person's coins and what they've bought. Each account has its own, which only they can use.
 import { DurableObject } from 'cloudflare:workers';
-import { buy, earn, keepBothWays, newWallet, refundGone, summary } from './ledger.js';
+import { buy, earn, keepBothWays, newWallet, payBack, refundGone, summary } from './ledger.js';
 
 const MOST_EVENTS = 60;
 
 export class Wallet extends DurableObject {
   async #change(change) {
     const saved = await this.ctx.storage.get('wallet');
-    const wallet = saved ? { ...newWallet(), keptBothWays: false, ...saved } : newWallet();
+    const wallet = saved ? { ...newWallet(), keptBothWays: false, paidBack: false, ...saved } : newWallet();
     keepBothWays(wallet);
     refundGone(wallet);
+    payBack(wallet);
     const result = change(wallet);
     await this.ctx.storage.put('wallet', wallet);
     return { ...result, ...summary(wallet) };

@@ -8,7 +8,7 @@ import { state } from '../state/store.js';
 import { bestDaily, dailyStreak, dateKey, dayNumber } from './daily.js';
 import { myLook } from '../state/levels.js';
 import { highScoreFor } from './highScores.js';
-import { scoreRound } from './scoring.js';
+import { scoreRound, sidesOf } from './scoring.js';
 
 /**
  * @typedef {Object} RoundRecord     saved in state.history, by 'CODE-round'. Names are short as there can be hundreds
@@ -23,6 +23,7 @@ import { scoreRound } from './scoring.js';
  * @property {number} won            1 if this phone came first on its own
  * @property {number} pos            place
  * @property {number} tie            1 if first place was shared
+ * @property {number} [tw]             Teams only: 1 if this phone's team won
  * @property {number} [lx]           words whose length isn't known (old rounds)
  */
 
@@ -34,6 +35,7 @@ export function recordRound(code, round, again) {
   const me = players.find(({ id }) => id === state.playerId);
   const [first, second] = players;
   const isThisGame = code === state.code;
+  const teams = isThisGame && state.teamRounds[key] ? sidesOf(round) : null;
   state.history[key] = {
     i: packSettings(settingsOfRound(round, code)),
     s: me.score,
@@ -46,8 +48,11 @@ export function recordRound(code, round, again) {
     won: second && first.id === state.playerId && first.score > second.score ? 1 : 0,
     pos: 1 + players.filter(({ score }) => score > me.score).length,
     tie: second && me.score === first.score && second.score === first.score ? 1 : 0,
+    ...(teams ? { tw: wonInTeams(teams) } : {}),
   };
 }
+const wonInTeams = ([first, second]) =>
+  second && first.score > second.score && first.members.some(({ id }) => id === state.playerId) ? 1 : 0;
 /** Fills in anything missing from the records: word lengths on old ones, and any rounds that were never recorded. */
 export function completeRecords() {
   fillInLengths();
@@ -55,7 +60,7 @@ export function completeRecords() {
 }
 
 /** Rounds from before word lengths were kept: count them from the results if they're still here, or work them out if not. */
-function fillInLengths() {
+export function fillInLengths() {
   for (const key in state.history) {
     const record = state.history[key];
     if (!record.ln && !recountLengths(key, record)) guessLengths(record);

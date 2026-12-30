@@ -11,6 +11,7 @@ import { drawNotificationSettings } from '../ui/notificationSettings.js';
 import { beside } from '../ui/glide.js';
 import { stopConfetti } from '../ui/confetti.js';
 import { $ } from '../ui/dom.js';
+import { tellCompleted } from '../ui/screens/achievements.js';
 import { drawBreakdown } from '../ui/screens/breakdown.js';
 import { drawCount } from '../ui/screens/count.js';
 import { drawFriends } from '../ui/screens/friends.js';
@@ -70,6 +71,7 @@ export function draw() {
   prepareBack();
   updateInvites();
   drawNotificationSettings();
+  if (view !== 'play' && view !== 'reveal') tellCompleted();
   keepPhoneListed();
 }
 

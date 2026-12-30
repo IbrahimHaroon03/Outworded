@@ -44,7 +44,7 @@
   inset: -7px 0;
 }
 #shop > .card:first-of-type {
-  margin-top: 12px;
+  margin: 12px 0;
 }
 
 /* The kinds to pick from */
@@ -94,55 +94,228 @@
   color: var(--dark);
 }
 
-/* Everything else */
-.its {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+/* The four tiers. Each has a colour, which its things have around them */
+.t-common {
+  --tier: #a9bcd8;
 }
-.its .it {
-  content-visibility: auto;
-  contain-intrinsic-size: 160px 172px;
+.t-rare {
+  --tier: #4db2ff;
+}
+.t-epic {
+  --tier: #c77dff;
+}
+.t-legendary {
+  --tier: #ffc93a;
+}
+.gem {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 3px;
+  border-radius: 3px;
+  background: var(--tier);
+  transform: rotate(45deg);
+}
+.gem.t-legendary {
+  background: linear-gradient(90deg, #ff9a2f, #ffe98a, #ffc93a);
+  box-shadow: 0 0 9px #ffb42a;
+}
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 15px;
+  background: #0b1d42;
+}
+.tiers button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 40px;
+  padding: 0 3px;
+  font-size: clamp(11px, 3.4vw, 13.5px);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  border-radius: 11px;
+  background: none;
+}
+.tiers .gem {
+  width: 8px;
+  height: 8px;
+  margin: 0 2px;
+}
+.tiers [aria-pressed='true'] {
+  background: var(--in);
+  box-shadow: inset 0 0 0 2px var(--tier, #fff);
+}
+.tierh,
+.sh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tierh {
+  margin: 20px 0 9px;
+}
+.sh {
+  justify-content: space-between;
+  margin: 20px 0 8px;
+}
+#shop :is(.tierh, .sh) h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.tierh .gem {
+  width: 14px;
+  height: 14px;
+}
+.tierh .cost {
+  color: #ffd84a;
+}
+#shop .all {
+  flex: none;
+  width: auto;
+  min-height: 40px;
+  padding: 0 2px 0 12px;
+  background: none;
+  color: #8fc8ff;
+  font-size: 15px;
+}
+.none {
+  margin-top: 40px;
+  text-align: center;
+  color: #bcd0f5;
+}
+
+/* Everything for sale. Each kind has the shape that suits it */
+.shelf {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.shelf.k-avatar {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.shelf:is(.k-title, .k-card, .k-music) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.shelf.side {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: 112px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding: 16px;
+}
+.shelf.side::-webkit-scrollbar {
+  display: none;
+}
+.shelf.side.k-avatar {
+  grid-auto-columns: 86px;
+}
+.shelf.side:is(.k-title, .k-card, .k-music) {
+  grid-auto-columns: 172px;
+  grid-template-rows: auto auto;
+}
+.side > .it {
+  scroll-snap-align: start;
+}
+.shelf .it {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-height: 0;
-  padding: 9px 11px 12px;
-  text-align: left;
-  border-radius: 20px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 15px;
   background: var(--box);
 }
+/* Nothing off the screen is drawn or moves. These are about how big each is, so the page is the right length */
+.shelf .it {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 112px auto 112px;
+}
+.shelf.k-line .it {
+  contain-intrinsic-height: auto 95px;
+}
+.shelf.k-avatar .it {
+  contain-intrinsic-height: auto 116px;
+}
+.shelf.k-border .it {
+  contain-intrinsic-height: auto 143px;
+}
+.shelf.k-title .it {
+  contain-intrinsic-height: auto 46px;
+}
+.shelf:is(.k-card, .k-music) .it {
+  contain-intrinsic-height: auto 60px;
+}
+/* Its outline, over whatever's inside */
+.it::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--tier);
+  opacity: 0.6;
+}
+.shelf .it.t-legendary {
+  background: linear-gradient(160deg, #4a3a1c, var(--box) 60%);
+}
+.it.t-legendary::after {
+  opacity: 1;
+}
+.it.on::after {
+  box-shadow: inset 0 0 0 3px var(--good);
+  opacity: 1;
+}
+.it * {
+  pointer-events: none;
+}
 .it > b {
-  display: block;
-  font-size: 15.5px;
-  margin-top: 8px;
+  padding: 0 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
 }
 .it > small {
-  font-size: 13px;
+  margin: -6px 0 7px;
+  font-size: 12px;
   font-weight: 500;
   color: #a9c2ee;
 }
-.it > .cost {
+.owntick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--good);
+  color: var(--dark);
+}
+.owntick svg {
+  width: 60%;
+}
+.it > .owntick {
   position: absolute;
-  right: 11px;
-  bottom: 12px;
-  font-size: 15px;
-}
-.cost.own {
-  color: var(--good);
-}
-.it > .cost.own {
-  font-size: 13.5px;
+  right: 5px;
+  top: 5px;
+  z-index: 2;
+  width: 21px;
+  height: 21px;
 }
 .ph {
   display: grid;
   place-items: center;
-  height: 98px;
-  overflow: hidden;
-  border-radius: 14px;
-  background: #0e2147;
-}
-.ph * {
-  pointer-events: none;
+  width: 100%;
+  height: 86px;
 }
 .efp,
 .efp svg {
@@ -150,15 +323,103 @@
   width: 100%;
   height: 100%;
 }
-.ph .tb {
-  --m: 2px;
-  width: 80px;
+.k-line .ph {
+  height: 68px;
+  padding: 6px 8px 0;
+}
+.k-avatar .ph {
+  height: 78px;
+}
+.k-border .ph {
+  height: 106px;
+}
+.k-title .ph {
+  height: 46px;
+}
+.k-card .ph {
+  height: 58px;
+}
+.shelf.k-music .it {
+  flex-direction: row;
+  justify-content: flex-start;
+  height: 62px;
+}
+.k-music .ph {
+  flex: none;
+  width: 66px;
+  height: 54px;
+}
+.k-music .ph svg {
+  width: 81px;
+  margin-left: -7px;
+}
+.k-music .it > b {
+  flex: 1;
+  padding: 0;
+  text-align: left;
+  font-size: 14px;
+}
+.play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 27px;
+  height: 27px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: #ffd84a;
+  color: var(--dark);
+}
+.play svg {
+  width: 14px;
+}
+.k-music .it > .owntick {
+  right: 5px;
+  top: 3px;
+  width: 17px;
+  height: 17px;
+}
+
+/* The small pictures, in the shop and beside an achievement */
+:is(.ph, .thumb) .tb {
+  --m: 1.5px;
+  --sk-deep: 2px;
+  width: 64px;
   margin: 0;
 }
-.ph .tb b {
-  font-size: 15px;
+:is(.ph, .thumb) .tb b {
+  font-size: 19px;
   line-height: 1;
   box-shadow: 0 2px 0 var(--sk-edge, #8fb0e6);
+}
+:is(.ph, .thumb) > .av {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  margin: 0;
+  background: none;
+}
+:is(.ph, .thumb) > .av.rg {
+  width: 43px;
+  height: 43px;
+  font-size: 22px;
+  background: var(--c);
+}
+:is(.ph, .thumb) .ttag {
+  margin: 0;
+}
+:is(.ph, .thumb) .ncard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 8px;
+  border-radius: 15px;
+}
+:is(.ph, .thumb) .ncard b {
+  font: 600 14.5px/1.15 Rubik, sans-serif;
+  text-align: center;
 }
 .ncard {
   display: flex;
@@ -166,80 +427,54 @@
   gap: 10px;
   text-align: left;
 }
-.ph .ncard {
-  width: 100%;
-  height: 50px;
-  padding: 0 4px;
-}
-.ph .ncard .av {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  font-size: 13px;
-  margin: 0 3px 0 6px;
-}
-.ph .ncard b {
-  font-size: 13.5px;
-  font-family: inherit;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ph .ncard small {
-  font-size: 11.5px;
-}
 
-/* An avatar or a border in the shop */
-.ph > .av {
+/* One thing's panel */
+.trial {
   position: relative;
-  width: 74px;
-  height: 74px;
-  background: none;
-}
-.ph > .av.rg {
-  width: 46px;
-  height: 46px;
-  font-size: 24px;
-  background: var(--c);
-}
-.ph > .ttag {
-  font-size: 14px;
-  margin: 0;
-}
-#shop .trial.avatar,
-#shop .trial.border {
   display: grid;
   place-items: center;
-  height: 292px;
-  padding: 0;
-  margin-bottom: 14px;
-}
-.trial.avatar > .av,
-.trial.border > .av {
-  width: 118px;
-  height: 118px;
-  font-size: 60px;
-}
-
-/* One item */
-#shop .trial {
-  background: #0e2147;
-  border-radius: 24px;
+  min-height: 150px;
   padding: 18px;
   overflow: hidden;
+  border-radius: 24px;
+  background: #0e2147;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--tier) 26%, #0e2147), #0e2147 72%);
 }
-#shop .trial.effect {
+.trial.avatar,
+.trial.border {
+  height: 272px;
   padding: 0;
 }
-#shop .trial.effect {
-  position: relative;
-  height: 390px;
+:is(.trial.avatar, .trial.border) > .av {
+  width: 112px;
+  height: 112px;
+  font-size: 57px;
+}
+.trial.effect {
+  display: block;
+  height: 340px;
+  padding: 0;
 }
 .trial canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.trial.got::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle, #fff, transparent 70%);
+  pointer-events: none;
+  animation: reward-flash 0.9s ease-out both;
+}
+@keyframes reward-flash {
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
 }
 .podex {
   position: absolute;
@@ -259,15 +494,18 @@
   user-select: none;
   -webkit-user-select: none;
   position: relative;
-  max-width: 340px;
+  width: 100%;
+  max-width: 290px;
   margin: 0 auto;
 }
 .try .grid {
   margin: calc(var(--m) * -1);
 }
 .trial .ncard {
+  width: 100%;
   border-radius: 18px;
   padding: 11px 13px;
+  background: var(--box);
 }
 .trial .ncard .av {
   flex: none;
@@ -282,42 +520,59 @@
 .trial .ncard b {
   font-size: 17px;
 }
-#pick .pickof,
-#pick > .wide,
-#pick .bords + div > .wide {
-  margin-top: 14px;
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 12px auto 0;
+  padding: 5px 14px 5px 10px;
+  border-radius: 99px;
+  background: #0e2147;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tier);
 }
-#shop .hint,
-#shop .says {
+#shbox .pickof {
+  margin: 12px 0 0;
+}
+#shbox .pickof button,
+#shbox .hear button {
+  width: auto;
+  margin: 0;
+}
+#shbox .says {
+  margin: 10px 0 0;
   text-align: center;
   color: #bcd0f5;
 }
-#shop .hint {
-  margin: 13px 0;
-}
-#shop .says {
-  margin: 13px 0 0;
-}
-#shop .says:empty {
+#shbox .says:empty {
   display: none;
 }
-#shop .buy {
+#shbox .buy {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 56px;
-  margin: 0;
+  min-height: 54px;
+  margin-top: 12px;
   font-size: 18px;
-  border-radius: 20px;
   background: var(--good);
   color: var(--dark);
 }
-#shop .buy.off,
-#shop .buy:disabled {
+#shbox .buy.gold {
+  background: #ffd84a;
+}
+#shbox .buy.off,
+#shbox .buy:disabled {
   background: var(--in);
   color: #fff;
   opacity: 1;
+}
+#pick .pickof,
+#pick > .wide,
+#pick .moving-choice + div > .wide {
+  margin-top: 14px;
 }
 .rw {
   display: flex;
@@ -345,7 +600,7 @@ h2 + .rw {
 .tb {
   --sk-deep: 5px;
 }
-.ph .tb {
+:is(.ph, .thumb) .tb {
   --sk-deep: 2px;
 }
 .skin-wood {
@@ -416,7 +671,7 @@ h2 + .rw {
   --on-edge: #0a1226;
   --on-more: inset 0 0 0 3px #fff, 0 0 13px #7ff;
 }
-.ph .skin-neon {
+:is(.ph, .thumb) .skin-neon {
   --sk-more: inset 0 0 0 1.5px #35e6ff, 0 0 5px #1bb8ff80;
 }
 
@@ -451,7 +706,7 @@ h2 + .rw {
   outline: 2px dashed #f0b566;
   outline-offset: -6px;
 }
-.ph .grid.skin-denim b {
+:is(.ph, .thumb) .grid.skin-denim b {
   outline-width: 1px;
   outline-offset: -3px;
 }
@@ -534,10 +789,10 @@ h2 + .rw {
   background: var(--card) center / cover;
 }
 /* Too small for the whole picture, so it shows the part that suits a name best */
-.ph .ncard[data-card] {
+:is(.ph, .thumb) .ncard[data-card] {
   background-position: 22% center;
 }
-.ph .ncard[data-card='night'] {
+:is(.ph, .thumb) .ncard[data-card='night'] {
   background-position: 82% center;
 }
 [data-card] .lvl,

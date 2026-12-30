@@ -232,23 +232,23 @@ is(
   await ask('Ib', 'coins', { events: Array.from({ length: 60 }, (_, n) => `round:BCDFH-${n}`) }),
   [350, []],
 );
-is('buy', await ask('Ib', 'buy', { item: 'wood' }), [50, ['wood'], true]);
-is('buy it twice', await ask('Ib', 'buy', { item: 'wood' }), [50, ['wood'], true]);
-is('something that isn’t for sale', await ask('Ib', 'buy', { item: 'toString' }), [50, ['wood'], false]);
+is('buy', await ask('Ib', 'buy', { item: 'wood' }), [150, ['wood'], true]);
+is('buy it twice', await ask('Ib', 'buy', { item: 'wood' }), [150, ['wood'], true]);
+is('something that isn’t for sale', await ask('Ib', 'buy', { item: 'toString' }), [150, ['wood'], false]);
 is('someone else’s is separate', await ask('Zoe', 'coins', {}), [0, []]);
 await ask('Ib', 'forget', { endpoint: 'x' });
-is('signing out keeps them', await ask('Ib', 'coins', {}), [50, ['wood']]);
+is('signing out keeps them', await ask('Ib', 'coins', {}), [150, ['wood']]);
 await ask('Ib', 'forgetAll', {});
 is('deleting the account doesn’t', await ask('Ib', 'coins', {}), [0, []]);
 
-const { buy, earn, keepBothWays, newWallet, refundGone } = await import('./ledger.js');
+const { buy, earn, keepBothWays, newWallet, payBack, refundGone } = await import('./ledger.js');
 const lines = { ...newWallet(), coins: 2000 };
 is(
   'an animated line comes with the still one',
   [buy(lines, 'laser+'), lines.coins, lines.owned],
-  [true, 1100, ['laser', 'laser+']],
+  [true, 1200, ['laser', 'laser+']],
 );
-is('or it’s the rest of the price', [buy(lines, 'dotted'), buy(lines, 'dotted+'), lines.coins], [true, true, 700]);
+is('or it’s the rest of the price', [buy(lines, 'dotted'), buy(lines, 'dotted+'), lines.coins], [true, true, 400]);
 is(
   'others have no animated one',
   [buy(lines, 'rope+'), buy(lines, 'tank+'), buy(lines, 'wood+'), buy(lines, '+')],
@@ -267,6 +267,21 @@ const jazz = { ...newWallet(), coins: 5, owned: ['jazz', 'wood'] };
 refundGone(jazz);
 refundGone(jazz);
 is('coins back for something that’s gone, once', [jazz.coins, jazz.owned], [805, ['wood']]);
+const paid = {
+  ...newWallet(),
+  paidBack: false,
+  coins: 10,
+  owned: ['wood', 'fireworks', 'rainbow', 'rainbow+', 'grandmaster', 'dotted', 'laser', 'border-30'],
+};
+refundGone(paid);
+payBack(paid);
+payBack(paid);
+is(
+  'the difference back for what’s cheaper now, once, and all of it for Grandmaster',
+  [paid.coins, paid.owned.includes('grandmaster')],
+  [10 + 100 + 400 + 800 + 50, false],
+);
+is('achievement rewards aren’t for sale', buy({ ...newWallet(), coins: 9000, level: 99 }, 'border-angel'), false);
 const wallet = newWallet();
 for (let day = 1; day <= 15; day++) {
   const date = `2026-12-${String(day).padStart(2, '0')}`;

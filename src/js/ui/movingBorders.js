@@ -141,7 +141,66 @@ const crownGlints =
   star(-130, 226, 13, 2, '#fff6d8') +
   star(-50, 226, 13, 0.4, '#fff6d8');
 
-/** By level: the layers from the back. Each is [picture, how it moves], [null, drawing] or [null, '', class] for a glow. */
+// ---------- the ones from achievements ----------
+const spinning = (angle, inside) => `<g transform="rotate(${angle} 100 100)">${inside}</g>`;
+const struck = [
+  [20, 0],
+  [95, 0.35],
+  [170, 0.7],
+  [230, 0.2],
+  [310, 0.5],
+]
+  .map(([angle, seconds]) =>
+    spinning(angle, `<path class="struck" d="M208 96l50 3-50 5z" fill="#ffe9b0" style="${wait(seconds)}"/>`),
+  )
+  .join('');
+const petals = [
+  [-30, 0],
+  [48, 1.1],
+  [126, 2.2],
+  [196, 0.6],
+  [248, 1.7],
+]
+  .map(
+    ([x, seconds]) =>
+      `<path class="petal" d="M${x} -88q18 -4 22 16q-20 6 -22 -16z" fill="#ff5a78" style="${wait(seconds)}"/>`,
+  )
+  .join('');
+const steam = [
+  [-80, -40, 0],
+  [262, 0, 0.9],
+  [246, 252, 1.7],
+  [-62, 226, 0.5],
+]
+  .map(([x, y, seconds]) => `<circle class="steam" cx="${x}" cy="${y}" r="30" fill="#fff" style="${wait(seconds)}"/>`)
+  .join('');
+const plumes = [
+  [-22, -40, 0],
+  [204, 40, 1.4],
+  [12, 22, 2.4],
+  [170, -20, 3.1],
+]
+  .map(
+    ([x, sway, seconds]) =>
+      `<path class="plume" d="M${x} 20q16 14 6 40q-16 -12 -6 -40z" fill="#fff" style="--x:${sway}px;${wait(seconds)}"/>`,
+  )
+  .join('');
+/** Fire from the dragon's mouth. It goes round with the dragon. */
+const breath = [0, 0.2, 0.4, 0.6, 0.8]
+  .map(
+    seconds =>
+      `<g class="breath" style="${wait(seconds)}"><circle cx="90" cy="-42" r="16" fill="#ff6a1a"/><circle cx="90" cy="-42" r="10" fill="#ffd84a"/><circle cx="90" cy="-42" r="4" fill="#fff"/></g>`,
+  )
+  .join('');
+/** A cog on the ring: its width and where its middle is, as shares of the ring's picture, and the seconds it takes to turn. */
+const cog = (file, wide, x, y, seconds, turns) => [
+  file,
+  `spin ${turns}`,
+  `width:${wide * 2}%;height:${wide * 2}%;left:${x - wide / 2}%;top:${y - wide / 2}%;animation-duration:${seconds}s`,
+];
+
+/** By level, or by name for ones from achievements: the layers from the back. Each is [picture, how it moves, any style of its own],
+ * [null, drawing] or [null, '', class] for a glow. */
 const LAYERS = {
   30: () => [
     ['30a', 'spin slow'],
@@ -189,6 +248,42 @@ const LAYERS = {
     ['100f', 'float'],
     [null, `<g class="float">${crownGlints}</g>`],
   ],
+  blades: () => [
+    [null, '', 'glow'],
+    ['blades-a', 'spin'],
+    ['blades-b', ''],
+    [null, struck],
+  ],
+  roses: () => [
+    [null, '', 'glow'],
+    ['roses-a', 'sway'],
+    ['roses-b', 'sway two'],
+    [null, petals],
+  ],
+  clockwork: () => [
+    [null, '', 'glow'],
+    ['clockwork-a', 'spin'],
+    ['clockwork-b', ''],
+    cog('clockwork-c', 34, 8, 58, 4, ''),
+    cog('clockwork-d', 25, 67, 60, 3, 'back'),
+    cog('clockwork-c', 28, 66, 9, 3.4, ''),
+    cog('clockwork-d', 22, 13, 17, 2.6, 'back'),
+    cog('clockwork-d', 18, 42, 79, 2.1, ''),
+    [null, steam],
+  ],
+  angel: () => [
+    [null, '', 'glow'],
+    ['angel-a', 'wing'],
+    ['angel-b', 'wing left'],
+    ['angel-c', ''],
+    ['angel-d', 'halo'],
+    [null, plumes],
+  ],
+  dragon: () => [
+    [null, '', 'glow'],
+    ['dragon-a', 'spin back'],
+    [null, `<g class="spin back" style="transform-origin:100px 100px">${breath}</g>`],
+  ],
 };
 export const canBorderMove = level => !!LAYERS[level];
 
@@ -198,14 +293,15 @@ export function movingBorder(level, picture) {
   ring.className = `ring live live-${level}`;
   ring.setAttribute('aria-hidden', true);
   ring.style.setProperty('--t', (performance.now() / 1000).toFixed(2)); // carries on from where it was if it's drawn again
-  for (const [file, moves, glow] of LAYERS[level]()) {
+  for (const [file, moves, extra] of LAYERS[level]()) {
     let layer;
     if (file) {
       layer = picture(`border-${file}`);
       layer.className = moves;
-    } else if (glow) {
+      if (extra) layer.style.cssText += extra;
+    } else if (extra) {
       layer = document.createElement('div');
-      layer.className = glow;
+      layer.className = extra;
     } else {
       layer = document.createElement('span');
       layer.innerHTML = `<svg viewBox="-118 -124 436 448">${moves}</svg>`;

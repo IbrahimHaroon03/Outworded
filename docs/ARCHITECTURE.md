@@ -90,8 +90,12 @@ Two things keep this tidy:
 | A sound or the music | `audio/effects.js` or `audio/tunes.js` |
 | The speed of the count | `game/count.js` |
 | The TV's pages | `tv/` |
-| The shop: items, prices and what earns coins | `core/shopItems.js` |
-| The shop's pages, and its pictures | `ui/screens/shop.js`, `ui/shopArt.js` and `14-shop.css` |
+| The shop: items, each one's tier, and what earns coins | `core/shopItems.js` |
+| The tiers: their prices, and what puts something in each | `core/tiers.js` and `docs/TIERS.md` |
+| The shop's page, the panel for one thing, and the pictures in both | `ui/screens/shop.js`, `ui/itemPanel.js`, `ui/itemPictures.js`, `ui/tryItem.js`, `ui/shopArt.js` and `14-shop.css` |
+| Achievements: what there is, and how far along someone is | `core/achievements.js` and `game/achievements.js` |
+| Achievements: the page and the message | `ui/screens/achievements.js` and `18-achievements.css` |
+| How things from achievements look | `17-rewards.css`, and `ui/movingAvatars.js` for avatars that move |
 | Coins on this phone, and the rules for them on Cloudflare | `account/coins.js`, `cloudflare/ledger.js` and `cloudflare/wallet.js` |
 | Lines from the shop | `ui/lines.js` |
 | Name cards that move | `wearCard` in `ui/shopArt.js`, and `15-moving-cards.css` |

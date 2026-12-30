@@ -4,6 +4,7 @@ import { lightTab, TABS } from '../ui/bottomBar.js';
 import { $ } from '../ui/dom.js';
 import { beside, canAnimate } from '../ui/glide.js';
 import { isComparingFriend } from '../ui/screens/friends.js';
+import { areAchievementsOpen } from '../ui/screens/achievements.js';
 import { isPicking } from '../ui/screens/picker.js';
 import { isShopPageOpen } from '../ui/screens/shop.js';
 import { isSheetOpen } from '../ui/sheet.js';
@@ -30,9 +31,10 @@ const canSwipe = target =>
   TABS.includes(state.view) &&
   !isSheetOpen() &&
   !isPicking() &&
+  !areAchievementsOpen() &&
   !isComparingFriend() &&
   !isShopPageOpen() &&
-  !target.closest('#nav, .chs, input[type=range], input:focus, textarea') &&
+  !target.closest('#nav, .chs, .side, input[type=range], input:focus, textarea') &&
   (window.visualViewport?.scale ?? 1) < 1.01; // not while zoomed in
 
 /** The page on that side: -1 left, 1 right. */
