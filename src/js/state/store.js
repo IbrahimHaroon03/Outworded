@@ -41,6 +41,7 @@ export const state = {
   coinNotes: [],
   claimedRewards: [],
   toldAchievements: [],
+  paidAchievements: [],
   teamRounds: {},
   teamChoices: {},
   accountId: '',

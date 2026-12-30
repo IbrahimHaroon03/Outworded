@@ -1,4 +1,5 @@
 // Achievements: a page that opens from Profile, and the message when one's completed.
+import { settleSoon } from '../../account/coins.js';
 import { syncSoon } from '../../account/sync.js';
 import { playEffect } from '../../audio/effects.js';
 import { CAN_CLAIM, DIFFICULTIES } from '../../core/achievements.js';
@@ -12,6 +13,7 @@ import { $, labelled, make, makeButton, replayClass, scrollToTop } from '../dom.
 import { startPreview, tierPill, useButton } from '../itemPanel.js';
 import { bigPicture, smallPicture } from '../itemPictures.js';
 import { showMessage } from '../notice.js';
+import { coinIcon } from '../shopArt.js';
 import { closeSheet, openSheet } from '../sheet.js';
 import { TICK } from './shop.js';
 
@@ -88,15 +90,32 @@ function progress({ done, needed }) {
   return make('span', 'prog', bar, `${withCommas(done)} / ${withCommas(needed)}`);
 }
 
+const coinsText = ({ coins }) => `${withCommas(coins)} coins`;
+function coinPicture(coins, size, className) {
+  const picture = make('span', className, withCommas(coins));
+  picture.insertAdjacentHTML('afterbegin', coinIcon(size));
+  return picture;
+}
+/** The reward, small: what goes in, and the classes for around it. */
+function smallReward({ reward, coins }) {
+  if (coins) return [coinPicture(coins, 24, 'coinpile'), 'thumb t-coins'];
+  const item = itemById(reward);
+  return [smallPicture(item), `thumb k-${item.kind} t-${item.tier}`];
+}
+const rewardName = ({ reward, coins }) => {
+  if (coins) return coinsText({ coins });
+  const { kind, name } = itemById(reward);
+  return `${KINDS[kind]}: ${name}`;
+};
+
 /** Its name and how to get it, then the reward, which turns into Claim once it's completed and a tick once it's theirs. */
 function row(achievement) {
   const { name, how, difficulty, isComplete, isReady, isClaimed } = achievement;
-  const item = itemById(achievement.reward);
   const open = () => openReward(achievement);
   const words = makeButton('', 'tx', open);
   words.append(make('b', '', name), make('small', '', how), ...(isComplete ? [] : [progress(achievement)]));
   const element = make('div', `arow d-${difficulty}${isReady ? ' ready' : isClaimed ? ' done' : ''}`, words);
-  const about = `Reward: ${rewardName(item)}`;
+  const about = `Reward: ${rewardName(achievement)}`;
   if (isReady) {
     const button = makeButton('Claim', 'claim', () => claim(achievement));
     button.disabled = !CAN_CLAIM;
@@ -106,17 +125,18 @@ function row(achievement) {
     tick.innerHTML = `<i class="owntick">${TICK}</i>`;
     element.append(tick);
   } else {
-    const thumb = labelled(makeButton('', `thumb k-${item.kind} t-${item.tier}`, open), about);
-    thumb.append(smallPicture(item));
+    const [picture, classes] = smallReward(achievement);
+    const thumb = labelled(makeButton('', classes, open), about);
+    thumb.append(picture);
     element.append(thumb);
   }
   return element;
 }
-const rewardName = ({ kind, name }) => `${KINDS[kind]}: ${name}`;
 
 function claim(achievement) {
   claimReward(achievement);
   syncSoon();
+  if (achievement.coins) settleSoon();
   playEffect('win');
   drawAchievements();
   openReward(
@@ -127,25 +147,35 @@ function claim(achievement) {
 
 /** The reward, big. @param {boolean} [isNew]  it's just been claimed */
 function openReward(achievement, isNew) {
-  const { name, how, isComplete, isReady, isClaimed } = achievement;
+  const { name, how, coins, isComplete, isReady, isClaimed } = achievement;
   const item = itemById(achievement.reward);
+  const pill = coins
+    ? make('p', 'pill t-coins', coinsText(achievement))
+    : tierPill(
+        item.tier,
+        isNew ? `${TIERS[item.tier].name} ${KINDS[item.kind].toLowerCase()}` : rewardName(achievement),
+      );
   const about = isNew
-    ? [tierPill(item.tier, `${TIERS[item.tier].name} ${KINDS[item.kind].toLowerCase()}`)]
-    : [make('p', 'how', how), ...(isComplete ? [] : [progress(achievement)]), tierPill(item.tier, rewardName(item))];
+    ? coins
+      ? []
+      : [pill]
+    : [make('p', 'how', how), ...(isComplete ? [] : [progress(achievement)]), pill];
   const actions = make('div', 'acts');
   const drawActions = () => {
     if (isReady && CAN_CLAIM) actions.replaceChildren(makeButton('Claim', 'buy gold', () => claim(achievement)));
-    if (isClaimed) actions.replaceChildren(useButton(item, true, drawActions));
+    if (isClaimed && item) actions.replaceChildren(useButton(item, true, drawActions));
   };
   drawActions();
-  openSheet(isNew ? `${item.name} is yours!` : name, [
-    make('div', `trial ${item.kind} t-${item.tier}`, ...bigPicture(item)),
+  openSheet(isNew ? (coins ? `${coinsText(achievement)} are yours!` : `${item.name} is yours!`) : name, [
+    coins
+      ? make('div', 'trial', coinPicture(coins, 92, 'coinpile big'))
+      : make('div', `trial ${item.kind} t-${item.tier}`, ...bigPicture(item)),
     ...about,
     actions,
     makeButton('Close', '', closeSheet),
   ]);
   if (isNew) replayClass($('shb').querySelector('.trial'), 'got');
-  startPreview(item);
+  if (item) startPreview(item);
 }
 
 /** Says so if any have been completed since the last time. Not during a round or the count, or it'd give away who won. */
@@ -154,8 +184,8 @@ export function tellCompleted() {
   if (!fresh.length) return;
   if (isOpen && state.view === 'account') drawAchievements();
   const [first] = fresh;
-  const item = itemById(first.reward);
-  const picture = make('span', `thumb k-${item.kind} t-${item.tier}`, smallPicture(item));
+  const [reward, classes] = smallReward(first);
+  const picture = make('span', classes, reward);
   const isOne = fresh.length === 1;
   const words = make(
     'span',

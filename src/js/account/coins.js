@@ -1,8 +1,10 @@
 // Coins and what's been bought. The real amounts are kept on Cloudflare, so they can't be changed from a phone. This phone notes
 // what earned some, and passes it on when it can: an event stays in the list until Cloudflare has it.
+import { ACHIEVEMENTS } from '../core/achievements.js';
 import { coinsForWords, EARN, priceOf } from '../core/shopItems.js';
 import { levelFor } from '../core/looks.js';
 import { myXp } from '../state/levels.js';
+import { hasClaimed } from '../state/owned.js';
 import { save, state } from '../state/store.js';
 import { askCloud } from './cloud.js';
 
@@ -46,7 +48,13 @@ export function coinsFrom(key, levels) {
   return forRound + (isWin ? EARN.win : 0) + levels * EARN.level;
 }
 
-function settleSoon() {
+/** Achievements they've claimed coins for that Cloudflare hasn't given yet. */
+const unpaidAchievements = () =>
+  ACHIEVEMENTS.filter(other => other.coins && hasClaimed(other) && !state.paidAchievements.includes(other.id)).map(
+    ({ id }) => `achievement:${id}`,
+  );
+
+export function settleSoon() {
   clearTimeout(timer);
   timer = setTimeout(settleCoins, SOON);
 }
@@ -59,21 +67,23 @@ export function settleCoins() {
   return running;
 }
 async function settle() {
-  const { accountId, waitingCoins: events } = state;
+  const { accountId } = state;
+  const events = [...state.waitingCoins, ...unpaidAchievements()];
   // Before the first sync this phone may not have all of someone's stats, so it doesn't know their level
   const level = state.syncedAt ? levelFor(myXp()).level : undefined;
   const reply = await askCloud('coins', { events, level });
   if (!reply || state.accountId !== accountId) return false;
   state.waitingCoins = state.waitingCoins.filter(event => !events.includes(event));
   hear(reply);
-  if (state.waitingCoins.length) settleSoon();
+  if ([...state.waitingCoins, ...unpaidAchievements()].some(event => !events.includes(event))) settleSoon();
   return true;
 }
-function hear({ coins, owned }) {
+function hear({ coins, owned, achievements }) {
   if (!Number.isInteger(coins) || !Array.isArray(owned)) return;
   const next = owned.filter(id => priceOf(id) !== null);
   const hasChanged = state.coins !== coins || state.ownedItems.join() !== next.join();
   Object.assign(state, { coins, ownedItems: next });
+  if (Array.isArray(achievements)) state.paidAchievements = achievements;
   save();
   if (hasChanged) whenChanged();
 }

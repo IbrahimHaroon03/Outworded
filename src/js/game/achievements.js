@@ -1,6 +1,7 @@
 // How far along each achievement is, worked out from everything in this person's stats, so rounds from before there were any count too.
 import { ACHIEVEMENTS, CAN_CLAIM } from '../core/achievements.js';
 import { levelFor } from '../core/looks.js';
+import { ANIMATED } from '../core/shopItems.js';
 import { settingsInCode, unpackSettings } from '../core/settings.js';
 import { myXp } from '../state/levels.js';
 import { hasClaimed } from '../state/owned.js';
@@ -27,7 +28,8 @@ function countEverything() {
   const records = Object.entries(state.history);
   const count = test => records.filter(([key, record]) => test(record, key)).length;
   const best = pick => records.reduce((most, [, record]) => Math.max(most, pick(record) || 0), 0);
-  const isTeams = ({ i }, key) => !!unpackSettings(i ?? settingsInCode(key))?.teams;
+  const settingsOf = ({ i }, key) => unpackSettings(i ?? settingsInCode(key));
+  const isWin = ({ won, tw }) => won || tw;
   const ofLength = shortest =>
     records.reduce((sum, [, { ln = {} }]) => {
       for (const length in ln) if (+length >= shortest) sum += ln[length];
@@ -35,20 +37,28 @@ function countEverything() {
     }, 0);
   return {
     rounds: records.length,
-    wins: count(({ won, tw }) => won || tw),
+    wins: count(isWin),
     // Before version 97 it wasn't noted which team won, only whether they came first themselves
-    teamWins: count((record, key) => (record.tw ?? record.won) && isTeams(record, key)),
+    teamWins: count((record, key) => (record.tw ?? record.won) && settingsOf(record, key)?.teams),
     knockouts: Object.keys(state.knockoutsWon).length,
     timeChallenges: count(({ solo, dy }) => solo && !dy),
     fullRounds: count(({ p }) => p >= 4),
+    fullWins: count(record => isWin(record) && record.p >= 4),
+    seconds: count(({ pos, p }) => pos === 2 && p >= 3),
+    draws: count(({ tie }) => tie),
+    biggerGrids: count((record, key) => settingsOf(record, key)?.size === 5),
     words: records.reduce((sum, [, { n }]) => sum + (n || 0), 0),
     sixes: ofLength(6),
     sevens: ofLength(7),
     eights: ofLength(8),
+    nines: ofLength(9),
     bestScore: best(({ s }) => s),
     mostWords: best(({ n }) => n),
+    dailies: Object.keys(state.days).length,
     daysInARow: longestStreak(),
     level: levelFor(myXp()).level,
+    friends: Object.keys(state.friends).length,
+    bought: new Set(state.ownedItems.map(id => id.replace(ANIMATED, ''))).size, // a line's two versions are one thing
   };
 }
 

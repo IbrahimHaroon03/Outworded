@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 612 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 622 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1171,13 +1171,28 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| ACH-01 | Read the list | Ten of each, every reward is different, is in the right tier and can’t be bought |
+| ACH-01 | Read the list | Twenty of each. Every reward is coins, or something different, in the right tier, that can’t be bought |
 
-### While claiming is paused
+### Completing and claiming
 
 | Case | Do this | This should happen |
 |---|---|---|
-| ACH-40 | Create an account after playing for a while | Nothing about achievements, and no number on the button |
-| ACH-41 | Tap Achievements | It says they can be claimed soon. Completed ones have Claim where the reward was, but it’s off |
-| ACH-42 | Open one that’s completed | The reward, with no button to claim it |
-| ACH-43 | Open the app having claimed and worn rewards before | They’ve gone, and what came from the shop stays |
+| ACH-10 | Create an account after playing for a while | It says what they’ve completed already, and the button on Profile says how many to claim |
+| ACH-11 | Tap Achievements | The ones to claim are first, and the reward is at the end of each |
+| ACH-12 | Tap each tab | Twenty each, and twelve completed |
+| ACH-13 | Tap Claim on Machine | The robot is theirs, with a button to use it |
+| ACH-19 | Claim one that gives coins | The coins are added, once |
+| ACH-14 | Tap the reward of one that isn’t completed, a win effect | It plays on the podium, and says how far they’ve got |
+| ACH-15 | Use the back gesture | Profile, wearing the robot, with 10 left to claim |
+| ACH-16 | Look at Avatar, then Yours in the shop | The robot is in both. It isn’t for sale |
+| ACH-17 | Finish the 25th round | It says so, but only once the round’s over. Tapping it on a main page opens Achievements |
+| ACH-18 | Sign in on another phone | The robot and the coins are claimed there too, and it isn’t told again about the others |
+
+### Wearing the hard ones
+
+| Case | Do this | This should happen |
+|---|---|---|
+| ACH-30 | Put on Grandmaster, Phoenix, Angel, Dragon’s cave, Flowering vine, Solid gold and Thunderstorm | All on |
+| ACH-31 | Make a lobby with Sam and a TV | Both see all of it |
+| ACH-32 | Play a round | Gold tiles and leaves along the line |
+| ACH-33 | Go to Border on Profile | The five from achievements are there. Taking Angel off goes back to the best from a level |

@@ -47,7 +47,7 @@ export const avatarTheme = id =>
   /^[arm]\d+$/.test(id) ? LETTERS[id[0]] : AVATAR_THEMES.find(theme => THEMED[theme].includes(id));
 
 /** By ID: [title, colour of its tag]. Instead of a colour, rare ones have a pattern (still-…) and ones that move have how. They're in
- * 12-looks.css, 17-rewards.css and 20-tiers.css. */
+ * 12-looks.css, 17-rewards.css, 20-tiers.css and 21-more-rewards.css. */
 export const TITLES = {
   'beginners-luck': ['Beginner’s Luck', '#a8e05f'],
   'vowel-thief': ['Vowel Thief', '#ff9ad8'],
@@ -83,6 +83,14 @@ export const TITLES = {
   'word-addict': ['Word Addict', 'ruby'],
   master: ['Master', 'silver'],
   'grand-master': ['Grandmaster', 'grand'],
+  'daily-player': ['Daily Player', '#7fe9ff'],
+  'so-close': ['So Close', '#c8d6ee'],
+  popular: ['Popular', '#ffe07a'],
+  'crowd-pleaser': ['Crowd Pleaser', 'still-confetti'],
+  'dream-team': ['Dream Team', 'dream'],
+  'living-legend': ['Living Legend', 'living'],
+  untouchable: ['Untouchable', 'untouch'],
+  'word-titan': ['Word Titan', 'titan'],
 };
 const titles = (tier, ids) => ids.split(' ').map(id => [id, 'title', TITLES[id][0], tier]);
 
@@ -237,23 +245,31 @@ export const ITEMS = [
 
 /** What achievements give (see core/achievements.js). They're worn like anything else, but can't be bought. */
 export const REWARDS = [
-  ...titles('common', 'rising-star word-finder big-talker party-starter team-player'),
-  ...titles('epic', 'last-standing word-addict master'),
-  ...titles('legendary', 'grand-master'),
-  ['chick', 'avatar', 'Hatchling', 'common'],
+  ...titles('common', 'rising-star word-finder big-talker party-starter team-player daily-player so-close popular'),
+  ...titles('rare', 'crowd-pleaser'),
+  ...titles('epic', 'last-standing word-addict master dream-team'),
+  ...titles('legendary', 'grand-master living-legend untouchable word-titan'),
   ['alarm', 'avatar', 'Alarm clock', 'common'],
   ['bulb', 'avatar', 'Bright idea', 'common'],
+  ['trophy', 'avatar', 'Trophy', 'common'],
+  ['rocket', 'avatar', 'Rocket', 'common'],
+  ['chick', 'avatar', 'Hatchling', 'rare'],
   ['bookworm', 'avatar', 'Bookworm', 'rare'],
   ['robot', 'avatar', 'Robot', 'rare'],
-  ['trophy', 'avatar', 'Trophy', 'rare'],
-  ['rocket', 'avatar', 'Rocket', 'rare'],
   ['phoenix', 'avatar', 'Phoenix', 'legendary'],
   ['brain', 'avatar', 'Big brain', 'legendary'],
   ['bubbleline', 'line', 'Bubbles', 'rare'],
   ['vine', 'line', 'Flowering vine', 'epic'],
   ['camo', 'tiles', 'Camouflage', 'rare'],
   ['solidgold', 'tiles', 'Solid gold', 'epic'],
+  ['clay', 'tiles', 'Clay', 'common'],
+  ['comic', 'tiles', 'Comic', 'rare'],
+  ['stardust', 'tiles', 'Stardust', 'legendary'],
+  ['midnight', 'card', 'Midnight', 'common'],
   ['splash', 'card', 'Paint splash', 'rare'],
+  ['suits', 'card', 'Card shark', 'rare'],
+  ['fireflies', 'card', 'Fireflies', 'epic'],
+  ['nova', 'card', 'Supernova', 'legendary'],
   ['cave', 'card', 'Dragon’s cave', 'legendary'],
   ['storm', 'effect', 'Thunderstorm', 'legendary'],
   ['border-blades', 'border', 'Blades', 'legendary'],

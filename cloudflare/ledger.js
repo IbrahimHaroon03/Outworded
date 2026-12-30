@@ -1,5 +1,6 @@
 // The rules for coins. A wallet is a plain object, kept in Cloudflare's storage by wallet.js and in memory by the app's tests.
 // Phones say what happened, and this decides what it's worth: each thing counts once, and there's a limit to a day's rounds.
+import { ACHIEVEMENTS } from '../src/js/core/achievements.js';
 import { ANIMATED, coinsForWords, EARN, levelNeeded, priceOf, STREAK_DAYS } from '../src/js/core/shopItems.js';
 
 const ROUNDS_A_DAY = 60;
@@ -10,6 +11,7 @@ const MOST_WORDS = 200;
 // Rounds and dailies end with how many words were found
 const ROUND = /^(round|win):([A-Z]{5}-\d{1,3})(?::(\d{1,4}))?$/;
 const DAILY = /^daily:(\d{4}-\d{2}-\d{2})(?::(\d{1,4}))?$/;
+const ACHIEVEMENT = /^achievement:([a-z-]+)$/;
 const WORDS_BEFORE = 10; // for rounds a phone noted before version 98, which came to the 5 coins it said then
 
 export const newWallet = () => ({
@@ -20,6 +22,7 @@ export const newWallet = () => ({
   days: [],
   streakAt: '',
   rounds: ['', 0],
+  achievements: [],
   keptBothWays: true,
   paidBack: true,
 });
@@ -36,6 +39,7 @@ export function earn(wallet, events, level, today) {
     const isDaily = DAILY.exec(event);
     if (isRound) claimRound(wallet, isRound, today);
     else if (isDaily) claimDaily(wallet, isDaily, today);
+    else claimAchievement(wallet, ACHIEVEMENT.exec(event)?.[1]);
   }
   if (!Number.isInteger(level) || level < 1 || level > 100) return;
   // The first time only notes the level, so nobody is paid for ones they already had
@@ -66,6 +70,14 @@ function claimDaily(wallet, [, day, words = 0], today) {
   if (run < STREAK_DAYS || !isDue) return;
   wallet.streakAt = day;
   wallet.coins += EARN.streak;
+}
+
+/** Each one gives its coins once, ever. */
+function claimAchievement(wallet, id) {
+  const coins = ACHIEVEMENTS.find(achievement => achievement.id === id)?.coins;
+  if (!coins || wallet.achievements.includes(id)) return;
+  wallet.achievements = [...wallet.achievements, id];
+  wallet.coins += coins;
 }
 
 /** Gives true if they now own it. */
@@ -124,4 +136,4 @@ export function payBack(wallet) {
 }
 
 /** What the phone is told. */
-export const summary = ({ coins, owned }) => ({ coins, owned });
+export const summary = ({ coins, owned, achievements }) => ({ coins, owned, achievements });
