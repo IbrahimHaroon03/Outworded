@@ -1,4 +1,5 @@
 // Small helpers for putting words and numbers into sentences.
+import { hasBadName } from './badWords.js';
 
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export const wordsAndPoints = best => `${plural(best.n, 'word')}, ${plural(best.s, 'point')}`;
@@ -24,12 +25,21 @@ export const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 's
 export const joinNames = names =>
   names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
-// Names come from other phones, so hidden characters go and they're kept short.
-export const cleanName = name =>
+const allowed = new Map(); // names already checked
+function isRude(name) {
+  if (!allowed.has(name)) allowed.set(name, hasBadName(name));
+  return allowed.get(name);
+}
+/** Names come from other phones, so hidden characters go, they're kept short, and a rude one is just "Player". */
+export const cleanName = name => {
+  const short = shortName(name);
+  return !short || isRude(short) ? 'Player' : short;
+};
+const shortName = name =>
   String(name || '')
     .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, '')
     .trim()
-    .slice(0, 16) || 'Player';
+    .slice(0, 16);
 
 // Longest first, then A to Z.
 export const byLength = (a, b) => b.length - a.length || (a < b ? -1 : 1);

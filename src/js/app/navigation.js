@@ -4,6 +4,7 @@ import { sync, syncSoon } from '../account/sync.js';
 import { MODE } from '../config.js';
 import { randomId } from '../core/random.js';
 import { isRoundLimit, makeGameCode, packSettings, readGameCode } from '../core/settings.js';
+import { hasBadName, NAME_NOT_ALLOWED } from '../core/badWords.js';
 import { cleanName } from '../core/text.js';
 import { IS_TV } from '../device.js';
 import { clearCount } from '../game/count.js';
@@ -77,6 +78,11 @@ function hasName() {
       redraw();
     } // you're joining others, so show that
     $('namemsg').textContent = 'Add your name first.';
+    $('name').focus();
+    return false;
+  }
+  if (hasBadName(typed)) {
+    $('namemsg').textContent = NAME_NOT_ALLOWED;
     $('name').focus();
     return false;
   }

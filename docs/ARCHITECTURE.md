@@ -112,7 +112,7 @@ Two things keep this tidy:
 | Inviting friends: how invites travel, what happens, and the two panels | `net/inviteLink.js`, `app/invites.js` and `ui/invites.js` |
 | Avatars, borders, what level unlocks each, and how much XP a level takes | `core/looks.js` |
 | Avatars and borders: choosing them, and the box after a round | `ui/screens/picker.js` and `ui/levelCard.js` |
-| Taunts: the ready-made lines, and what's allowed | `core/taunts.js` and `core/badWords.js` |
+| Taunts: the ready-made lines, and what's allowed in lines and names | `core/taunts.js` and `core/badWords.js` |
 | Taunts: the bar, the panel and how they appear | `ui/tauntBar.js`, `ui/tauntSheet.js` and `ui/showTaunt.js` |
 
 ## The tests

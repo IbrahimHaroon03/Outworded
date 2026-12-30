@@ -2,6 +2,7 @@
 import { settleCoins } from './coins.js';
 import { forgetEveryPhone, forgetThisPhone } from './notifications.js';
 import { randomId } from '../core/random.js';
+import { hasBadName, NAME_NOT_ALLOWED } from '../core/badWords.js';
 import { cleanName } from '../core/text.js';
 import { save, state } from '../state/store.js';
 import { firebase, isUsername, loginName, sayInstead, USERNAME_DOMAIN, wasDenied } from './firebase.js';
@@ -54,6 +55,7 @@ export async function changeUsername(name) {
   const code = name.toLowerCase();
   const oldCode = state.friendCode;
   if (!isUsername(name)) throw sayInstead('Use 3 to 16 letters or numbers, and no spaces.');
+  if (hasBadName(name)) throw sayInstead(NAME_NOT_ALLOWED);
   if (name === state.name && code === oldCode) throw sayInstead('That’s already your username.');
   await syncFinished();
   const { F, db } = await firebase();

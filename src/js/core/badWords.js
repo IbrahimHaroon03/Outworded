@@ -1,4 +1,4 @@
-// Stops rude words in the lines people type. It catches swearing, slurs, sexual words and telling someone to hurt themselves, with the
+// Stops rude words in the lines and names people type. It catches swearing, slurs, sexual words and telling someone to hurt themselves, with the
 // usual ways of disguising them. Mild British ones such as "muppet", "git" and "crap" are fine. tests/cases/14-taunts.mjs has long
 // lists of what should be stopped and what shouldn't.
 
@@ -40,6 +40,9 @@ const PHRASES = [
   /\b(bell end|blow job|hand job|rim job|butt hole|bum hole|batty (boy|man)|sand (monkey|nigger)|curry muncher|ching chong)\b/,
   /\b(kos|kus|kuss) (omak|ommak|umak|ummak)\b/,
 ];
+/** Real names that would be caught. */
+const REAL_NAMES =
+  /^(ishita|yoshita|ikshita|yamashita|kinoshita|morishita|shital|shitanshu|shitij|(lak|na|ra|ak|ni|di|ro|dik|hi|mo)shit|nigam|nigar|zuniga|janiga|fuku(da|yama|shima|naga|i|moto|oka|hara|mi|zawa)|kunta|kunthara|[a-z]{3,}[aiu]porn|porn(chai|thip|tip|chanok|pimol))$/;
 /** Innocent words that would be caught. */
 const FINE =
   /scunthorpe|shi+take|swank|matsushita|snigger|(salt|melt|sweet|cut)water|wristwatch|nigans?$|poorness|whittler|pussyfoot|shih?tzu|mishit|pussycat|penistone/;
@@ -69,6 +72,7 @@ const FOREIGN = Object.fromEntries([
   ['ԁ', 'd'],
   ['е', 'e'],
   ['ƒ', 'f'],
+  ['ф', 'f'],
   ['ɡ', 'g'],
   ['һ', 'h'],
   ['н', 'h'],
@@ -114,7 +118,10 @@ const plain = text =>
     .normalize('NFKD')
     .replace(/[\u0300-\u036f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufe00-\ufe0f\ufeff]/g, '')
     .toLowerCase()
-    .replace(/[^\u0000-\u007f]/gu, letter => FOREIGN[letter] || letter)
+    // Only in a word with some of our letters too, as the rest are really in that alphabet
+    .replace(/[\p{L}\p{N}]+/gu, word =>
+      /[a-z]/.test(word) ? [...word].map(letter => FOREIGN[letter] || letter).join('') : word,
+    )
     .replace(/['’‘`](s|re|ll|ve|d|m|t)(?![a-z])/g, (_, end) => (end === 't' ? 't' : ' ')); // "it's hit" isn't "s hit"
 const swapLookalikes = text =>
   text.replace(/([a-z])[(<](?=[a-z])/g, '$1c').replace(/[013456789@$!|€+]/g, sign => LOOKALIKES[sign] || sign);
@@ -124,7 +131,7 @@ const SQUEEZED_ANYWHERE = ANYWHERE.map(squeeze);
 
 const hasInside = word => ANYWHERE.some(bad => word.includes(bad));
 function isBadWord(word) {
-  if (!word || FINE.test(word)) return false;
+  if (!word || FINE.test(word) || REAL_NAMES.test(word)) return false;
   if (WHOLE.includes(word) || hasInside(word)) return true;
   if (word.includes('v') && hasInside(word.replace(/v/g, 'u'))) return true; // "fvck"
   if (!/(.)\1/.test(word)) return false;
@@ -181,4 +188,27 @@ export function hasBadWord(text) {
   if (letters.split(/\s+/).some(isMasked) || hasSplitWord(words)) return true;
   const sentence = words.join(' ');
   return PHRASES.some(phrase => phrase.test(sentence));
+}
+
+const BEFORE =
+  /^(big|huge|tiny|small|little|lil|my|your|ur|long|fat|hard|sucks?|lick|eat|i?love|i?hate|the|mr|mrs|ms|dr|king|queen|lord|sir|old|wet|hot|super|mega|smelly|sweaty|hairy|dirty|x+)/;
+const AFTER = /(head|face|suck(er)?|lover|licker|eater|boy|man|girl|king|queen|lord|hole|x+)$/;
+/** Fine as a name, but not in the middle of a line, or made up of parts that look rude. */
+const FINE_IN_NAMES = /^(isis|randi|vandyke|dickman|therapists?)$/;
+export const NAME_NOT_ALLOWED = 'That name isn’t allowed. Try another one.';
+
+/** Names have no spaces to go by, so this also looks for "BigDick", "bigdick69" and "xXdickXx". */
+export function hasBadName(name) {
+  const noNumbers = name.replace(/^[\d_\W]+|[\d_\W]+$/g, '');
+  const bySize = noNumbers.replace(/([a-z])([A-Z])/g, '$1 $2');
+  let core = swapLookalikes(plain(noNumbers)).replace(/[^a-z]/g, '');
+  if (REAL_NAMES.test(core) || FINE_IN_NAMES.test(core)) return false;
+  if ([name, noNumbers, bySize].some(hasBadWord)) return true;
+  for (const part of [BEFORE, BEFORE, AFTER, AFTER]) {
+    const less = core.replace(part, '');
+    if (less.length < 3) break;
+    core = less;
+    if (WHOLE.includes(core)) return true;
+  }
+  return false;
 }
