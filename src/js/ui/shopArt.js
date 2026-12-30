@@ -57,6 +57,8 @@ const MOVING = {
   tentacles: ['edge', 'arm', 'arm', 'arm', 'l', 'l'],
   strike: ['edge', 'l', 'd', 'hills', 'bolt', 'bolt', 'flash'],
   launch: ['edge', 'pad', 'puff', 'puff', 'puff', 'puff', 'puff', 'puff', 'puff', 'burn', 'rocket'],
+  fireflies: ['u'],
+  nova: ['edge', 'sun', 'shock', 'shock late'],
   cave: ['edge', 'flicker', 'drake', 'gleam', 'roar', 'hoard', 'glint'],
 };
 /** Shows a name card behind an element, if there is one. The pictures are in the CSS. */

@@ -2,7 +2,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { buy, earn, keepBothWays, newWallet, payBack, refundGone, summary } from './ledger.js';
 
-const MOST_EVENTS = 60;
+const MOST_EVENTS = 100;
 
 export class Wallet extends DurableObject {
   async #change(change) {

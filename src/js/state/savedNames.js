@@ -53,6 +53,7 @@ export const STATE_NAMES = {
   // Achievements, by ID (see core/achievements.js)
   claimedRewards: 'rwd',
   toldAchievements: 'rwn', // the ones this person has been told they've completed
+  paidAchievements: 'rwp', // the ones Cloudflare has given the coins for
 
   // By round. The key is 'CODE-round'
   roundSettings: 'rset', // packed settings

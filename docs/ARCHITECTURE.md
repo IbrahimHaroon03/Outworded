@@ -96,7 +96,7 @@ Two things keep this tidy:
 | Achievements: what there is, and how far along someone is | `core/achievements.js` and `game/achievements.js` |
 | Achievements: the page and the message | `ui/screens/achievements.js` and `18-achievements.css` |
 | How most of the newer tiles, titles, name cards and avatars look | `19-new-in-the-shop.css` and `20-tiers.css` |
-| How things from achievements look | `17-rewards.css`, and `ui/movingAvatars.js` for avatars that move |
+| How things from achievements look | `17-rewards.css` and `21-more-rewards.css`, and `ui/movingAvatars.js` for avatars that move |
 | Coins on this phone, and the rules for them on Cloudflare | `account/coins.js`, `cloudflare/ledger.js` and `cloudflare/wallet.js` |
 | Lines from the shop | `ui/lines.js` |
 | Name cards that move | `wearCard` in `ui/shopArt.js`, and `15-moving-cards.css` |
