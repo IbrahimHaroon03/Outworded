@@ -51,8 +51,8 @@ export const STATE_NAMES = {
   coinNotes: 'cn', // the last few of those, told or not
 
   // Achievements, by ID (see core/achievements.js)
-  claimedRewards: 'rwc',
-  toldAchievements: 'rwt', // the ones this person has been told they've completed
+  claimedRewards: 'rwd',
+  toldAchievements: 'rwn', // the ones this person has been told they've completed
 
   // By round. The key is 'CODE-round'
   roundSettings: 'rset', // packed settings

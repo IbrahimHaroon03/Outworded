@@ -8,7 +8,7 @@ import { friendsHere } from '../net/room.js';
 import { state } from '../state/store.js';
 import { make } from './dom.js';
 import { dressUp } from './pictures.js';
-import { titleBolts, titleIcon, titleSparks } from './shopArt.js';
+import { titleBolts, titleSparks } from './shopArt.js';
 
 const COLOURS = [
   '#c08cff',
@@ -96,12 +96,11 @@ export function redrawMyBadges() {
 
 /** A title, as a coloured tag. */
 export function titleTag(id) {
-  const [name, look, icon] = TITLES[id];
+  const [name, look] = TITLES[id];
   const isPlain = look[0] === '#';
-  const tag = make('span', isPlain ? 'ttag' : `ttag moves-${look}`, name);
+  const tag = make('span', isPlain ? 'ttag' : `ttag ${look.startsWith('still-') ? '' : 'moves-'}${look}`, name);
   if (isPlain) tag.style.background = look;
-  if (icon) tag.insertAdjacentHTML('afterbegin', titleIcon(icon));
-  if (look === 'grand') tag.append(...titleSparks());
+  if (look === 'grand' || look === 'nova') tag.append(...titleSparks());
   if (look === 'thunder') tag.append(...titleBolts());
   return tag;
 }

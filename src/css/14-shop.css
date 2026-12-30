@@ -107,6 +107,23 @@
 .t-legendary {
   --tier: #ffc93a;
 }
+/* Avatars by theme */
+.thms {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 8px;
+}
+.thms > div {
+  grid-column: span var(--n);
+}
+.thms > div > .shelf {
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+#shop .thms h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #bcd0f5;
+}
 .gem {
   display: inline-block;
   flex: none;
@@ -597,6 +614,7 @@ h2 + .rw {
   background: var(--on);
   color: var(--on-ink);
   box-shadow: 0 2px 0 var(--on-edge), var(--on-more, 0 0 #0000);
+  text-shadow: none;
 }
 .tb {
   --sk-deep: 5px;
@@ -804,7 +822,7 @@ h2 + .rw {
   text-shadow: 0 0 4px #000b, 0 1px 3px #000b;
 }
 [data-card='sunset'] {
-  --card: linear-gradient(100deg, #6e2540, #c2503a 62%, #ee9a49);
+  --card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 64' preserveAspectRatio='xMidYMid slice'%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop stop-color='%237a2452'/%3E%3Cstop offset='1' stop-color='%23e8803a'/%3E%3C/linearGradient%3E%3Cpath d='M0 0h320v64H0z' fill='url(%23g)'/%3E%3Cpath d='M250 60L449 40L443 9Z' fill='%23ffd27a' opacity='.22'/%3E%3Cpath d='M250 60L432 -23L416 -51Z' fill='%23ffd27a' opacity='.22'/%3E%3Cpath d='M250 60L395 -78L371 -99Z' fill='%23ffd27a' opacity='.22'/%3E%3Cpath d='M250 60L342 -117L313 -130Z' fill='%23ffd27a' opacity='.22'/%3E%3Cpath d='M250 60L280 -138L248 -140Z' fill='%23ffd27a' opacity='.22'/%3E%3Cpath d='M250 60L214 -137L183 -129Z' fill='%23ffd27a' opacity='.22'/%3E%3Cpath d='M250 60L153 -115L126 -97Z' fill='%23ffd27a' opacity='.22'/%3E%3Cpath d='M250 60L101 -74L82 -48Z' fill='%23ffd27a' opacity='.22'/%3E%3Cpath d='M250 60L66 -18L56 12Z' fill='%23ffd27a' opacity='.22'/%3E%3Ccircle cx='250' cy='60' r='26' fill='%23ffd45a'/%3E%3Cpath d='M0 58q80-8 160-3t160-2v12H0z' fill='%234a1640'/%3E%3C/svg%3E");
 }
 [data-card='waves'] {
   --card: radial-gradient(circle at 18% 165%, #1e8cc0 54%, #0000 55%), radial-gradient(circle at 60% 175%, #1a78ab 60%, #0000 61%),

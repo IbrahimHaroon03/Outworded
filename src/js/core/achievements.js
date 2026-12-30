@@ -1,6 +1,9 @@
 // The achievements: what each one takes, and what it gives. An ID is saved once its reward is claimed, so it can't change.
 // Easy ones give something common, medium ones rare or epic, and hard ones legendary.
 
+/** While this is off everyone can look at the list, but nothing can be claimed, and nobody's told when they complete one. */
+export const CAN_CLAIM = false;
+
 export const DIFFICULTIES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 
 /** Each is [ID, name, how to get it, which count from game/achievements.js, what it has to reach, the reward's ID in core/shopItems.js]. */

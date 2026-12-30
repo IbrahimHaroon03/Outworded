@@ -17,6 +17,7 @@ import { amHost } from '../../net/host.js';
 import { friendsHere, isPlaying, tell } from '../../net/room.js';
 import { boardFor, currentSettings, gameOfRound, resultsOf, roundKey, roundName } from '../../state/roundInfo.js';
 import { save, state } from '../../state/store.js';
+import { inOrder } from '../tileOrder.js';
 import { $, labelled, make } from '../dom.js';
 import { isMyLineStill, middleOf, moveLine, setUpLine } from '../lines.js';
 import { playerBadge } from '../playerColours.js';
@@ -75,7 +76,7 @@ function drawGrid(round, size) {
   const skin = itemOf('tiles', state.tiles);
   grid.className = `grid s${size}${skin ? ` skin-${skin}` : ''}`;
   grid.style.gridTemplateColumns = `repeat(${size},1fr)`;
-  grid.replaceChildren(...board.letters.map(letter => make('b', '', tileText(letter))));
+  grid.replaceChildren(...board.letters.map((letter, i) => inOrder(make('b', '', tileText(letter)), i)));
   $('line').setAttribute('viewBox', `0 0 ${size} ${size}`);
   setUpLine($('line'), itemOf('line', state.line), isMyLineStill());
 }
