@@ -377,7 +377,7 @@
   font-size: 13px;
   letter-spacing: -0.01em;
 }
-.play {
+.musicdot {
   display: grid;
   place-items: center;
   flex: none;
@@ -388,7 +388,7 @@
   background: #ffd84a;
   color: var(--dark);
 }
-.play svg {
+.musicdot svg {
   width: 14px;
 }
 .k-music .it > .owntick {
