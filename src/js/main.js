@@ -122,9 +122,9 @@ function setUpAccounts() {
     if (state.view === 'results') drawLeaderboard();
     else if (state.view === 'friends') drawFriends();
   });
-  setUpProfile(openTab, (category, item) => {
+  setUpProfile(openTab, category => {
     openTab('shop');
-    showInShop(category, item);
+    showInShop(category);
   });
   setUpFriends(createAccount);
   setUpShop(createAccount);

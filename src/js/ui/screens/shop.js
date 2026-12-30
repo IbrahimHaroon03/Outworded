@@ -51,7 +51,7 @@ const BIG_WORD = 'PLANSOTERIDGEAMK';
 
 let page = ''; // '', 'coins', or an item's ID
 let category = 'all';
-let movement = 'all'; // or 'still' or 'moving', within Lines and Name cards
+let movement = 'all'; // or 'still' or 'moving', within Lines, Titles and Name cards
 let isAnimated = false; // which one is on show, for a line that comes both ways
 let message = '';
 let scrollBefore = 0;
@@ -74,12 +74,11 @@ function openPage(next) {
   drawShop();
   scrollToTop();
 }
-/** Opens the shop on one kind of thing, or on one of them. */
-export function showInShop(kind, item) {
+/** Opens the shop on one kind of thing. */
+export function showInShop(kind) {
   category = kind;
   movement = 'all';
-  if (item) openPage(item);
-  else drawShop();
+  drawShop();
   $('shop').querySelector('.chs [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 export function closeShopPage() {
@@ -195,7 +194,7 @@ function shelves(isPeek) {
     ),
   ];
 }
-const hasFilter = () => category === 'card' || category === 'line';
+const hasFilter = () => ['card', 'line', 'title'].includes(category);
 /** All of them, or only those that move or don't. */
 function movementFilter() {
   const row = make('div', 'pickof');

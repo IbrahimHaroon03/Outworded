@@ -95,9 +95,10 @@ export function redrawMyBadges() {
 
 /** A title, as a coloured tag. */
 export function titleTag(id) {
-  const [name, , colour] = TITLES[id];
+  const [name, , look] = TITLES[id];
+  if (look[0] !== '#') return make('span', `ttag moves-${look}`, name);
   const tag = make('span', 'ttag', name);
-  tag.style.background = colour;
+  tag.style.background = look;
   return tag;
 }
 /** A name with the player's level, if they have one. With a title that goes underneath, and the level beside the name. */
