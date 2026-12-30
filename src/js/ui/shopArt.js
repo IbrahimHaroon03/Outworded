@@ -4,16 +4,7 @@ import { make } from './dom.js';
 export const coinIcon = size =>
   `<svg class="cn" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="10.500" fill="#b97a00"/><circle cx="12" cy="11.500" r="10.500" fill="#ffc93a"/><circle cx="12" cy="11.500" r="7.500" fill="#ffe07a"/><path d="M7.800 8.500l1.900 6 2.300-5 2.300 5 1.900-6" fill="none" stroke="#a86a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-/** The small picture some titles have. */
-const TITLE_ICONS = {
-  owl: 'M12 4c-5 0-7 3-7 8s3 8 7 8 7-3 7-8-2-8-7-8zM9 11.500a1 1 0 1 0 .1 0M15 11.500a1 1 0 1 0 .1 0M11 14.500l1 1.500 1-1.500',
-  mortarboard: 'M2 9.500l10-5 10 5-10 5zM6 12v4.500c3 3 9 3 12 0V12M22 9.500v6',
-  book: 'M12 6.500c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1v-13c-3-1-6-1-9 1zM12 6.500v13',
-  crown: 'M3 18L2 7l6 4 4-7 4 7 6-4-1 11z',
-};
-export const titleIcon = icon =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TITLE_ICONS[icon]}"/></svg>`;
-/** For Grandmaster: [across, down, seconds] in shares of the tag. */
+/** For Grandmaster and Supernova: [across, down, seconds] in shares of the tag. */
 const TITLE_SPARKS = [
   [-6, -20, 0],
   [18, -45, 0.3],
@@ -62,15 +53,22 @@ const MOVING = {
   warp: ['l', 'l', 'l'],
   drive: ['l', 'l', 'bob'],
   shine: ['glint', 'sweep'],
-  launch: ['pad', 'puff', 'puff', 'puff', 'puff', 'puff', 'puff', 'puff', 'burn', 'rocket'],
-  cave: ['flicker', 'blink', 'roar', 'hoard', 'glint'],
+  volcano: ['edge', 'glare', 'smoke', 'smoke', 'smoke', 'cone', 'bomb', 'bomb', 'bomb', 'bomb', 'bomb', 'bomb'],
+  tentacles: ['edge', 'arm', 'arm', 'arm', 'l', 'l'],
+  strike: ['edge', 'l', 'd', 'hills', 'bolt', 'bolt', 'flash'],
+  launch: ['edge', 'pad', 'puff', 'puff', 'puff', 'puff', 'puff', 'puff', 'puff', 'burn', 'rocket'],
+  cave: ['edge', 'flicker', 'drake', 'gleam', 'roar', 'hoard', 'glint'],
 };
 /** Shows a name card behind an element, if there is one. The pictures are in the CSS. */
 export function wearCard(element, card) {
   if (!card) return element;
   element.dataset.card = card;
   if (!MOVING[card]) return element;
-  const layers = make('span', 'cardfilm', ...MOVING[card].map(way => make('s', way)));
+  const layers = make(
+    'span',
+    'cardfilm',
+    ...MOVING[card].map(way => make('s', way, ...(way === 'edge' ? [make('u')] : []))),
+  );
   layers.setAttribute('aria-hidden', true);
   layers.style.setProperty('--t', (performance.now() / 1000).toFixed(2));
   element.classList.add('moving');
@@ -146,6 +144,38 @@ const LEAF = 'M0-9C6-5 6 4 0 9C-6 4-6-5 0-9z';
 const STAR = 'M0-9l2.700 5.700 6.200.8-4.600 4.300 1.200 6.200L0 4l-5.500 3 1.200-6.200L-8.900-2.500l6.200-.8z';
 const WING = 'M0 0C4-10 15-11 14-3 13 2 6 2 0 0 6 1 11 6 8 9 4 12 1 6 0 0z';
 const PICTURES = {
+  meteors: () =>
+    '<path d="M0 0h120v80H0z" fill="#140f33"/>' +
+    each(
+      [
+        [38, 44, 1.2],
+        [84, 30, 0.8],
+        [92, 62, 1],
+        [22, 20, 0.6],
+      ],
+      (x, y, size) =>
+        `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-3 8Q14-14 34-30Q18-4 8 6Z" fill="#ff7a1f" opacity=".8"/><path d="M-1 6Q12-8 24-19Q14-2 5 5Z" fill="#ffe07a"/><circle cx="1" cy="4" r="9" fill="#8a4a2a"/><circle cx="-2" cy="2" r="2.500" fill="#5a2a18"/><circle cx="4" cy="7" r="1.800" fill="#5a2a18"/></g>`,
+    ),
+  lights: () =>
+    '<path d="M0 0h120v80H0z" fill="#1a1040"/><path d="M60 20L4 80H34ZM60 20L42 80H66ZM60 20L78 80H104ZM60 20L118 66V80Z" fill="#ff5ad0" opacity=".5"/><path d="M60 20L34 80H48ZM60 20L64 80H82ZM60 20L-8 56V74Z" fill="#5ad8ff" opacity=".5"/><path d="M60 0v10" stroke="#dfe9fa" stroke-width="1.500"/><circle cx="60" cy="23" r="14" fill="#b8c8ea"/><path d="M47 18h26M46 24h28M49 31h22M53 11q-5 12 0 24M60 9v28M67 11q5 12 0 24" stroke="#6a7ab0" stroke-width="1.200" fill="none"/><circle cx="55" cy="18" r="3" fill="#fff"/>',
+  jackpot: () =>
+    '<circle cx="60" cy="62" r="44" fill="#ffb42a" opacity=".25"/>' +
+    each(
+      [
+        [60, 16],
+        [38, 26],
+        [82, 24],
+        [22, 48],
+        [98, 46],
+        [50, 44],
+        [72, 48],
+        [60, 68],
+        [40, 66],
+        [80, 68],
+      ],
+      (x, y) =>
+        `<circle cx="${x}" cy="${y}" r="8.500" fill="#d8901a"/><circle cx="${x}" cy="${y - 1.2}" r="8" fill="#ffd45a"/><circle cx="${x}" cy="${y - 1.2}" r="4.600" fill="#fff0a8"/>`,
+    ),
   feathers: () =>
     each(
       [

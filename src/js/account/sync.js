@@ -5,6 +5,7 @@ import { dateKey, dayNumber } from '../game/daily.js';
 import { giveFirstBorder, keepOldLevel } from '../state/levels.js';
 import { summariseStats } from '../game/stats.js';
 import { redraw } from '../state/redraw.js';
+import { takeOffUnclaimed } from '../state/owned.js';
 import { save, state } from '../state/store.js';
 import { explain, firebase, hasUsername, loginName, USERNAME_DOMAIN, wasDenied } from './firebase.js';
 import { notifyFinished } from './notifications.js';
@@ -111,8 +112,8 @@ export const statsText = () =>
     kwon: state.knockoutsWon,
     days: state.days,
     xp: state.extraXp,
-    rwc: state.claimedRewards,
-    rwt: state.toldAchievements,
+    rwd: state.claimedRewards,
+    rwn: state.toldAchievements,
     look: {
       a: state.avatar,
       b: state.border,
@@ -129,7 +130,7 @@ export const statsText = () =>
   });
 
 /** Adds saved stats to the ones on this phone. If both have the same round or day, the fuller one is kept. */
-function mergeStats({ hist, best, days, kwon, look, xp, rwc, rwt }) {
+function mergeStats({ hist, best, days, kwon, look, xp, rwd, rwn }) {
   const merge = (theirs, ours, isBetter) => {
     for (const [key, value] of Object.entries(theirs || {})) if (isBetter(value, ours[key], key)) ours[key] = value;
   };
@@ -138,8 +139,8 @@ function mergeStats({ hist, best, days, kwon, look, xp, rwc, rwt }) {
   merge(days, state.days, (theirs, mine) => !mine || theirs.s > mine.s || (theirs.s === mine.s && theirs.done));
   Object.assign(state.knockoutsWon, kwon || {});
   const both = (mine, theirs) => [...new Set([...mine, ...(Array.isArray(theirs) ? theirs : [])])];
-  state.claimedRewards = both(state.claimedRewards, rwc);
-  state.toldAchievements = both(state.toldAchievements, rwt);
+  state.claimedRewards = both(state.claimedRewards, rwd);
+  state.toldAchievements = both(state.toldAchievements, rwn);
   if (Number.isInteger(xp)) state.extraXp = Math.max(xp, state.extraXp || 0);
   if (look && (look.t > state.lookChangedAt || !state.border)) {
     Object.assign(state, {
@@ -156,6 +157,7 @@ function mergeStats({ hist, best, days, kwon, look, xp, rwc, rwt }) {
       musicPack: look.m || '',
     });
   }
+  takeOffUnclaimed();
 }
 
 // `codes/<username>` says whose a username is. If it has been changed, `login` there is the address it was first made with.

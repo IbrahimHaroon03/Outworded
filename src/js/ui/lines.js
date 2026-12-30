@@ -6,11 +6,19 @@ import { owns } from '../state/owned.js';
 import { state } from '../state/store.js';
 
 /** By shop item: [colour, width, strength, dashes, distance] for each stroke. The last is how far its dashes go in each turn, on ones that move. */
+const solid = colour => [[colour, 0.15, 0.85]];
 const LINES = {
+  'line-red': solid('#ff4d5a'),
+  'line-orange': solid('#ff9234'),
+  'line-yellow': solid('#ffd83a'),
+  'line-green': solid('#3fdc82'),
+  'line-blue': solid('#3fa8ff'),
+  'line-purple': solid('#a86bff'),
+  'line-pink': solid('#ff7ac8'),
   dotted: [['#fff', 0.15, 0.75, '0 0.25']],
   rope: [
     ['#6b4320', 0.17, 0.75],
-    ['#d9a566', 0.12, 0.8, '0.09 0.06'],
+    ['#f0c890', 0.12, 0.9, '0.03 0.17'],
   ],
   road: [
     ['#2b313d', 0.24, 0.7],
@@ -24,6 +32,7 @@ const LINES = {
     ['#9a6500', 0.18, 0.5],
     ['#ffc93a', 0.11, 0.75],
     ['#fff6c9', 0.03, 0.95],
+    ['#fffbe6', 0.1, 0.95, '0 0.42'],
   ],
   frost: [
     ['#5cc8ff', 0.2, 0.35],

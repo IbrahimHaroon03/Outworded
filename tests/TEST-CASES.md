@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 621 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 612 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -956,7 +956,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| LOOK-70 | Tap Title on Profile | The shop, on Titles, with seven that move |
+| LOOK-70 | Tap Title on Profile | The shop, on Titles, with ten that move |
 | LOOK-71 | Buy and use a title, a pirate and the animated Ocean border | All three are on |
 | LOOK-72 | Open Ice, which unlocks at level 40 | It can’t be bought yet |
 | LOOK-73 | Make a lobby with Sam | Sam sees the title under the name, the pirate, and the border moving |
@@ -1138,7 +1138,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SHOP-30 | Open Wood with 1,400 coins | Buy for 200, leaving 1,200 |
 | SHOP-31 | Buy it while Cloudflare can’t be reached | Says so, and nothing is spent |
 | SHOP-32 | Buy it, then Use it | Use it, then Take it off. It’s under Yours |
-| SHOP-33 | Buy and use Sunset and Snowfall | 600 left |
+| SHOP-33 | Buy and use Sunset and Snowfall | 400 left |
 | SHOP-34 | Play with Sam and a TV | Sam and the TV see the name card in the lobby |
 | SHOP-35 | Start the round | Only Ibrahim’s grid is wood |
 | SHOP-36 | Reopen the app on another phone | Everything bought is there and in use |
@@ -1173,25 +1173,11 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 |---|---|---|
 | ACH-01 | Read the list | Ten of each, every reward is different, is in the right tier and can’t be bought |
 
-### Completing and claiming
+### While claiming is paused
 
 | Case | Do this | This should happen |
 |---|---|---|
-| ACH-10 | Create an account after playing for a while | It says what they’ve completed already, and the button on Profile says how many to claim |
-| ACH-11 | Tap Achievements | The ones to claim are first, and the reward is at the end of each |
-| ACH-12 | Tap each tab | Ten each, and seven completed |
-| ACH-13 | Tap Claim on Machine | The robot is theirs, with a button to use it |
-| ACH-14 | Tap the reward of one that isn’t completed, a win effect | It plays on the podium, and says how far they’ve got |
-| ACH-15 | Use the back gesture | Profile, wearing the robot, with 6 left to claim |
-| ACH-16 | Look at Avatar, then Yours in the shop | The robot is in both. It isn’t for sale |
-| ACH-17 | Finish the 25th round | It says so, but only once the round’s over. Tapping it on a main page opens Achievements |
-| ACH-18 | Sign in on another phone | The robot is claimed there too, and it isn’t told again about the others |
-
-### Wearing the hard ones
-
-| Case | Do this | This should happen |
-|---|---|---|
-| ACH-30 | Put on Grandmaster, Phoenix, Angel, Dragon’s cave, Flowering vine, Solid gold and Thunderstorm | All on |
-| ACH-31 | Make a lobby with Sam and a TV | Both see all of it |
-| ACH-32 | Play a round | Gold tiles and leaves along the line |
-| ACH-33 | Go to Border on Profile | The five from achievements are there. Taking Angel off goes back to the best from a level |
+| ACH-40 | Create an account after playing for a while | Nothing about achievements, and no number on the button |
+| ACH-41 | Tap Achievements | It says they can be claimed soon. Completed ones have Claim where the reward was, but it’s off |
+| ACH-42 | Open one that’s completed | The reward, with no button to claim it |
+| ACH-43 | Open the app having claimed and worn rewards before | They’ve gone, and what came from the shop stays |

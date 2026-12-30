@@ -512,6 +512,177 @@ function storm(width, height) {
   return [...rain, ...strikes, ...clouds];
 }
 
+// ---------- meteors, which burst where they land ----------
+const METEOR_FALLS = 0.75;
+function meteors(width, height) {
+  const reach = Math.min(width, height);
+  const all = many(Math.round(Math.min(26, 13 + width / 70)), n => ({
+    startsAt: 0.2 + n * 0.3 + random(0, 0.2),
+    lands: [random(0.02, 0.92) * width, random(0.5, 1) * height],
+    size: random(0.022, 0.045) * reach + 5,
+    sparks: many(14, () => [random(-Math.PI, 0), random(0.25, 1), random(1.5, 4)]),
+  }));
+  return all.map(({ startsAt, lands: [x, y], size, sparks }) => (pen, now) => {
+    const time = now - startsAt;
+    if (time < 0) return true;
+    if (time < METEOR_FALLS) {
+      const left = 1 - time / METEOR_FALLS;
+      pen.translate(x + left * height * 0.62, y - left * height * 1.08);
+      for (const [wide, long, colour] of [
+        [1.5, 9, '#ff5a1f55'],
+        [1, 6.5, '#ff9a2f'],
+        [0.6, 4, '#ffe98a'],
+      ]) {
+        pen.fillStyle = colour;
+        pen.beginPath();
+        pen.moveTo(-size * wide * 0.87, -size * wide * 0.5);
+        pen.lineTo(size * long * 0.5, -size * long * 0.87);
+        pen.lineTo(size * wide * 0.87, size * wide * 0.5);
+        pen.arc(0, 0, size * wide, Math.PI / 6, (7 * Math.PI) / 6);
+        pen.fill();
+      }
+      circle(pen, size * 0.8, '#7a3a20');
+      return true;
+    }
+    const after = (time - METEOR_FALLS) / 0.9;
+    if (after > 1) return false;
+    if (after < 0.18) {
+      pen.globalAlpha = 0.2 * (1 - after / 0.18);
+      pen.fillStyle = '#ffd9a0';
+      pen.fillRect(0, 0, width, height);
+    }
+    pen.translate(x, y);
+    pen.globalAlpha = (1 - after) ** 2;
+    circle(pen, size * (1.5 + after * 5), '#ff7a1f66');
+    circle(pen, size * (1 + after * 2.4), '#ffe98a');
+    pen.globalAlpha = 1 - after;
+    for (const [angle, far, radius] of sparks) {
+      const gone = size * 9 * far * (1 - (1 - after) ** 2);
+      pen.save();
+      pen.translate(Math.cos(angle) * gone, Math.sin(angle) * gone + after * after * size * 5);
+      circle(pen, radius, radius > 2.7 ? '#ffd84a' : '#ff7a1f');
+      pen.restore();
+    }
+    return true;
+  });
+}
+
+// ---------- a mirror ball with beams that sweep across everything ----------
+const LIGHTS_LAST = 9;
+const BEAMS = ['#ff5ad0', '#5ad8ff', '#ffe14a', '#7aff9a', '#b07aff', '#ff8a4a'];
+function lights(width, height) {
+  const ball = Math.max(18, Math.min(width * 0.085, height * 0.07, 60));
+  const down = time => (strengthOf(time) - 1) * ball * 4 + ball * 1.2;
+  const strengthOf = time => Math.max(0, Math.min(1, time / 0.8, (LIGHTS_LAST - time) / 0.9));
+  const beams = BEAMS.map((colour, i) => (pen, time) => {
+    if (time > LIGHTS_LAST) return false;
+    const angle = Math.PI / 2 + Math.sin(time * (0.9 + i * 0.13) + i * 1.1) * 1.15;
+    const far = Math.hypot(width, height) * 1.1;
+    pen.translate(width / 2, down(time));
+    pen.rotate(angle);
+    pen.globalAlpha = strengthOf(time) * 0.42;
+    const fade = pen.createLinearGradient(0, 0, far, 0);
+    fade.addColorStop(0, colour);
+    fade.addColorStop(1, `${colour}00`);
+    pen.fillStyle = fade;
+    pen.beginPath();
+    pen.moveTo(0, 0);
+    pen.lineTo(far, -far * 0.13);
+    pen.lineTo(far, far * 0.13);
+    pen.fill();
+    return true;
+  });
+  // Spots of light going round the room
+  const spots = many(Math.min(70, 30 + width / 14), n => {
+    const [row, phase, size] = [random(0.05, 1), random(0, 7), random(0.1, 0.24)];
+    return (pen, time) => {
+      if (time > LIGHTS_LAST) return false;
+      const turn = phase + time * 0.7;
+      if (Math.cos(turn) < 0) return true; // round the back
+      pen.translate(width / 2 + Math.sin(turn) * width * 0.62, row * height);
+      pen.scale(1, 0.7);
+      pen.globalAlpha = strengthOf(time) * Math.cos(turn) * 0.85;
+      circle(pen, ball * size, n % 3 ? '#fff' : BEAMS[n % 6]);
+      return true;
+    };
+  });
+  const mirrorBall = (pen, time) => {
+    if (time > LIGHTS_LAST) return false;
+    const y = down(time);
+    pen.strokeStyle = '#c8d6ee';
+    pen.lineWidth = 2;
+    pen.beginPath();
+    pen.moveTo(width / 2, 0);
+    pen.lineTo(width / 2, y);
+    pen.stroke();
+    pen.translate(width / 2, y);
+    pen.beginPath();
+    pen.arc(0, 0, ball, 0, 7);
+    pen.fillStyle = '#5a6a9a';
+    pen.fill();
+    pen.clip();
+    const tile = ball / 3.5;
+    for (let row = -4; row < 4; row++) {
+      const across = Math.sqrt(Math.max(0, ball * ball - ((row + 0.5) * tile) ** 2));
+      for (let column = 0; column < 14; column++) {
+        const turn = (column / 14) * Math.PI * 2 + time * 0.9;
+        if (Math.cos(turn) <= 0) continue;
+        const shine = (Math.sin(column * 5.3 + row * 3.1 + time * 5) + 1) / 2;
+        pen.fillStyle = shine > 0.86 ? '#fff' : shine > 0.45 ? '#c4d4f4' : BEAMS[(column + row + 8) % 6];
+        pen.fillRect(
+          Math.sin(turn) * across - tile * 0.42 * Math.cos(turn),
+          row * tile + 1,
+          tile * 0.84 * Math.cos(turn),
+          tile - 2,
+        );
+      }
+    }
+    return true;
+  };
+  return [...beams, ...spots, mirrorBall];
+}
+
+// ---------- coins that burst up from the bottom, three times ----------
+const BURSTS = [0.1, 2.2, 4.3];
+function jackpot(width, height) {
+  const glows = BURSTS.map(startsAt => (pen, now) => {
+    const time = (now - startsAt) / 1.8;
+    if (time < 0) return true;
+    if (time > 1) return false;
+    const glow = pen.createRadialGradient(width / 2, height, 0, width / 2, height, height * 0.95);
+    glow.addColorStop(0, '#ffe07a');
+    glow.addColorStop(0.35, '#ffb42a99');
+    glow.addColorStop(1, '#ffb42a00');
+    pen.globalAlpha = Math.min(1, time * 14) * (1 - time) * 0.75;
+    pen.fillStyle = glow;
+    pen.fillRect(0, 0, width, height);
+    return true;
+  });
+  const gravity = height * 1.15;
+  const coins = BURSTS.flatMap(startsAt =>
+    many(Math.min(60, 26 + width / 18), () => {
+      const waits = startsAt + random(0, 0.45);
+      const up = Math.sqrt(2 * gravity * height * random(0.45, 1.02));
+      const [across, flip, size] = [random(-0.36, 0.36) * width, random(4, 9), random(9, 15)];
+      return (pen, now) => {
+        const time = now - waits;
+        if (time < 0) return true;
+        const y = height + 20 - up * time + (gravity * time * time) / 2;
+        if (time > 0.3 && y > height + 30) return false;
+        pen.translate(width / 2 + across * time, y);
+        const face = Math.cos(time * flip);
+        pen.scale(Math.max(0.16, Math.abs(face)), 1);
+        circle(pen, size, '#c07a10');
+        pen.translate(0, -size * 0.1);
+        circle(pen, size * 0.92, face > 0.86 ? '#fff6c4' : '#ffd045');
+        circle(pen, size * 0.56, '#ffe88f');
+        return true;
+      };
+    }),
+  );
+  return [...glows, ...coins];
+}
+
 const EFFECTS = {
   gold,
   snow,
@@ -527,6 +698,9 @@ const EFFECTS = {
   storm,
   feathers,
   hearts,
+  meteors,
+  lights,
+  jackpot,
 };
 
 /** Plays one on a canvas. Gives a function that stops it. */

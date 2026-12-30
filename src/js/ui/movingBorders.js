@@ -189,7 +189,7 @@ const plumes = [
 const breath = [0, 0.2, 0.4, 0.6, 0.8]
   .map(
     seconds =>
-      `<g class="breath" style="${wait(seconds)}"><circle cx="90" cy="-42" r="16" fill="#ff6a1a"/><circle cx="90" cy="-42" r="10" fill="#ffd84a"/><circle cx="90" cy="-42" r="4" fill="#fff"/></g>`,
+      `<g class="breath" style="${wait(seconds)}"><circle cx="192" cy="20" r="16" fill="#ff6a1a"/><circle cx="192" cy="20" r="10" fill="#ffd84a"/><circle cx="192" cy="20" r="4" fill="#fff"/></g>`,
   )
   .join('');
 /** A cog on the ring: its width and where its middle is, as shares of the ring's picture, and the seconds it takes to turn. */
@@ -281,8 +281,8 @@ const LAYERS = {
   ],
   dragon: () => [
     [null, '', 'glow'],
-    ['dragon-a', 'spin back'],
-    [null, `<g class="spin back" style="transform-origin:100px 100px">${breath}</g>`],
+    ['dragon-a', 'spin'],
+    [null, `<g class="spin" style="transform-origin:100px 100px">${breath}</g>`],
   ],
 };
 export const canBorderMove = level => !!LAYERS[level];

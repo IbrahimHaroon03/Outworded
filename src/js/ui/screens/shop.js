@@ -1,6 +1,15 @@
 // The Shop: everything for sale, sorted by tier, and a page about coins. Tapping something opens its panel (ui/itemPanel.js).
 import { settleCoins } from '../../account/coins.js';
-import { EARN, KIND_NAMES, levelNeeded, REWARDS, STREAK_DAYS, WARES } from '../../core/shopItems.js';
+import {
+  avatarTheme,
+  AVATAR_THEMES,
+  EARN,
+  KIND_NAMES,
+  levelNeeded,
+  REWARDS,
+  STREAK_DAYS,
+  WARES,
+} from '../../core/shopItems.js';
 import { TIER_ORDER, TIERS } from '../../core/tiers.js';
 import { owns } from '../../state/owned.js';
 import { state } from '../../state/store.js';
@@ -90,7 +99,7 @@ function header(title) {
 // ---------- which ones to show ----------
 function filters() {
   const chips = make('div', 'chs');
-  for (const [id, name] of Object.entries({ all: 'All', owned: 'Yours', ...KIND_NAMES })) {
+  for (const [id, name] of Object.entries({ all: 'All', owned: 'Owned', ...KIND_NAMES })) {
     if (id === 'owned' && !owned().length) continue;
     const chip = makeButton(name, '', () => choose(id));
     chip.setAttribute('aria-pressed', category === id);
@@ -142,9 +151,24 @@ function shelves(isPeek) {
       make('h2', '', TIERS[tier].name),
       price(TIERS[tier].price, 19),
     );
-    return [heading, shelf(category, these)];
+    return [heading, ...(category === 'avatar' ? byTheme(these) : [shelf(category, these)])];
   });
 }
+const A_ROW = 4;
+/** Avatars have a heading for each theme. Themes with only one or two share a row. */
+const byTheme = wares => [
+  make(
+    'div',
+    'thms',
+    ...AVATAR_THEMES.flatMap(theme => {
+      const these = wares.filter(({ id }) => avatarTheme(id) === theme);
+      if (!these.length) return [];
+      const group = make('div', '', make('h3', '', theme), shelf('avatar', these));
+      group.style.setProperty('--n', `${Math.min(A_ROW, these.length)}`);
+      return [group];
+    }),
+  ),
+];
 function nothing() {
   const what = category === 'all' || category === 'owned' ? 'things' : KIND_NAMES[category].toLowerCase();
   return make('p', 'none', `No ${TIERS[tierShown].name.toLowerCase()} ${what} yet`);
@@ -188,7 +212,7 @@ function box(ware) {
   if (levelNeeded(id)) button.append(make('small', '', `Lvl ${levelNeeded(id)}`));
   if (kind === 'music') button.insertAdjacentHTML('beforeend', `<i class="play">${PLAY}</i>`);
   if (isMine) button.insertAdjacentHTML('beforeend', `<i class="owntick">${TICK}</i>`);
-  const about = [name, isAnimated && 'animated', TIERS[tier].name, isOn ? 'in use' : isMine && 'yours'];
+  const about = [name, isAnimated && 'animated', TIERS[tier].name, isOn ? 'in use' : isMine && 'owned'];
   return labelled(button, about.filter(Boolean).join(', '));
 }
 

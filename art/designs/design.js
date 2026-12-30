@@ -1,80 +1,96 @@
-import { KIND_NAMES } from '../letter-rattle/src/js/core/shopItems.js';
+import { ACHIEVEMENTS, DIFFICULTIES } from '../letter-rattle/src/js/core/achievements.js';
+import { itemById, KINDS } from '../letter-rattle/src/js/core/shopItems.js';
 import { TIERS } from '../letter-rattle/src/js/core/tiers.js';
 import { state } from '../letter-rattle/src/js/state/store.js';
-import { coinIcon } from '../letter-rattle/src/js/ui/shopArt.js';
 import { make } from '../letter-rattle/src/js/ui/dom.js';
+import { bigPicture, smallPicture } from '../letter-rattle/src/js/ui/itemPictures.js';
+import { coinIcon } from '../letter-rattle/src/js/ui/shopArt.js';
 import { previewEffect } from '../letter-rattle/src/js/ui/winEffects.js';
-import { EXAMPLES, NEEDS } from './examples.js';
-
-Object.assign(state, { accountId: 'me', name: 'Ibrahim', avatar: 'r1', border: 20, history: { a: { s: 9200 } }, extraXp: 0 });
+Object.assign(state, { accountId: 'me', name: 'Ibrahim', avatar: 'r1', border: 20, history: { a: { s: 2300 } }, extraXp: 0 });
 state.settings.borders = 1;
-const $ = selector => document.querySelector(selector);
-const html = (tag, className, inside) => Object.assign(document.createElement(tag), { className, innerHTML: inside });
-const button = (className, onclick, ...inside) => { const b = make('button', className, ...inside); b.type = 'button'; b.onclick = onclick; return b; };
-const gem = tier => html('i', `gem t-${tier}`, '');
-const cost = n => html('span', 'cost', coinIcon(17) + n.toLocaleString('en-GB'));
-const RULES = { common: 'Still and simple', rare: 'Still, but detailed or glowing', epic: 'It moves', legendary: 'It moves, gives off light and bursts out of its shape' };
-const CHECKS = [
-  ['Is it detailed?', [0, 1, '~', 1]],
-  ['Does it move?', [0, 0, 1, 1]],
-  ['Do two or more things move on their own?', [0, 0, '~', 1]],
-  ['Does it give off light?', [0, '~', '~', 1]],
-  ['Does it burst out of its shape, or do something special?', [0, 0, 0, 1]],
+const COINS = { easy: 100, medium: 300, hard: 1000 };
+const NEW = {
+  easy: [
+    ['Getting Started', 'Play 5 rounds', 5, 5, 'coins'],
+    ['Daily Debut', 'Play the daily', 1, 1, 'daily-player', 'claimed'],
+    ['Double Digits', 'Find 10 words in one round', 10, 10, 'coins', 'claimed'],
+    ['Runner-up', 'Come second in a round with 3 or more people', 0, 1, 'so-close'],
+    ['Think Bigger', 'Play a round on a 5 × 5 grid', 0, 1, 'clay'],
+    ['Six Appeal', 'Find 10 words of 6 letters or more', 7, 10, 'coins'],
+    ['Good Company', 'Add 3 friends', 2, 3, 'popular'],
+    ['Window Shopper', 'Own 3 things from the shop', 1, 3, 'coins'],
+    ['On the Up', 'Reach level 10', 10, 10, 'midnight'],
+    ['Dead Heat', 'Draw for first place', 0, 1, 'coins'],
+  ],
+  medium: [
+    ['Halfway There', 'Reach level 25', 16, 25, 'coins'],
+    ['Fortnight', 'Play the daily 14 days in a row', 4, 14, 'fireflies'],
+    ['Daily Regular', 'Play 30 dailies', 9, 30, 'coins'],
+    ['Crowd Pleaser', 'Win a round with 4 or more people', 0, 1, 'crowd-pleaser'],
+    ['Clock Watcher', 'Play 25 Time challenges', 11, 25, 'coins'],
+    ['Dream Team', 'Win 10 rounds in Teams', 3, 10, 'dream-team'],
+    ['Chatterbox', 'Find 5,000 words', 1041, 5000, 'comic'],
+    ['Lucky Sevens', 'Find 50 words of 7 letters or more', 12, 50, 'coins'],
+    ['Collector', 'Own 15 things from the shop', 1, 15, 'coins'],
+    ['High Roller', 'Score 150 points in a round', 112, 150, 'suits'],
+  ],
+  hard: [
+    ['Summit', 'Reach level 100', 16, 100, 'living-legend'],
+    ['Untouchable', 'Win 250 rounds', 16, 250, 'untouchable'],
+    ['Lexicon', 'Find 25,000 words', 1041, 25000, 'word-titan'],
+    ['Wordstorm', 'Find 50 words in one round', 26, 50, 'stardust'],
+    ['Off the Charts', 'Score 300 points in a round', 112, 300, 'coins'],
+    ['Nine Lives', 'Find a 9-letter word', 0, 1, 'coins'],
+    ['Full Year', 'Play 365 dailies', 9, 365, 'nova'],
+    ['Time Bender', 'Play 250 Time challenges', 11, 250, 'coins'],
+    ['Captain', 'Win 100 rounds in Teams', 3, 100, 'coins'],
+    ['Curator', 'Own 50 things from the shop', 1, 50, 'coins'],
+  ],
+};
+const HAVE = { rounds: 46, wins: 16, words: 1041, sevens: 12, daysInARow: 4, fullRounds: 1, timeChallenges: 11, bestScore: 112, teamWins: 1, knockouts: 3, mostWords: 26, eights: 0, sixes: 47, level: 16 };
+const list = [
+  ...Object.entries(NEW).flatMap(([difficulty, rows]) => rows.map(([name, how, done, needed, reward, claimed]) => ({ difficulty, name, how, done, needed, reward, isClaimed: !!claimed, isNew: true }))),
+  ...ACHIEVEMENTS.map(a => ({ ...a, done: Math.min(a.needed, HAVE[a.counts]), isClaimed: ['word-finder', 'first-win'].includes(a.id) })),
 ];
-const TICK = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#4be3a4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';
-
-let playing = null;
-const sound = new Audio();
-sound.onended = () => { playing?.classList.remove('on'); playing = null; };
-function listen(example, b) {
-  const again = playing === b;
-  sound.pause(); playing?.classList.remove('on'); playing = null;
-  if (again) return;
-  sound.src = SONGS[example.song]; sound.play(); playing = b; b.classList.add('on');
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';
+const $ = s => document.querySelector(s);
+const button = (className, onclick, ...inside) => { const b = make('button', className, ...inside); b.type = 'button'; b.onclick = onclick; return b; };
+const isDone = a => a.done >= a.needed;
+let tab = 'all', onlyNew = true, stop = () => {};
+const n = x => x.toLocaleString('en-GB');
+const progress = a => { const bar = make('span', 'xpbar', make('i')); bar.firstChild.style.width = `${(a.done / a.needed) * 100}%`; return make('span', 'prog', bar, `${n(a.done)} / ${n(a.needed)}`); };
+const coinsOf = a => COINS[a.difficulty];
+function row(a) {
+  const words = button('tx', () => open(a), make('b', '', a.name, ...(a.isNew && !onlyNew ? [make('span', 'fresh', 'New')] : [])), make('small', '', a.how), ...(isDone(a) ? [] : [progress(a)]));
+  const el = make('div', `arow d-${a.difficulty}${isDone(a) && !a.isClaimed ? ' ready' : a.isClaimed ? ' done' : ''}`, words);
+  if (a.isClaimed) { const t = button('got-it', () => open(a)); t.innerHTML = `<i class="owntick">${TICK}</i>`; t.setAttribute('aria-label', 'Completed'); el.append(t); }
+  else if (isDone(a)) el.append(button('claim', () => claim(a), 'Claim'));
+  else if (a.reward === 'coins') { const t = button('thumb coinr', () => open(a)); t.innerHTML = coinIcon(24) + n(coinsOf(a)); el.append(t); }
+  else { const item = itemById(a.reward); const t = button(`thumb k-${item.kind} t-${item.tier}`, () => open(a), smallPicture(item)); t.setAttribute('aria-label', item.name); el.append(t); }
+  return el;
 }
-function box(example, kind, tier) {
-  const b = button(`ex k-${kind} t-${tier}`, () => (kind === 'music' ? listen(example, b) : open(example, kind, tier)), make('span', 'pic', example.small()), make('b', 'nm', example.name));
-  if (example.isNew) b.append(make('span', 'new', 'New'));
-  if (kind === 'music') b.append(html('i', 'play2', '<svg viewBox="0 0 24 24"><path class="a" d="M7 4l13 8-13 8z"/><path class="b" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'));
-  return b;
-}
-let stop = () => {};
-const shade = $('#shade');
-function open(example, kind, tier) {
+function claim(a) { a.isClaimed = true; draw(); open(a, true); }
+function open(a, fresh) {
   stop();
-  const big = make('div', `trial ${kind} t-${tier}`, ...[example.big()].flat());
-  shade.replaceChildren(make('div', 'panel', make('h2', '', example.name), big, make('p', `pill t-${tier}`, gem(tier), TIERS[tier].name), make('p', 'why', NEEDS[kind][Object.keys(TIERS).indexOf(tier)]), button('wide', close, 'Close')));
-  shade.className = 'on';
-  if (example.effect) requestAnimationFrame(() => { stop = previewEffect(big.querySelector('canvas'), example.effect); });
+  const item = a.reward === 'coins' ? null : itemById(a.reward);
+  let trial, pill;
+  if (item) { trial = make('div', `trial ${item.kind} t-${item.tier}`, ...bigPicture(item)); pill = make('p', `pill t-${item.tier}`, make('i', `gem t-${item.tier}`), `${TIERS[item.tier].name} ${KINDS[item.kind].toLowerCase()}: ${item.name}`); }
+  else { const pile = make('div', 'pile'); pile.innerHTML = `${coinIcon(92)}${n(coinsOf(a))}`; trial = make('div', 'trial', pile); pill = make('p', 'pill gold', `${n(coinsOf(a))} coins`); }
+  if (fresh) trial.classList.add('got');
+  const title = fresh ? (item ? `${item.name} is yours!` : `${n(coinsOf(a))} coins are yours!`) : a.name;
+  $('#shade').replaceChildren(make('div', 'panel', make('h2', '', title), trial, ...(fresh ? [] : [make('p', 'how', a.how)]), ...(isDone(a) ? [] : [progress(a)]), pill, ...(isDone(a) && !a.isClaimed ? [button('buy gold', () => claim(a), 'Claim')] : []), ...(a.isClaimed && item ? [button('buy', () => {}, 'Use it')] : []), button('wide', close, 'Close')));
+  $('#shade').className = 'on';
+  if (item?.kind === 'effect') requestAnimationFrame(() => { stop = previewEffect(trial.querySelector('canvas'), item.id); });
 }
-function close() { stop(); stop = () => {}; shade.className = ''; shade.replaceChildren(); }
-shade.onclick = event => { if (event.target === shade) close(); };
-addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
-
-function checks() {
-  const cell = v => (v === '~' ? make('td', 'may', 'Maybe') : html('td', v ? 'yes' : 'no', v ? TICK : '–'));
-  const head = make('tr', '', make('th', '', ''), ...Object.entries(TIERS).map(([tier, { name }]) => make('th', `t-${tier}`, gem(tier), name)));
-  return make('table', 'chk', make('thead', '', head), make('tbody', '', ...CHECKS.map(([question, answers]) => make('tr', '', make('th', '', question), ...answers.map(cell)))));
+function close() { stop(); stop = () => {}; $('#shade').className = ''; $('#shade').replaceChildren(); }
+$('#shade').onclick = e => { if (e.target === $('#shade')) close(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+function draw() {
+  const all = list.filter(a => !onlyNew || a.isNew);
+  const shows = { all: () => true, complete: isDone, ...Object.fromEntries(Object.keys(DIFFICULTIES).map(id => [id, a => a.difficulty === id])) };
+  const which = make('div', 'which', ...[[true, '30 new ones'], [false, 'All 60']].map(([v, name]) => { const b = button('', () => { onlyNew = v; draw(); }, name); b.setAttribute('aria-pressed', onlyNew === v); return b; }));
+  const tabs = make('div', 'atabs', ...Object.entries({ all: 'All', ...DIFFICULTIES, complete: 'Completed' }).map(([id, name]) => { const these = all.filter(shows[id]), done = these.filter(isDone).length; const b = button(`d-${id}`, () => { tab = id; draw(); }, name, make('small', '', id === 'complete' ? `${done}` : `${done} / ${these.length}`)); b.setAttribute('aria-pressed', tab === id); return b; }));
+  const order = a => (a.isClaimed ? 2 : isDone(a) ? 0 : 1);
+  $('#app').replaceChildren(make('h1', '', 'Achievements'), which, tabs, ...all.filter(shows[tab]).sort((a, b) => order(a) - order(b)).map(row));
 }
-const chips = make('nav', 'jump');
-const sections = Object.entries(EXAMPLES).map(([kind, tiers]) => {
-  const chip = button('', () => section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), KIND_NAMES[kind]);
-  chips.append(chip);
-  const rows = Object.entries(tiers).map(([tier, examples], i) => make('div', `tr t-${tier}`, make('div', 'what', make('b', '', gem(tier), TIERS[tier].name), make('p', '', NEEDS[kind][i])), make('div', 'two', ...examples.map(example => box(example, kind, tier)))));
-  const section = make('section', '', make('h2', '', KIND_NAMES[kind]), ...rows);
-  section.chip = chip;
-  return section;
-});
-$('#app').replaceChildren(
-  make('h1', '', 'Item tiers'),
-  make('div', 'sum', ...Object.entries(TIERS).map(([tier, { name, price }]) => make('div', `t-${tier}`, gem(tier), make('b', '', name), cost(price), make('p', '', RULES[tier])))),
-  make('h2', 'gap', 'Which tier is it?'), checks(),
-  chips, ...sections,
-);
-// Lights the kind that's on the screen
-const seen = new IntersectionObserver(entries => { for (const { target, isIntersecting } of entries) if (isIntersecting) { for (const { chip } of sections) chip.removeAttribute('aria-current'); target.chip.setAttribute('aria-current', true); chips.scrollTo({ left: target.chip.offsetLeft - 60, behavior: 'smooth' }); } }, { rootMargin: '-20% 0px -75%' });
-sections.forEach(section => seen.observe(section));
-// Win effects only play while they're on the screen
-const plays = new WeakMap();
-const near = new IntersectionObserver(entries => { for (const { target, isIntersecting } of entries) { plays.get(target)?.(); plays.delete(target); if (isIntersecting) plays.set(target, previewEffect(target, target.effect)); } });
-for (const [tier, examples] of Object.entries(EXAMPLES.effect)) examples.forEach((example, i) => { const canvas = document.querySelectorAll(`.tr.t-${tier} .k-effect canvas`)[i]; canvas.effect = example.effect; near.observe(canvas); });
+draw();

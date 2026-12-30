@@ -4,6 +4,7 @@ import { MOMENTS } from '../audio/packs.js';
 import { neighbours } from '../core/grid.js';
 import { make, makeButton } from './dom.js';
 import { middleOf, moveLine, setUpLine } from './lines.js';
+import { inOrder } from './tileOrder.js';
 import { recordPicture } from './shopArt.js';
 
 const BIG_WORD = 'PLANSOTERIDGEAMK';
@@ -13,7 +14,7 @@ export function board(skin, letters, size) {
   const grid = make(
     'span',
     `grid tb${skin ? ` skin-${skin}` : ''}`,
-    ...[...letters].map(letter => make('b', '', letter)),
+    ...[...letters].map((letter, i) => inOrder(make('b', '', letter), i)),
   );
   grid.style.gridTemplateColumns = `repeat(${size},1fr)`;
   return grid;

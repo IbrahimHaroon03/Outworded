@@ -20,6 +20,45 @@ const LAYERS = {
     ['bowl-c', 'blow'],
     ['bowl-d', ''],
   ],
+  ninja: [
+    ['ninja-a', ''],
+    ['ninja-b', 'flutter'],
+    ['ninja-c', ''],
+  ],
+  galleon: [
+    ['galleon-a', ''],
+    ['galleon-b', 'rock'],
+    ['galleon-c', 'tide'],
+  ],
+  lamp: [
+    ['lamp-a', ''],
+    ['lamp-b', 'rise'],
+    ['lamp-c', ''],
+  ],
+  blade: [
+    ['blade-a', ''],
+    ['blade-b', 'clash'],
+    ['blade-c', ''],
+    ['blade-d', 'glow-eyes'],
+    ['blade-e', ''],
+  ],
+  kraken: [
+    ['kraken-a', ''],
+    ['kraken-b', 'reach'],
+    ['kraken-c', 'reach two'],
+    ['kraken-d', 'heave'],
+  ],
+  archmage: [
+    ['archmage-a', ''],
+    ['archmage-b', ''],
+    ['archmage-c', 'glow-eyes'],
+    ['archmage-d', 'orbit'],
+  ],
+  drake: [
+    ['drake-a', ''],
+    ['drake-b', 'fire'],
+    ['drake-c', 'heave'],
+  ],
   brain: [
     ['brain-a', ''],
     ['brain-b', 'beat'],

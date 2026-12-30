@@ -128,9 +128,28 @@
   background: #ffd84a;
   color: var(--dark);
 }
-.arow > .owntick {
-  width: 26px;
-  height: 26px;
+.arow .got-it {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+.arow .claim:disabled {
+  background: var(--in);
+  color: #c8d6ee;
+  opacity: 1;
+}
+#achs .soon {
+  margin: 6px 0 0;
+  color: #bcd0f5;
+}
+.arow .owntick {
+  width: 34px;
+  height: 34px;
 }
 .thumb {
   position: relative;

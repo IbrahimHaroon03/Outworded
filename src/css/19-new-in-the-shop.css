@@ -345,31 +345,31 @@
     transform: scale(1.9) translateY(-8px);
   }
 }
-.puff:nth-child(2) {
+.puff:nth-child(3) {
   --n: 0;
   --late: 0;
 }
-.puff:nth-child(3) {
+.puff:nth-child(4) {
   --n: 1;
   --late: 0.1;
 }
-.puff:nth-child(4) {
+.puff:nth-child(5) {
   --n: 2;
   --late: 0.2;
 }
-.puff:nth-child(5) {
+.puff:nth-child(6) {
   --n: 3;
   --late: 0.05;
 }
-.puff:nth-child(6) {
+.puff:nth-child(7) {
   --n: 4;
   --late: 0.15;
 }
-.puff:nth-child(7) {
+.puff:nth-child(8) {
   --n: 5;
   --late: 0.25;
 }
-.puff:nth-child(8) {
+.puff:nth-child(9) {
   --n: 6;
   --late: 0.12;
 }

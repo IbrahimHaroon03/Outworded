@@ -13,13 +13,15 @@ What each kind needs:
 
 | Kind | Common | Rare | Epic | Legendary |
 |---|---|---|---|---|
-| Tiles | One material or pattern | Shading, gems or a glow | A shine or colours move across them | Fire or lightning leaps off them |
-| Lines | One or two flat colours | It glows, or has three or more colours | Something moves or grows along it | The line itself keeps changing shape |
-| Avatars | An object, or a person with one costume piece | A full character or creature | One part moves | It moves, and its light spreads past the circle |
-| Titles | A plain coloured tag | It has a small picture | Its colour or pattern moves | Sparks or bolts fly off it |
+| Tiles | One plain material | A pattern or detail on every one | Something moves behind the letter | Something comes off them, such as fire. Never anything that could be mistaken for the line |
+| Lines | One solid colour | A pattern, a glow or several colours | Something moves or grows along it | The line itself keeps changing shape |
+| Avatars | A thing, on a plain background | A character | One part moves | Two or more parts move, and light spreads past the circle |
+| Titles | A solid colour | A fade or a pattern | Its colour or pattern moves | Something bursts out of it, such as flames |
 | Borders | Plain metal | Detailed, but still | Small things move around its edge | The whole outline moves and glows |
-| Name cards | A simple scene | A detailed scene | The scene moves | Something happens in it |
+| Name cards | A solid colour or a fade | A picture or a pattern | The picture moves | Something happens in it, and its edge is animated |
 | Win effects | A few plain shapes fall | One detailed thing falls | Things fly or glow, each going its own way | It lights up the whole screen |
 | Music | One instrument | Two instruments | A full band | A full band that builds up as the round goes on |
+
+Titles never have small pictures.
 
 Achievements: easy ones give something common, medium ones rare or epic, and hard ones legendary. What they give can't be bought.

@@ -1,5 +1,5 @@
 // How far along each achievement is, worked out from everything in this person's stats, so rounds from before there were any count too.
-import { ACHIEVEMENTS } from '../core/achievements.js';
+import { ACHIEVEMENTS, CAN_CLAIM } from '../core/achievements.js';
 import { levelFor } from '../core/looks.js';
 import { settingsInCode, unpackSettings } from '../core/settings.js';
 import { myXp } from '../state/levels.js';
@@ -68,7 +68,7 @@ export function achievementsNow() {
 
 /** The ones completed since this was last asked, for telling them. */
 export function newlyCompleted() {
-  if (!state.accountId || !state.syncedAt) return []; // until then this phone may not have all their stats
+  if (!CAN_CLAIM || !state.accountId || !state.syncedAt) return []; // until then this phone may not have all their stats
   const fresh = achievementsNow().filter(({ id, isReady }) => isReady && !state.toldAchievements.includes(id));
   if (!fresh.length) return [];
   state.toldAchievements = [...state.toldAchievements, ...fresh.map(({ id }) => id)];
@@ -77,7 +77,7 @@ export function newlyCompleted() {
 }
 
 export function claimReward({ id }) {
-  if (state.claimedRewards.includes(id)) return;
+  if (!CAN_CLAIM || state.claimedRewards.includes(id)) return;
   state.claimedRewards = [...state.claimedRewards, id];
   save();
 }

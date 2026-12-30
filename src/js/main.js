@@ -38,6 +38,7 @@ import { isPlayerId } from './net/checks.js';
 import { connect, room, setUpRoom } from './net/room.js';
 import { setUpTvLink } from './net/tvLink.js';
 import { onRedraw, redraw } from './state/redraw.js';
+import { takeOffUnclaimed } from './state/owned.js';
 import { dropOldResults, load, save, state } from './state/store.js';
 import { setUpShowOnTv } from './tv/showOnTv.js';
 import { startTv } from './tv/tvPage.js';
@@ -165,6 +166,7 @@ function tidyState() {
 
 function startPhone() {
   load();
+  takeOffUnclaimed();
   setUpTauntBar(); // uses the emojis that were saved
   tidyState();
   $('ver').textContent = `Version ${VERSION}`;

@@ -25,15 +25,29 @@ export const KIND_NAMES = {
 };
 
 const ASSASSINS =
-  'Shadow,Crimson hood,Golden mask,Bone face,Plague doctor,Cracked mask,Scout,One-eyed rogue,Crossed daggers,Poison';
+  'Shadow,Crimson hood,Golden mask,Bone face,Plague doctor,Cracked mask,Scout,One-eyed rogue,Crossed daggers,Poison,Throwing star,Smoke bomb';
 const PIRATES =
-  'Blackbeard,Red bandana,Ginger pirate,Skeleton captain,Gold tooth,Captain with a feather,Deckhand,Ghost captain,Treasure chest,Skull and crossbones';
-const MAGIC = 'Wizard,Witch,Fire mage,Dark sorcerer,Apprentice,Elf,Ice queen,Goblin,Crystal ball,Spell book';
-/** The common ones are those listed, by their place, and the rest are rare. */
-const forSale = (letter, names, common) =>
-  names.split(',').map((name, i) => [letter + (i + 1), 'avatar', name, common.includes(i + 1) ? 'common' : 'rare']);
+  'Blackbeard,Red bandana,Ginger pirate,Skeleton captain,Gold tooth,Captain with a feather,Deckhand,Ghost captain,Treasure chest,Skull and crossbones,Compass,Ship’s wheel';
+const MAGIC =
+  'Wizard,Witch,Fire mage,Dark sorcerer,Apprentice,Elf,Ice queen,Goblin,Crystal ball,Spell book,Potion,Cauldron';
+const FIRST_THING = 9;
+/** The last four of each are things, which are common. The rest are characters, which are rare. */
+const forSale = (letter, names) =>
+  names.split(',').map((name, i) => [letter + (i + 1), 'avatar', name, i + 1 < FIRST_THING ? 'rare' : 'common']);
+/** The avatars in the shop by theme, besides those above. */
+const THEMED = {
+  Assassins: ['ninja', 'blade'],
+  Pirates: ['galleon', 'kraken'],
+  Magic: ['lamp', 'archmage'],
+  Creatures: ['ghost', 'bowl', 'drake'],
+};
+const LETTERS = { a: 'Assassins', r: 'Pirates', m: 'Magic' };
+export const AVATAR_THEMES = Object.keys(THEMED);
+export const avatarTheme = id =>
+  /^[arm]\d+$/.test(id) ? LETTERS[id[0]] : AVATAR_THEMES.find(theme => THEMED[theme].includes(id));
 
-/** By ID: [title, colour of its tag, picture beside it]. For ones that move, the name of how instead of a colour (see 12-looks.css). */
+/** By ID: [title, colour of its tag]. Instead of a colour, rare ones have a pattern (still-…) and ones that move have how. They're in
+ * 12-looks.css, 17-rewards.css and 20-tiers.css. */
 export const TITLES = {
   'beginners-luck': ['Beginner’s Luck', '#a8e05f'],
   'vowel-thief': ['Vowel Thief', '#ff9ad8'],
@@ -42,9 +56,13 @@ export const TITLES = {
   'couch-champion': ['Couch Champion', '#ffb45c'],
   'quiet-genius': ['Quiet Genius', '#b8c4ff'],
   wordsmith: ['Wordsmith', '#e8c79a'],
-  'night-owl': ['Night Owl', '#93a9ff', 'owl'],
-  professor: ['Professor', '#4be3a4', 'mortarboard'],
-  'human-dictionary': ['Human Dictionary', '#7fe9ff', 'book'],
+  'night-owl': ['Night Owl', 'still-night'],
+  professor: ['Professor', 'still-chalk'],
+  'human-dictionary': ['Human Dictionary', 'still-page'],
+  'sugar-rush': ['Sugar Rush', 'still-candy'],
+  'wild-card': ['Wild Card', 'still-dots'],
+  checkmate: ['Checkmate', 'still-checks'],
+  'sunset-chaser': ['Sunset Chaser', 'still-sunset'],
   'ice-cold': ['Ice Cold', 'ice'],
   'golden-touch': ['Golden Touch', 'gold'],
   'on-fire': ['On Fire', 'fire'],
@@ -52,6 +70,9 @@ export const TITLES = {
   'cosmic-mind': ['Cosmic Mind', 'cosmic'],
   'true-colours': ['True Colours', 'rainbow'],
   thunderstruck: ['Thunderstruck', 'thunder'],
+  wildfire: ['Wildfire', 'wildfire'],
+  supernova: ['Supernova', 'nova'],
+  'deep-freeze': ['Deep Freeze', 'freeze'],
   // From achievements
   'rising-star': ['Rising Star', '#a8e05f'],
   'word-finder': ['Word Finder', '#5cc8ff'],
@@ -60,8 +81,8 @@ export const TITLES = {
   'team-player': ['Team Player', '#b8c4ff'],
   'last-standing': ['Last One Standing', 'ice'],
   'word-addict': ['Word Addict', 'ruby'],
-  master: ['Master', 'silver', 'crown'],
-  'grand-master': ['Grandmaster', 'grand', 'crown'],
+  master: ['Master', 'silver'],
+  'grand-master': ['Grandmaster', 'grand'],
 };
 const titles = (tier, ids) => ids.split(' ').map(id => [id, 'title', TITLES[id][0], tier]);
 
@@ -79,11 +100,14 @@ const KIND_ORDER = Object.keys(KINDS);
 export const ITEMS = [
   ['wood', 'tiles', 'Wood', 'common'],
   ['stone', 'tiles', 'Stone', 'common'],
-  ['news', 'tiles', 'Newspaper', 'common'],
-  ['brick', 'tiles', 'Brick', 'common'],
+  ['metal', 'tiles', 'Metal', 'common'],
+  ['plastic', 'tiles', 'Plastic', 'common'],
+  ['cardboard', 'tiles', 'Cardboard', 'common'],
+  ['news', 'tiles', 'Newspaper', 'rare'],
+  ['brick', 'tiles', 'Brick', 'rare'],
   ['chalk', 'tiles', 'Chalkboard', 'common'],
   ['denim', 'tiles', 'Denim', 'common'],
-  ['grass', 'tiles', 'Grass', 'common'],
+  ['grass', 'tiles', 'Grass', 'rare'],
   ['candy', 'tiles', 'Candy', 'rare'],
   ['ice', 'tiles', 'Ice', 'rare'],
   ['marble', 'tiles', 'Marble', 'rare'],
@@ -92,13 +116,25 @@ export const ITEMS = [
   ['magma', 'tiles', 'Magma', 'rare'],
   ['neon', 'tiles', 'Neon', 'rare'],
   ['crystal', 'tiles', 'Crystal', 'epic'],
+  ['hologram', 'tiles', 'Hologram', 'epic'],
+  ['deepsea', 'tiles', 'Deep sea', 'epic'],
+  ['disco', 'tiles', 'Disco', 'epic'],
+  ['slime', 'tiles', 'Slime', 'legendary'],
+  ['frostbite', 'tiles', 'Frostbite', 'legendary'],
   ['inferno', 'tiles', 'Inferno', 'legendary'],
   ['thunder', 'tiles', 'Thunder', 'legendary'],
-  ['dotted', 'line', 'Dots', 'common', 'epic'],
-  ['rope', 'line', 'Rope', 'common'],
-  ['road', 'line', 'Road', 'common'],
-  ['ripple', 'line', 'Ripple', 'common', 'epic'],
-  ['cane', 'line', 'Candy cane', 'common', 'epic'],
+  ['line-red', 'line', 'Red', 'common'],
+  ['line-orange', 'line', 'Orange', 'common'],
+  ['line-yellow', 'line', 'Yellow', 'common'],
+  ['line-green', 'line', 'Green', 'common'],
+  ['line-blue', 'line', 'Blue', 'common'],
+  ['line-purple', 'line', 'Purple', 'common'],
+  ['line-pink', 'line', 'Pink', 'common'],
+  ['dotted', 'line', 'Dots', 'rare', 'epic'],
+  ['rope', 'line', 'Rope', 'rare'],
+  ['road', 'line', 'Road', 'rare'],
+  ['ripple', 'line', 'Ripple', 'rare', 'epic'],
+  ['cane', 'line', 'Candy cane', 'rare', 'epic'],
   ['goldline', 'line', 'Gold', 'rare', 'epic'],
   ['frost', 'line', 'Frost', 'rare', 'epic'],
   ['laser', 'line', 'Laser', 'rare', 'epic'],
@@ -106,13 +142,21 @@ export const ITEMS = [
   ['sparks', 'line', 'Sparks', 'rare', 'epic'],
   ['flame', 'line', 'Flame', 'rare', 'legendary'],
   ['zigzag', 'line', 'Lightning', 'rare', 'legendary'],
-  ['sunset', 'card', 'Sunset', 'common'],
-  ['waves', 'card', 'Waves', 'common'],
-  ['forest', 'card', 'Forest', 'common'],
-  ['beach', 'card', 'Beach', 'common'],
-  ['peaks', 'card', 'Mountains', 'common'],
-  ['race', 'card', 'Finish line', 'common'],
-  ['honey', 'card', 'Honeycomb', 'common'],
+  ['crimson', 'card', 'Crimson', 'common'],
+  ['emerald', 'card', 'Emerald', 'common'],
+  ['cobalt', 'card', 'Cobalt', 'common'],
+  ['violet', 'card', 'Violet', 'common'],
+  ['dawn', 'card', 'Dawn', 'common'],
+  ['lagoon', 'card', 'Lagoon', 'common'],
+  ['floss', 'card', 'Candyfloss', 'common'],
+  ['dusk', 'card', 'Dusk', 'common'],
+  ['sunset', 'card', 'Sunset', 'rare'],
+  ['waves', 'card', 'Waves', 'rare'],
+  ['forest', 'card', 'Forest', 'rare'],
+  ['beach', 'card', 'Beach', 'rare'],
+  ['peaks', 'card', 'Mountains', 'rare'],
+  ['race', 'card', 'Finish line', 'rare'],
+  ['honey', 'card', 'Honeycomb', 'rare'],
   ['night', 'card', 'Night sky', 'rare'],
   ['blossom', 'card', 'Cherry blossom', 'rare'],
   ['city', 'card', 'City at night', 'rare'],
@@ -130,6 +174,9 @@ export const ITEMS = [
   ['drive', 'card', 'Night drive', 'epic'],
   ['shine', 'card', 'Liquid gold', 'epic'],
   ['launch', 'card', 'Rocket launch', 'legendary'],
+  ['volcano', 'card', 'Volcano', 'legendary'],
+  ['tentacles', 'card', 'Kraken’s lair', 'legendary'],
+  ['strike', 'card', 'Lightning strike', 'legendary'],
   ['feathers', 'effect', 'Feathers', 'common'],
   ['hearts', 'effect', 'Hearts', 'common'],
   ['snow', 'effect', 'Snowfall', 'rare'],
@@ -143,6 +190,9 @@ export const ITEMS = [
   ['butterflies', 'effect', 'Butterflies', 'epic'],
   ['lanterns', 'effect', 'Lanterns', 'epic'],
   ['fireworks', 'effect', 'Fireworks', 'legendary'],
+  ['meteors', 'effect', 'Meteor shower', 'legendary'],
+  ['lights', 'effect', 'Disco lights', 'legendary'],
+  ['jackpot', 'effect', 'Jackpot', 'legendary'],
   ['fiddle', 'music', 'Fiddle', 'common'],
   ['whistle', 'music', 'Whistle', 'common'],
   ['steelduo', 'music', 'Steel drum and bass', 'rare'],
@@ -154,15 +204,22 @@ export const ITEMS = [
   ['synth', 'music', 'Night synth', 'epic'],
   ['medievalrising', 'music', 'Medieval Rising', 'legendary'],
   ['islandrising', 'music', 'Island Rising', 'legendary'],
-  ...forSale('a', ASSASSINS, [2, 7, 9, 10]),
-  ...forSale('r', PIRATES, [2, 3, 5, 7, 9, 10]),
-  ...forSale('m', MAGIC, [5, 9, 10]),
+  ...forSale('a', ASSASSINS),
+  ...forSale('r', PIRATES),
+  ...forSale('m', MAGIC),
   ['ghost', 'avatar', 'Ghost', 'epic'],
   ['bowl', 'avatar', 'Goldfish bowl', 'epic'],
+  ['ninja', 'avatar', 'Ninja', 'epic'],
+  ['galleon', 'avatar', 'Pirate ship', 'epic'],
+  ['lamp', 'avatar', 'Genie', 'epic'],
+  ['blade', 'avatar', 'Blade master', 'legendary'],
+  ['kraken', 'avatar', 'Kraken', 'legendary'],
+  ['archmage', 'avatar', 'Archmage', 'legendary'],
+  ['drake', 'avatar', 'Dragon', 'legendary'],
   ...titles('common', 'beginners-luck vowel-thief sore-loser speed-swiper couch-champion quiet-genius wordsmith'),
-  ...titles('rare', 'night-owl professor human-dictionary'),
+  ...titles('rare', 'night-owl professor human-dictionary sugar-rush wild-card checkmate sunset-chaser'),
   ...titles('epic', 'ice-cold golden-touch on-fire electric cosmic-mind true-colours'),
-  ...titles('legendary', 'thunderstruck'),
+  ...titles('legendary', 'thunderstruck wildfire supernova deep-freeze'),
   // Borders that move, by the level that unlocks the still one
   ['border-30', 'border', 'Ocean', 'epic'],
   ['border-40', 'border', 'Ice', 'epic'],
@@ -192,9 +249,9 @@ export const REWARDS = [
   ['rocket', 'avatar', 'Rocket', 'rare'],
   ['phoenix', 'avatar', 'Phoenix', 'legendary'],
   ['brain', 'avatar', 'Big brain', 'legendary'],
-  ['bubbleline', 'line', 'Bubbles', 'common'],
+  ['bubbleline', 'line', 'Bubbles', 'rare'],
   ['vine', 'line', 'Flowering vine', 'epic'],
-  ['camo', 'tiles', 'Camouflage', 'common'],
+  ['camo', 'tiles', 'Camouflage', 'rare'],
   ['solidgold', 'tiles', 'Solid gold', 'epic'],
   ['splash', 'card', 'Paint splash', 'rare'],
   ['cave', 'card', 'Dragon’s cave', 'legendary'],
