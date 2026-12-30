@@ -16,7 +16,7 @@ const NEW = {
     ['Double Digits', 'Find 10 words in one round', 10, 10, 'coins', 'claimed'],
     ['Runner-up', 'Come second in a round with 3 or more people', 0, 1, 'so-close'],
     ['Think Bigger', 'Play a round on a 5 × 5 grid', 0, 1, 'clay'],
-    ['Six Appeal', 'Find 10 words of 6 letters or more', 7, 10, 'coins'],
+    ['Sixth Sense', 'Find 10 words of 6 letters or more', 7, 10, 'coins'],
     ['Good Company', 'Add 3 friends', 2, 3, 'popular'],
     ['Window Shopper', 'Own 3 things from the shop', 1, 3, 'coins'],
     ['On the Up', 'Reach level 10', 10, 10, 'midnight'],

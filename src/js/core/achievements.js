@@ -25,7 +25,7 @@ const LISTS = {
     ['runner-up', 'Runner-up', 'Come second in a round with 3 or more people', 'seconds', 1, 'so-close'],
     ['think-bigger', 'Think Bigger', 'Play a round on a 5 × 5 grid', 'biggerGrids', 1, 'clay'],
     ['full-house', 'Full House', 'Play a round with 4 or more people', 'fullRounds', 1, 'party-starter'],
-    ['six-appeal', 'Six Appeal', 'Find 10 words of 6 letters or more', 'sixes', 10, 'coins'],
+    ['six-appeal', 'Sixth Sense', 'Find 10 words of 6 letters or more', 'sixes', 10, 'coins'],
     ['good-company', 'Good Company', 'Add 3 friends', 'friends', 3, 'popular'],
     ['window-shopper', 'Window Shopper', 'Own 3 things from the shop', 'bought', 3, 'coins'],
     ['beat-the-clock', 'Beat the Clock', 'Play 5 Time challenges', 'timeChallenges', 5, 'alarm'],
