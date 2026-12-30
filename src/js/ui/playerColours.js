@@ -8,7 +8,7 @@ import { friendsHere } from '../net/room.js';
 import { state } from '../state/store.js';
 import { make } from './dom.js';
 import { dressUp } from './pictures.js';
-import { titleIcon, titleSparks } from './shopArt.js';
+import { titleBolts, titleIcon, titleSparks } from './shopArt.js';
 
 const COLOURS = [
   '#c08cff',
@@ -102,6 +102,7 @@ export function titleTag(id) {
   if (isPlain) tag.style.background = look;
   if (icon) tag.insertAdjacentHTML('afterbegin', titleIcon(icon));
   if (look === 'grand') tag.append(...titleSparks());
+  if (look === 'thunder') tag.append(...titleBolts());
   return tag;
 }
 /** A name with the player's level, if they have one. With a title that goes underneath, and the level beside the name. */

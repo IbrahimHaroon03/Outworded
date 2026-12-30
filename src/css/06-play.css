@@ -94,6 +94,8 @@
   }
 }
 #word {
+  position: relative;
+  z-index: 2; /* over anything that leaps off the tiles */
   height: 46px;
   display: grid;
   place-items: center;

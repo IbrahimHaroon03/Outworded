@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 620 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 621 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -956,7 +956,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| LOOK-70 | Tap Title on Profile | The shop, on Titles, with six that move |
+| LOOK-70 | Tap Title on Profile | The shop, on Titles, with seven that move |
 | LOOK-71 | Buy and use a title, a pirate and the animated Ocean border | All three are on |
 | LOOK-72 | Open Ice, which unlocks at level 40 | It can’t be bought yet |
 | LOOK-73 | Make a lobby with Sam | Sam sees the title under the name, the pirate, and the border moving |
@@ -1120,16 +1120,16 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | SHOP-10 | Open the shop at level 24, having played before | Everyone starts from 0 |
-| SHOP-11 | Win a round against Sam | +10 in the level box, and 10 in the shop. Sam gets 5 |
-| SHOP-12 | Look at Sam’s | 5, or 55 if he went up a level |
+| SHOP-11 | Win a round against Sam | +12 in the level box, and 12 in the shop: 10 for winning and 2 for three words |
+| SHOP-12 | Look at Sam’s | 1 for one word, and 30 for each level he went up |
 
 ### Earning on your own
 
 | Case | Do this | This should happen |
 |---|---|---|
-| SHOP-20 | Finish a Time challenge with no words | No coins, or it would be the quickest way to earn |
+| SHOP-20 | Finish a Time challenge with no words | No coins |
 | SHOP-21 | Finish one with three words, while Cloudflare can’t be reached | They’re kept, and arrive later |
-| SHOP-22 | Play the daily | 15 more |
+| SHOP-22 | Play the daily and find two words | 16 more |
 
 ### Buying and using
 
@@ -1154,6 +1154,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SHOP-59 | Buy the still Dots, look at Animated, buy that too, then swap back | The rest of the price, and each can be used |
 | SHOP-58 | Tap Lines, then each tier | Still and animated ones are apart, each in its own tier |
 | SHOP-53 | Open a music pack and tap each part, with Music off in My settings | You hear it anyway, and tapping again stops it |
+| SHOP-62 | Buy and use Inferno, Ghost, Thunderstruck and Rocket launch | All on |
 | SHOP-54 | Buy and use Laser, Fish tank and Wild West, then make a lobby with Sam | Sam sees the card move, and Ibrahim hears the Wild West lobby music |
 | SHOP-55 | Start the round | Only Ibrahim has the laser line |
 | SHOP-56 | Read every music pack | A tune for each moment, eight whole bars, and no instrument in two packs |

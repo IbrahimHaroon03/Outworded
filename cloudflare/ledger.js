@@ -1,13 +1,16 @@
 // The rules for coins. A wallet is a plain object, kept in Cloudflare's storage by wallet.js and in memory by the app's tests.
 // Phones say what happened, and this decides what it's worth: each thing counts once, and there's a limit to a day's rounds.
-import { ANIMATED, EARN, levelNeeded, priceOf, STREAK_DAYS } from '../src/js/core/shopItems.js';
+import { ANIMATED, coinsForWords, EARN, levelNeeded, priceOf, STREAK_DAYS } from '../src/js/core/shopItems.js';
 
 const ROUNDS_A_DAY = 60;
 const MOST_LEVELS_AT_ONCE = 3;
 const DAYS_REMEMBERED = 14;
 const DAY = 864e5;
-const ROUND = /^(round|win):([A-Z]{5}-\d{1,3})$/;
-const DAILY = /^daily:(\d{4}-\d{2}-\d{2})$/;
+const MOST_WORDS = 200;
+// Rounds and dailies end with how many words were found
+const ROUND = /^(round|win):([A-Z]{5}-\d{1,3})(?::(\d{1,4}))?$/;
+const DAILY = /^daily:(\d{4}-\d{2}-\d{2})(?::(\d{1,4}))?$/;
+const WORDS_BEFORE = 10; // for rounds a phone noted before version 98, which came to the 5 coins it said then
 
 export const newWallet = () => ({
   coins: 0,
@@ -31,8 +34,8 @@ export function earn(wallet, events, level, today) {
   for (const event of events) {
     const isRound = ROUND.exec(event);
     const isDaily = DAILY.exec(event);
-    if (isRound) claimRound(wallet, event, isRound, today);
-    else if (isDaily) claimDaily(wallet, isDaily[1], today);
+    if (isRound) claimRound(wallet, isRound, today);
+    else if (isDaily) claimDaily(wallet, isDaily, today);
   }
   if (!Number.isInteger(level) || level < 1 || level > 100) return;
   // The first time only notes the level, so nobody is paid for ones they already had
@@ -41,18 +44,21 @@ export function earn(wallet, events, level, today) {
   wallet.level = Math.max(wallet.level, level);
 }
 
-function claimRound(wallet, event, [, what, key], today) {
+const forWords = words => coinsForWords(Math.min(MOST_WORDS, words));
+
+function claimRound(wallet, [, what, key, words = WORDS_BEFORE], today) {
+  const event = `${what}:${key}`;
   if (wallet.claimed[event]) return;
   if (what === 'win' && !wallet.claimed[`round:${key}`]) return;
   if (what === 'round' && ++wallet.rounds[1] > ROUNDS_A_DAY) return;
   wallet.claimed[event] = today;
-  wallet.coins += EARN[what];
+  wallet.coins += what === 'win' ? EARN.win : forWords(words);
 }
 
-function claimDaily(wallet, day, today) {
+function claimDaily(wallet, [, day, words = 0], today) {
   if (wallet.days.includes(day) || !(Math.abs(number(day) - number(today)) <= 2)) return;
   wallet.days = [...wallet.days, day].sort().slice(-DAYS_REMEMBERED);
-  wallet.coins += EARN.daily;
+  wallet.coins += EARN.daily + forWords(words);
   const played = new Set(wallet.days.map(number));
   let run = 0;
   while (played.has(number(day) - run)) run++;

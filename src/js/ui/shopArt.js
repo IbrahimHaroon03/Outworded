@@ -34,6 +34,23 @@ export const titleSparks = () =>
     return spark;
   });
 
+/** For Thunderstruck: [across, down, which way it points, seconds]. */
+const TITLE_BOLTS = [
+  [-7, -75, -25, 0],
+  [30, -110, 10, 0.7],
+  [70, -105, -12, 1.3],
+  [101, -60, 30, 0.4],
+  [16, 88, 200, 1],
+  [84, 84, 160, 1.7],
+];
+export const titleBolts = () =>
+  TITLE_BOLTS.map(([x, y, turn, seconds]) => {
+    const bolt = make('b');
+    bolt.innerHTML = `<svg viewBox="0 0 18 24" aria-hidden="true"><path d="M9 0L2 12h6L4 24 16 9H9l5-9z" fill="#ffe14a" stroke="#fff" stroke-width="1.400"/></svg>`;
+    bolt.style.cssText = `left:${x}%;top:${y}%;--turn:${turn}deg;animation-delay:-${seconds}s`;
+    return bolt;
+  });
+
 /** The layers of each name card that moves, and how each one goes: l and r across, d and u down and up. See 15-moving-cards.css. */
 const MOVING = {
   tide: ['l', 'r', 'l'],
@@ -45,6 +62,7 @@ const MOVING = {
   warp: ['l', 'l', 'l'],
   drive: ['l', 'l', 'bob'],
   shine: ['glint', 'sweep'],
+  launch: ['pad', 'puff', 'puff', 'puff', 'puff', 'puff', 'puff', 'puff', 'burn', 'rocket'],
   cave: ['flicker', 'blink', 'roar', 'hoard', 'glint'],
 };
 /** Shows a name card behind an element, if there is one. The pictures are in the CSS. */
@@ -64,6 +82,22 @@ const DISC = (label, detail) =>
   `<circle cx="60" cy="40" r="31" fill="#0a1226"/><circle cx="60" cy="40" r="25" fill="none" stroke="#24355e" stroke-width="1.500"/><circle cx="60" cy="40" r="20" fill="none" stroke="#24355e" stroke-width="1.500"/><circle cx="60" cy="40" r="15" fill="${label}"/>${detail}`;
 /** A record for each music pack. */
 const RECORDS = {
+  fiddle: [
+    '#a5522d',
+    '<path d="M60 28v20" stroke="#ffe0b0" stroke-width="2"/><path d="M60 34c-5 0-5 4-3 6-3 2-3 9 3 9s6-7 3-9c2-2 2-6-3-6z" fill="#ffb45c"/><path d="M69 31L55 49" stroke="#fff" stroke-width="1.500"/>',
+  ],
+  whistle: [
+    '#5a86c4',
+    '<path d="M48 42l22-9 2 4-22 9z" fill="#ffe07a"/><path d="M56 39.500l.1 0M61 37.500l.1 0M66 35.500l.1 0" stroke="#5a3a10" stroke-width="2.400" stroke-linecap="round"/>',
+  ],
+  steelduo: [
+    '#ffb45c',
+    '<path d="M49 36v5q0 7 11 7t11-7v-5z" fill="#7f93b5"/><ellipse cx="60" cy="36" rx="11" ry="4.500" fill="#dfe9fa"/><path d="M56 35.500h2M62 36.500h2" stroke="#7f93b5" stroke-width="1.800"/>',
+  ],
+  synthduo: [
+    '#8a4fd0',
+    '<path d="M48 34h24v13H48z" fill="#fff"/><path d="M54 34v13M60 34v13M66 34v13" stroke="#8a4fd0" stroke-width="1"/><path d="M52.500 34h3v7h-3zM58.500 34h3v7h-3zM64.500 34h3v7h-3z" fill="#1a1040"/>',
+  ],
   arcade: [
     '#ff6f91',
     '<path d="M50 46h20v5H50z" fill="#fff"/><path d="M60 46V36" stroke="#fff" stroke-width="3"/><circle cx="60" cy="34" r="4.500" fill="#ffe07a"/>',
@@ -85,7 +119,14 @@ const RECORDS = {
     '<path d="M59 50q0-8 3-13" stroke="#7a4a1e" stroke-width="2.600" fill="none"/><path d="M62 37q-9-6-13 1 7-2 13-1zq-3-8-9-8 4 4 9 8zq4-8 9-6-5 2-9 6zq8-4 11 3-5-4-11-3z" fill="#1f8f4e"/>',
   ],
 };
-export const recordPicture = id => `<svg viewBox="0 0 120 80" aria-hidden="true">${DISC(...RECORDS[id])}</svg>`;
+/** The ones that rise look like the pack they came from, with a gold edge that glows. */
+const RISES_FROM = { medievalrising: 'medieval', islandrising: 'island' };
+const GOLD_EDGE =
+  '<circle cx="60" cy="40" r="35" fill="none" stroke="#ffb42a" stroke-width="6" opacity=".3"/><circle cx="60" cy="40" r="32" fill="none" stroke="#ffc93a" stroke-width="2.500"/><path d="M36 12l1.800 4.200 4.200 1.800-4.200 1.800L36 24l-1.800-4.200L30 18l4.200-1.800zM86 56l1.500 3.500L91 61l-3.500 1.500L86 66l-1.500-3.500L81 61l3.500-1.500z" fill="#fff3b0"/>';
+export function recordPicture(id) {
+  const from = RISES_FROM[id];
+  return `<svg viewBox="0 0 120 80" aria-hidden="true">${DISC(...RECORDS[from || id])}${from ? GOLD_EDGE : ''}</svg>`;
+}
 
 function burst(x, y, radius, colour) {
   let shape = '';
@@ -105,6 +146,32 @@ const LEAF = 'M0-9C6-5 6 4 0 9C-6 4-6-5 0-9z';
 const STAR = 'M0-9l2.700 5.700 6.200.8-4.600 4.300 1.200 6.200L0 4l-5.500 3 1.200-6.200L-8.900-2.500l6.200-.8z';
 const WING = 'M0 0C4-10 15-11 14-3 13 2 6 2 0 0 6 1 11 6 8 9 4 12 1 6 0 0z';
 const PICTURES = {
+  feathers: () =>
+    each(
+      [
+        [22, 22, 30],
+        [54, 18, 120],
+        [92, 26, 60],
+        [36, 56, 150],
+        [70, 50, 20],
+        [102, 62, 110],
+      ],
+      (x, y, turn) =>
+        `<g transform="translate(${x} ${y}) rotate(${turn})"><ellipse rx="4.500" ry="12" fill="#eef4ff"/><path d="M0-9V17" stroke="#a9bcd8" stroke-width="1.400"/></g>`,
+    ),
+  hearts: () =>
+    each(
+      [
+        [22, 24, 1],
+        [54, 18, 0.7],
+        [92, 26, 1.1],
+        [38, 54, 0.8],
+        [70, 50, 1.2],
+        [104, 62, 0.7],
+      ],
+      (x, y, size) =>
+        `<path transform="translate(${x} ${y}) scale(${size})" d="M0 9C-17-2-7-13.500 0-4.500 7-13.500 17-2 0 9z" fill="#ff5a78"/>`,
+    ),
   storm: () =>
     '<path d="M0 0h120v80H0z" fill="#101a3a"/><g stroke="#8ab8ff" stroke-width="1.400" opacity=".7">' +
     each(
