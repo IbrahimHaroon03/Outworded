@@ -224,24 +224,24 @@ is(
   [10, []],
 );
 is('today’s daily, once', await ask('Ib', 'coins', { events: [`daily:${now}`, `daily:${now}`] }), [25, []]);
-is('up a level', await ask('Ib', 'coins', { events: [], level: 24 }), [35, []]);
-is('a lower level, from a phone that’s behind', await ask('Ib', 'coins', { events: [], level: 3 }), [35, []]);
-is('not enough to buy', await ask('Ib', 'buy', { item: 'wood' }), [35, [], false]);
+is('up a level', await ask('Ib', 'coins', { events: [], level: 24 }), [55, []]);
+is('a lower level, from a phone that’s behind', await ask('Ib', 'coins', { events: [], level: 3 }), [55, []]);
+is('not enough to buy', await ask('Ib', 'buy', { item: 'wood' }), [55, [], false]);
 is(
   'sixty rounds a day at most',
   await ask('Ib', 'coins', { events: Array.from({ length: 60 }, (_, n) => `round:BCDFH-${n}`) }),
-  [330, []],
+  [350, []],
 );
-is('buy', await ask('Ib', 'buy', { item: 'wood' }), [30, ['wood'], true]);
-is('buy it twice', await ask('Ib', 'buy', { item: 'wood' }), [30, ['wood'], true]);
-is('something that isn’t for sale', await ask('Ib', 'buy', { item: 'toString' }), [30, ['wood'], false]);
+is('buy', await ask('Ib', 'buy', { item: 'wood' }), [50, ['wood'], true]);
+is('buy it twice', await ask('Ib', 'buy', { item: 'wood' }), [50, ['wood'], true]);
+is('something that isn’t for sale', await ask('Ib', 'buy', { item: 'toString' }), [50, ['wood'], false]);
 is('someone else’s is separate', await ask('Zoe', 'coins', {}), [0, []]);
 await ask('Ib', 'forget', { endpoint: 'x' });
-is('signing out keeps them', await ask('Ib', 'coins', {}), [30, ['wood']]);
+is('signing out keeps them', await ask('Ib', 'coins', {}), [50, ['wood']]);
 await ask('Ib', 'forgetAll', {});
 is('deleting the account doesn’t', await ask('Ib', 'coins', {}), [0, []]);
 
-const { buy, earn, keepBothWays, newWallet } = await import('./ledger.js');
+const { buy, earn, keepBothWays, newWallet, refundGone } = await import('./ledger.js');
 const lines = { ...newWallet(), coins: 2000 };
 is(
   'an animated line comes with the still one',
@@ -257,6 +257,16 @@ is(
 const early = { ...newWallet(), keptBothWays: false, owned: ['wood', 'laser', 'rope'] };
 keepBothWays(early);
 is('early buyers keep both', early.owned, ['wood', 'laser', 'rope', 'laser+']);
+const low = { ...newWallet(), coins: 5000, level: 29 };
+is(
+  'an animated border needs its level',
+  [buy(low, 'border-30'), buy({ ...low, owned: [], level: 30 }, 'border-30')],
+  [false, true],
+);
+const jazz = { ...newWallet(), coins: 5, owned: ['jazz', 'wood'] };
+refundGone(jazz);
+refundGone(jazz);
+is('coins back for something that’s gone, once', [jazz.coins, jazz.owned], [805, ['wood']]);
 const wallet = newWallet();
 for (let day = 1; day <= 15; day++) {
   const date = `2026-12-${String(day).padStart(2, '0')}`;

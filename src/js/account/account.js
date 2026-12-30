@@ -104,6 +104,8 @@ const forgetAccount = () =>
     winEffect: '',
     line: '',
     lineStill: 0,
+    title: '',
+    borderStill: 1,
     musicPack: '',
     extraXp: null,
     syncedAt: 0,

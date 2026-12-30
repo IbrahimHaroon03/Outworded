@@ -37,9 +37,9 @@ const RECORDS = {
     '#ff6f91',
     '<path d="M50 46h20v5H50z" fill="#fff"/><path d="M60 46V36" stroke="#fff" stroke-width="3"/><circle cx="60" cy="34" r="4.500" fill="#ffe07a"/>',
   ],
-  jazz: [
-    '#ffc04a',
-    '<path d="M56 48V32l10-2v14" fill="none" stroke="#4a2a0e" stroke-width="2.400"/><circle cx="53.500" cy="48" r="3" fill="#4a2a0e"/><circle cx="63.500" cy="44" r="3" fill="#4a2a0e"/>',
+  west: [
+    '#d98a45',
+    '<path d="M46 45q14 5 28 0-2-3-7-3-1-10-4-10-2 0-3 1-1-1-3-1-3 0-4 10-5 0-7 3z" fill="#5a2f16"/><path d="M53 41q7 2 14 0" stroke="#ffe0a0" stroke-width="1.800" fill="none"/>',
   ],
   medieval: [
     '#4e8f5b',

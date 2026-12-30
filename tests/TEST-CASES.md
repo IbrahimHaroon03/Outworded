@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 597 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 603 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -952,6 +952,17 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 |---|---|---|
 | LOOK-45 | Pick an avatar with the pictures blocked | The badge keeps its letter and nothing breaks |
 
+### Titles, and avatars and borders from the shop
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LOOK-70 | Tap Title on Profile | The shop, on Titles |
+| LOOK-71 | Buy and use a title, a pirate and the animated Ocean border | All three are on |
+| LOOK-72 | Open Ice, which unlocks at level 40 | It can’t be bought yet |
+| LOOK-73 | Make a lobby with Sam | Sam sees the title under the name, the pirate, and the border moving |
+| LOOK-74 | Go to Border on Profile, choose Still and change it | Sam sees the still one |
+| LOOK-75 | Open Avatar | The pirate under From the shop, and a button for more |
+
 ### A level from before levels got slower
 
 | Case | Do this | This should happen |
@@ -1140,7 +1151,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SHOP-59 | Buy the still Dots, look at Animated, buy that too, then swap back | The rest of the price, and each can be used |
 | SHOP-58 | Tap Lines, then Animated and Not animated | All twelve still ones, and the ten animated ones for twice as much |
 | SHOP-53 | Open a music pack and tap each part, with Music off in My settings | You hear it anyway, and tapping again stops it |
-| SHOP-54 | Buy and use Laser, Fish tank and Jazz café, then make a lobby with Sam | Sam sees the card move, and Ibrahim hears the jazz lobby music |
+| SHOP-54 | Buy and use Laser, Fish tank and Wild West, then make a lobby with Sam | Sam sees the card move, and Ibrahim hears the Wild West lobby music |
 | SHOP-55 | Start the round | Only Ibrahim has the laser line |
 | SHOP-56 | Read every music pack | A tune for each moment, eight whole bars, and no instrument in two packs |
 

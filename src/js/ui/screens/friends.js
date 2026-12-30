@@ -15,7 +15,7 @@ import { timeAgo } from '../../core/text.js';
 import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
 import { showStatuses, statusLine } from '../friendStatus.js';
-import { accountBadge, accountLook } from '../playerColours.js';
+import { accountBadge, accountLook, titleTag } from '../playerColours.js';
 import { shareText } from '../share.js';
 import { closeSheet, openSheet } from '../sheet.js';
 import { drawLeaderboard } from './leaderboard.js';
@@ -129,6 +129,7 @@ function friendRow([id, name]) {
   const words = make('div', 'nlv', make('b', '', name));
   const under = make('div', 'under', statusLine(id));
   if (look) under.prepend(make('small', 'lvl', `Lvl ${look.level}`));
+  if (look?.title) words.append(titleTag(look.title));
   words.append(under);
   open.append(accountBadge(id, name), words);
   return make(

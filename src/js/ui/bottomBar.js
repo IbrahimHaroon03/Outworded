@@ -31,8 +31,11 @@ export function drawBottomBar() {
   const isTab = TABS.includes(state.view);
   $('nav').hidden = !isTab;
   document.body.classList.toggle('hasnav', isTab);
+  lightTab(state.view);
+}
+export function lightTab(tab) {
   for (const button of $('nav').children) {
-    if (button.dataset.t === state.view) button.setAttribute('aria-current', 'page');
+    if (button.dataset.t === tab) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
 }

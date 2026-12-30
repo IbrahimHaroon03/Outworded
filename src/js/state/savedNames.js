@@ -39,6 +39,8 @@ export const STATE_NAMES = {
   card: 'crd',
   winEffect: 'eff',
   line: 'lin',
+  title: 'ttl',
+  borderStill: 'bds', // 1 for the version that doesn't move
   lineStill: 'lis', // 1 for the version that doesn't move
   musicPack: 'mpk',
 

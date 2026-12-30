@@ -1,6 +1,6 @@
 // The rules for coins. A wallet is a plain object, kept in Cloudflare's storage by wallet.js and in memory by the app's tests.
 // Phones say what happened, and this decides what it's worth: each thing counts once, and there's a limit to a day's rounds.
-import { ANIMATED, EARN, priceOf, STREAK_DAYS } from '../src/js/core/shopItems.js';
+import { ANIMATED, EARN, levelNeeded, priceOf, STREAK_DAYS } from '../src/js/core/shopItems.js';
 
 const ROUNDS_A_DAY = 60;
 const MOST_LEVELS_AT_ONCE = 3;
@@ -66,7 +66,7 @@ export function buy(wallet, id) {
   const price = priceOf(id, wallet.owned);
   if (price === null) return false;
   if (wallet.owned.includes(id)) return true;
-  if (wallet.coins < price) return false;
+  if (wallet.level < levelNeeded(id) || wallet.coins < price) return false;
   wallet.coins -= price;
   const still = id.replace(ANIMATED, '');
   wallet.owned = [...new Set([...wallet.owned, still, id])];
@@ -79,6 +79,14 @@ export function keepBothWays(wallet) {
   wallet.keptBothWays = true;
   const lines = wallet.owned.filter(id => priceOf(id + ANIMATED) !== null).map(id => id + ANIMATED);
   wallet.owned = [...new Set([...wallet.owned, ...lines])];
+}
+
+/** Things that aren't in the shop any more, and what they cost. */
+const GONE = { jazz: 800 };
+/** Gives the coins back for anything that's gone. */
+export function refundGone(wallet) {
+  for (const id of wallet.owned) wallet.coins += GONE[id] || 0;
+  wallet.owned = wallet.owned.filter(id => !GONE[id]);
 }
 
 /** What the phone is told. */

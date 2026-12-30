@@ -1,6 +1,6 @@
 // Swiping left or right between the main pages. The page follows the finger with the next one beside it, fading as they go.
 import { state } from '../state/store.js';
-import { TABS } from '../ui/bottomBar.js';
+import { lightTab, TABS } from '../ui/bottomBar.js';
 import { $ } from '../ui/dom.js';
 import { beside, canAnimate } from '../ui/glide.js';
 import { isComparingFriend } from '../ui/screens/friends.js';
@@ -19,10 +19,9 @@ const FAST_ENOUGH = 0.2; // pixels a millisecond, over the last moments
 const FAST_MINIMUM = 18;
 const MOMENTS = 110; // milliseconds
 const STIFF = 0.22; // how much the page gives when there's nothing on that side
-const EASE = 'cubic-bezier(.22,.8,.3,1)';
-const SLOWEST = 340; // milliseconds to finish, less when there's less to go
-const QUICKEST = 200;
-const FADE = 0.65; // how much a page has faded by the time it's off the side
+const EASE = 'cubic-bezier(.25,.7,.25,1)';
+const SLOWEST = 460; // milliseconds to finish, less when there's less to go
+const QUICKEST = 260;
 
 let swipe = null; // { from: where it started, x, y, page, at: how far it's moved, isSideways, moves: the latest as [x, time] }
 let finishMoving = null; // puts both pages where they're going straight away, while they're still on their way
@@ -87,8 +86,8 @@ function move(event) {
 const width = () => $(state.view).parentNode.offsetWidth;
 /** Where a page is and how faded, when it's this far from the middle. */
 const at = far => ({
-  transform: `translateX(${far.toFixed(1)}px)`,
-  opacity: 1 - FADE * Math.min(1, Math.abs(far) / width()),
+  transform: `translate3d(${far.toFixed(1)}px,0,0)`,
+  opacity: (1 - Math.min(1, Math.abs(far) / width())).toFixed(3),
 });
 const place = (page, far) => Object.assign(page.style, at(far));
 
@@ -128,7 +127,8 @@ function end(event) {
     swipe = null;
     return;
   }
-  const { from, page, moves, scrolled } = swipe;
+  const { from, page, moves } = swipe;
+  const old = state.view;
   const far = Math.abs(event.changedTouches[0].clientX - from); // all of it, with the part before the page moved
   const recent = moves.filter(([, time]) => event.timeStamp - time < MOMENTS);
   const speed = recent.length > 1 ? (recent.at(-1)[0] - recent[0][0]) / (event.timeStamp - recent[0][1]) : 0;
@@ -141,18 +141,18 @@ function end(event) {
   const moved = swipe.at;
   swipe = null;
   const whole = Math.sign(moved) * width();
-  // The next page is the open one from here, and the old one finishes leaving
-  const old = state.view;
-  settle($(next));
-  beside.page = old;
-  beside.drawn = next;
-  openTab(next, true);
-  float(page, -scrolled);
-  bringTo($(next), moved - whole, 0, page, moved, whole);
+  // It isn't opened until both pages have stopped, so nothing else is going on while they move
+  lightTab(next);
+  bringTo($(next), moved - whole, 0, page, moved, whole, () => {
+    settle(page);
+    beside.page = '';
+    if (next !== 'shop') beside.drawn = next; // only the top of the shop has been drawn
+    if (state.view === old) openTab(next, true);
+  });
 }
 
 /** Moves both pages the rest of the way, then leaves only the open one. */
-function bringTo(open, openFrom, openTo, other, otherFrom, otherTo) {
+function bringTo(open, openFrom, openTo, other, otherFrom, otherTo, then = hideNext) {
   const main = open.parentNode;
   const share = Math.abs(openFrom - openTo) / width();
   const timing = { duration: Math.max(QUICKEST, SLOWEST * share), easing: EASE, fill: 'forwards' };
@@ -161,7 +161,7 @@ function bringTo(open, openFrom, openTo, other, otherFrom, otherTo) {
     finishMoving = null;
     for (const animation of moving) animation.cancel();
     settle(open);
-    hideNext();
+    then();
     main.classList.remove('sliding');
   };
   if (!canAnimate(open)) {
