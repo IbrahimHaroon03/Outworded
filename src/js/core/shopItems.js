@@ -1,5 +1,7 @@
 // The shop: what's for sale, and how coins are earned. The app and the program on Cloudflare both use this, so prices always agree.
-// An item's ID is saved on phones, so it can't change. `name` and `price` can.
+// An item's ID is saved on phones, so it can't change. Its name and tier can.
+
+import { TIER_ORDER, TIERS } from './tiers.js';
 
 export const KINDS = {
   tiles: 'Tiles',
@@ -22,142 +24,191 @@ export const KIND_NAMES = {
   music: 'Music',
 };
 
-const AVATAR_PRICE = 250;
 const ASSASSINS =
   'Shadow,Crimson hood,Golden mask,Bone face,Plague doctor,Cracked mask,Scout,One-eyed rogue,Crossed daggers,Poison';
 const PIRATES =
   'Blackbeard,Red bandana,Ginger pirate,Skeleton captain,Gold tooth,Captain with a feather,Deckhand,Ghost captain,Treasure chest,Skull and crossbones';
 const MAGIC = 'Wizard,Witch,Fire mage,Dark sorcerer,Apprentice,Elf,Ice queen,Goblin,Crystal ball,Spell book';
-const forSale = (letter, names) => names.split(',').map((name, i) => [letter + (i + 1), 'avatar', name, AVATAR_PRICE]);
+/** The common ones are those listed, by their place, and the rest are rare. */
+const forSale = (letter, names, common) =>
+  names.split(',').map((name, i) => [letter + (i + 1), 'avatar', name, common.includes(i + 1) ? 'common' : 'rare']);
 
-/** By ID: [title, price, colour of its tag], or for ones that move, the name of how instead of a colour (see 12-looks.css). */
+/** By ID: [title, colour of its tag, picture beside it]. For ones that move, the name of how instead of a colour (see 12-looks.css). */
 export const TITLES = {
-  'beginners-luck': ['Beginner’s Luck', 150, '#a8e05f'],
-  'vowel-thief': ['Vowel Thief', 200, '#ff9ad8'],
-  'sore-loser': ['Sore Loser', 200, '#ff8a70'],
-  'speed-swiper': ['Speed Swiper', 250, '#5cc8ff'],
-  'couch-champion': ['Couch Champion', 250, '#ffb45c'],
-  'quiet-genius': ['Quiet Genius', 300, '#b8c4ff'],
-  wordsmith: ['Wordsmith', 300, '#e8c79a'],
-  'night-owl': ['Night Owl', 300, '#93a9ff'],
-  professor: ['Professor', 400, '#4be3a4'],
-  'human-dictionary': ['Human Dictionary', 500, '#7fe9ff'],
-  grandmaster: ['Grandmaster', 800, '#ffd84a'],
-  'ice-cold': ['Ice Cold', 600, 'ice'],
-  'golden-touch': ['Golden Touch', 700, 'gold'],
-  'on-fire': ['On Fire', 800, 'fire'],
-  electric: ['Electric', 800, 'electric'],
-  'cosmic-mind': ['Cosmic Mind', 900, 'cosmic'],
-  'true-colours': ['True Colours', 1000, 'rainbow'],
+  'beginners-luck': ['Beginner’s Luck', '#a8e05f'],
+  'vowel-thief': ['Vowel Thief', '#ff9ad8'],
+  'sore-loser': ['Sore Loser', '#ff8a70'],
+  'speed-swiper': ['Speed Swiper', '#5cc8ff'],
+  'couch-champion': ['Couch Champion', '#ffb45c'],
+  'quiet-genius': ['Quiet Genius', '#b8c4ff'],
+  wordsmith: ['Wordsmith', '#e8c79a'],
+  'night-owl': ['Night Owl', '#93a9ff', 'owl'],
+  professor: ['Professor', '#4be3a4', 'mortarboard'],
+  'human-dictionary': ['Human Dictionary', '#7fe9ff', 'book'],
+  'ice-cold': ['Ice Cold', 'ice'],
+  'golden-touch': ['Golden Touch', 'gold'],
+  'on-fire': ['On Fire', 'fire'],
+  electric: ['Electric', 'electric'],
+  'cosmic-mind': ['Cosmic Mind', 'cosmic'],
+  'true-colours': ['True Colours', 'rainbow'],
+  // From achievements
+  'rising-star': ['Rising Star', '#a8e05f'],
+  'word-finder': ['Word Finder', '#5cc8ff'],
+  'big-talker': ['Big Talker', '#ffb45c'],
+  'party-starter': ['Party Starter', '#ff9ad8'],
+  'team-player': ['Team Player', '#b8c4ff'],
+  'last-standing': ['Last One Standing', 'ice'],
+  'word-addict': ['Word Addict', 'ruby'],
+  master: ['Master', 'silver', 'crown'],
+  'grand-master': ['Grandmaster', 'grand', 'crown'],
 };
-/** Borders that move, by the level that unlocks the still one: [name, price]. */
-const BORDER_PRICES = {
-  30: ['Ocean', 600],
-  40: ['Ice', 700],
-  50: ['Storm', 800],
-  65: ['Fire', 1000],
-  80: ['Void', 1200],
-  100: ['Legend', 1500],
-};
-export const borderItem = level => `border-${level}`;
+const titles = (tier, ids) => ids.split(' ').map(id => [id, 'title', TITLES[id][0], tier]);
+
+export const borderItem = border => `border-${border}`;
 /** The level someone needs before they can buy this, or 0. */
-export const levelNeeded = id => (id.startsWith('border-') ? +id.slice(7) : 0);
+export const levelNeeded = id => (/^border-\d+$/.test(id) ? +id.slice(7) : 0);
 
-const ORDER = Object.keys(KINDS);
-
-/** An animated line is owned as its line's ID with this after it. It comes with the still one, and costs this many times as much. */
+/** An animated line is owned as its line's ID with this after it. It comes with the still one. */
 export const ANIMATED = '+';
-const TIMES_AS_MUCH = 2;
 
-/** By kind, the cheapest first. `moves` is for animated ones: a name card or a border always moves, and a line comes both ways. */
+const asItem = ([id, kind, name, tier, movingTier = '']) => ({ id, kind, name, tier, movingTier });
+const KIND_ORDER = Object.keys(KINDS);
+
+/** Each is [ID, kind, name, tier], and lines that also come animated have the tier of that one too. */
 export const ITEMS = [
-  ['wood', 'tiles', 'Wood', 300],
-  ['stone', 'tiles', 'Stone', 300],
-  ['chalk', 'tiles', 'Chalkboard', 350],
-  ['candy', 'tiles', 'Candy', 450],
-  ['ice', 'tiles', 'Ice', 450],
-  ['news', 'tiles', 'Newspaper', 300],
-  ['brick', 'tiles', 'Brick', 300],
-  ['denim', 'tiles', 'Denim', 350],
-  ['grass', 'tiles', 'Grass', 350],
-  ['marble', 'tiles', 'Marble', 450],
-  ['royal', 'tiles', 'Royal', 600],
-  ['galaxy', 'tiles', 'Galaxy', 600],
-  ['magma', 'tiles', 'Magma', 600],
-  ['neon', 'tiles', 'Neon', 600],
-  ['dotted', 'line', 'Dots', 200, true],
-  ['rope', 'line', 'Rope', 250],
-  ['road', 'line', 'Road', 300],
-  ['ripple', 'line', 'Ripple', 300, true],
-  ['goldline', 'line', 'Gold', 400, true],
-  ['frost', 'line', 'Frost', 400, true],
-  ['cane', 'line', 'Candy cane', 400, true],
-  ['laser', 'line', 'Laser', 450, true],
-  ['flame', 'line', 'Flame', 500, true],
-  ['zigzag', 'line', 'Lightning', 500, true],
-  ['rainbow', 'line', 'Rainbow', 600, true],
-  ['sparks', 'line', 'Sparks', 600, true],
-  ['sunset', 'card', 'Sunset', 250],
-  ['waves', 'card', 'Waves', 250],
-  ['forest', 'card', 'Forest', 250],
-  ['night', 'card', 'Night sky', 350],
-  ['honey', 'card', 'Honeycomb', 350],
-  ['lava', 'card', 'Lava', 400],
-  ['beach', 'card', 'Beach', 250],
-  ['peaks', 'card', 'Mountains', 250],
-  ['race', 'card', 'Finish line', 300],
-  ['blossom', 'card', 'Cherry blossom', 350],
-  ['city', 'card', 'City at night', 350],
-  ['reef', 'card', 'Under the sea', 400],
-  ['aurora', 'card', 'Northern lights', 400],
-  ['crown', 'card', 'Crowns', 600],
-  ['tide', 'card', 'Rolling sea', 700, true],
-  ['rain', 'card', 'Rainstorm', 700, true],
-  ['snowy', 'card', 'Snowy hills', 700, true],
-  ['embers', 'card', 'Embers', 800, true],
-  ['sky', 'card', 'Hot air balloons', 800, true],
-  ['tank', 'card', 'Fish tank', 900, true],
-  ['warp', 'card', 'Space flight', 900, true],
-  ['drive', 'card', 'Night drive', 1000, true],
-  ['shine', 'card', 'Liquid gold', 1200, true],
-  ['snow', 'effect', 'Snowfall', 500],
-  ['leaves', 'effect', 'Autumn leaves', 500],
-  ['balloons', 'effect', 'Balloons', 600],
-  ['gold', 'effect', 'Gold rain', 700],
-  ['fireworks', 'effect', 'Fireworks', 800],
-  ['petals', 'effect', 'Rose petals', 500],
-  ['bubbles', 'effect', 'Bubbles', 500],
-  ['stars', 'effect', 'Falling stars', 600],
-  ['planes', 'effect', 'Paper planes', 600],
-  ['butterflies', 'effect', 'Butterflies', 700],
-  ['lanterns', 'effect', 'Lanterns', 700],
-  ['arcade', 'music', 'Arcade', 800],
-  ['medieval', 'music', 'Medieval', 800],
-  ['island', 'music', 'Island', 800],
-  ['west', 'music', 'Wild West', 800],
-  ['synth', 'music', 'Night synth', 900],
-  ...forSale('a', ASSASSINS),
-  ...forSale('r', PIRATES),
-  ...forSale('m', MAGIC),
-  ...Object.entries(TITLES).map(([id, [name, price, look]]) => [id, 'title', name, price, look[0] !== '#']),
-  ...Object.entries(BORDER_PRICES).map(([level, [name, price]]) => [borderItem(level), 'border', name, price, true]),
+  ['wood', 'tiles', 'Wood', 'common'],
+  ['stone', 'tiles', 'Stone', 'common'],
+  ['news', 'tiles', 'Newspaper', 'common'],
+  ['brick', 'tiles', 'Brick', 'common'],
+  ['chalk', 'tiles', 'Chalkboard', 'common'],
+  ['denim', 'tiles', 'Denim', 'common'],
+  ['grass', 'tiles', 'Grass', 'common'],
+  ['candy', 'tiles', 'Candy', 'rare'],
+  ['ice', 'tiles', 'Ice', 'rare'],
+  ['marble', 'tiles', 'Marble', 'rare'],
+  ['royal', 'tiles', 'Royal', 'rare'],
+  ['galaxy', 'tiles', 'Galaxy', 'rare'],
+  ['magma', 'tiles', 'Magma', 'rare'],
+  ['neon', 'tiles', 'Neon', 'rare'],
+  ['dotted', 'line', 'Dots', 'common', 'epic'],
+  ['rope', 'line', 'Rope', 'common'],
+  ['road', 'line', 'Road', 'common'],
+  ['ripple', 'line', 'Ripple', 'common', 'epic'],
+  ['cane', 'line', 'Candy cane', 'common', 'epic'],
+  ['goldline', 'line', 'Gold', 'rare', 'epic'],
+  ['frost', 'line', 'Frost', 'rare', 'epic'],
+  ['laser', 'line', 'Laser', 'rare', 'epic'],
+  ['rainbow', 'line', 'Rainbow', 'rare', 'epic'],
+  ['sparks', 'line', 'Sparks', 'rare', 'epic'],
+  ['flame', 'line', 'Flame', 'rare', 'legendary'],
+  ['zigzag', 'line', 'Lightning', 'rare', 'legendary'],
+  ['sunset', 'card', 'Sunset', 'common'],
+  ['waves', 'card', 'Waves', 'common'],
+  ['forest', 'card', 'Forest', 'common'],
+  ['beach', 'card', 'Beach', 'common'],
+  ['peaks', 'card', 'Mountains', 'common'],
+  ['race', 'card', 'Finish line', 'common'],
+  ['honey', 'card', 'Honeycomb', 'common'],
+  ['night', 'card', 'Night sky', 'rare'],
+  ['blossom', 'card', 'Cherry blossom', 'rare'],
+  ['city', 'card', 'City at night', 'rare'],
+  ['lava', 'card', 'Lava', 'rare'],
+  ['reef', 'card', 'Under the sea', 'rare'],
+  ['aurora', 'card', 'Northern lights', 'rare'],
+  ['crown', 'card', 'Crowns', 'rare'],
+  ['tide', 'card', 'Rolling sea', 'epic'],
+  ['rain', 'card', 'Rainstorm', 'epic'],
+  ['snowy', 'card', 'Snowy hills', 'epic'],
+  ['embers', 'card', 'Embers', 'epic'],
+  ['sky', 'card', 'Hot air balloons', 'epic'],
+  ['tank', 'card', 'Fish tank', 'epic'],
+  ['warp', 'card', 'Space flight', 'epic'],
+  ['drive', 'card', 'Night drive', 'epic'],
+  ['shine', 'card', 'Liquid gold', 'epic'],
+  ['snow', 'effect', 'Snowfall', 'rare'],
+  ['leaves', 'effect', 'Autumn leaves', 'rare'],
+  ['petals', 'effect', 'Rose petals', 'rare'],
+  ['bubbles', 'effect', 'Bubbles', 'rare'],
+  ['balloons', 'effect', 'Balloons', 'epic'],
+  ['stars', 'effect', 'Falling stars', 'epic'],
+  ['planes', 'effect', 'Paper planes', 'epic'],
+  ['gold', 'effect', 'Gold rain', 'epic'],
+  ['butterflies', 'effect', 'Butterflies', 'epic'],
+  ['lanterns', 'effect', 'Lanterns', 'epic'],
+  ['fireworks', 'effect', 'Fireworks', 'legendary'],
+  ['arcade', 'music', 'Arcade', 'epic'],
+  ['medieval', 'music', 'Medieval', 'epic'],
+  ['island', 'music', 'Island', 'epic'],
+  ['west', 'music', 'Wild West', 'epic'],
+  ['synth', 'music', 'Night synth', 'epic'],
+  ...forSale('a', ASSASSINS, [2, 7, 9, 10]),
+  ...forSale('r', PIRATES, [2, 3, 5, 7, 9, 10]),
+  ...forSale('m', MAGIC, [5, 9, 10]),
+  ...titles('common', 'beginners-luck vowel-thief sore-loser speed-swiper couch-champion quiet-genius wordsmith'),
+  ...titles('rare', 'night-owl professor human-dictionary'),
+  ...titles('epic', 'ice-cold golden-touch on-fire electric cosmic-mind true-colours'),
+  // Borders that move, by the level that unlocks the still one
+  ['border-30', 'border', 'Ocean', 'epic'],
+  ['border-40', 'border', 'Ice', 'epic'],
+  ['border-50', 'border', 'Storm', 'epic'],
+  ['border-65', 'border', 'Fire', 'legendary'],
+  ['border-80', 'border', 'Void', 'legendary'],
+  ['border-100', 'border', 'Legend', 'legendary'],
 ]
-  .map(([id, kind, name, price, moves = false]) => ({ id, kind, name, price, moves }))
-  .sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.price - b.price);
+  .map(asItem)
+  .sort(
+    (a, b) =>
+      KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
+      TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier),
+  );
 
-export const comesBothWays = item => item.kind === 'line' && item.moves;
+/** What achievements give (see core/achievements.js). They're worn like anything else, but can't be bought. */
+export const REWARDS = [
+  ...titles('common', 'rising-star word-finder big-talker party-starter team-player'),
+  ...titles('epic', 'last-standing word-addict master'),
+  ...titles('legendary', 'grand-master'),
+  ['chick', 'avatar', 'Hatchling', 'common'],
+  ['alarm', 'avatar', 'Alarm clock', 'common'],
+  ['bulb', 'avatar', 'Bright idea', 'common'],
+  ['bookworm', 'avatar', 'Bookworm', 'rare'],
+  ['robot', 'avatar', 'Robot', 'rare'],
+  ['trophy', 'avatar', 'Trophy', 'rare'],
+  ['rocket', 'avatar', 'Rocket', 'rare'],
+  ['phoenix', 'avatar', 'Phoenix', 'legendary'],
+  ['brain', 'avatar', 'Big brain', 'legendary'],
+  ['bubbleline', 'line', 'Bubbles', 'common'],
+  ['vine', 'line', 'Flowering vine', 'epic'],
+  ['camo', 'tiles', 'Camouflage', 'common'],
+  ['solidgold', 'tiles', 'Solid gold', 'epic'],
+  ['splash', 'card', 'Paint splash', 'rare'],
+  ['cave', 'card', 'Dragon’s cave', 'legendary'],
+  ['storm', 'effect', 'Thunderstorm', 'legendary'],
+  ['border-blades', 'border', 'Blades', 'legendary'],
+  ['border-roses', 'border', 'Roses', 'legendary'],
+  ['border-clockwork', 'border', 'Clockwork', 'legendary'],
+  ['border-angel', 'border', 'Angel', 'legendary'],
+  ['border-dragon', 'border', 'Dragon', 'legendary'],
+].map(asItem);
+
+/** Every single thing that can be bought, with a line's two versions apart: the item, and { ware: the ID it's owned by, tier, isAnimated }. */
+export const WARES = ITEMS.flatMap(item => [
+  { ...item, ware: item.id, isAnimated: false },
+  ...(item.movingTier ? [{ ...item, ware: item.id + ANIMATED, tier: item.movingTier, isAnimated: true }] : []),
+]);
+
 /** What someone pays for this ID, or null if it isn't for sale. If they have the still one, the animated one is just the rest. */
 export function priceOf(id, owned = []) {
-  const isAnimated = id.endsWith(ANIMATED);
-  const item = itemById(isAnimated ? id.slice(0, -1) : id);
-  if (!item || (isAnimated && !comesBothWays(item))) return null;
-  if (!isAnimated) return item.price;
-  return item.price * TIMES_AS_MUCH - (owned.includes(item.id) ? item.price : 0);
+  const ware = WARES.find(other => other.ware === id);
+  if (!ware) return null;
+  const has = ware.isAnimated && owned.includes(ware.id) ? priceOf(ware.id) : 0;
+  return TIERS[ware.tier].price - has;
 }
 
-export const itemById = id => ITEMS.find(item => item.id === id);
+const ALL = [...ITEMS, ...REWARDS];
+export const itemById = id => ALL.find(item => item.id === id);
 /** The ID if it's a real item of this kind, or ''. */
 export const itemOf = (kind, id) => (itemById(id)?.kind === kind ? id : '');
+export const comesBothWays = item => !!item.movingTier;
 
 /** Coins for each thing. */
 export const EARN = { round: 5, win: 5, daily: 15, streak: 50, level: 30 };

@@ -162,6 +162,7 @@
 }
 #fone .fback,
 #pick .fback,
+#achs .fback,
 #shop .fback {
   display: flex;
   align-items: center;

@@ -19,6 +19,7 @@ import { playerBadge } from '../ui/playerColours.js';
 import { forgetLeaderboardDay } from '../ui/screens/leaderboard.js';
 import { closeFriendStats } from '../ui/screens/friends.js';
 import { forgetShopPage, refreshShop } from '../ui/screens/shop.js';
+import { forgetAchievements } from '../ui/screens/achievements.js';
 import { forgetPicker } from '../ui/screens/picker.js';
 import { closeLobbySettings, closeOptions, giveHostTo } from '../ui/screens/lobby.js';
 import { chooseForm, showFormMessage } from '../ui/screens/profile.js';
@@ -45,6 +46,7 @@ function showTab(tab, isSwiped) {
   const from = TABS.indexOf(state.view);
   closeFriendStats();
   forgetPicker();
+  forgetAchievements();
   forgetShopPage();
   if (tab === 'home') $('name').value = state.name;
   state.view = tab;

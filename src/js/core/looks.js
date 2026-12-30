@@ -1,5 +1,5 @@
 // Avatars, borders and levels: what there is, and what it takes to get it. The pictures are in pics/, by the same IDs.
-import { itemOf } from './shopItems.js';
+import { borderItem, itemOf, levelNeeded } from './shopItems.js';
 
 /** The first part of an avatar's ID is its theme's letter, and the number its place in the list, such as w1. */
 const inOrder = (letter, names) => names.split(',').map((name, i) => ({ id: letter + (i + 1), name }));
@@ -77,7 +77,11 @@ export const BORDERS = [
   { level: 80, name: 'Void' },
   { level: 100, name: 'Legend' },
 ];
-const isBorder = border => BORDERS.some(({ level }) => level === border);
+/** From an achievement, such as 'angel'. These go by a name instead of a level. */
+export const isRewardBorder = border =>
+  typeof border === 'string' && !!itemOf('border', borderItem(border)) && !levelNeeded(borderItem(border));
+const isBorder = (border, level) =>
+  isRewardBorder(border) || (BORDERS.some(other => other.level === border) && border <= level);
 /** The best border someone at this level can wear. */
 export const bestBorder = level => BORDERS.filter(border => border.level <= level).pop().level;
 
@@ -116,7 +120,7 @@ export function readLook(look) {
   if (!Number.isInteger(level) || level < 1 || level > TOP_LEVEL) return null;
   return {
     avatar: isAvatar(avatar) ? avatar : '',
-    border: isBorder(border) && border <= level ? border : BORDERS[0].level,
+    border: isBorder(border, level) ? border : BORDERS[0].level,
     level,
     card: itemOf('card', card),
     effect: itemOf('effect', effect),

@@ -18,6 +18,7 @@ export const newWallet = () => ({
   streakAt: '',
   rounds: ['', 0],
   keptBothWays: true,
+  paidBack: true,
 });
 
 const number = day => Math.round(Date.parse(`${day}T00:00:00Z`) / DAY);
@@ -82,11 +83,38 @@ export function keepBothWays(wallet) {
 }
 
 /** Things that aren't in the shop any more, and what they cost. */
-const GONE = { jazz: 800 };
+const GONE = { jazz: 800, grandmaster: 800 };
 /** Gives the coins back for anything that's gone. */
 export function refundGone(wallet) {
   for (const id of wallet.owned) wallet.coins += GONE[id] || 0;
   wallet.owned = wallet.owned.filter(id => !GONE[id]);
+}
+
+/** What things cost before version 97, when each tier got one price, for those that are cheaper now. */
+const USED_TO_COST = {
+  ...Object.fromEntries('wood stone news brick'.split(' ').map(id => [id, 300])),
+  ...Object.fromEntries('chalk denim grass honey night blossom city'.split(' ').map(id => [id, 350])),
+  ...Object.fromEntries('candy ice marble laser'.split(' ').map(id => [id, 450])),
+  ...Object.fromEntries(
+    'sunset waves forest beach peaks rope speed-swiper couch-champion'.split(' ').map(id => [id, 250]),
+  ),
+  ...Object.fromEntries('road ripple race quiet-genius wordsmith'.split(' ').map(id => [id, 300])),
+  ...Object.fromEntries('a2 a7 a9 a10 r2 r3 r5 r7 r9 r10 m5 m9 m10'.split(' ').map(id => [id, 250])),
+  ...Object.fromEntries('flame zigzag snow leaves petals bubbles human-dictionary'.split(' ').map(id => [id, 500])),
+  ...Object.fromEntries('royal galaxy magma neon rainbow sparks crown'.split(' ').map(id => [id, 600])),
+  ...Object.fromEntries('tank warp synth laser+ cosmic-mind'.split(' ').map(id => [id, 900])),
+  ...Object.fromEntries('drive true-colours'.split(' ').map(id => [id, 1000])),
+  ...Object.fromEntries('shine rainbow+ sparks+'.split(' ').map(id => [id, 1200])),
+  cane: 400,
+};
+/** Gives back the difference, once, to anyone who paid more than something costs now. */
+export function payBack(wallet) {
+  if (wallet.paidBack) return;
+  wallet.paidBack = true;
+  for (const id of wallet.owned) {
+    if (wallet.owned.includes(id + ANIMATED)) continue; // that one's price was for both
+    wallet.coins += Math.max(0, (USED_TO_COST[id] || 0) - priceOf(id));
+  }
 }
 
 /** What the phone is told. */

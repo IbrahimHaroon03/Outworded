@@ -39,6 +39,8 @@ export const state = {
   ownedItems: [],
   waitingCoins: [],
   coinNotes: [],
+  claimedRewards: [],
+  toldAchievements: [],
   teamRounds: {},
   teamChoices: {},
   accountId: '',

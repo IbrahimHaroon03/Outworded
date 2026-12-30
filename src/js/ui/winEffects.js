@@ -397,6 +397,81 @@ function butterflies(width, height) {
   });
 }
 
+// ---------- a thunderstorm ----------
+const STORM_LASTS = 9;
+const STRIKES = [1, 2.4, 3.6, 5, 6.3, 7.4];
+/** 0 to 1: how strong the whole storm is, as it gathers and clears. */
+const strength = time => Math.max(0, Math.min(1, time / 0.7, (STORM_LASTS - time) / 1.2));
+function storm(width, height) {
+  const reach = Math.min(height * 0.13, 120);
+  const rain = many(Math.min(140, 50 + width / 8), () => {
+    const [x, from, speed, length] = [random(0, width * 1.15), random(0, height), random(620, 900), random(14, 24)];
+    return (pen, time) => {
+      if (time > STORM_LASTS) return false;
+      const y = ((from + speed * time) % (height + 40)) - 20;
+      pen.globalAlpha = strength(time) * 0.55;
+      pen.strokeStyle = '#a9ccff';
+      pen.lineWidth = 1.8;
+      pen.beginPath();
+      pen.moveTo(x - y * 0.12, y);
+      pen.lineTo(x - (y + length) * 0.12, y + length);
+      pen.stroke();
+      return true;
+    };
+  });
+  const strikes = STRIKES.map((startsAt, i) => {
+    const x = width * (i % 2 ? random(0.62, 0.92) : random(0.08, 0.38));
+    const bottom = height * random(0.42, 0.66);
+    const points = many(9, n => [
+      x + (n ? random(-1, 1) * reach * 0.34 : 0),
+      reach * 0.7 + ((bottom - reach * 0.7) * n) / 8,
+    ]);
+    return (pen, now) => {
+      const time = now - startsAt;
+      if (time < 0) return true;
+      if (time > 0.55) return false;
+      const light = time > 0.08 && time < 0.14 ? 0.25 : 1 - Math.max(0, time - 0.2) / 0.35;
+      pen.globalAlpha = light * 0.24;
+      pen.fillStyle = '#cfe2ff';
+      pen.fillRect(0, 0, width, height);
+      pen.lineJoin = 'round';
+      pen.lineCap = 'round';
+      for (const [wide, colour, shown] of [
+        [reach * 0.16, '#ffd84a', 0.35],
+        [reach * 0.075, '#ffe98a', 1],
+        [reach * 0.03, '#fff', 1],
+      ]) {
+        pen.globalAlpha = light * shown;
+        pen.strokeStyle = colour;
+        pen.lineWidth = wide;
+        pen.beginPath();
+        for (const [a, b] of points) pen.lineTo(a, b);
+        pen.stroke();
+      }
+      return true;
+    };
+  });
+  const clouds = ['#33426e', '#46578c'].map((colour, layer) => {
+    const puffs = many(Math.ceil(width / (reach * 0.8)) + 3, n => [(n - 1) * reach * 0.8, random(0.5, 0.75)]);
+    return (pen, time) => {
+      if (time > STORM_LASTS) return false;
+      pen.globalAlpha = 0.94;
+      pen.translate(
+        Math.sin(time * 0.5 + layer * 2) * reach * 0.2,
+        (strength(time) - 1) * reach * 1.6 - layer * reach * 0.36,
+      );
+      for (const [x, size] of puffs) {
+        pen.save();
+        pen.translate(x, reach * 0.28);
+        circle(pen, reach * size, colour);
+        pen.restore();
+      }
+      return true;
+    };
+  });
+  return [...rain, ...strikes, ...clouds];
+}
+
 const EFFECTS = {
   gold,
   snow,
@@ -409,6 +484,7 @@ const EFFECTS = {
   lanterns,
   planes,
   butterflies,
+  storm,
 };
 
 /** Plays one on a canvas. Gives a function that stops it. */

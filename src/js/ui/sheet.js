@@ -8,10 +8,8 @@ const CLOSING = { duration: 240, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forw
 let isOpen = false; // false as soon as it starts to close
 let moving = []; // animations under way
 let openedFrom = null;
-let whenClosed = () => {};
-export const onSheetClosed = then => {
-  whenClosed = then;
-};
+const whenClosed = [];
+export const onSheetClosed = then => whenClosed.push(then);
 export const isSheetOpen = () => isOpen;
 
 export function openSheet(title, content) {
@@ -68,7 +66,7 @@ export function closeSheet() {
   } else {
     hide();
   }
-  whenClosed();
+  for (const then of whenClosed) then();
   openedFrom?.focus?.({ preventScroll: true }); // back to whatever was tapped
 }
 

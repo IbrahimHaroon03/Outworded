@@ -8,6 +8,7 @@ import { friendsHere } from '../net/room.js';
 import { state } from '../state/store.js';
 import { make } from './dom.js';
 import { dressUp } from './pictures.js';
+import { titleIcon, titleSparks } from './shopArt.js';
 
 const COLOURS = [
   '#c08cff',
@@ -95,10 +96,12 @@ export function redrawMyBadges() {
 
 /** A title, as a coloured tag. */
 export function titleTag(id) {
-  const [name, , look] = TITLES[id];
-  if (look[0] !== '#') return make('span', `ttag moves-${look}`, name);
-  const tag = make('span', 'ttag', name);
-  tag.style.background = look;
+  const [name, look, icon] = TITLES[id];
+  const isPlain = look[0] === '#';
+  const tag = make('span', isPlain ? 'ttag' : `ttag moves-${look}`, name);
+  if (isPlain) tag.style.background = look;
+  if (icon) tag.insertAdjacentHTML('afterbegin', titleIcon(icon));
+  if (look === 'grand') tag.append(...titleSparks());
   return tag;
 }
 /** A name with the player's level, if they have one. With a title that goes underneath, and the level beside the name. */

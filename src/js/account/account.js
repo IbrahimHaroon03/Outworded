@@ -99,6 +99,8 @@ const forgetAccount = () =>
     ownedItems: [],
     waitingCoins: [],
     coinNotes: [],
+    claimedRewards: [],
+    toldAchievements: [],
     tiles: '',
     card: '',
     winEffect: '',
