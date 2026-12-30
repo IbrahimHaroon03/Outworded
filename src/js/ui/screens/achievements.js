@@ -15,7 +15,7 @@ import { bigPicture, smallPicture } from '../itemPictures.js';
 import { showMessage } from '../notice.js';
 import { coinIcon } from '../shopArt.js';
 import { closeSheet, openSheet } from '../sheet.js';
-import { TICK } from './shop.js';
+import { TICK } from '../tick.js';
 
 const BACK_ARROW =
   '<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>';

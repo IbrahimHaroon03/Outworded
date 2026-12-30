@@ -1,4 +1,4 @@
-// Choosing an avatar or a border: two pages that open from Profile.
+// Choosing an avatar, a border or a title: pages that open from Profile.
 import { BORDERS, THEMES } from '../../core/looks.js';
 import { borderItem, ITEMS, REWARDS } from '../../core/shopItems.js';
 import { owns } from '../../state/owned.js';
@@ -8,15 +8,15 @@ import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
 import { borderOf } from '../itemPictures.js';
 import { changeLook } from '../levelCard.js';
 import { avatarPicture } from '../pictures.js';
-import { tryOn } from '../playerColours.js';
+import { titleTag, tryOn } from '../playerColours.js';
 
 const BACK_ARROW =
   '<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>';
 const PADLOCK =
   '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
-let open = ''; // 'avatar', 'border' or ''
-let chosen = null; // the one tapped: an avatar's id or a border's level
+let open = ''; // 'avatar', 'border', 'title' or ''
+let chosen = null; // the one tapped: an avatar's or title's ID, or a border's level
 let isStill = false; // which version of the border, for one that also moves
 let whenClosed = () => {};
 let openShopAt = () => {};
@@ -29,7 +29,7 @@ export const forgetPicker = () => {
   open = '';
 };
 
-/** @param {'avatar' | 'border'} what  @param {() => void} drawProfile */
+/** @param {'avatar' | 'border' | 'title'} what  @param {() => void} drawProfile */
 export function openPicker(what, drawProfile) {
   open = what;
   chosen = inUse();
@@ -45,24 +45,40 @@ export function closePicker() {
   scrollToTop();
 }
 
-const inUse = () => (open === 'avatar' ? state.avatar : myLook().border);
+const inUse = () => (open === 'border' ? myLook().border : state[open]);
 
 function drawPicker() {
   const back = labelled(makeButton('Profile', 'fback', closePicker), 'Back to profile');
   back.insertAdjacentHTML('afterbegin', BACK_ARROW);
+  const pages = { avatar: avatarPage, border: borderPage, title: titlePage };
   $('pick').replaceChildren(
     back,
-    ...(open === 'avatar'
-      ? [make('h1', '', 'Avatar'), ...drawBought(), ...THEMES.flatMap(drawTheme)]
-      : [
-          make('h1', '', 'Border'),
-          makeButton('Animated borders in the shop', 'wide', () => openShopAt('border')),
-          ...wonBorders(),
-          make('div', 'bords', ...BORDERS.map(drawBorder)),
-          make('div', 'moving-choice', ...movingChoice()),
-        ]),
-    make('div', 'sure hid', makeButton(open === 'avatar' ? 'Change avatar' : 'Change border', 'wide', change)),
+    make('h1', '', { avatar: 'Avatar', border: 'Border', title: 'Title' }[open]),
+    ...pages[open](),
+    make('div', 'sure hid', makeButton(`Change ${open}`, 'wide', change)),
   );
+}
+
+const toShop = (name, kind) => makeButton(name, 'wide', () => openShopAt(kind));
+const avatarPage = () => [
+  ...drawMine('avatar', drawTheme),
+  toShop('More avatars in the shop', 'avatar'),
+  ...THEMES.flatMap(({ name, avatars }) => drawTheme({ name, items: avatars })),
+];
+const borderPage = () => [
+  toShop('Animated borders in the shop', 'border'),
+  ...wonBorders(),
+  make('div', 'bords', ...BORDERS.map(drawBorder)),
+  make('div', 'moving-choice', ...movingChoice()),
+];
+function titlePage() {
+  const mine = drawMine('title', drawTitles);
+  const none = choice('');
+  none.append('No title');
+  return [
+    ...(mine.length ? [make('div', 'ttls', none), ...mine] : [make('p', 'none', 'You don’t have any titles yet')]),
+    toShop(mine.length ? 'More titles in the shop' : 'Titles in the shop', 'title'),
+  ];
 }
 
 function change() {
@@ -111,15 +127,16 @@ function wonBorders() {
   return [make('h2', '', 'From achievements'), make('div', 'bords won', ...buttons), make('h2', '', 'From levels')];
 }
 
-/** Avatars they've bought, and the way to more. */
-function drawBought() {
-  const bought = ITEMS.filter(({ id, kind }) => kind === 'avatar' && owns(id));
-  const won = REWARDS.filter(({ id, kind }) => kind === 'avatar' && owns(id));
+/**
+ * The ones that are theirs, from achievements and then the shop. An avatar they're wearing counts, as some used to be free.
+ * @param {(group: { name: string, items: Object[] }) => HTMLElement[]} draw
+ */
+function drawMine(kind, draw) {
+  const mine = items => items.filter(item => item.kind === kind && (owns(item.id) || item.id === inUse()));
   return [
-    ...(won.length ? drawTheme({ name: 'From achievements', avatars: won }) : []),
-    ...(bought.length ? drawTheme({ name: 'From the shop', avatars: bought }) : []),
-    makeButton('More avatars in the shop', 'wide', () => openShopAt('avatar')),
-  ];
+    ['From achievements', mine(REWARDS)],
+    ['From the shop', mine(ITEMS)],
+  ].flatMap(([name, items]) => (items.length ? draw({ name, items }) : []));
 }
 
 /** A choice that shows as picked when it's tapped. Nothing changes until the button at the bottom is, which only shows for a new one. */
@@ -136,13 +153,22 @@ function choice(value) {
   return button;
 }
 
-function drawTheme({ name, avatars }) {
-  const buttons = avatars.map(avatar => {
+function drawTheme({ name, items }) {
+  const buttons = items.map(avatar => {
     const button = choice(avatar.id);
     button.append(avatarPicture(avatar.id));
     return labelled(button, avatar.name);
   });
   return [make('h2', '', name), make('div', 'faces', ...buttons)];
+}
+
+function drawTitles({ name, items: titles }) {
+  const buttons = titles.map(title => {
+    const button = choice(title.id);
+    button.append(titleTag(title.id));
+    return labelled(button, title.name);
+  });
+  return [make('h2', '', name), make('div', 'ttls', ...buttons)];
 }
 
 function drawBorder({ level, name }) {

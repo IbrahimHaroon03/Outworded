@@ -16,12 +16,12 @@ import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
 import { gem, openItem, price, refreshItem } from '../itemPanel.js';
 import { smallPicture } from '../itemPictures.js';
+import { packShelf } from '../packs.js';
+import { TICK } from '../tick.js';
 import { isInUse } from '../wearing.js';
 
 const BACK_ARROW =
   '<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>';
-export const TICK =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>';
 const ON_A_SHELF = 9;
 const ON_SCREEN = 4; // shelves
@@ -141,7 +141,8 @@ function shelves(isPeek) {
   if (category === 'owned') return yours();
   const wares = inTier(WARES.filter(({ kind }) => kind === category));
   if (!wares.length) return [nothing()];
-  return TIER_ORDER.flatMap(tier => {
+  const packs = category === 'avatar' && tierShown === 'all' ? [packHeading(), packShelf(drawShop)] : [];
+  const tiers = TIER_ORDER.flatMap(tier => {
     const these = wares.filter(ware => ware.tier === tier);
     if (!these.length) return [];
     const heading = make(
@@ -153,7 +154,9 @@ function shelves(isPeek) {
     );
     return [heading, ...(category === 'avatar' ? byTheme(these) : [shelf(category, these)])];
   });
+  return [...packs, ...tiers];
 }
+const packHeading = () => make('div', 'tierh', make('h2', '', 'Packs'), make('span', 'off', '20% off'));
 const A_ROW = 4;
 /** Avatars have a heading for each theme. Themes with only one or two share a row. */
 const byTheme = wares => [

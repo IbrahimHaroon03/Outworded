@@ -1,7 +1,16 @@
 // The rules for coins. A wallet is a plain object, kept in Cloudflare's storage by wallet.js and in memory by the app's tests.
 // Phones say what happened, and this decides what it's worth: each thing counts once, and there's a limit to a day's rounds.
 import { ACHIEVEMENTS } from '../src/js/core/achievements.js';
-import { ANIMATED, coinsForWords, EARN, levelNeeded, priceOf, STREAK_DAYS } from '../src/js/core/shopItems.js';
+import {
+  ANIMATED,
+  coinsForWords,
+  EARN,
+  levelNeeded,
+  packPrice,
+  PACKS,
+  priceOf,
+  STREAK_DAYS,
+} from '../src/js/core/shopItems.js';
 
 const ROUNDS_A_DAY = 60;
 const MOST_LEVELS_AT_ONCE = 3;
@@ -82,6 +91,8 @@ function claimAchievement(wallet, id) {
 
 /** Gives true if they now own it. */
 export function buy(wallet, id) {
+  const pack = PACKS.find(other => other.id === id);
+  if (pack) return buyPack(wallet, pack);
   const price = priceOf(id, wallet.owned);
   if (price === null) return false;
   if (wallet.owned.includes(id)) return true;
@@ -89,6 +100,14 @@ export function buy(wallet, id) {
   wallet.coins -= price;
   const still = id.replace(ANIMATED, '');
   wallet.owned = [...new Set([...wallet.owned, still, id])];
+  return true;
+}
+
+function buyPack(wallet, pack) {
+  const { missing, price } = packPrice(pack, wallet.owned);
+  if (wallet.coins < price) return false;
+  wallet.coins -= price;
+  wallet.owned = [...wallet.owned, ...missing];
   return true;
 }
 
