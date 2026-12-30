@@ -62,8 +62,12 @@ export function drawFriends() {
       personRow(
         id,
         withTime(name, state.requestTimes[id]),
-        actionButton('Accept', 'yes', () => acceptRequest(id), `Accept ${name}`),
-        actionButton('Reject', '', () => rejectRequest(id), `Reject ${name}`),
+        make(
+          'div',
+          'ways',
+          actionButton('Accept', 'yes', () => acceptRequest(id), `Accept ${name}`),
+          actionButton('Reject', '', () => rejectRequest(id), `Reject ${name}`),
+        ),
       ),
     ),
   );

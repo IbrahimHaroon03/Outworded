@@ -63,7 +63,7 @@ export class World {
   }
 
   // Opens the game on a new phone. `saved` is what's already stored on it. `at` is what follows the address, such as '#BCDFG'.
-  async phone(name, { saved, at = '', size = [390, 780], context = {}, ...options } = {}) {
+  async phone(name, { saved, at = '', size = process.env.SIZE ? process.env.SIZE.split("x").map(Number) : [390, 780], context = {}, ...options } = {}) {
     const b = await openBrowser();
     const ctx = await b.newContext({
       viewport: { width: size[0], height: size[1] },

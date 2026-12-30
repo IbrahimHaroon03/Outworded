@@ -120,6 +120,22 @@
   background: var(--bg);
   border-radius: 11px;
 }
+/* Accept and Reject go underneath when there isn't room beside the name */
+#freq .fr {
+  flex-wrap: wrap;
+}
+#freq .nlv {
+  flex: 999 1 auto;
+  min-width: max-content;
+}
+.fr .ways {
+  display: flex;
+  flex: 1 0 172px;
+  gap: 8px;
+}
+.fr .ways button {
+  flex: 1;
+}
 .fr .yes {
   background: var(--good);
   color: var(--dark);

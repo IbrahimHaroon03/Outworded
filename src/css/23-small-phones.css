@@ -1,0 +1,25 @@
+/* The narrowest phones, such as the first iPhone SE */
+@media (max-width: 345px) {
+  .ends .row button,
+  #solo .row button {
+    padding: 8px 2px;
+    font-size: 14.5px;
+  }
+  #nav [aria-current]:has(.bd:not([hidden])) b,
+  #nav [aria-current] b {
+    margin-left: 6px;
+    font-size: 13.5px;
+  }
+  #nav button[aria-current='page'] {
+    flex: 2.5;
+  }
+  .st .f {
+    font-size: 14px;
+  }
+}
+@media (min-width: 346px) and (max-width: 380px) {
+  #nav [aria-current]:has(.bd:not([hidden])) b {
+    margin-left: 9px;
+    font-size: 14px;
+  }
+}
