@@ -12,7 +12,7 @@ import { roundKey } from '../state/roundInfo.js';
 import { save, state } from '../state/store.js';
 import { make, makeButton, replayClass } from './dom.js';
 import { coinIcon } from './shopArt.js';
-import { redrawMyBadges, tryOnBorder } from './playerColours.js';
+import { redrawMyBadges, tryOn } from './playerColours.js';
 
 /** Puts something on: { avatar }, { border }, or a shop item as { tiles }, { line }, { card }, { winEffect } or { musicPack }. */
 export function changeLook(change) {
@@ -169,7 +169,7 @@ function drawResult(box, from, to, coins) {
   if (unlocked) {
     box.classList.add('new');
     box.replaceChildren(
-      tryOnBorder(unlocked.level),
+      tryOn({ border: unlocked.level, moving: false }),
       make(
         'div',
         '',

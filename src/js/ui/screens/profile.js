@@ -11,16 +11,16 @@ import { explain, hasUsername, isUsername, USERNAME_DOMAIN } from '../../account
 import { isSyncing, syncProblem } from '../../account/sync.js';
 import { settingName } from '../../state/savedNames.js';
 import { levelFor } from '../../core/looks.js';
-import { myXp } from '../../state/levels.js';
+import { myLook, myXp } from '../../state/levels.js';
 import { redraw } from '../../state/redraw.js';
 import { save, state } from '../../state/store.js';
 import { $, make, makeButton, scrollToTop } from '../dom.js';
 import { levelProgress } from '../levelCard.js';
 import { showVibration } from '../mySettings.js';
-import { accountBadge } from '../playerColours.js';
+import { accountBadge, titleTag } from '../playerColours.js';
 import { showChoices } from '../segments.js';
 import { closeSheet, openSheet } from '../sheet.js';
-import { forgetPicker, isPicking, openPicker } from './picker.js';
+import { forgetPicker, isPicking, openPicker, setUpPicker } from './picker.js';
 
 const SHORTEST_PASSWORD = 8;
 const JUST_NOW = 9e4;
@@ -53,6 +53,8 @@ function drawMyLevel() {
   const progress = levelFor(myXp());
   $('meface').replaceChildren(accountBadge(state.accountId, state.name));
   $('melvl').textContent = `Lvl ${progress.level}`;
+  const { title } = myLook();
+  $('metitle').replaceChildren(...(title ? [titleTag(title)] : []));
   $('mexp').replaceChildren(...levelProgress(progress));
 }
 const whenSaved = () =>
@@ -315,8 +317,11 @@ function openDelete() {
   ]);
 }
 
-/** @param {(tab: string) => void} go  opens a page from the bottom bar */
-export function setUpProfile(go) {
+/**
+ * @param {(tab: string) => void} go  opens a page from the bottom bar
+ * @param {(category: string, item?: string) => void} openShopAt  opens the shop on one kind of thing, or on one of them
+ */
+export function setUpProfile(go, openShopAt) {
   openTab = go;
   $('tnew').onclick = () => switchForm(true);
   $('tin').onclick = () => switchForm(false);
@@ -327,6 +332,8 @@ export function setUpProfile(go) {
   $('acren').onclick = openRename;
   $('pickav').onclick = () => openPicker('avatar', drawProfile);
   $('pickbo').onclick = () => openPicker('border', drawProfile);
+  $('pickti').onclick = () => openShopAt('title');
+  setUpPicker(openShopAt);
   $('acforgot').onclick = openForgotten;
   $('acsignout').onclick = openSignOut;
   $('acdel').onclick = openDelete;

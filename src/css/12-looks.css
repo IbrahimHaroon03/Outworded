@@ -46,6 +46,42 @@
   color: #ffd84a !important;
 }
 
+/* A title under a name, with the level beside the name */
+.nl {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+}
+.nl > b {
+  min-width: 0;
+}
+.nl > .lvl {
+  flex: none;
+}
+.ttag {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--dark);
+  white-space: nowrap;
+}
+#metitle .ttag {
+  font-size: 15px;
+  margin: 8px 0 2px;
+}
+#tv .ttag {
+  font-size: 0.56em;
+  padding: 0.12em 0.6em;
+  border-radius: 0.5em;
+  margin-top: 0.25em;
+}
+
 /* Room for the bigger borders, on every row so the names still line up */
 #peers .pr > .av {
   margin: 0 12px 0 6px;
@@ -78,7 +114,10 @@
 .av.on-bar::before {
   content: '';
   position: absolute;
-  inset: -21%;
+  left: -21%;
+  right: -21%;
+  top: -21%;
+  bottom: -21%;
   z-index: -1;
   border-radius: 50%;
   background: var(--c);
@@ -137,7 +176,7 @@
 #mecard .row button {
   background: var(--pale);
   padding: 0 4px;
-  font-size: 15.5px;
+  font-size: 16px;
   white-space: nowrap;
 }
 #mecard .wide {

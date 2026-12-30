@@ -112,75 +112,117 @@ const NOTES = {
     });
   },
 
-  // ----- a jazz trio and a trumpet with a mute in it -----
-  trumpet(f, s) {
-    const seconds = Math.max(0.16, s);
-    const nasal = n => Math.exp(-(((n * f - 1700) / 900) ** 2)) * 1.5 + Math.exp(-n * 0.5);
-    const bend = time => vibrato(5.2, 0.007, 0.22)(time) - 0.03 * Math.exp(-time * 45);
-    return overtones(f, seconds, 18, (n, t) => nasal(n) * held(t, seconds, 0.018 + n * 0.003, 0.06), bend);
+  // ----- a guitar and a banjo in the desert, someone whistling, and a harmonica -----
+  twang(f) {
+    const plucked = string(f, 1.9, { brightness: 7600, ring: 0.9975 });
+    return plucked.map((sample, i) => Math.tanh(sample * 2.6) * (0.72 + 0.28 * Math.sin((TURN * 6.5 * i) / RATE)));
   },
-  electricPiano: f =>
-    sound(1.5, time => {
-      const bell = Math.exp(-time * 9) * 1.5 + 0.35;
-      const tine = Math.sin(TURN * f * 14 * time) * Math.exp(-time * 30) * 0.16;
-      return (
-        (Math.sin(TURN * f * time + bell * Math.sin(TURN * f * time)) + tine) *
-        Math.exp(-time * 2.6) *
-        rise(time, 0.003) *
-        (1 + 0.22 * Math.sin(TURN * 5 * time))
-      );
-    }),
-  doubleBass: f =>
-    overtones(
-      f,
-      0.75,
-      9,
-      (n, t) =>
-        ([0, 1, 0.75, 0.42, 0.25, 0.14, 0.1, 0.07, 0.05, 0.03][n] || 0) *
-        Math.exp(-t * (2.6 + n * 1.6)) *
-        rise(t, 0.006),
-      t => 0.03 * Math.exp(-t * 50),
-    ),
-
-  // ----- a lute, a wooden flute, a horn, and a drone -----
-  lute: f => string(f, 1.6, { brightness: 5200, ring: 0.9965, body: 0.9 }),
-  recorder(f, s) {
+  whistle(f, s) {
+    const seconds = Math.max(0.18, s);
+    const hiss = hisser(21);
+    const [low, high] = [lowPass(f * 0.9), lowPass(f * 1.5)];
+    const bend = time => vibrato(5.6, 0.012, 0.16)(time) - 0.07 * Math.exp(-time * 26);
+    const tone = overtones(f, seconds, 2, (n, t) => [0, 1, 0.05][n] * held(t, seconds, 0.05, 0.08), bend);
+    return tone.map((sample, i) => {
+      const breath = high(hiss());
+      return sample + (breath - low(breath)) * 0.3 * held(i / RATE, seconds, 0.02, 0.08);
+    });
+  },
+  banjo: f => string(f, 0.55, { brightness: 10500, ring: 0.982, body: -0.35 }),
+  harmonica(f, s) {
     const seconds = Math.max(0.14, s);
-    const hiss = hisser(3);
-    const breath = lowPass(3200);
-    const flute = overtones(
-      f,
-      seconds,
-      5,
-      (n, t) => [0, 1, 0.12, 0.3, 0.04, 0.09][n] * held(t, seconds, 0.045, 0.07),
-      vibrato(5, 0.006, 0.2),
-    );
-    return flute.map(
-      (sample, i) =>
-        sample + breath(hiss()) * (0.07 + 0.5 * Math.exp((-i / RATE) * 45)) * held(i / RATE, seconds, 0.01, 0.07),
-    );
-  },
-  horn(f, s) {
-    const seconds = Math.max(0.16, s);
+    const wobble = time => 1 + 0.22 * Math.sin(TURN * 6 * time) * rise(time, 0.3);
     return overtones(
       f,
       seconds,
-      14,
-      (n, t) => Math.exp(-n * (0.95 - 0.5 * rise(t, 0.09))) * held(t, seconds, 0.03, 0.09),
-      t => -0.02 * Math.exp(-t * 30),
+      20,
+      (n, t) =>
+        ((n % 2 ? 1 : 0.55) / n ** 0.75) *
+        Math.exp(-(((n * f - 1500) / 1900) ** 2)) *
+        held(t, seconds, 0.035, 0.07) *
+        wobble(t),
+      t => -0.025 * Math.exp(-t * 22),
     );
   },
-  drone: (f, s) =>
-    overtones(
+  twoStep: f => string(f, 0.6, { brightness: 1500, ring: 0.985, body: 1.4 }),
+
+  // ----- a fiddle, a lute, war horns, a choir, a church bell and low strings -----
+  fiddle(f, s) {
+    const seconds = Math.max(0.13, s);
+    const wood = pitch =>
+      0.35 +
+      Math.exp(-(((pitch - 520) / 260) ** 2)) +
+      0.9 * Math.exp(-(((pitch - 1250) / 420) ** 2)) +
+      0.75 * Math.exp(-(((pitch - 2900) / 900) ** 2));
+    const bow = hisser(23);
+    const scrape = lowPass(4200);
+    const tone = overtones(
       f,
-      s,
-      16,
-      (n, t) =>
-        (1 / n ** 0.9) *
-        (1 + 0.4 * Math.sin(t * (2 + n * 0.9))) *
-        Math.exp(-(((n * f - 700) / 900) ** 2)) *
-        held(t, s, 0.25, 0.3),
-    ),
+      seconds,
+      26,
+      (n, t) => (wood(n * f) / n) * held(t, seconds, 0.04, 0.06),
+      vibrato(5.8, 0.008, 0.14),
+    );
+    return tone.map((sample, i) => sample + scrape(bow()) * 0.16 * Math.exp((-i / RATE) * 18));
+  },
+  lute: f => string(f, 1.6, { brightness: 5200, ring: 0.9965, body: 0.9 }),
+  warHorn(f, s) {
+    const seconds = Math.max(0.2, s) + 0.06;
+    const [a, b] = [1.004, 0.996].map(off =>
+      overtones(
+        f * off,
+        seconds,
+        22,
+        (n, t) => Math.exp(-n * (0.75 - 0.52 * rise(t, 0.11))) * held(t, seconds, 0.035, 0.12),
+        t => -0.03 * Math.exp(-t * 26),
+      ),
+    );
+    return a.map((sample, i) => sample + b[i]);
+  },
+  choir(f, s) {
+    const throat = pitch =>
+      Math.exp(-(((pitch - 620) / 170) ** 2)) +
+      0.65 * Math.exp(-(((pitch - 1080) / 190) ** 2)) +
+      0.22 * Math.exp(-(((pitch - 2550) / 380) ** 2)) +
+      0.05;
+    const voices = [1.007, 0.994].map((off, i) =>
+      overtones(
+        f * off,
+        s,
+        18,
+        (n, t) => throat(n * f) * held(t, s, Math.min(0.22, s / 3), Math.min(0.4, s / 3)),
+        vibrato(4.6 + i, 0.007, 0.1),
+      ),
+    );
+    return voices[0].map((sample, i) => sample + voices[1][i]);
+  },
+  churchBell: f =>
+    sound(3.2, time => {
+      const ring = (times, loud, fades) => loud * Math.sin(TURN * f * times * time) * Math.exp(-time * fades);
+      return (
+        (ring(0.5, 0.5, 0.9) +
+          ring(1, 1, 1.4) +
+          ring(1.19, 0.7, 1.9) +
+          ring(1.5, 0.45, 2.4) +
+          ring(2, 0.75, 2.6) +
+          ring(2.74, 0.35, 4) +
+          ring(3.76, 0.25, 6) +
+          ring(5.4, 0.18, 10)) *
+        rise(time, 0.002)
+      );
+    }),
+  lowStrings(f, s) {
+    const seconds = Math.max(0.12, s);
+    const [a, b] = [1.005, 0.995].map(off =>
+      overtones(
+        f * off,
+        seconds,
+        30,
+        (n, t) => (1 / n) * Math.exp(-n * 0.06) * (0.6 + 0.7 * Math.exp(-t * 22)) * held(t, seconds, 0.012, 0.05),
+      ),
+    );
+    return a.map((sample, i) => sample + b[i]);
+  },
 
   // ----- big electronic keyboards -----
   sawLead(f, s) {
@@ -291,32 +333,37 @@ const DRUMS = {
     const hiss = hisser(5);
     return sound(0.035, time => Math.sign(hiss()) * Math.exp(-time * 90));
   },
-  softKick: () => thump(0.2, 95, 52, 30, 17),
-  brush: () => swish(0.2, 9, 1400, 6000, time => rise(time, 0.05) * Math.exp(-time * 14)),
-  ride: () =>
+  hoof: () =>
     mix(
-      metal(0.42, [3170, 4310, 5470, 6890, 8230], 9),
-      swish(0.42, 4, 6000, 11000, time => Math.exp(-time * 26)),
-      6,
+      thump(0.09, 720, 560, 40, 46),
+      swish(0.09, 9, 900, 3600, time => Math.exp(-time * 120)),
+      0.7,
     ),
-  pedalHat: () => swish(0.06, 6, 5000, 11000, time => Math.exp(-time * 60)),
-  frameDrum: () =>
+  hoofLow: () =>
     mix(
-      thump(0.45, 130, 78, 24, 8),
-      swish(0.45, 8, 500, 3000, time => Math.exp(-time * 60)),
-      1.3,
+      thump(0.1, 520, 400, 40, 42),
+      swish(0.1, 10, 700, 3000, time => Math.exp(-time * 120)),
+      0.7,
     ),
-  frameTap: () =>
+  trainBrush: () => swish(0.13, 4, 1800, 7600, time => rise(time, 0.012) * Math.exp(-time * 26)),
+  spur: () => metal(0.24, [5230, 6890, 8110, 9470], 17),
+  warDrum: () =>
     mix(
-      thump(0.12, 320, 230, 40, 30),
-      swish(0.12, 12, 1200, 5200, time => Math.exp(-time * 55)),
-      1.4,
+      mix(thump(0.9, 128, 46, 20, 4.6), thump(0.9, 210, 120, 40, 16), 0.5),
+      swish(0.9, 8, 300, 2200, time => Math.exp(-time * 34)),
+      1.2,
     ),
-  tambourine: () =>
+  fieldSnare: () =>
     mix(
-      metal(0.2, [6100, 7340, 8650, 9820], 20),
-      swish(0.2, 2, 5200, 11000, time => Math.exp(-time * 22)),
-      5,
+      swish(0.17, 12, 1500, 8500, time => Math.exp(-time * 24)),
+      thump(0.17, 300, 210, 30, 26),
+      0.5,
+    ),
+  swords: () =>
+    mix(
+      metal(0.5, [2410, 3170, 4530, 5870, 7390], 8),
+      swish(0.5, 2, 5200, 11000, time => Math.exp(-time * 40)),
+      3,
     ),
   bigKick: () =>
     mix(

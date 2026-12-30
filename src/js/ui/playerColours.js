@@ -1,6 +1,7 @@
 // Each player's colour and round badge. Colours are worked out the same way on every phone, so nobody has to be told.
 import { TEAM_COLOURS } from '../config.js';
 import { readLook } from '../core/looks.js';
+import { TITLES } from '../core/shopItems.js';
 import { IS_TV } from '../device.js';
 import { myLook } from '../state/levels.js';
 import { friendsHere } from '../net/room.js';
@@ -46,7 +47,7 @@ export function colourOf(id) {
 }
 
 const looks = {}; // everyone's from this game, so they stay on the podium after someone leaves
-/** A player's { avatar, border, level }, or null if they have no account. */
+/** A player's look (see state/levels.js), or null if they have no account. */
 export function lookOf(id) {
   if (id === state.playerId) return IS_TV ? null : myLook();
   const friend = friendsHere().find(peer => peer.id === id);
@@ -79,10 +80,10 @@ export function onBar(badge) {
 /** The same for an account, outside any game. */
 export const accountBadge = (id, name) => badge(name, accountColour(id), accountLook(id));
 const accountColour = id => COLOURS[numberFrom(id) % COLOURS.length];
-/** Your own, in a border you may not be wearing. */
-export function tryOnBorder(border) {
+/** Your own, with something you may not be wearing. @param {{ border?: number, moving?: boolean, avatar?: string }} look */
+export function tryOn(look) {
   const element = badge(state.name, accountColour(state.accountId));
-  dressUp(element, { ...myLook(), border }, true);
+  dressUp(element, { ...myLook(), ...look }, true);
   return element;
 }
 /** Draws your badges on this page again, after a change. */
@@ -92,9 +93,20 @@ export function redrawMyBadges() {
   }
 }
 
-/** A name with the player's level underneath, if they have one. */
-export const nameAndLevel = (name, look) =>
-  look ? make('div', 'nlv', name, make('small', 'lvl', `Lvl ${look.level}`)) : name;
+/** A title, as a coloured tag. */
+export function titleTag(id) {
+  const [name, , colour] = TITLES[id];
+  const tag = make('span', 'ttag', name);
+  tag.style.background = colour;
+  return tag;
+}
+/** A name with the player's level, if they have one. With a title that goes underneath, and the level beside the name. */
+export function nameAndLevel(name, look) {
+  if (!look) return name;
+  const level = make('small', 'lvl', `Lvl ${look.level}`);
+  if (!look.title) return make('div', 'nlv', name, level);
+  return make('div', 'nlv', make('div', 'nl', name, level), titleTag(look.title));
+}
 /** Shows a name in red, for someone knocked out. It's still read aloud as out. */
 export function markOut(element, name) {
   element.classList.add('outn');

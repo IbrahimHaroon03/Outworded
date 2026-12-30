@@ -1,0 +1,278 @@
+/* Borders that move (ui/movingBorders.js). Only turning, growing and fading, which phones and TVs can do without redrawing. */
+.live > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+  animation-delay: calc(var(--t) * -1s);
+}
+@keyframes border-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.live .spin {
+  animation: border-spin 11s linear infinite;
+  animation-delay: calc(var(--t) * -1s);
+}
+.live .slow {
+  animation-duration: 26s;
+}
+.live .quick {
+  animation-duration: 5s;
+}
+.live .back {
+  animation-duration: 22s;
+  animation-direction: reverse;
+}
+.live-80 .spin {
+  animation-duration: 8s;
+}
+.live-80 .quick {
+  animation-duration: 4.5s;
+}
+.live-80 .back {
+  animation-duration: 24s;
+}
+.live-100 .quick {
+  animation-duration: 2.4s;
+}
+
+.live .glow {
+  background: radial-gradient(closest-side, transparent 42%, var(--glow) 58%, transparent 92%);
+  animation: border-glow 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--t) * -1s);
+}
+@keyframes border-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+.live-40 {
+  --glow: #7fd0ff99;
+}
+.live-50 {
+  --glow: #3aa8ffcc;
+}
+.live-65 {
+  --glow: #ff5a1acc;
+}
+.live-80 {
+  --glow: #b03affaa;
+}
+.live-100 {
+  --glow: #ffb42acc;
+}
+.live-50 .glow {
+  animation-duration: 0.9s;
+}
+.live-100 .glow {
+  animation-duration: 1.5s;
+}
+
+/* A shine that goes round the ring */
+.live .sheen {
+  left: 20.5%;
+  top: 21.5%;
+  width: 59%;
+  height: 57.5%;
+  border-radius: 50%;
+  background: conic-gradient(transparent 0 76%, #ffffffd9 92%, transparent);
+  -webkit-mask: radial-gradient(closest-side, transparent 78%, #000 80%, #000 97%, transparent);
+  mask: radial-gradient(closest-side, transparent 78%, #000 80%, #000 97%, transparent);
+  animation: border-spin 3.2s linear infinite;
+  animation-delay: calc(var(--t) * -1s);
+}
+
+.live .lick {
+  animation: border-lick 1.5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--t) * -1s);
+}
+.live .two {
+  animation-name: border-lick-two;
+  animation-duration: 1.1s;
+}
+.live .three {
+  animation-duration: 0.7s;
+}
+@keyframes border-lick {
+  from {
+    transform: rotate(-9deg) scale(0.97);
+  }
+  to {
+    transform: rotate(13deg) scale(1.08);
+  }
+}
+@keyframes border-lick-two {
+  from {
+    transform: rotate(15deg) scale(1.1);
+  }
+  to {
+    transform: rotate(-11deg) scale(0.96);
+  }
+}
+
+.live .twinkle {
+  animation: border-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes border-twinkle {
+  0%,
+  100% {
+    transform: scale(0);
+  }
+  50% {
+    transform: scale(1) rotate(45deg);
+  }
+}
+.live .rise {
+  animation: border-rise 2.8s ease-out infinite;
+}
+@keyframes border-rise {
+  from {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-44px);
+    opacity: 0;
+  }
+}
+.live .fall {
+  animation: border-fall 3.6s linear infinite;
+}
+@keyframes border-fall {
+  from {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(12px, 110px);
+    opacity: 0;
+  }
+}
+.live .ember {
+  animation: border-ember 1.9s ease-out infinite;
+}
+@keyframes border-ember {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(8px, -64px);
+    opacity: 0;
+  }
+}
+.live .zap {
+  opacity: 0;
+  animation: border-zap 0.54s steps(1) infinite;
+}
+@keyframes border-zap {
+  0% {
+    opacity: 0.95;
+  }
+  33.4% {
+    opacity: 0;
+  }
+}
+.live .bolt {
+  opacity: 0;
+  animation: border-bolt 2.1s steps(1) infinite;
+}
+@keyframes border-bolt {
+  0% {
+    opacity: 1;
+  }
+  5% {
+    opacity: 0.2;
+  }
+  9% {
+    opacity: 1;
+  }
+  16% {
+    opacity: 0;
+  }
+}
+
+/* Legend: comets fly round it, waves burst out, gold dust flies off and the crown floats */
+.live .comet {
+  animation: border-comet 3s linear infinite;
+}
+@keyframes border-comet {
+  from {
+    stroke-dashoffset: var(--from);
+  }
+  to {
+    stroke-dashoffset: calc(var(--from) - 100px);
+  }
+}
+.live .shock {
+  transform-origin: 100px 100px;
+  opacity: 0;
+  animation: border-shock 3s ease-out infinite;
+}
+@keyframes border-shock {
+  from {
+    transform: scale(0.85);
+    stroke-width: 22px;
+    opacity: 0.95;
+  }
+  70%,
+  to {
+    transform: scale(1.55);
+    stroke-width: 1px;
+    opacity: 0;
+  }
+}
+.live .fling {
+  animation: border-fling 2.4s ease-out infinite;
+}
+@keyframes border-fling {
+  from {
+    transform: none;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--x), var(--y));
+    opacity: 0;
+  }
+}
+.live .float {
+  animation: border-float 1.8s ease-in-out infinite alternate;
+  animation-delay: calc(var(--t) * -1s);
+}
+@keyframes border-float {
+  from {
+    transform: translateY(2%);
+  }
+  to {
+    transform: translateY(-3%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live * {
+    animation: none !important;
+  }
+}

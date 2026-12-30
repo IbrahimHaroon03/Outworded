@@ -57,7 +57,7 @@ import { refreshDaily, setUpHome } from './ui/screens/home.js';
 import { drawLeaderboard, setUpLeaderboard } from './ui/screens/leaderboard.js';
 import { setUpLobby } from './ui/screens/lobby.js';
 import { isLastTenSeconds, setUpPlay } from './ui/screens/play.js';
-import { drawShop, setUpShop } from './ui/screens/shop.js';
+import { drawShop, setUpShop, showInShop } from './ui/screens/shop.js';
 import { drawProfile, setUpProfile } from './ui/screens/profile.js';
 import { setUpTauntBar } from './ui/tauntBar.js';
 
@@ -122,7 +122,10 @@ function setUpAccounts() {
     if (state.view === 'results') drawLeaderboard();
     else if (state.view === 'friends') drawFriends();
   });
-  setUpProfile(openTab);
+  setUpProfile(openTab, (category, item) => {
+    openTab('shop');
+    showInShop(category, item);
+  });
   setUpFriends(createAccount);
   setUpShop(createAccount);
   setUpLeaderboard({

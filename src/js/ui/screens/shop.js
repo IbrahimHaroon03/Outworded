@@ -4,12 +4,14 @@ import { MOMENTS } from '../../audio/packs.js';
 import { buyItem, settleCoins } from '../../account/coins.js';
 import {
   ANIMATED,
+  borderItem,
   comesBothWays,
   EARN,
   itemById,
   itemOf,
   ITEMS,
   KINDS,
+  levelNeeded,
   KIND_NAMES,
   priceOf,
   STREAK_DAYS,
@@ -20,7 +22,8 @@ import { myLook } from '../../state/levels.js';
 import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
 import { changeLook } from '../levelCard.js';
-import { accountBadge, nameAndLevel } from '../playerColours.js';
+import { avatarPicture } from '../pictures.js';
+import { accountBadge, nameAndLevel, titleTag, tryOn } from '../playerColours.js';
 import { coinIcon, effectPicture, recordPicture, wearCard } from '../shopArt.js';
 import { isMyLineStill, linePicture, middleOf, moveLine, setUpLine } from '../lines.js';
 import { drawExamplePodium } from './examplePodium.js';
@@ -71,6 +74,14 @@ function openPage(next) {
   drawShop();
   scrollToTop();
 }
+/** Opens the shop on one kind of thing, or on one of them. */
+export function showInShop(kind, item) {
+  category = kind;
+  movement = 'all';
+  if (item) openPage(item);
+  else drawShop();
+  $('shop').querySelector('.chs [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
 export function closeShopPage() {
   forgetShopPage();
   drawShop();
@@ -78,23 +89,41 @@ export function closeShopPage() {
 }
 
 const owns = id => state.ownedItems.includes(id);
-const isWearing = ({ id, kind }) => state[SLOTS[kind]] === id;
+const isWearing = ({ id, kind }) => {
+  if (kind !== 'border') return state[SLOTS[kind]] === id;
+  const look = myLook();
+  return !!look?.moving && borderItem(look.border) === id;
+};
 /** The ID it's owned by. @param {boolean} animated  which one, if it comes both ways */
 const wareOf = (item, animated) => (animated && comesBothWays(item) ? item.id + ANIMATED : item.id);
 const isInUse = (item, animated) => isWearing(item) && (!comesBothWays(item) || animated !== isMyLineStill());
 /** Where what's being worn is kept. */
-const SLOTS = { tiles: 'tiles', card: 'card', effect: 'winEffect', line: 'line', music: 'musicPack' };
+const SLOTS = {
+  tiles: 'tiles',
+  card: 'card',
+  effect: 'winEffect',
+  line: 'line',
+  music: 'musicPack',
+  avatar: 'avatar',
+  title: 'title',
+};
 
-export function drawShop() {
+const ON_SCREEN = 10;
+/** For while it's sliding in. As it was left will do if there's something there, as it's drawn properly once it's open. */
+export function peekAtShop() {
+  if (!$('shop').querySelector('.its')) drawShop(true);
+}
+/** @param {boolean} [isPeek]  only what fits on the screen, while it's sliding in */
+export function drawShop(isPeek) {
   stopPreview();
   const item = itemById(page);
   if (page && !item && page !== 'coins') page = '';
   if (!state.accountId) {
-    $('shop').replaceChildren(make('h1', '', 'Shop'), accountCard(), ...shelves());
+    $('shop').replaceChildren(make('h1', '', 'Shop'), accountCard(), ...shelves(isPeek));
     return;
   }
   $('shop').replaceChildren(
-    ...(item ? itemPage(item) : page === 'coins' ? coinsPage() : [header('Shop'), ...shelves()]),
+    ...(item ? itemPage(item) : page === 'coins' ? coinsPage() : [header('Shop'), ...shelves(isPeek)]),
   );
   if (item?.kind === 'effect') stopPreview = previewEffect($('shop').querySelector('canvas'), item.id);
   if (item?.kind === 'music') stopPreview = () => tryMusic();
@@ -133,7 +162,7 @@ function backButton() {
 }
 
 // ---------- everything for sale ----------
-function shelves() {
+function shelves(isPeek) {
   const chips = make('div', 'chs');
   for (const [id, name] of Object.entries({ all: 'All', owned: 'Yours', ...KIND_NAMES })) {
     if (id === 'owned' && !state.ownedItems.length) continue;
@@ -157,7 +186,13 @@ function shelves() {
   return [
     chips,
     ...(hasFilter() ? [movementFilter()] : []),
-    make('div', 'its', ...ITEMS.filter(isShown).map(itemCard)),
+    make(
+      'div',
+      'its',
+      ...ITEMS.filter(isShown)
+        .slice(0, isPeek ? ON_SCREEN : undefined)
+        .map(itemCard),
+    ),
   ];
 }
 const hasFilter = () => category === 'card' || category === 'line';
@@ -202,6 +237,9 @@ function eitherState(item) {
 function picture({ id, kind }, isStill) {
   if (kind === 'tiles') return board(id, SMALL_WORDS[id], 3);
   if (kind === 'card') return nameCard(id);
+  if (kind === 'title') return titleTag(id);
+  if (kind === 'avatar') return make('span', 'av', avatarPicture(id));
+  if (kind === 'border') return tryOn({ border: levelNeeded(id), moving: true });
   if (kind === 'line') return make('span', 'efp', linePicture(id, isStill));
   const box = make('span', 'efp');
   box.innerHTML = kind === 'music' ? recordPicture(id) : effectPicture(id);
@@ -216,10 +254,14 @@ function board(skin, letters, size) {
   grid.style.gridTemplateColumns = `repeat(${size},1fr)`;
   return grid;
 }
-function nameCard(id) {
+/** Your row in the lobby, with a name card or a title you may not be wearing. */
+function nameCard(id, title) {
   const name = state.name || 'You';
   const badge = state.accountId ? accountBadge(state.accountId, name) : make('span', 'av', name[0]);
-  return wearCard(make('span', 'pr ncard', badge, nameAndLevel(make('b', '', name), myLook())), id);
+  const look = { level: 1, ...myLook() };
+  if (title) look.title = title;
+  else if (page !== id) look.title = ''; // there's no room in a tile
+  return wearCard(make('span', 'pr ncard', badge, nameAndLevel(make('b', '', name), look)), id);
 }
 
 // ---------- one item ----------
@@ -229,16 +271,29 @@ function itemPage(item) {
   else if (item.kind === 'line') big.append(tryBoard(itemOf('tiles', state.tiles), item.id, !isAnimated));
   else if (item.kind === 'music') big.append(...listenTo(item.id));
   else if (item.kind === 'card') big.append(nameCard(item.id));
+  else if (item.kind === 'title') big.append(nameCard(itemOf('card', state.card), item.id));
+  else if (item.kind === 'avatar') big.append(tryOn({ avatar: item.id }));
+  else if (item.kind === 'border') big.append(tryOn({ border: levelNeeded(item.id), moving: true }));
   else big.append(drawExamplePodium(), make('canvas'));
   const hint = {
     tiles: 'Swipe the letters to try them',
     line: 'Swipe the letters to try it',
     music: 'Tap one to hear it',
     card: 'Behind your name in the lobby',
+    title: 'Under your name in the lobby',
+    avatar: '',
+    border: '',
     effect: 'Everyone sees it when you win',
   };
   const choice = comesBothWays(item) ? [stillOrAnimated()] : [];
-  return [backButton(), header(item.name), big, make('p', 'hint', hint[item.kind]), ...choice, ...actions(item)];
+  return [
+    backButton(),
+    header(item.name),
+    big,
+    ...(hint[item.kind] ? [make('p', 'hint', hint[item.kind])] : []),
+    ...choice,
+    ...actions(item),
+  ];
 }
 
 /** Picks which one to look at. It's only worn once they use it. */
@@ -256,6 +311,13 @@ function stillOrAnimated() {
   return row;
 }
 
+function putOn(item) {
+  if (item.kind === 'border') return { border: levelNeeded(item.id), borderStill: 0 };
+  return { [SLOTS[item.kind]]: item.id, ...(comesBothWays(item) ? { lineStill: isAnimated ? 0 : 1 } : {}) };
+}
+/** A border goes back to the still one. Anything else goes. */
+const takeOff = ({ kind }) => (kind === 'border' ? { borderStill: 1 } : { [SLOTS[kind]]: '' });
+
 function actions(item) {
   const says = make('p', 'says', message);
   says.setAttribute('role', 'status');
@@ -263,14 +325,19 @@ function actions(item) {
   if (owns(ware)) {
     const isOn = isInUse(item, isAnimated);
     const button = makeButton(isOn ? 'Take it off' : 'Use it', `wide buy${isOn ? ' off' : ''}`, () => {
-      const which = comesBothWays(item) ? { lineStill: isAnimated ? 0 : 1 } : {};
-      changeLook({ [SLOTS[item.kind]]: isOn ? '' : item.id, ...which });
+      changeLook(isOn ? takeOff(item) : putOn(item));
       message = '';
       drawShop();
     });
     return [button, says];
   }
   const cost = priceOf(ware, state.ownedItems);
+  const level = levelNeeded(item.id);
+  if (level > (myLook()?.level || 1)) {
+    const locked = makeButton(`Unlocks at lvl ${level}`, 'wide buy', () => {});
+    locked.disabled = true;
+    return [locked, make('p', 'says', `Then it costs ${withCommas(cost)}`)];
+  }
   const missing = cost - state.coins;
   const button = makeButton('', 'wide buy', async () => {
     button.disabled = true;

@@ -296,9 +296,11 @@ main.sliding {
   position: relative;
   overflow-x: clip;
 }
+main.sliding > section {
+  will-change: transform, opacity;
+}
 main > .beside {
   position: absolute;
-  will-change: transform;
 }
 /* Sideways is for changing page (app/swipePages.js) */
 body.hasnav {

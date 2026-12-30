@@ -120,6 +120,8 @@ export const statsText = () =>
       e: state.winEffect,
       l: state.line,
       i: state.lineStill,
+      n: state.title,
+      q: state.borderStill,
       m: state.musicPack,
     },
   });
@@ -144,6 +146,8 @@ function mergeStats({ hist, best, days, kwon, look, xp }) {
       winEffect: look.e || '',
       line: look.l || '',
       lineStill: look.i || 0,
+      title: look.n || '',
+      borderStill: look.q ?? 1,
       musicPack: look.m || '',
     });
   }

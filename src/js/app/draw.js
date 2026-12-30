@@ -18,7 +18,7 @@ import { drawHome, releaseHeight } from '../ui/screens/home.js';
 import { drawLobby } from '../ui/screens/lobby.js';
 import { drawPlay } from '../ui/screens/play.js';
 import { drawProfile } from '../ui/screens/profile.js';
-import { drawShop, forgetShopPage } from '../ui/screens/shop.js';
+import { drawShop, forgetShopPage, peekAtShop } from '../ui/screens/shop.js';
 import { drawStats } from '../ui/screens/stats.js';
 import { closeSheet } from '../ui/sheet.js';
 import { drawTauntBar } from '../ui/tauntBar.js';
@@ -43,11 +43,11 @@ const PAGES = {
   stats: drawStats,
   account: drawProfile,
   friends: drawFriends,
-  shop: drawShop,
+  shop: () => drawShop(),
 };
 
 /** Draws one of the main pages while another is open, for sliding in beside it. */
-export const drawBeside = page => PAGES[page]();
+export const drawBeside = page => (page === 'shop' ? peekAtShop() : PAGES[page]());
 
 export function draw() {
   if (IS_TV) {

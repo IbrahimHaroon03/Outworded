@@ -101,6 +101,8 @@
   gap: 10px;
 }
 .its .it {
+  content-visibility: auto;
+  contain-intrinsic-size: 160px 172px;
   position: relative;
   display: block;
   min-height: 0;
@@ -187,6 +189,38 @@
   font-size: 11.5px;
 }
 
+/* An avatar or a border in the shop */
+.ph > .av {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  background: none;
+}
+.ph > .av.rg {
+  width: 46px;
+  height: 46px;
+  font-size: 24px;
+  background: var(--c);
+}
+.ph > .ttag {
+  font-size: 14px;
+  margin: 0;
+}
+#shop .trial.avatar,
+#shop .trial.border {
+  display: grid;
+  place-items: center;
+  height: 292px;
+  padding: 0;
+  margin-bottom: 14px;
+}
+.trial.avatar > .av,
+.trial.border > .av {
+  width: 118px;
+  height: 118px;
+  font-size: 60px;
+}
+
 /* One item */
 #shop .trial {
   background: #0e2147;
@@ -242,8 +276,16 @@
   font-size: 20px;
   margin: 0 8px 0 6px;
 }
+.trial .ncard .av.rg {
+  margin: 0 20px 0 16px;
+}
 .trial .ncard b {
   font-size: 17px;
+}
+#pick .pickof,
+#pick > .wide,
+#pick .bords + div > .wide {
+  margin-top: 14px;
 }
 #shop .hint,
 #shop .says {

@@ -32,6 +32,8 @@ export const state = {
   winEffect: '',
   line: '',
   lineStill: 0,
+  title: '',
+  borderStill: 1,
   musicPack: '',
   coins: 0,
   ownedItems: [],
