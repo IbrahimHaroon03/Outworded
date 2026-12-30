@@ -288,6 +288,17 @@ is(
   [paid.coins, paid.owned.includes('grandmaster')],
   [10 + 100 + 400 + 800 + 50, false],
 );
+const packs = { ...newWallet(), coins: 5000, owned: ['k4'] };
+is(
+  'a pack is 20% off what they don’t have, once',
+  [buy(packs, 'pack-knights'), packs.coins, packs.owned.length],
+  [true, 2280, 10],
+);
+is(
+  'again',
+  [buy(packs, 'pack-knights'), buy(packs, 'pack-assassins'), packs.coins, packs.owned.length],
+  [true, false, 2280, 10],
+);
 const claims = newWallet();
 const claimed = ['double-digits', 'double-digits', 'first-win', 'x', 'curator'].map(id => `achievement:${id}`);
 earn(claims, claimed, 5, '2026-12-30');

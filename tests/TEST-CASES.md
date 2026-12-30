@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 622 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 624 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -903,8 +903,8 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | LOOK-01 | Create an account after scoring 4,200 points | Profile shows Lvl 23, how much XP is left, and the Gold border |
-| LOOK-02 | Tap Change avatar | All 90, in nine themes |
-| LOOK-03 | Tap the red ninja, then Profile | It’s ringed, but nothing changes without the button |
+| LOOK-02 | Tap Change avatar | All 60, in six themes |
+| LOOK-03 | Tap the tiger, then Profile | It’s ringed, but nothing changes without the button |
 | LOOK-03b | Tap Profile | You still have the old one |
 | LOOK-03c | Pick it again, then tap Change avatar | Back on Profile wearing it |
 | LOOK-03d | Pick another, then the one you have | The button comes and goes |
@@ -956,7 +956,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| LOOK-70 | Tap Title on Profile | The shop, on Titles, with ten that move |
+| LOOK-70 | Tap Title on Profile, then Titles in the shop | The shop, on Titles, with ten that move |
 | LOOK-71 | Buy and use a title, a pirate and the animated Ocean border | All three are on |
 | LOOK-72 | Open Ice, which unlocks at level 40 | It can’t be bought yet |
 | LOOK-73 | Make a lobby with Sam | Sam sees the title under the name, the pirate, and the border moving |
@@ -977,7 +977,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | LOOK-50 | Work out levels | About 1,070 rounds of 60 points reach level 100, and each level takes more than the last |
 | LOOK-53 | Work out the extra XP for someone who had a level before version 94 | They stay where they were: 1,000 points was level 23 |
 | LOOK-51 | Hear nonsense from another phone | Anything that isn’t a real avatar, border or level is ignored |
-| LOOK-52 | Check the lists | Ninety different avatars and ten borders |
+| LOOK-52 | Check the lists | Sixty different avatars and ten borders |
 
 ## Invites
 
@@ -1154,6 +1154,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SHOP-59 | Buy the still Dots, look at Animated, buy that too, then swap back | The rest of the price, and each can be used |
 | SHOP-58 | Tap Lines, then each tier | Still and animated ones are apart, each in its own tier |
 | SHOP-53 | Open a music pack and tap each part, with Music off in My settings | You hear it anyway, and tapping again stops it |
+| SHOP-80 | Buy the Knights pack with one of them bought already | 20% off the rest, and all ten are theirs |
 | SHOP-62 | Buy and use Inferno, Ghost, Thunderstruck and Rocket launch | All on |
 | SHOP-54 | Buy and use Laser, Fish tank and Wild West, then make a lobby with Sam | Sam sees the card move, and Ibrahim hears the Wild West lobby music |
 | SHOP-55 | Start the round | Only Ibrahim has the laser line |
@@ -1185,6 +1186,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | ACH-14 | Tap the reward of one that isn’t completed, a win effect | It plays on the podium, and says how far they’ve got |
 | ACH-15 | Use the back gesture | Profile, wearing the robot, with 10 left to claim |
 | ACH-16 | Look at Avatar, then Yours in the shop | The robot is in both. It isn’t for sale |
+| ACH-20 | Claim a title, then tap Title on Profile | Only the titles they have, and it’s on once they tap Change title |
 | ACH-17 | Finish the 25th round | It says so, but only once the round’s over. Tapping it on a main page opens Achievements |
 | ACH-18 | Sign in on another phone | The robot and the coins are claimed there too, and it isn’t told again about the others |
 

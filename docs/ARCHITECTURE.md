@@ -95,6 +95,7 @@ Two things keep this tidy:
 | The shop's page, the panel for one thing, and the pictures in both | `ui/screens/shop.js`, `ui/itemPanel.js`, `ui/itemPictures.js`, `ui/tryItem.js`, `ui/shopArt.js` and `14-shop.css` |
 | Achievements: what there is, and how far along someone is | `core/achievements.js` and `game/achievements.js` |
 | Achievements: the page and the message | `ui/screens/achievements.js` and `18-achievements.css` |
+| Avatar packs | `ui/packs.js` and `22-packs-and-titles.css`, with what's in each in `core/shopItems.js` |
 | How most of the newer tiles, titles, name cards and avatars look | `19-new-in-the-shop.css` and `20-tiers.css` |
 | How things from achievements look | `17-rewards.css` and `21-more-rewards.css`, and `ui/movingAvatars.js` for avatars that move |
 | Coins on this phone, and the rules for them on Cloudflare | `account/coins.js`, `cloudflare/ledger.js` and `cloudflare/wallet.js` |

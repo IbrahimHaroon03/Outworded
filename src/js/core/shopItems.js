@@ -30,21 +30,28 @@ const PIRATES =
   'Blackbeard,Red bandana,Ginger pirate,Skeleton captain,Gold tooth,Captain with a feather,Deckhand,Ghost captain,Treasure chest,Skull and crossbones,Compass,Ship’s wheel';
 const MAGIC =
   'Wizard,Witch,Fire mage,Dark sorcerer,Apprentice,Elf,Ice queen,Goblin,Crystal ball,Spell book,Potion,Cauldron';
-const FIRST_THING = 9;
-/** The last four of each are things, which are common. The rest are characters, which are rare. */
-const forSale = (letter, names) =>
-  names.split(',').map((name, i) => [letter + (i + 1), 'avatar', name, i + 1 < FIRST_THING ? 'rare' : 'common']);
-/** The avatars in the shop by theme, besides those above. */
+const KNIGHTS =
+  'Red plume knight,Black knight,Gold knight,King,Green plume knight,Winged knight,Chain mail knight,Purple plume knight,Spiked knight,Shield and swords';
+const NINJAS =
+  'Blue ninja,Red ninja,Straw hat ninja,Red samurai,Masked ninja,Black ninja,Green ninja,Black samurai,Swordsman,Shuriken';
+const VIKINGS =
+  'Red-bearded Viking,Viking with plaits,Viking with an eyepatch,Viking in furs,Viking in chain mail,Red-haired Viking,Viking with a braided beard,Dark-helmeted Viking,Shield and axes,War hammer';
+/** @param {number} firstThing  from this one on they're things, which are common. The ones before are characters, which are rare. */
+const forSale = (letter, names, firstThing) =>
+  names.split(',').map((name, i) => [letter + (i + 1), 'avatar', name, i + 1 < firstThing ? 'rare' : 'common']);
+/** The avatars in the shop by theme, as the letter their IDs start with, if any, and the ones that move. */
 const THEMED = {
-  Assassins: ['ninja', 'blade'],
-  Pirates: ['galleon', 'kraken'],
-  Magic: ['lamp', 'archmage'],
-  Creatures: ['ghost', 'bowl', 'drake'],
+  Assassins: ['a', 'blade'],
+  Knights: ['k'],
+  'Ninjas and samurai': ['n', 'ninja'],
+  Pirates: ['r', 'galleon', 'kraken'],
+  Vikings: ['v'],
+  Magic: ['m', 'lamp', 'archmage'],
+  Creatures: ['', 'ghost', 'bowl', 'drake'],
 };
-const LETTERS = { a: 'Assassins', r: 'Pirates', m: 'Magic' };
 export const AVATAR_THEMES = Object.keys(THEMED);
 export const avatarTheme = id =>
-  /^[arm]\d+$/.test(id) ? LETTERS[id[0]] : AVATAR_THEMES.find(theme => THEMED[theme].includes(id));
+  AVATAR_THEMES.find(theme => THEMED[theme].includes(/^[a-z]\d+$/.test(id) ? id[0] : id));
 
 /** By ID: [title, colour of its tag]. Instead of a colour, rare ones have a pattern (still-…) and ones that move have how. They're in
  * 12-looks.css, 17-rewards.css, 20-tiers.css and 21-more-rewards.css. */
@@ -212,9 +219,12 @@ export const ITEMS = [
   ['synth', 'music', 'Night synth', 'epic'],
   ['medievalrising', 'music', 'Medieval Rising', 'legendary'],
   ['islandrising', 'music', 'Island Rising', 'legendary'],
-  ...forSale('a', ASSASSINS),
-  ...forSale('r', PIRATES),
-  ...forSale('m', MAGIC),
+  ...forSale('a', ASSASSINS, 9),
+  ...forSale('k', KNIGHTS, 10),
+  ...forSale('n', NINJAS, 10),
+  ...forSale('r', PIRATES, 9),
+  ...forSale('v', VIKINGS, 9),
+  ...forSale('m', MAGIC, 9),
   ['ghost', 'avatar', 'Ghost', 'epic'],
   ['bowl', 'avatar', 'Goldfish bowl', 'epic'],
   ['ninja', 'avatar', 'Ninja', 'epic'],
@@ -291,6 +301,20 @@ export function priceOf(id, owned = []) {
   if (!ware) return null;
   const has = ware.isAnimated && owned.includes(ware.id) ? priceOf(ware.id) : 0;
   return TIERS[ware.tier].price - has;
+}
+
+/** Every avatar in a theme, bought together: { id, name, ids }. */
+export const PACKS = AVATAR_THEMES.map(name => ({
+  id: `pack-${name.split(' ')[0].toLowerCase()}`,
+  name,
+  ids: ITEMS.filter(({ id, kind }) => kind === 'avatar' && avatarTheme(id) === name).map(({ id }) => id),
+}));
+const OFF_A_PACK = 0.2;
+/** What the ones they don't have yet cost, on their own and as a pack: { missing: their IDs, full, price }. */
+export function packPrice({ ids }, owned = []) {
+  const missing = ids.filter(id => !owned.includes(id));
+  const full = missing.reduce((sum, id) => sum + priceOf(id), 0);
+  return { missing, full, price: Math.round(full * (1 - OFF_A_PACK)) };
 }
 
 const ALL = [...ITEMS, ...REWARDS];

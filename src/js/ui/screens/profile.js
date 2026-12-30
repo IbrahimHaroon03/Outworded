@@ -350,7 +350,7 @@ export function setUpProfile(go, openShopAt) {
   $('acach').onclick = () => openAchievements(drawProfile);
   $('pickav').onclick = () => openPicker('avatar', drawProfile);
   $('pickbo').onclick = () => openPicker('border', drawProfile);
-  $('pickti').onclick = () => openShopAt('title');
+  $('pickti').onclick = () => openPicker('title', drawProfile);
   setUpPicker(openShopAt);
   $('acforgot').onclick = openForgotten;
   $('acsignout').onclick = openSignOut;

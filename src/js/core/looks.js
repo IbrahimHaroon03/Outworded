@@ -3,34 +3,13 @@ import { borderItem, itemOf, levelNeeded } from './shopItems.js';
 
 /** The first part of an avatar's ID is its theme's letter, and the number its place in the list, such as w1. */
 const inOrder = (letter, names) => names.split(',').map((name, i) => ({ id: letter + (i + 1), name }));
-/** The themes everyone has. */
+/** The themes everyone has. The rest are in the shop. */
 export const THEMES = [
   ['Wild animals', inOrder('w', 'Panda,Tiger,Bear,Lion,Fox,Elephant,Wolf,Giraffe,Koala,Stag')],
   ['Birds', inOrder('b', 'Owl,Eagle,Parrot,Flamingo,Toucan,Robin,Blue tit,Swan,Cockatoo,Raven')],
   [
     'Plants and flowers',
     inOrder('p', 'Sunflower,Cactus,Rose,Tulips,Bonsai,Leafy plant,Water lily,Cherry blossom,Lavender,Daisy'),
-  ],
-  [
-    'Knights',
-    inOrder(
-      'k',
-      'Red plume knight,Black knight,Gold knight,King,Green plume knight,Winged knight,Chain mail knight,Purple plume knight,Spiked knight,Shield and swords',
-    ),
-  ],
-  [
-    'Ninjas and samurai',
-    inOrder(
-      'n',
-      'Blue ninja,Red ninja,Straw hat ninja,Red samurai,Masked ninja,Black ninja,Green ninja,Black samurai,Swordsman,Throwing star',
-    ),
-  ],
-  [
-    'Vikings',
-    inOrder(
-      'v',
-      'Red-bearded Viking,Viking with plaits,Viking with an eyepatch,Viking in furs,Viking in chain mail,Red-haired Viking,Viking with a braided beard,Dark-helmeted Viking,Shield and axes,War hammer',
-    ),
   ],
   [
     'Everyday people',

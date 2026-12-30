@@ -24,4 +24,6 @@ What each kind needs:
 
 Titles never have small pictures.
 
+Avatars can also be bought as a pack, which is a whole theme for 20% less. Any they already have aren't paid for again.
+
 Achievements: easy ones give something common, medium ones rare or epic, and hard ones legendary. What they give can't be bought. A quarter of them give coins instead: 100 for easy ones, 300 for medium and 1,000 for hard.
