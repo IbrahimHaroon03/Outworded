@@ -55,7 +55,8 @@ export const lastEmoji = text => (text.match(ANY_EMOJI) || []).at(-1);
 /** Takes out hidden characters, piled-up accents and extra spaces. */
 export const cleanLine = text =>
   text
-    .replace(/[\u0000-\u001f\u007f\u200b\u200c\u200e\u200f\u2028-\u202e\u2066-\u2069]/g, ' ')
+    .replace(/[\u00ad\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+    .replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ')
     .replace(/([\u0300-\u036f]{2})[\u0300-\u036f]+/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
