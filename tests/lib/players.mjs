@@ -1,6 +1,6 @@
 // Shared set-up for the test cases: phones that already have a name, and lobbies with people in them.
 const IDS = ['aaaaaa', 'bbbbbb', 'cccccc', 'dddddd', 'eeeeee', 'ffffff', 'gggggg'],
-  NAMES = ['Ibrahim', 'Sam', 'Zoe', 'Maryam', 'Olly', 'Tom', 'Una'];
+  NAMES = (process.env.NAMES || 'Ibrahim Sam Zoe Maryam Olly Tom Una').split(' ');
 export const saved = (i = 0, set = {}, more = {}) => ({
   v: 2,
   dict: 8,
