@@ -1,0 +1,12 @@
+import { build } from '/home/claude/letter-rattle/node_modules/esbuild/lib/main.js';
+import fs from 'node:fs';
+const src = '/home/claude/letter-rattle/src/';
+const plugins = [{ name: 'x', setup(b) { b.onLoad({ filter: /src\/js\/config\.js$/ }, ({ path }) => ({ contents: fs.readFileSync(path, 'utf8').replace(/export const FOLDER_URL = .*/, "export const FOLDER_URL = '';") })); } }];
+const js = (await build({ entryPoints: ['design.js'], bundle: true, write: false, format: 'iife', charset: 'utf8', plugins })).outputFiles[0].text;
+const css = ['01-base', '06-play', '07-count', '12-looks', '14-shop', '15-moving-cards', '16-moving-borders'].map(n => fs.readFileSync(`${src}css/${n}.css`, 'utf8')).join('\n') + fs.readFileSync('keep.css', 'utf8') + fs.readFileSync('design.css', 'utf8');
+const fonts = fs.readFileSync('/home/claude/letter-rattle/tests/lib/fonts.css', 'utf8');
+const pics = Object.fromEntries(fs.readdirSync('site/pics').map(f => [f, `data:image/webp;base64,${fs.readFileSync(`site/pics/${f}`, 'base64')}`]));
+const page = js.replace('`${FOLDER_URL}pics/${file}.webp`', 'PICS[`${file}.webp`]').replace(/src="pics\/(\$\{NAME[^}]*\})\.webp"/g, 'src="${PICS[`$1.webp`]}"').replace(/src="pics\/\$\{(NAME\[n\] \|\| "x-" \+ n)\}\.webp"/g, 'src="${PICS[($1) + ".webp"]}"');
+console.log('left', (page.match(/pics\//g) || []).length);
+fs.writeFileSync('index.html', `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Outworded designs</title><meta name="claude:search" content="Working design for the word game Outworded: a shop sorted into common, rare, epic and legendary tiers with one price each, the rules for choosing a tier, and an achievements page. Dark blue, made for a phone."><style>${fonts + css}</style></head><body><nav id="tabs"></nav><main id="app"></main><div id="shade"></div><script>const PICS=${JSON.stringify(pics)};</script><script>${page.replace(/<\/script/g, '<\\/script')}</script></body></html>`);
+console.log(Math.round(fs.statSync('index.html').size / 1024), 'KB');
