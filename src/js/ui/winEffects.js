@@ -205,6 +205,46 @@ function fireworks(width, height) {
 }
 
 // ---------- more that fall ----------
+function feathers(width, height) {
+  return many(Math.min(50, 20 + width / 20), () => {
+    const size = random(9, 15);
+    return falling(width, height, {
+      speed: [34, 66],
+      sway: [26, 58],
+      paint(pen, time) {
+        pen.scale(0.5 + 0.5 * Math.abs(Math.cos(time * 1.2)), 1);
+        pen.fillStyle = '#eef4ff';
+        pen.beginPath();
+        pen.ellipse(0, 0, size * 0.36, size, 0, 0, 7);
+        pen.fill();
+        pen.strokeStyle = '#a9bcd8';
+        pen.lineWidth = 1.2;
+        pen.beginPath();
+        pen.moveTo(0, -size * 0.7);
+        pen.lineTo(0, size * 1.4);
+        pen.stroke();
+      },
+    });
+  });
+}
+function hearts(width, height) {
+  return many(Math.min(50, 20 + width / 20), () => {
+    const size = random(6, 11);
+    return falling(width, height, {
+      speed: [50, 95],
+      sway: [8, 26],
+      turns: false,
+      paint(pen) {
+        pen.fillStyle = '#ff5a78';
+        pen.beginPath();
+        pen.moveTo(0, size);
+        pen.bezierCurveTo(-size * 1.9, -size * 0.2, -size * 0.8, -size * 1.5, 0, -size * 0.5);
+        pen.bezierCurveTo(size * 0.8, -size * 1.5, size * 1.9, -size * 0.2, 0, size);
+        pen.fill();
+      },
+    });
+  });
+}
 function petals(width, height) {
   return many(Math.min(100, 45 + width / 10), () => {
     const [size, flip, colour] = [random(7, 13), random(1, 2.6), pick(['#e8415f', '#d42e4e', '#f56a82'])];
@@ -485,6 +525,8 @@ const EFFECTS = {
   planes,
   butterflies,
   storm,
+  feathers,
+  hearts,
 };
 
 /** Plays one on a canvas. Gives a function that stops it. */

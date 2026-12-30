@@ -1,6 +1,6 @@
 // Coins and what's been bought. The real amounts are kept on Cloudflare, so they can't be changed from a phone. This phone notes
 // what earned some, and passes it on when it can: an event stays in the list until Cloudflare has it.
-import { EARN, priceOf, WORDS_ALONE } from '../core/shopItems.js';
+import { coinsForWords, EARN, priceOf } from '../core/shopItems.js';
 import { levelFor } from '../core/looks.js';
 import { myXp } from '../state/levels.js';
 import { save, state } from '../state/store.js';
@@ -17,10 +17,11 @@ export const onCoinsChange = then => {
   whenChanged = then;
 };
 
-function note(event) {
+/** @param {number} [words]  how many were found, which is passed on with it */
+function note(event, words) {
   if (state.coinNotes.includes(event)) return;
   state.coinNotes = [...state.coinNotes, event].slice(-NOTES_KEPT);
-  state.waitingCoins = [...state.waitingCoins, event].slice(-MOST_WAITING);
+  state.waitingCoins = [...state.waitingCoins, words === undefined ? event : `${event}:${words}`].slice(-MOST_WAITING);
   settleSoon();
 }
 
@@ -28,8 +29,8 @@ function note(event) {
 export function noteRound(key) {
   const record = state.history[key];
   if (!state.accountId || !record) return;
-  if (record.dy) note(`daily:${state.dailyDate}`);
-  else if (!record.solo || record.n >= WORDS_ALONE) note(`round:${key}`);
+  if (record.dy) note(`daily:${state.dailyDate}`, record.n);
+  else if (record.n) note(`round:${key}`, record.n);
 }
 /** The round's scores are in. */
 export function noteWin(key) {
@@ -41,7 +42,8 @@ export function coinsFrom(key, levels) {
   const event = state.history[key]?.dy ? `daily:${state.dailyDate}` : `round:${key}`;
   if (!state.coinNotes.includes(event)) return 0;
   const isWin = state.coinNotes.includes(`win:${key}`);
-  return (event[0] === 'd' ? EARN.daily : EARN.round) + (isWin ? EARN.win : 0) + levels * EARN.level;
+  const forRound = coinsForWords(state.history[key].n) + (event[0] === 'd' ? EARN.daily : 0);
+  return forRound + (isWin ? EARN.win : 0) + levels * EARN.level;
 }
 
 function settleSoon() {

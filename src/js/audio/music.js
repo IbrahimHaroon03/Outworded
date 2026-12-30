@@ -16,12 +16,14 @@ const VOLUME = 0.28;
 const FADE_IN = 0.04;
 const FADE_OUT = 0.08;
 const LAST_TEN_SECONDS = 1.18;
+const LAST_TEN_RISING = 1.25;
 const UNIQUE_WORDS = 1.07; // how much faster it gets
 
 let playing = null; // the tune, or null
 let step = 0;
 let nextStepAt = 0;
 let isHurrying = () => false;
+let shareGone = () => 0;
 
 /** 'home', 'play', 'count' or 'podium', or '' for silence. The home tune carries on into the lobby. */
 function momentNow() {
@@ -43,8 +45,22 @@ export function tryMusic(pack, moment) {
   updateMusic();
 }
 
-function speed(moment) {
-  if (moment === 'play' && isHurrying()) return LAST_TEN_SECONDS;
+const barNow = ({ perBeat }) => Math.floor(step / (perBeat * 4));
+const BARS_TO_TRY = 12;
+const TRY_FASTER_AFTER = 8;
+/** How much of a pack that rises has joined in, from 1 to 4. In a round it's by how much of the time has gone, with all of it by
+ * halfway. Everywhere else another part joins every two bars. */
+function stageOf(tune, moment, isTense) {
+  if (isTense) return 4;
+  if (moment === 'play' && !trying) return Math.min(4, 1 + Math.floor(shareGone() * 6.5));
+  const bar = trying ? barNow(tune) % BARS_TO_TRY : barNow(tune);
+  return Math.min(4, 1 + (bar >> 1));
+}
+function speed(tune, moment) {
+  if (trying) {
+    return tune.rises && moment === 'play' && barNow(tune) % BARS_TO_TRY >= TRY_FASTER_AFTER ? LAST_TEN_RISING : 1;
+  }
+  if (moment === 'play' && isHurrying()) return tune.rises ? LAST_TEN_RISING : LAST_TEN_SECONDS;
   return moment === 'count' && count?.saidDouble ? UNIQUE_WORDS : 1;
 }
 
@@ -63,18 +79,21 @@ export function updateMusic() {
   }
   if (!tune || !isAudioRunning()) return;
   if (nextStepAt < now) nextStepAt = now + 0.05;
-  const stepLength = 60 / (tune.bpm * (trying ? 1 : speed(moment))) / (tune.perBeat || 4);
   if (step === 0 && !areNextReady(tune, 0, 16)) nextStepAt = now + WRITE_AHEAD;
   areNextReady(tune, step, 40);
   while (nextStepAt < now + WRITE_AHEAD) {
-    playStep(tune, step++, nextStepAt, stepLength, !trying && !!count?.saidDouble);
+    const stepLength = 60 / (tune.bpm * speed(tune, moment)) / (tune.perBeat || 4);
+    const isTense = !trying && !!count?.saidDouble;
+    playStep(tune, step, nextStepAt, stepLength, isTense, tune.rises ? stageOf(tune, moment, isTense) : 4);
+    step++;
     nextStepAt += stepLength;
   }
 }
 
-/** @param {() => boolean} isLastTenSeconds */
-export function setUpMusic(isLastTenSeconds) {
+/** @param {() => boolean} isLastTenSeconds  @param {() => number} shareOfRoundGone  0 to 1 */
+export function setUpMusic(isLastTenSeconds, shareOfRoundGone) {
   isHurrying = isLastTenSeconds;
+  shareGone = shareOfRoundGone;
   onAudioChange(updateMusic);
   setInterval(updateMusic, CHECK_EVERY);
 }

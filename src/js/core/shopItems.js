@@ -51,6 +51,7 @@ export const TITLES = {
   electric: ['Electric', 'electric'],
   'cosmic-mind': ['Cosmic Mind', 'cosmic'],
   'true-colours': ['True Colours', 'rainbow'],
+  thunderstruck: ['Thunderstruck', 'thunder'],
   // From achievements
   'rising-star': ['Rising Star', '#a8e05f'],
   'word-finder': ['Word Finder', '#5cc8ff'],
@@ -90,6 +91,9 @@ export const ITEMS = [
   ['galaxy', 'tiles', 'Galaxy', 'rare'],
   ['magma', 'tiles', 'Magma', 'rare'],
   ['neon', 'tiles', 'Neon', 'rare'],
+  ['crystal', 'tiles', 'Crystal', 'epic'],
+  ['inferno', 'tiles', 'Inferno', 'legendary'],
+  ['thunder', 'tiles', 'Thunder', 'legendary'],
   ['dotted', 'line', 'Dots', 'common', 'epic'],
   ['rope', 'line', 'Rope', 'common'],
   ['road', 'line', 'Road', 'common'],
@@ -125,6 +129,9 @@ export const ITEMS = [
   ['warp', 'card', 'Space flight', 'epic'],
   ['drive', 'card', 'Night drive', 'epic'],
   ['shine', 'card', 'Liquid gold', 'epic'],
+  ['launch', 'card', 'Rocket launch', 'legendary'],
+  ['feathers', 'effect', 'Feathers', 'common'],
+  ['hearts', 'effect', 'Hearts', 'common'],
   ['snow', 'effect', 'Snowfall', 'rare'],
   ['leaves', 'effect', 'Autumn leaves', 'rare'],
   ['petals', 'effect', 'Rose petals', 'rare'],
@@ -136,17 +143,26 @@ export const ITEMS = [
   ['butterflies', 'effect', 'Butterflies', 'epic'],
   ['lanterns', 'effect', 'Lanterns', 'epic'],
   ['fireworks', 'effect', 'Fireworks', 'legendary'],
+  ['fiddle', 'music', 'Fiddle', 'common'],
+  ['whistle', 'music', 'Whistle', 'common'],
+  ['steelduo', 'music', 'Steel drum and bass', 'rare'],
+  ['synthduo', 'music', 'Synth duo', 'rare'],
   ['arcade', 'music', 'Arcade', 'epic'],
   ['medieval', 'music', 'Medieval', 'epic'],
   ['island', 'music', 'Island', 'epic'],
   ['west', 'music', 'Wild West', 'epic'],
   ['synth', 'music', 'Night synth', 'epic'],
+  ['medievalrising', 'music', 'Medieval Rising', 'legendary'],
+  ['islandrising', 'music', 'Island Rising', 'legendary'],
   ...forSale('a', ASSASSINS, [2, 7, 9, 10]),
   ...forSale('r', PIRATES, [2, 3, 5, 7, 9, 10]),
   ...forSale('m', MAGIC, [5, 9, 10]),
+  ['ghost', 'avatar', 'Ghost', 'epic'],
+  ['bowl', 'avatar', 'Goldfish bowl', 'epic'],
   ...titles('common', 'beginners-luck vowel-thief sore-loser speed-swiper couch-champion quiet-genius wordsmith'),
   ...titles('rare', 'night-owl professor human-dictionary'),
   ...titles('epic', 'ice-cold golden-touch on-fire electric cosmic-mind true-colours'),
+  ...titles('legendary', 'thunderstruck'),
   // Borders that move, by the level that unlocks the still one
   ['border-30', 'border', 'Ocean', 'epic'],
   ['border-40', 'border', 'Ice', 'epic'],
@@ -211,7 +227,7 @@ export const itemOf = (kind, id) => (itemById(id)?.kind === kind ? id : '');
 export const comesBothWays = item => !!item.movingTier;
 
 /** Coins for each thing. */
-export const EARN = { round: 5, win: 5, daily: 15, streak: 50, level: 30 };
+export const EARN = { word: 0.5, win: 10, daily: 15, streak: 50, level: 30 };
+/** For a round's words. Half a coin left over is made up to a whole one. */
+export const coinsForWords = words => Math.ceil(words * EARN.word);
 export const STREAK_DAYS = 7;
-/** Rounds on your own need this many words, or finishing straight away over and over would be the quickest way to earn. */
-export const WORDS_ALONE = 3;

@@ -197,16 +197,12 @@ function coinsPage() {
   const back = labelled(makeButton('Shop', 'fback', closeShopPage), 'Back to the shop');
   back.insertAdjacentHTML('afterbegin', BACK_ARROW);
   const ways = [
-    ['Finish a round', EARN.round],
-    ['Win a round', EARN.win, '+'],
+    ['Find a word', EARN.word],
+    ['Win a round', EARN.win],
     ['Play the daily', EARN.daily],
     [`${STREAK_DAYS} day streak`, EARN.streak],
     ['Go up a level', EARN.level],
-  ].map(([what, coins, plus = '']) => {
-    const amount = price(coins, 18);
-    if (plus) amount.lastChild.before(plus);
-    return make('div', 'rw', what, amount);
-  });
+  ].map(([what, coins]) => make('div', 'rw', what, price(coins, 18)));
   return [back, header('Coins'), make('div', 'card', make('h2', '', 'How to earn them'), ...ways)];
 }
 

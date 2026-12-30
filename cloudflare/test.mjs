@@ -216,28 +216,35 @@ const ask = async (who, action, body) => {
 };
 const now = new Date().toISOString().slice(0, 10);
 is('everyone starts from 0, whatever their level', await ask('Ib', 'coins', { events: [], level: 23 }), [0, []]);
-is('a round and a win', await ask('Ib', 'coins', { events: ['round:BCDFG-1', 'win:BCDFG-1'], level: 23 }), [10, []]);
-is('the same again', await ask('Ib', 'coins', { events: ['round:BCDFG-1', 'win:BCDFG-1'], level: 23 }), [10, []]);
+is(
+  'a round with 15 words, and a win',
+  await ask('Ib', 'coins', { events: ['round:BCDFG-1:15', 'win:BCDFG-1'], level: 23 }),
+  [18, []],
+);
+is('the same again', await ask('Ib', 'coins', { events: ['round:BCDFG-1:15', 'win:BCDFG-1'], level: 23 }), [18, []]);
 is(
   'a win without its round, and nonsense',
   await ask('Ib', 'coins', { events: ['win:BCDFG-2', 'coins:999', 5, null, 'daily:2030-01-01'], level: 'x' }),
-  [10, []],
+  [18, []],
 );
-is('today’s daily, once', await ask('Ib', 'coins', { events: [`daily:${now}`, `daily:${now}`] }), [25, []]);
-is('up a level', await ask('Ib', 'coins', { events: [], level: 24 }), [55, []]);
-is('a lower level, from a phone that’s behind', await ask('Ib', 'coins', { events: [], level: 3 }), [55, []]);
-is('not enough to buy', await ask('Ib', 'buy', { item: 'wood' }), [55, [], false]);
+is('today’s daily with 9 words, once', await ask('Ib', 'coins', { events: [`daily:${now}:9`, `daily:${now}:9`] }), [
+  38,
+  [],
+]);
+is('up a level', await ask('Ib', 'coins', { events: [], level: 24 }), [68, []]);
+is('a lower level, from a phone that’s behind', await ask('Ib', 'coins', { events: [], level: 3 }), [68, []]);
+is('not enough to buy', await ask('Ib', 'buy', { item: 'wood' }), [68, [], false]);
 is(
   'sixty rounds a day at most',
-  await ask('Ib', 'coins', { events: Array.from({ length: 60 }, (_, n) => `round:BCDFH-${n}`) }),
-  [350, []],
+  await ask('Ib', 'coins', { events: Array.from({ length: 60 }, (_, n) => `round:BCDFH-${n}:10`) }),
+  [363, []],
 );
-is('buy', await ask('Ib', 'buy', { item: 'wood' }), [150, ['wood'], true]);
-is('buy it twice', await ask('Ib', 'buy', { item: 'wood' }), [150, ['wood'], true]);
-is('something that isn’t for sale', await ask('Ib', 'buy', { item: 'toString' }), [150, ['wood'], false]);
+is('buy', await ask('Ib', 'buy', { item: 'wood' }), [163, ['wood'], true]);
+is('buy it twice', await ask('Ib', 'buy', { item: 'wood' }), [163, ['wood'], true]);
+is('something that isn’t for sale', await ask('Ib', 'buy', { item: 'toString' }), [163, ['wood'], false]);
 is('someone else’s is separate', await ask('Zoe', 'coins', {}), [0, []]);
 await ask('Ib', 'forget', { endpoint: 'x' });
-is('signing out keeps them', await ask('Ib', 'coins', {}), [150, ['wood']]);
+is('signing out keeps them', await ask('Ib', 'coins', {}), [163, ['wood']]);
 await ask('Ib', 'forgetAll', {});
 is('deleting the account doesn’t', await ask('Ib', 'coins', {}), [0, []]);
 
@@ -282,6 +289,9 @@ is(
   [10 + 100 + 400 + 800 + 50, false],
 );
 is('achievement rewards aren’t for sale', buy({ ...newWallet(), coins: 9000, level: 99 }, 'border-angel'), false);
+const words = { ...newWallet(), level: 5 };
+earn(words, ['round:BCDFG-1:9999', 'round:BCDFG-1:5', 'round:BCDFG-2', 'round:BCDFG-3:0'], 5, '2026-12-30');
+is('200 words at most, once a round, and 5 coins for a round from before words counted', words.coins, 105);
 const wallet = newWallet();
 for (let day = 1; day <= 15; day++) {
   const date = `2026-12-${String(day).padStart(2, '0')}`;

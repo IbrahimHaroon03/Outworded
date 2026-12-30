@@ -566,10 +566,41 @@ function readTune(tune, pack, id) {
   return { pack: id, bpm, waits, perBeat: pack.perBeat, volume: pack.volume, steps };
 }
 
-/** By shop item, then by moment. */
-export const PACKS = Object.fromEntries(
+/** The ones written out above. */
+const FULL = Object.fromEntries(
   Object.entries({ arcade, west, medieval, synth, island }).map(([id, pack]) => [
     id,
     Object.fromEntries(Object.entries(pack.tunes).map(([moment, tune]) => [moment, readTune(tune, pack, id)])),
   ]),
 );
+
+/** A pack made from another. @param {(tune: object) => object} change  gives what's different about each of its tunes */
+const madeFrom = (pack, id, change) =>
+  Object.fromEntries(
+    Object.entries(FULL[pack]).map(([moment, tune]) => [
+      moment,
+      { ...tune, pack: id, neverRests: true, ...change(tune) },
+    ]),
+  );
+/** Only some of a pack's instruments, with the tune always on the same one. They're louder, as there are fewer. */
+const only = (pack, id, lead, parts, louder) =>
+  madeFrom(pack, id, ({ steps, volume }) => ({
+    volume: volume * louder,
+    steps: steps.map(step =>
+      step
+        .filter(([, , , , part]) => parts.includes(part))
+        .map(note => (note[4] === 'melody' ? [lead[0], ...note.slice(1, 3), lead[1], 'melody'] : note)),
+    ),
+  }));
+const rising = (pack, id) => madeFrom(pack, id, () => ({ rises: true }));
+
+/** By shop item, then by moment. */
+export const PACKS = {
+  ...FULL,
+  fiddle: only('medieval', 'fiddle', medieval.play.melody, ['melody'], 1.25),
+  whistle: only('west', 'whistle', west.play.melody, ['melody'], 1.4),
+  steelduo: only('island', 'steelduo', island.play.melody, ['melody', 'bass'], 1.2),
+  synthduo: only('synth', 'synthduo', synth.play.melody, ['melody', 'bass'], 1.2),
+  medievalrising: rising('medieval', 'medievalrising'),
+  islandrising: rising('island', 'islandrising'),
+};

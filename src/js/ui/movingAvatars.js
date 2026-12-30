@@ -10,6 +10,16 @@ const LAYERS = {
     ['phoenix-c', 'crest'],
     ['phoenix-d', ''],
   ],
+  ghost: [
+    ['ghost-a', ''],
+    ['ghost-b', 'bob'],
+  ],
+  bowl: [
+    ['bowl-a', ''],
+    ['bowl-b', 'swim'],
+    ['bowl-c', 'blow'],
+    ['bowl-d', ''],
+  ],
   brain: [
     ['brain-a', ''],
     ['brain-b', 'beat'],
