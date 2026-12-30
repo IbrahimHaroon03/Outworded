@@ -30,7 +30,7 @@ const PIRATES =
 const MAGIC = 'Wizard,Witch,Fire mage,Dark sorcerer,Apprentice,Elf,Ice queen,Goblin,Crystal ball,Spell book';
 const forSale = (letter, names) => names.split(',').map((name, i) => [letter + (i + 1), 'avatar', name, AVATAR_PRICE]);
 
-/** By ID: [title, price, colour of its tag]. */
+/** By ID: [title, price, colour of its tag], or for ones that move, the name of how instead of a colour (see 12-looks.css). */
 export const TITLES = {
   'beginners-luck': ['Beginner’s Luck', 150, '#a8e05f'],
   'vowel-thief': ['Vowel Thief', 200, '#ff9ad8'],
@@ -43,6 +43,12 @@ export const TITLES = {
   professor: ['Professor', 400, '#4be3a4'],
   'human-dictionary': ['Human Dictionary', 500, '#7fe9ff'],
   grandmaster: ['Grandmaster', 800, '#ffd84a'],
+  'ice-cold': ['Ice Cold', 600, 'ice'],
+  'golden-touch': ['Golden Touch', 700, 'gold'],
+  'on-fire': ['On Fire', 800, 'fire'],
+  electric: ['Electric', 800, 'electric'],
+  'cosmic-mind': ['Cosmic Mind', 900, 'cosmic'],
+  'true-colours': ['True Colours', 1000, 'rainbow'],
 };
 /** Borders that move, by the level that unlocks the still one: [name, price]. */
 const BORDER_PRICES = {
@@ -133,7 +139,7 @@ export const ITEMS = [
   ...forSale('a', ASSASSINS),
   ...forSale('r', PIRATES),
   ...forSale('m', MAGIC),
-  ...Object.entries(TITLES).map(([id, [name, price]]) => [id, 'title', name, price]),
+  ...Object.entries(TITLES).map(([id, [name, price, look]]) => [id, 'title', name, price, look[0] !== '#']),
   ...Object.entries(BORDER_PRICES).map(([level, [name, price]]) => [borderItem(level), 'border', name, price, true]),
 ]
   .map(([id, kind, name, price, moves = false]) => ({ id, kind, name, price, moves }))

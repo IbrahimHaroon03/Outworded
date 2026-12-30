@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 603 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 604 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -956,11 +956,12 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| LOOK-70 | Tap Title on Profile | The shop, on Titles |
+| LOOK-70 | Tap Title on Profile | The shop, on Titles, with six that move |
 | LOOK-71 | Buy and use a title, a pirate and the animated Ocean border | All three are on |
 | LOOK-72 | Open Ice, which unlocks at level 40 | It can’t be bought yet |
 | LOOK-73 | Make a lobby with Sam | Sam sees the title under the name, the pirate, and the border moving |
 | LOOK-74 | Go to Border on Profile, choose Still and change it | Sam sees the still one |
+| LOOK-76 | Tap Animated borders in the shop at the top of Border | All the borders for sale, not just one |
 | LOOK-75 | Open Avatar | The pirate under From the shop, and a button for more |
 
 ### A level from before levels got slower

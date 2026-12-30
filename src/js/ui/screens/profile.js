@@ -319,7 +319,7 @@ function openDelete() {
 
 /**
  * @param {(tab: string) => void} go  opens a page from the bottom bar
- * @param {(category: string, item?: string) => void} openShopAt  opens the shop on one kind of thing, or on one of them
+ * @param {(category: string) => void} openShopAt  opens the shop on one kind of thing
  */
 export function setUpProfile(go, openShopAt) {
   openTab = go;

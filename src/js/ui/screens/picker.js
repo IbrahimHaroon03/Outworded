@@ -6,7 +6,6 @@ import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
 import { changeLook } from '../levelCard.js';
 import { avatarPicture } from '../pictures.js';
-import { canBorderMove } from '../movingBorders.js';
 import { tryOn } from '../playerColours.js';
 
 const BACK_ARROW =
@@ -19,7 +18,7 @@ let chosen = null; // the one tapped: an avatar's id or a border's level
 let isStill = false; // which version of the border, for one that also moves
 let whenClosed = () => {};
 let openShopAt = () => {};
-/** @param {(category: string, item?: string) => void} openShop */
+/** @param {(category: string) => void} openShop */
 export function setUpPicker(openShop) {
   openShopAt = openShop;
 }
@@ -55,6 +54,7 @@ function drawPicker() {
       ? [make('h1', '', 'Avatar'), ...drawBought(), ...THEMES.flatMap(drawTheme)]
       : [
           make('h1', '', 'Border'),
+          makeButton('Animated borders in the shop', 'wide', () => openShopAt('border')),
           make('div', 'bords', ...BORDERS.map(drawBorder)),
           make('div', '', ...movingChoice()),
         ]),
@@ -73,12 +73,9 @@ const ownsMoving = level => state.ownedItems.includes(borderItem(level));
 const isNew = () => chosen !== inUse() || (open === 'border' && ownsMoving(chosen) && isStill === !!myLook().moving);
 const showButton = () => $('pick').querySelector('.sure').classList.toggle('hid', !isNew());
 
-/** Under the borders: Still or Animated if they have both, or the way to the shop. */
+/** Under the borders: Still or Animated, if they have both. */
 function movingChoice() {
-  if (!canBorderMove(chosen)) return [];
-  if (!ownsMoving(chosen)) {
-    return [makeButton('See it animated in the shop', 'wide', () => openShopAt('border', borderItem(chosen)))];
-  }
+  if (!ownsMoving(chosen)) return [];
   const row = make('div', 'pickof');
   for (const [still, name] of [
     [true, 'Still'],
