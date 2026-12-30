@@ -60,6 +60,12 @@ for (const f of files) {
         console.log(`  FAILED ${id} ${action}: ${String(e.message).split('\n').slice(0, 6).join(' | ')}`);
         check.list.push(['could be done', false]);
       }
+      // Whatever a TV shows has to fill its screen, which is laid out at 1280 by 720
+      for (const p of world.phones) {
+        if (p.closed) continue;
+        const width = await p.page.evaluate(() => document.querySelector('body.tv #tvb')?.firstElementChild?.offsetWidth).catch(() => 0);
+        if (width && width < 1280) check.that(`${id}: the TV’s page fills the screen`, false, width);
+      }
       const s = await world.snapshot();
       done++;
       for (const p of world.phones)

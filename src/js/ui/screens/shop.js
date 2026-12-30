@@ -216,7 +216,7 @@ function box(ware) {
   button.append(make('span', 'ph', smallPicture(ware, !isAnimated)));
   if (!['title', 'card', 'avatar'].includes(kind)) button.append(make('b', '', name));
   if (levelNeeded(id)) button.append(make('small', '', `Lvl ${levelNeeded(id)}`));
-  if (kind === 'music') button.insertAdjacentHTML('beforeend', `<i class="play">${PLAY}</i>`);
+  if (kind === 'music') button.insertAdjacentHTML('beforeend', `<i class="musicdot">${PLAY}</i>`);
   if (isMine) button.insertAdjacentHTML('beforeend', `<i class="owntick">${TICK}</i>`);
   const about = [name, isAnimated && 'animated', TIERS[tier].name, isOn ? 'in use' : isMine && 'owned'];
   return labelled(button, about.filter(Boolean).join(', '));
