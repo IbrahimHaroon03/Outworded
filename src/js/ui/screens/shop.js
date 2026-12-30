@@ -68,11 +68,14 @@ export function drawShop(isPeek) {
   }
   // Each shelf stays as far along as it was
   const along = [...$('shop').querySelectorAll('.side')].map(({ dataset, scrollLeft }) => [dataset.kind, scrollLeft]);
+  const packsAlong = $('shop').querySelector('.packs')?.scrollLeft;
   $('shop').replaceChildren(...(isCoinsOpen ? coinsPage() : [header('Shop'), ...filters(), ...shelves(isPeek)]));
   for (const [kind, scrolled] of along) {
     const shelf = scrolled && $('shop').querySelector(`.side[data-kind=${kind}]`);
     if (shelf) shelf.scrollLeft = scrolled;
   }
+  const packs = packsAlong && $('shop').querySelector('.packs');
+  if (packs) packs.scrollLeft = packsAlong;
 }
 
 function accountCard() {
@@ -204,14 +207,14 @@ function yours() {
   });
 }
 
-/** One thing. Its shape suits what it is, which the CSS decides. */
+/** One thing. Its shape suits what it is, which the CSS decides. An avatar's name is only in its panel. */
 function box(ware) {
   const { id, kind, name, tier, isAnimated } = ware;
   const isMine = owns(ware.ware);
   const isOn = isMine && isInUse(ware, isAnimated);
   const button = makeButton('', `it t-${tier}${isOn ? ' on' : ''}`, () => openItem(ware, isAnimated, drawShop));
   button.append(make('span', 'ph', smallPicture(ware, !isAnimated)));
-  if (kind !== 'title' && kind !== 'card') button.append(make('b', '', name));
+  if (!['title', 'card', 'avatar'].includes(kind)) button.append(make('b', '', name));
   if (levelNeeded(id)) button.append(make('small', '', `Lvl ${levelNeeded(id)}`));
   if (kind === 'music') button.insertAdjacentHTML('beforeend', `<i class="play">${PLAY}</i>`);
   if (isMine) button.insertAdjacentHTML('beforeend', `<i class="owntick">${TICK}</i>`);

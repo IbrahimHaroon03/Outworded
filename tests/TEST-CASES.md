@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 624 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 627 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -915,6 +915,13 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | LOOK-07 | Turn Borders off in My settings, then on | Your avatar stays and the border goes, then comes back |
 | LOOK-08 | Sign out, then sign in on another phone | Cleared here, and the avatar and border come back there |
 
+### Wearing one that’s in the shop now
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LOOK-90 | Open the app wearing a knight you never bought | You’re one of the everyday people instead, and it stays that way |
+| LOOK-91 | Do the same having bought it | You keep it |
+
 ### In a game
 
 | Case | Do this | This should happen |
@@ -1095,6 +1102,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SWIPE-06 | A short quick flick | Changes page |
 | SWIPE-07 | Scroll down, and go diagonally | Stays, and the page can scroll |
 | SWIPE-08 | Swipe on the vibration slider, and on the bar | Left to the slider and the bar |
+| SWIPE-08b | Swipe on the avatar packs in the shop | Left to the packs, which go sideways |
 | SWIPE-10 | Swipe from close to the edge, then in a curve as a thumb does, then short and slow | Changes page each time |
 | SWIPE-09 | Swipe with a panel open, and in the lobby | Nothing happens |
 

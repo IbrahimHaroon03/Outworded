@@ -15,7 +15,8 @@ const NOTES_KEPT = 60;
 let timer = 0;
 let running = null;
 let whenChanged = () => {};
-export const onCoinsChange = then => {
+/** @param {(hasChanged: boolean) => void} then  each time they're heard from Cloudflare */
+export const onCoinsHeard = then => {
   whenChanged = then;
 };
 
@@ -85,7 +86,7 @@ function hear({ coins, owned, achievements }) {
   Object.assign(state, { coins, ownedItems: next });
   if (Array.isArray(achievements)) state.paidAchievements = achievements;
   save();
-  if (hasChanged) whenChanged();
+  whenChanged(hasChanged);
 }
 
 /** Gives '' once it's theirs, or what went wrong. */

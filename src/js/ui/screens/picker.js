@@ -128,11 +128,11 @@ function wonBorders() {
 }
 
 /**
- * The ones that are theirs, from achievements and then the shop. An avatar they're wearing counts, as some used to be free.
+ * The ones that are theirs, from achievements and then the shop.
  * @param {(group: { name: string, items: Object[] }) => HTMLElement[]} draw
  */
 function drawMine(kind, draw) {
-  const mine = items => items.filter(item => item.kind === kind && (owns(item.id) || item.id === inUse()));
+  const mine = items => items.filter(item => item.kind === kind && owns(item.id));
   return [
     ['From achievements', mine(REWARDS)],
     ['From the shop', mine(ITEMS)],
