@@ -2,7 +2,7 @@
 import './device.js';
 import { onFriendsChange, hasNewRequests } from './account/friends.js';
 import { onLeaderboard } from './account/leaderboard.js';
-import { onCoinsChange, settleCoins } from './account/coins.js';
+import { onCoinsHeard, settleCoins } from './account/coins.js';
 import { keepPhoneListed } from './account/notifications.js';
 import { isSyncing, onSynced, sync } from './account/sync.js';
 import { openDaily, quitAlone, setUpAloneButtons } from './app/alone.js';
@@ -38,7 +38,9 @@ import { isPlayerId } from './net/checks.js';
 import { connect, room, setUpRoom } from './net/room.js';
 import { setUpTvLink } from './net/tvLink.js';
 import { onRedraw, redraw } from './state/redraw.js';
-import { takeOffUnclaimed } from './state/owned.js';
+import { avatarInstead, takeOffUnclaimed } from './state/owned.js';
+import { changeLook } from './ui/levelCard.js';
+import { redrawMyBadges } from './ui/playerColours.js';
 import { dropOldResults, load, save, state } from './state/store.js';
 import { setUpShowOnTv } from './tv/showOnTv.js';
 import { startTv } from './tv/tvPage.js';
@@ -107,8 +109,14 @@ function setUpEverything() {
 
 function setUpAccounts() {
   const createAccount = () => openAccountForm(true);
-  onCoinsChange(() => {
-    if (state.view === 'shop') drawShop();
+  onCoinsHeard(hasChanged => {
+    const avatar = avatarInstead();
+    if (avatar) {
+      changeLook({ avatar });
+      redrawMyBadges();
+      if (state.view === 'account') drawProfile();
+    }
+    if (hasChanged && state.view === 'shop') drawShop();
   });
   onSynced(() => {
     keepPhoneListed();

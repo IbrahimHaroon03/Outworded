@@ -34,7 +34,7 @@ const canSwipe = target =>
   !areAchievementsOpen() &&
   !isComparingFriend() &&
   !isShopPageOpen() &&
-  !target.closest('#nav, .chs, .side, input[type=range], input:focus, textarea') &&
+  !target.closest('#nav, .chs, .side, .packs, input[type=range], input:focus, textarea') &&
   (window.visualViewport?.scale ?? 1) < 1.01; // not while zoomed in
 
 /** The page on that side: -1 left, 1 right. */
