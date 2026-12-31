@@ -18,6 +18,21 @@ export function avatarInstead() {
   return INSTEAD[number % INSTEAD.length]; // the same on all of their phones
 }
 
+/** Things nobody has looked at in Customise yet. @param {string} [kind]  just the ones of this kind */
+export const newItems = kind =>
+  state.seenItems
+    ? [...ITEMS, ...REWARDS].filter(
+        item => (!kind || item.kind === kind) && owns(item.id) && !state.seenItems.includes(item.id),
+      )
+    : [];
+export function markSeen(ids) {
+  state.seenItems = [...new Set([...(state.seenItems || []), ...ids])];
+}
+/** Anything from before the page kept track isn't new. */
+export function startSeeing() {
+  if (!state.seenItems) markSeen([...ITEMS, ...REWARDS].filter(({ id }) => owns(id)).map(({ id }) => id));
+}
+
 const isReward = id => REWARDS.some(reward => reward === itemById(id));
 /** Takes off anything from an achievement whose reward they don't have, such as when claiming was paused. */
 export function takeOffUnclaimed() {

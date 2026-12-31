@@ -13,6 +13,7 @@ import { isSyncing, syncProblem } from '../../account/sync.js';
 import { settingName } from '../../state/savedNames.js';
 import { levelFor } from '../../core/looks.js';
 import { myLook, myXp } from '../../state/levels.js';
+import { newItems } from '../../state/owned.js';
 import { redraw } from '../../state/redraw.js';
 import { save, state } from '../../state/store.js';
 import { $, make, makeButton, scrollToTop } from '../dom.js';
@@ -28,7 +29,7 @@ import {
   openAchievements,
   rewardsWaiting,
 } from './achievements.js';
-import { forgetPicker, isPicking, openPicker, setUpPicker } from './picker.js';
+import { forgetCustomise, isCustomising, openCustomise, setUpCustomise } from './customise.js';
 
 const SHORTEST_PASSWORD = 8;
 const JUST_NOW = 9e4;
@@ -41,20 +42,20 @@ export function drawProfile() {
   $('acend').hidden = $('acin').hidden = !isSignedIn;
   $('acout').hidden = isSignedIn;
   if (!isSignedIn) {
-    forgetPicker();
+    forgetCustomise();
     forgetAchievements();
   }
-  const isPicker = isPicking() || areAchievementsOpen(); // another page is over this one
-  $('pick').hidden = !isPicking();
+  const isCovered = isCustomising() || areAchievementsOpen(); // another page is over this one
+  $('pick').hidden = !isCustomising();
   $('achs').hidden = !areAchievementsOpen();
   if (areAchievementsOpen()) drawAchievements();
-  $('ach').hidden = isPicker;
-  document.querySelector('#account .mine').hidden = isPicker;
+  $('ach').hidden = isCovered;
+  document.querySelector('#account .mine').hidden = isCovered;
   if (!isSignedIn) {
     drawForm();
     return;
   }
-  if (isPicker) $('acend').hidden = $('acin').hidden = true;
+  if (isCovered) $('acend').hidden = $('acin').hidden = true;
   drawMyLevel();
   $('acwho').textContent = state.name;
   $('acmail2').textContent = hasUsername() ? '' : state.email;
@@ -69,11 +70,15 @@ function drawMyLevel() {
   const { title } = myLook();
   $('metitle').replaceChildren(...(title ? [titleTag(title)] : []));
   $('mexp').replaceChildren(...levelProgress(progress));
-  const waiting = rewardsWaiting();
-  const badge = $('acach').lastChild;
-  badge.hidden = !waiting;
-  badge.textContent = waiting;
-  $('acach').setAttribute('aria-label', waiting ? `Achievements, ${waiting} to claim` : 'Achievements');
+  showNumber('acach', 'Achievements', rewardsWaiting(), 'to claim');
+  showNumber('cust', 'Customise', newItems().length, 'new');
+}
+/** On a button, how many things are waiting behind it. */
+function showNumber(id, name, number, what) {
+  const badge = $(id).lastChild;
+  badge.hidden = !number;
+  badge.textContent = number;
+  $(id).setAttribute('aria-label', number ? `${name}, ${number} ${what}` : name);
 }
 const whenSaved = () =>
   Date.now() - state.syncedAt < JUST_NOW
@@ -350,10 +355,8 @@ export function setUpProfile(go, openShopAt) {
   $('acform').onsubmit = submitForm;
   $('acren').onclick = openRename;
   $('acach').onclick = () => openAchievements(drawProfile);
-  $('pickav').onclick = () => openPicker('avatar', drawProfile);
-  $('pickbo').onclick = () => openPicker('border', drawProfile);
-  $('pickti').onclick = () => openPicker('title', drawProfile);
-  setUpPicker(openShopAt);
+  $('cust').onclick = () => openCustomise(drawProfile);
+  setUpCustomise(openShopAt);
   $('acforgot').onclick = openForgotten;
   $('acsignout').onclick = openSignOut;
   $('acdel').onclick = openDelete;

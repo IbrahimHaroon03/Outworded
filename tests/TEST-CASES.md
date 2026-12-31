@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 635 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 648 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -921,14 +921,14 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | LOOK-01 | Create an account after scoring 4,200 points | Profile shows Lvl 23, how much XP is left, and the Gold border |
-| LOOK-02 | Tap Change avatar | All 60, in six themes |
-| LOOK-03 | Tap the tiger, then Profile | It’s ringed, but nothing changes without the button |
+| LOOK-02 | Tap Customise, then Avatars | All 60, in six themes |
+| LOOK-03 | Tap the tiger | It’s ringed, and in the picture at the top, but nothing changes without the button |
 | LOOK-03b | Tap Profile | You still have the old one |
-| LOOK-03c | Pick it again, then tap Change avatar | Back on Profile wearing it |
+| LOOK-03c | Pick it again, then tap Use it | It has the tick, and you’re wearing it on Profile |
 | LOOK-03d | Pick another, then the one you have | The button comes and goes |
-| LOOK-04 | Tap Change border | Ten, with the six above your level locked |
+| LOOK-04 | Tap Customise, then Borders | Ten, with the six above your level locked |
 | LOOK-05 | Pick Silver, one you’ve already passed | You wear Silver |
-| LOOK-05b | Open Change avatar and use the phone’s back gesture | Profile, not Home |
+| LOOK-05b | Open Customise and use the phone’s back gesture | Profile, not Home |
 | LOOK-06 | Reopen the app | Both are still there |
 | LOOK-07 | Turn Borders off in My settings, then on | Your avatar stays and the border goes, then comes back |
 | LOOK-08 | Sign out, then sign in on another phone | Cleared here, and the avatar and border come back there |
@@ -981,13 +981,13 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| LOOK-70 | Tap Title on Profile, then Titles in the shop | The shop, on Titles, with ten that move |
+| LOOK-70 | Open Titles in Customise, then More in the shop | The shop, on Titles, with ten that move |
 | LOOK-71 | Buy and use a title, a pirate and the animated Ocean border | All three are on |
 | LOOK-72 | Open Ice, which unlocks at level 40 | It can’t be bought yet |
 | LOOK-73 | Make a lobby with Sam | Sam sees the title under the name, the pirate, and the border moving |
-| LOOK-74 | Go to Border on Profile, choose Still and change it | Sam sees the still one |
-| LOOK-76 | Tap Animated borders in the shop at the top of Border | All the borders for sale, not just one |
-| LOOK-75 | Open Avatar | The pirate under From the shop, and a button for more |
+| LOOK-74 | Go to Borders in Customise, choose Still and use it | Sam sees the still one |
+| LOOK-76 | Tap More in the shop on Borders | All the borders for sale, not just one |
+| LOOK-75 | Open Avatars | The pirate under From the shop, and a button for more |
 
 ### A level from before levels got slower
 
@@ -1163,7 +1163,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 |---|---|---|
 | SHOP-30 | Open Wood with 1,400 coins | Buy for 200, leaving 1,200 |
 | SHOP-31 | Buy it while Cloudflare can’t be reached | Says so, and nothing is spent |
-| SHOP-32 | Buy it, then Use it | Use it, then Take it off. It’s under Yours |
+| SHOP-32 | Buy it, then Use it | Use it, then Take it off. It’s in Customise, and not marked as new, as it’s been used |
 | SHOP-33 | Buy and use Sunset and Snowfall | 400 left |
 | SHOP-34 | Play with Sam and a TV | Sam and the TV see the name card in the lobby |
 | SHOP-35 | Start the round | Only Ibrahim’s grid is wood |
@@ -1211,8 +1211,8 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | ACH-19 | Claim one that gives coins | The coins are added, once |
 | ACH-14 | Tap the reward of one that isn’t completed, a win effect | It plays on the podium, and says how far they’ve got |
 | ACH-15 | Use the back gesture | Profile, wearing the robot, with 10 left to claim |
-| ACH-16 | Look at Avatar, then Yours in the shop | The robot is in both. It isn’t for sale |
-| ACH-20 | Claim a title, then tap Title on Profile | Only the titles they have, and it’s on once they tap Change title |
+| ACH-16 | Look at Avatars in Customise, then the shop | The robot is yours, but it isn’t for sale |
+| ACH-20 | Claim a title, then tap Customise | It opens on Titles with the new one marked, and it’s on once they tap Use it |
 | ACH-17 | Finish the 25th round | It says so, but only once the round’s over. Tapping it on a main page opens Achievements |
 | ACH-18 | Sign in on another phone | The robot and the coins are claimed there too, and it isn’t told again about the others |
 
@@ -1223,4 +1223,24 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | ACH-30 | Put on Grandmaster, Phoenix, Angel, Dragon’s cave, Flowering vine, Solid gold and Thunderstorm | All on |
 | ACH-31 | Make a lobby with Sam and a TV | Both see all of it |
 | ACH-32 | Play a round | Gold tiles and leaves along the line |
-| ACH-33 | Go to Border on Profile | The five from achievements are there. Taking Angel off goes back to the best from a level |
+| ACH-33 | Go to Borders in Customise | The five from achievements are there. Taking Angel off goes back to the best from a level |
+
+## Customise
+
+### Everything you own
+
+| Case | Do this | This should happen |
+|---|---|---|
+| CUST-01 | Get some things on another phone, then open Profile | Customise says how many are new |
+| CUST-02 | Tap Customise | It opens on Avatars, with the new ones first and dots on the other kinds |
+| CUST-10 | Open Borders, pick one and tap Use it | It shows at the top, then has the tick |
+| CUST-11 | Open Titles, pick one and tap Use it | It shows at the top, then has the tick |
+| CUST-12 | Open Name cards, pick one and tap Use it | It shows at the top, then has the tick |
+| CUST-13 | Open Tiles, pick one and tap Use it | It shows at the top, then has the tick |
+| CUST-14 | Open Lines, pick one and tap Use it | It shows at the top, then has the tick |
+| CUST-15 | Open Win effects, pick one and tap Use it | It shows at the top, then has the tick |
+| CUST-16 | Open Music, pick one and tap Use it | It shows at the top, then has the tick |
+| CUST-20 | Look at what’s saved | All of them are on |
+| CUST-21 | Pick the still Rainbow and use it, then go back to Plain | The tick moves |
+| CUST-22 | Listen to some music, then open Home | It goes back to the usual tune |
+| CUST-23 | Sign in on another phone | Nothing is marked as new there |

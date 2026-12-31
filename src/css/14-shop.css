@@ -587,13 +587,8 @@ p.none {
   color: #fff;
   opacity: 1;
 }
-#pick .pickof,
-#pick > .wide,
-#pick .moving-choice + div > .wide {
-  margin-top: 14px;
-}
 #pick .pickof {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 #pick .pickof :disabled {
   opacity: 0.4;

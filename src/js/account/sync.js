@@ -113,6 +113,7 @@ export const statsText = () =>
     days: state.days,
     xp: state.extraXp,
     rwd: state.claimedRewards,
+    sen: state.seenItems,
     rwn: state.toldAchievements,
     look: {
       a: state.avatar,
@@ -130,7 +131,7 @@ export const statsText = () =>
   });
 
 /** Adds saved stats to the ones on this phone. If both have the same round or day, the fuller one is kept. */
-function mergeStats({ hist, best, days, kwon, look, xp, rwd, rwn }) {
+function mergeStats({ hist, best, days, kwon, look, xp, rwd, rwn, sen }) {
   const merge = (theirs, ours, isBetter) => {
     for (const [key, value] of Object.entries(theirs || {})) if (isBetter(value, ours[key], key)) ours[key] = value;
   };
@@ -141,6 +142,7 @@ function mergeStats({ hist, best, days, kwon, look, xp, rwd, rwn }) {
   const both = (mine, theirs) => [...new Set([...mine, ...(Array.isArray(theirs) ? theirs : [])])];
   state.claimedRewards = both(state.claimedRewards, rwd);
   state.toldAchievements = both(state.toldAchievements, rwn);
+  if (Array.isArray(sen)) state.seenItems = both(state.seenItems || [], sen);
   if (Number.isInteger(xp)) state.extraXp = Math.max(xp, state.extraXp || 0);
   if (look && (look.t > state.lookChangedAt || !state.border)) {
     Object.assign(state, {

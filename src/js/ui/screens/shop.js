@@ -1,15 +1,6 @@
 // The Shop: everything for sale, sorted by tier, and a page about coins. Tapping something opens its panel (ui/itemPanel.js).
 import { settleCoins } from '../../account/coins.js';
-import {
-  avatarTheme,
-  AVATAR_THEMES,
-  EARN,
-  KIND_NAMES,
-  levelNeeded,
-  REWARDS,
-  STREAK_DAYS,
-  WARES,
-} from '../../core/shopItems.js';
+import { avatarTheme, AVATAR_THEMES, EARN, KIND_NAMES, levelNeeded, STREAK_DAYS, WARES } from '../../core/shopItems.js';
 import { TIER_ORDER, TIERS } from '../../core/tiers.js';
 import { owns } from '../../state/owned.js';
 import { state } from '../../state/store.js';
@@ -27,7 +18,7 @@ const ON_A_SHELF = 9;
 const ON_SCREEN = 4; // shelves
 
 let isCoinsOpen = false;
-let category = 'all'; // or 'owned', or a kind
+let category = 'all'; // or a kind
 let tierShown = 'all';
 let scrollBefore = 0;
 let createAccount = () => {};
@@ -102,8 +93,7 @@ function header(title) {
 // ---------- which ones to show ----------
 function filters() {
   const chips = make('div', 'chs');
-  for (const [id, name] of Object.entries({ all: 'All', owned: 'Owned', ...KIND_NAMES })) {
-    if (id === 'owned' && !owned().length) continue;
+  for (const [id, name] of Object.entries({ all: 'All', ...KIND_NAMES })) {
     const chip = makeButton(name, '', () => choose(id));
     chip.setAttribute('aria-pressed', category === id);
     chips.append(chip);
@@ -132,16 +122,12 @@ function drawKeepingChips() {
   chips.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
-const asWare = item => ({ ...item, ware: item.id, isAnimated: false });
 const byTier = (a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier);
-/** Everything that's theirs, with rewards from achievements. */
-const owned = () => [...WARES, ...REWARDS.map(asWare)].filter(({ ware }) => owns(ware));
 const inTier = wares => wares.filter(({ tier }) => tierShown === 'all' || tier === tierShown).sort(byTier);
 
 // ---------- everything for sale ----------
 function shelves(isPeek) {
   if (category === 'all') return everyKind(isPeek);
-  if (category === 'owned') return yours();
   const wares = inTier(WARES.filter(({ kind }) => kind === category));
   if (!wares.length) return [nothing()];
   const packs = category === 'avatar' && tierShown === 'all' ? [packHeading(), packShelf(drawShop)] : [];
@@ -176,7 +162,7 @@ const byTheme = wares => [
   ),
 ];
 function nothing() {
-  const what = category === 'all' || category === 'owned' ? 'things' : KIND_NAMES[category].toLowerCase();
+  const what = category === 'all' ? 'things' : KIND_NAMES[category].toLowerCase();
   return make('p', 'none', `No ${TIERS[tierShown].name.toLowerCase()} ${what} yet`);
 }
 const shelf = (kind, wares, className = '') => make('div', `shelf k-${kind}${className}`, ...wares.map(box));
@@ -197,14 +183,6 @@ function everyKind(isPeek) {
       row.dataset.kind = kind;
       return [make('div', 'sh', make('h2', '', KIND_NAMES[kind]), seeAll), row];
     });
-}
-function yours() {
-  const wares = inTier(owned());
-  if (!wares.length) return [nothing()];
-  return Object.keys(KIND_NAMES).flatMap(kind => {
-    const these = wares.filter(ware => ware.kind === kind);
-    return these.length ? [make('div', 'sh', make('h2', '', KIND_NAMES[kind])), shelf(kind, these)] : [];
-  });
 }
 
 /** One thing. Its shape suits what it is, which the CSS decides. An avatar's name is only in its panel. */

@@ -4,7 +4,7 @@ import { ACHIEVEMENTS } from '../core/achievements.js';
 import { coinsForWords, EARN, priceOf } from '../core/shopItems.js';
 import { levelFor } from '../core/looks.js';
 import { myXp } from '../state/levels.js';
-import { hasClaimed } from '../state/owned.js';
+import { hasClaimed, startSeeing } from '../state/owned.js';
 import { save, state } from '../state/store.js';
 import { askCloud } from './cloud.js';
 
@@ -84,6 +84,7 @@ function hear({ coins, owned, achievements }) {
   const next = owned.filter(id => priceOf(id) !== null);
   const hasChanged = state.coins !== coins || state.ownedItems.join() !== next.join();
   Object.assign(state, { coins, ownedItems: next });
+  startSeeing();
   if (Array.isArray(achievements)) state.paidAchievements = achievements;
   save();
   whenChanged(hasChanged);

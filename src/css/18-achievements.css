@@ -1,8 +1,8 @@
 /* Achievements, which open from Profile */
-#acach {
+:is(#acach, #cust) {
   position: relative;
 }
-#acach b {
+:is(#acach, #cust) b {
   position: absolute;
   right: 14px;
   top: 50%;
@@ -15,8 +15,11 @@
   font-size: 15px;
   line-height: 26px;
 }
-#acach b[hidden] {
+:is(#acach, #cust) b[hidden] {
   display: none;
+}
+#cust b {
+  background: #ff6b81;
 }
 #achs h1 {
   font-size: 36px;

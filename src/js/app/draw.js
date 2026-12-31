@@ -14,6 +14,7 @@ import { $ } from '../ui/dom.js';
 import { tellCompleted } from '../ui/screens/achievements.js';
 import { drawBreakdown } from '../ui/screens/breakdown.js';
 import { drawCount } from '../ui/screens/count.js';
+import { forgetCustomise } from '../ui/screens/customise.js';
 import { drawFriends } from '../ui/screens/friends.js';
 import { drawHome, releaseHeight } from '../ui/screens/home.js';
 import { drawLobby } from '../ui/screens/lobby.js';
@@ -63,6 +64,7 @@ export function draw() {
   for (const page in PAGES) $(page).hidden = page !== view && page !== beside.page;
   if (view !== 'home') releaseHeight();
   if (view !== 'shop') forgetShopPage();
+  if (view !== 'account') forgetCustomise();
   if (beside.drawn !== view) PAGES[view]?.();
   beside.drawn = '';
   drawRequestBadge();
