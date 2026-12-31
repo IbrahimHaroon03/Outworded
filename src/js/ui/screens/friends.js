@@ -16,6 +16,7 @@ import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton, scrollToTop } from '../dom.js';
 import { showStatuses, statusLine } from '../friendStatus.js';
 import { accountBadge, accountLook, titleTag } from '../playerColours.js';
+import { letScroll, rowsChanged } from '../scrollBox.js';
 import { shareText } from '../share.js';
 import { closeSheet, openSheet } from '../sheet.js';
 import { drawLeaderboard } from './leaderboard.js';
@@ -56,8 +57,8 @@ export function drawFriends() {
   const friends = byName(state.friends);
   const sent = byName(state.sentRequests);
   $('freq').hidden = !requests.length;
-  $('freq').replaceChildren(
-    make('h2', '', 'Friend requests'),
+  fill(
+    'freqs',
     ...requests.map(([id, name]) =>
       personRow(
         id,
@@ -71,8 +72,9 @@ export function drawFriends() {
       ),
     ),
   );
-  $('frl').replaceChildren(...(friends.length ? friends.map(friendRow) : [make('p', '', 'No friends yet.')]));
-  $('fsent').replaceChildren(
+  fill('frl', ...(friends.length ? friends.map(friendRow) : [make('p', '', 'No friends yet.')]));
+  fill(
+    'fsent',
     ...sent.map(([id, name]) =>
       personRow(
         id,
@@ -82,6 +84,11 @@ export function drawFriends() {
     ),
   );
   drawRecent();
+}
+const LISTS = ['frl', 'freqs', 'frecs', 'fsent'];
+function fill(id, ...rows) {
+  $(id).replaceChildren(...rows);
+  rowsChanged($(id));
 }
 const byName = people => Object.entries(people).sort((a, b) => a[1].localeCompare(b[1]));
 
@@ -162,8 +169,8 @@ const askToRemove = (id, name) =>
 function drawRecent() {
   const people = state.recentPlayers.filter(({ id }) => !state.friends[id] && !state.friendRequests[id]);
   $('frec').hidden = !people.length;
-  $('frec').replaceChildren(
-    make('h2', '', 'Recently played with'),
+  fill(
+    'frecs',
     ...people.map(({ id, n: name }) =>
       personRow(
         id,
@@ -208,6 +215,7 @@ export function goBackToFriends() {
 export function setUpFriends(createAccount) {
   $('fgo').onclick = createAccount;
   $('addf').onsubmit = addByName;
+  for (const id of LISTS) letScroll($(id));
   $('fshare').onclick = ({ target }) =>
     shareText(
       target,

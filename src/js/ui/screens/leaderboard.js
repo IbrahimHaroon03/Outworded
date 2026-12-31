@@ -8,6 +8,7 @@ import { $, labelled, make, makeButton } from '../dom.js';
 import { easeHeight, glide } from '../glide.js';
 import { accountBadge, accountLook } from '../playerColours.js';
 import { fitHighlight, watchHighlight } from '../segments.js';
+import { letScroll, rowsChanged } from '../scrollBox.js';
 import { closeSheet, openSheet } from '../sheet.js';
 import { tappable } from '../wordParts.js';
 
@@ -51,6 +52,7 @@ function keepParts(box, today, yesterday, isOnFriends) {
   const tabs = make('div', 'tabs');
   const list = make('div');
   const frame = make('div', 'bw', list);
+  letScroll(list);
   for (const [day, text] of [
     [yesterday, 'Yesterday'],
     [today, 'Today'],
@@ -122,6 +124,7 @@ function showLoading(parts) {
   const rows = Math.min(MOST_EMPTY_ROWS, 1 + Object.keys(state.friends).length);
   parts.list.className = 'waiting';
   parts.list.replaceChildren(labelled(make('div'), 'Loading'), ...Array.from({ length: rows }, () => make('div', 'r')));
+  rowsChanged(parts.list);
 }
 
 /** Swaps the list. If it was loading, each row's contents rise into the empty rows, one after another. */
@@ -133,6 +136,8 @@ function show(parts, content, picture = '') {
   list.replaceChildren(...content);
   parts.isLoading = false;
   parts.picture = picture;
+  list.scrollTop = 0;
+  rowsChanged(list);
   if (!isLoading) return;
   if (oldHeight) easeHeight(frame, oldHeight);
   setTimeout(() => list.classList.remove('arriving'), ARRIVING_TAKES); // or it would play again on coming back to the page

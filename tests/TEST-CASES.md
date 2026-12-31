@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 649 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 653 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1245,3 +1245,19 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | CUST-21 | Pick the still Rainbow and use it, then go back to Plain | The tick moves |
 | CUST-22 | Listen to some music, then open Home | It goes back to the usual tune |
 | CUST-23 | Sign in on another phone | Nothing is marked as new there |
+
+## Long lists
+
+### Lots of friends
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LONG-01 | Open Friends with 16 friends who have all played | Neither box takes over the page. The leaderboard starts at 1st, with your row kept in view |
+| LONG-02 | Scroll the friends box to the end | The last friend is there and works, and the page hasn’t moved |
+| LONG-03 | Open the last friend’s stats and come back | The box is where it was |
+
+### Only a few friends
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LONG-10 | Open Friends with 3 friends | The box is only as tall as it needs to be |
