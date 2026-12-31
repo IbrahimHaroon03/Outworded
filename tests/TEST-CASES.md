@@ -197,7 +197,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | DAILY-01 | Two people tap Play on the same day | Both get exactly the same grid, 4 × 4 for 2 minutes |
 | DAILY-02 | Close the app in the middle and open it again | You carry on from where you were. You can’t restart |
 | DAILY-03 | Open an invite link in the middle | The daily round carries on |
-| DAILY-04 | Finish | “Best daily score yet!”, the streak, and Share result |
+| DAILY-04 | Finish | “Best daily score yet!”, the streak, the words you found out of all there were, and Share result |
 | DAILY-05 | Tap Share result on a computer | Copies a short text with the date, points, words and longest word |
 | DAILY-06 | Tap Home, then Daily challenge again | The button says See result and shows today’s score |
 | DAILY-07 | Tap See result | The result again, not another go |

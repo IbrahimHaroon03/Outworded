@@ -51,9 +51,10 @@ export function drawAloneResult(me, possibleWords) {
   $('spl').textContent = last.s === 1 ? 'point' : 'points';
   $('swn').textContent = plural(last.n, 'word');
 
-  const [bestValue, possible] = $('sfacts').querySelectorAll('b');
-  $('sfacts').querySelector('span').textContent = beatOld ? 'Old best' : isDaily ? 'Best daily' : 'High score';
-  bestValue.textContent = beatOld ? last.old : best?.s || 'None yet';
+  // A daily shows this grid's words. An old best could be from a grid with a lot more in it, or a lot fewer
+  const [first, possible] = $('sfacts').querySelectorAll('b');
+  $('sfacts').querySelector('span').textContent = isDaily ? 'Found' : beatOld ? 'Old best' : 'High score';
+  first.textContent = isDaily ? me.words.length : beatOld ? last.old : best?.s || 'None yet';
   possible.textContent = possibleWords;
   showLengthBars('slens', countLengths(me.words), '', settings.minLetters);
   drawLevelCard($('slvl'), state.round);
