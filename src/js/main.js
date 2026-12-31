@@ -66,12 +66,14 @@ import { setUpAchievements, tellCompleted } from './ui/screens/achievements.js';
 import { drawShop, setUpShop, showInShop } from './ui/screens/shop.js';
 import { drawProfile, setUpProfile } from './ui/screens/profile.js';
 import { setUpTauntBar } from './ui/tauntBar.js';
+import { setUpFitScreen } from './ui/fitScreen.js';
 
 const DAILY_REFRESH = 30000;
 const REQUEST_CHECK = 45000;
 const FIRST_SYNC = 1500;
 
 function setUpEverything() {
+  setUpFitScreen();
   onRedraw(draw);
   setUpMySettings();
   setUpCountSpeed();

@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 659 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 660 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1272,6 +1272,12 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | TAB-02 | Find words with it on its side, then upright | The timer and everyone’s words are on the left of the grid, or around it upright. Swiping works both ways |
 | TAB-03 | See the podium | 4th place and the shared words are beside the podium, with the buttons along the bottom, all on one screen |
 | TAB-04 | Open the breakdown | Your words are on the left and everyone else’s on the right |
+
+### A very big tablet
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TAB-07 | Play a Time challenge, turning it halfway | Everything has grown to fill the screen, and swiping still picks the right letters |
 
 ### The main pages at every size of tablet
 

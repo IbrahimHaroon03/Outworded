@@ -1,7 +1,7 @@
 // Fixed values used across the app. Nothing here changes while it runs.
 
 // Raise this with every update. The build writes it into version.txt too, and phones only play together on the same version.
-export const VERSION = 120;
+export const VERSION = 121;
 
 export const HOME_URL = location.origin + location.pathname;
 export const INVITE_URL = `${HOME_URL}?v=${VERSION}`;
@@ -24,7 +24,7 @@ export const INVITE_TOPIC = GAME_TOPIC + 'invite/';
 export const PUSH_URL = window.PUSH_URL ?? 'https://outworded.ibrahim-haroon03.workers.dev/';
 
 // How long someone can be off the page before they leave the lobby.
-export const AWAY_LIMIT = window.AWAY || 120000;
+export const AWAY_LIMIT = window.AWAY || 121000;
 // From Start being tapped to the letters showing.
 export const COUNTDOWN = 3500;
 
