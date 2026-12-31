@@ -50,6 +50,7 @@ import { setUpDefinitions } from './ui/definitions.js';
 import { $ } from './ui/dom.js';
 import { setUpItemPanel } from './ui/itemPanel.js';
 import { setUpInstall } from './ui/install.js';
+import { setUpTurning } from './ui/turning.js';
 import { setUpLookAtTv } from './ui/lookAtTv.js';
 import { setUpCountSpeed } from './ui/countSpeed.js';
 import { setUpChoices, setUpMySettings } from './ui/mySettings.js';
@@ -77,6 +78,7 @@ function setUpEverything() {
   loadDictionary();
   setUpVersionCheck();
   setUpInstall();
+  setUpTurning();
   setUpRoom(roomEvents, reportToPhones);
   setUpTvLink(() => !!room);
   setUpAway();

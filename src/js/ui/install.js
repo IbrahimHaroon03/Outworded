@@ -2,7 +2,7 @@
 import { IS_IPHONE, IS_TV } from '../device.js';
 import { $ } from './dom.js';
 
-const isInstalled = matchMedia('(display-mode:standalone)').matches || navigator.standalone;
+export const isInstalled = matchMedia('(display-mode:standalone)').matches || navigator.standalone;
 /** An iPhone's browser, where the app might also be installed: links always open here, so the lobby offers to swap. */
 export const isIPhoneBrowser = IS_IPHONE && !isInstalled;
 
