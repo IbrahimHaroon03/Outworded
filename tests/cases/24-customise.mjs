@@ -49,6 +49,7 @@ export default {
         await p.tap(`.custall [aria-label="${wear[kind]}"]`); await t.pass(500);
         t.check.is('ringed', await p.count('.custall [data-is][aria-pressed=true]'), 1);
         if (kind === 'Tiles' || kind === 'Lines') { t.check.is('a word joined up', await p.count('.custsee .tb .on'), 4); }
+        if (kind === 'Name cards') { const look = () => p.page.evaluate(() => getComputedStyle(document.querySelector('.custsee .ncard')).background); const reef = await look(); await p.tap('.custall [data-is="tide"]'); const tide = await look(); await p.tap('.custall [data-is=""]'); const plain = await look(); t.check.is('each card looks different at the top', new Set([reef, tide, plain]).size, 3); await p.tap('.custall [data-is="reef"]'); }
         t.check.that('the picture is there', await p.sees('.custsee > *'));
         if (kind === 'Borders') { t.check.is('switch', await p.text('.pickof [aria-pressed=true]'), 'Still'); await p.tap('.pickof button >> nth=1'); } await p.tap('#pick .sure button'); await t.pass(300);
         t.check.is('ticks', await p.page.evaluate(() => [...document.querySelectorAll('.custall .owntick')].map(x => x.parentNode.getAttribute('aria-label'))), [wear[kind]]);
@@ -56,6 +57,12 @@ export default {
         t.check.that('fits', await p.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       }, { picture: true });
     }
+    await t.step('CUST-19', 'Scroll down Avatars and pick one near the end', 'The picture at the top stays on the screen and changes', async () => {
+      await go(p, 'Avatars'); await p.page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await t.pass(300); await p.page.waitForTimeout(300);
+      t.check.that('still there', await p.page.evaluate(() => { const { top, bottom } = document.querySelector('.custsee').getBoundingClientRect(); return scrollY > 200 && !!document.querySelector('.custsee.pinned') && top >= 0 && bottom < innerHeight / 2; }));
+      const last = p.page.locator('.faces button').last(); await last.click(); const id = await last.getAttribute('data-is'); await p.page.waitForTimeout(400);
+      t.check.is('shows it', await p.count(`.custsee .face[src*="/${id}.webp"]`), 1);
+    }, { picture: true });
     await t.step('CUST-20', 'Look at what’s saved', 'All of them are on', async () => {
       const s = await p.saved_();
       t.check.is('on', [s.bdr, s.bds, s.ttl, s.crd, s.skin, s.lin, s.lis, s.eff, s.mpk], [30, 0, 'golden-touch', 'reef', 'galaxy', 'rainbow', 0, 'hearts', 'island']);
