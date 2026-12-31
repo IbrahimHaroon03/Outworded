@@ -418,6 +418,49 @@
   font-size: 18px;
 }
 
+/* Long lists stop growing after a few rows, with half a row showing that there's more, and scroll instead. The padding is room for
+   outlines and borders, which would be cut off */
+[data-scrolls] {
+  --above: 0px;
+  --below: 0px;
+  max-height: 392px;
+  margin: 0 -8px;
+  padding: 0 8px 5px;
+  overflow: hidden auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+[data-scrolls]::-webkit-scrollbar {
+  display: none;
+}
+[data-scrolls][data-above] {
+  --above: 26px;
+}
+[data-scrolls][data-below] {
+  --below: 40px;
+}
+[data-scrolls]:is([data-above], [data-below]) {
+  -webkit-mask-image: linear-gradient(#0000, #000 var(--above), #000 calc(100% - var(--below)), #0000);
+  mask-image: linear-gradient(#0000, #000 var(--above), #000 calc(100% - var(--below)), #0000);
+}
+.bw [data-scrolls] {
+  max-height: 356px;
+  margin: 0 -4px;
+  padding: 0 4px 4px;
+  -webkit-mask: none;
+  mask: none;
+}
+/* Your row stays in view, at whichever end it's past */
+.bw [data-scrolls] .mine {
+  position: sticky;
+  top: 4px;
+  bottom: 0;
+  z-index: 1;
+}
+.bw :is([data-above], [data-below]) .mine {
+  box-shadow: 0 0 0 6px var(--box);
+}
+
 /* While it loads: empty rows that gently pulse. Then each row's contents rise in, one row after another */
 .board .waiting .r {
   height: 48px;
