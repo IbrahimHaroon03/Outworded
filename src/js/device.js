@@ -4,6 +4,10 @@
 export const IS_CAST = /[?&]cast\b/.test(location.search);
 export const IS_TV = IS_CAST || /[?&]tv\b/.test(location.search);
 
+/** iPads say they're Macs, but Macs don't have a touch screen. */
+export const IS_IPHONE =
+  /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 export const canVibrate = () => !!navigator.vibrate;
 export const wantsLessMovement = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Phones have their own box for sharing. Computers copy the text instead.

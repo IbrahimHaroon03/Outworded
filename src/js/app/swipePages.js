@@ -1,4 +1,5 @@
 // Swiping left or right between the main pages. The page follows the finger with the next one beside it, fading as they go.
+import { IS_IPHONE } from '../device.js';
 import { state } from '../state/store.js';
 import { lightTab, TABS } from '../ui/bottomBar.js';
 import { $ } from '../ui/dom.js';
@@ -11,7 +12,6 @@ import { isSheetOpen } from '../ui/sheet.js';
 import { drawBeside } from './draw.js';
 import { openTab } from './navigation.js';
 
-const IS_IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const EDGE = IS_IPHONE ? 20 : 0; // an iPhone's own back gesture starts this close to the sides. Android takes its own ones away from us
 const DECIDE_AFTER = 8; // pixels before it's clear which way a finger is going
 const STEEPEST = 1.2; // thumbs move in a curve, so it can go up or down a little more than across
