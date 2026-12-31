@@ -73,7 +73,7 @@ function drawBar(side, rank, isOut) {
   if (isOut) markOut(name, side.name);
   element.style.setProperty('--c', colourOf(side.id));
   if (rank === 1 && side.score > 0) element.innerHTML = CROWN;
-  element.append(onBar(tvBadge(side.id, side.name, 92)), bar, make('div', 'nm', name, wordsOf(side)));
+  element.append(onBar(tvBadge(side.id, side.name, 92), element), bar, make('div', 'nm', name, wordsOf(side)));
   return { element, bar, points };
 }
 

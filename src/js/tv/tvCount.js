@@ -107,7 +107,8 @@ function drawGrid(word) {
 
 const badgeSize = isMany => (isMany ? 56 : 88);
 function drawColumn({ id, name, words }, isMany) {
-  const column = make('div', 'col', make('div', 'pop'), onBar(tvBadge(id, name, badgeSize(isMany))), make('div', 'pil', make('b', '', '0')),
+  const column = make('div', 'col');
+  column.append(make('div', 'pop'), onBar(tvBadge(id, name, badgeSize(isMany)), column), make('div', 'pil', make('b', '', '0')),
     make('div', 'nm', make('b', '', name), make('small', '', plural(words.length, 'word'))));
   column.style.setProperty('--c', colourOf(id));
   return column;
