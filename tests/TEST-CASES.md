@@ -954,7 +954,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| LOOK-20 | Finish a round | Under Found and Possible: your Lvl, the XP you earned and how far to go |
+| LOOK-20 | Finish a round | Under everyone’s shared and unique words: your Lvl, the XP you earned and how far to go |
 | LOOK-21 | Reach level 5 | The bar fills, the number changes, then a gold box with the Bronze border and Use it |
 | LOOK-22 | Open Breakdown | The box isn’t shown twice |
 

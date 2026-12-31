@@ -9,6 +9,7 @@ import { gameOfRound, longestWord, roundKey, roundName } from '../state/roundInf
 import { state } from '../state/store.js';
 import { throwConfetti } from '../ui/confetti.js';
 import { make } from '../ui/dom.js';
+import { mixKey, sideMix } from '../ui/mixBar.js';
 import { colourOf, effectOf, markOut, onBar } from '../ui/playerColours.js';
 import { letterTiles, onTvPage, showOnTvPage, tvBadge, whoStarts } from './tvParts.js';
 import { reportToPhones } from './tvReport.js';
@@ -64,13 +65,15 @@ function fitBars(bars) {
   for (const bar of bars) bar.height *= share;
 }
 
+/** Shared and unique words, or just how many if there was nobody to share with. */
+const wordsOf = side => (count.sides.length > 1 ? sideMix(side) : make('small', '', plural(side.words.length, 'word')));
 function drawBar(side, rank, isOut) {
   const element = make('div', 'pi'); const points = make('b', '', '0'); const name = make('b', '', side.name);
   const bar = make('div', 'bx', points, make('span', '', side.average ? 'average' : side.score === 1 ? 'point' : 'points'));
   if (isOut) markOut(name, side.name);
   element.style.setProperty('--c', colourOf(side.id));
   if (rank === 1 && side.score > 0) element.innerHTML = CROWN;
-  element.append(onBar(tvBadge(side.id, side.name, 92)), bar, make('div', 'nm', name, make('span', '', plural(side.words.length, 'word'))));
+  element.append(onBar(tvBadge(side.id, side.name, 92)), bar, make('div', 'nm', name, wordsOf(side)));
   return { element, bar, points };
 }
 
@@ -80,7 +83,7 @@ function drawList(others, sides, isOut) {
   const all = [...others.map(side => [side, sides]), ...players.map(player => [player, players])]; const total = all.length; const most = total > 10 ? 9 : 10;
   const rows = all.slice(0, most).map(([side, rivals], i) => {
     const name = make('b', '', side.name); const row = make('div', 'rr', make('i', '', ordinal(placeOf(side, rivals))), tvBadge(side.id, side.name), name,
-      make('small', '', plural(side.words.length, 'word')), make('strong', '', side.score));
+      wordsOf(side), make('strong', '', side.score));
     if (isOut(side)) markOut(name, side.name);
     if (isTeams) {
       row.classList.add('tmr');
@@ -98,7 +101,7 @@ function longestWordBox(sides) {
   if (!word) return [];
   const found = new Set(sides.flatMap(({ words }) => words)).size; const fact = (label, value) => make('div', '', make('span', '', label), make('b', '', value));
   return [make('div', 'lw', make('span', '', 'Longest possible word'), letterTiles(word.toUpperCase(), word.length > 11 ? 25 : word.length > 9 ? 31 : 36),
-    make('div', 'fc', fact('Found', found), fact('Possible', board.words.length)))];
+    make('div', 'fc', fact('Found', found), fact('Possible', board.words.length)), ...(sides.length > 1 ? [mixKey()] : []))];
 }
 
 function raiseBars(bars, bestScore) {

@@ -13,6 +13,7 @@ import { save, state } from '../../state/store.js';
 import { throwConfetti } from '../confetti.js';
 import { $, make, scrollToTop } from '../dom.js';
 import { drawLevelCard } from '../levelCard.js';
+import { mixKey, sideMix } from '../mixBar.js';
 import { colourOf, effectOf, markOut, onBar, playerBadge } from '../playerColours.js';
 
 export const CROWN =
@@ -62,12 +63,20 @@ export function drawPodium(sides, knockout) {
   const order = bars.length > 2 ? [1, 0, 2] : bars.length > 1 ? [1, 0] : [0]; // second, first, third
   $('stand').replaceChildren(...order.map(place => bars[place].element));
   drawList(ranked.slice(3), sides, isTeams, isOut);
-  const [found, possible] = $('facts').querySelectorAll('b');
-  found.textContent = new Set(sides.flatMap(({ words }) => words)).size;
-  possible.textContent = count.board.words.length;
+  drawMixes(ranked);
   $('stand').classList.toggle('dressed', !!$('stand').querySelector('.rg'));
   drawLevelCard($('plvl'), count.round, wantsLessMovement() ? 0 : PODIUM_SETTLED * 1000);
   raiseBars(bars, ranked[0].score);
+}
+
+/** Everyone's shared and unique words, and how many were found of all there were. */
+function drawMixes(ranked) {
+  const { words, board } = count;
+  $('mixes').replaceChildren(
+    mixKey(),
+    ...ranked.map(side => make('div', 'mixrow', playerBadge(side.id, side.name), sideMix(side))),
+    make('p', '', 'Found ', make('b', '', words.length), ' of ', make('b', '', board.words.length), ' possible'),
+  );
 }
 
 function drawBar(side, rank, isOut) {
