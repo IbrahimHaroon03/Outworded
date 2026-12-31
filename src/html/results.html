@@ -1,52 +1,62 @@
 <section id="results" hidden>
   <div id="solo" hidden>
-    <p id="sset"></p>
-    <h1 id="stitle"></h1>
-    <div id="scr">
-      <svg width="46" height="36" viewBox="0 0 30 24" fill="#ffd84a" aria-hidden="true"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg>
-    </div>
-    <div id="ring">
-      <svg width="204" height="204" viewBox="0 0 204 204" aria-hidden="true"><circle cx="102" cy="102" r="91" fill="none" stroke="#1c3764" stroke-width="20"/><circle id="arc" cx="102" cy="102" r="91" fill="none" stroke-width="20" stroke-linecap="round" pathLength="100" transform="rotate(-90 102 102)"/></svg>
-      <div class="in">
-        <div class="big" id="spts"></div>
-        <b id="spl"></b>
-        <small id="swn"></small>
+    <div class="part ga">
+      <p id="sset"></p>
+      <h1 id="stitle"></h1>
+      <div id="scr">
+        <svg width="46" height="36" viewBox="0 0 30 24" fill="#ffd84a" aria-hidden="true"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg>
       </div>
+      <div id="ring">
+        <svg width="204" height="204" viewBox="0 0 204 204" aria-hidden="true"><circle cx="102" cy="102" r="91" fill="none" stroke="#1c3764" stroke-width="20"/><circle id="arc" cx="102" cy="102" r="91" fill="none" stroke-width="20" stroke-linecap="round" pathLength="100" transform="rotate(-90 102 102)"/></svg>
+        <div class="in">
+          <div class="big" id="spts"></div>
+          <b id="spl"></b>
+          <small id="swn"></small>
+        </div>
+      </div>
+      <p id="smsg"></p>
     </div>
-    <p id="smsg"></p>
-    <div id="board" class="card board" hidden></div>
-    <div id="sfacts" class="facts">
-      <div><span>Found</span><b></b></div>
-      <div><span>Possible</span><b></b></div>
+    <div class="part gb">
+      <div id="board" class="card board" hidden></div>
+      <div id="sfacts" class="facts">
+        <div><span>Found</span><b></b></div>
+        <div><span>Possible</span><b></b></div>
+      </div>
+      <div id="slvl" hidden></div>
+      <div id="slens" class="lens"></div>
+      <button class="go" id="next">Play again</button>
+      <div class="row"><button id="sall">Breakdown</button><button id="back">Home</button></div>
     </div>
-    <div id="slvl" hidden></div>
-    <div id="slens" class="lens"></div>
-    <button class="go" id="next">Play again</button>
-    <div class="row"><button id="sall">Breakdown</button><button id="back">Home</button></div>
   </div>
   <h1 id="rtitle" style="font-size:36px"></h1>
   <p id="rsub" style="margin:4px 0 0"></p>
   <p id="rtap" style="margin:2px 0 14px;font-size:14px;color:#a9c2ee">Tap any word to see what it means. <button class="lk" data-how>How scoring works</button></p>
   <div class="ends" id="tvends"></div>
-  <div id="totbox">
-    <h2 id="toth"></h2>
-    <div id="tot" class="rank"></div>
-  </div>
-  <div id="blvl" hidden></div>
-  <p id="wait" role="status"></p>
-  <div id="det">
-    <div id="long" class="long"></div>
-    <div id="mlens" class="lens"></div>
-    <div id="uqbox">
-      <h2 id="ut"></h2>
-      <p id="un"></p>
-      <div class="chips" id="uq"></div>
+  <div class="part ra">
+    <div id="totbox">
+      <h2 id="toth"></h2>
+      <div id="tot" class="rank"></div>
     </div>
-    <h2 id="mt"></h2>
-    <div class="chips" id="mine"></div>
+    <div id="blvl" hidden></div>
+    <p id="wait" role="status"></p>
+  </div>
+  <div id="det">
+    <div class="part da">
+      <div id="long" class="long"></div>
+      <div id="mlens" class="lens"></div>
+      <div id="uqbox">
+        <h2 id="ut"></h2>
+        <p id="un"></p>
+        <div class="chips" id="uq"></div>
+      </div>
+      <h2 id="mt"></h2>
+      <div class="chips" id="mine"></div>
+    </div>
     <div id="others"></div>
-    <h2>Good ones you missed</h2>
-    <div class="chips" id="missed"></div>
+    <div class="part dc">
+      <h2>Good ones you missed</h2>
+      <div class="chips" id="missed"></div>
+    </div>
     <div class="ends"></div>
     <div class="row" id="sends" style="margin-top:10px">
       <button id="sclose">Back to score</button>

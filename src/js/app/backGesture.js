@@ -37,7 +37,17 @@ const mayAdd = () => hasTapped && (navigator.userActivation?.isActive ?? true);
 export function prepareBack() {
   if (IS_TV || whenRemoved) return;
   if (!isBackUseful()) removeSpares();
-  else if (mayAdd()) while (spares < SPARES) history.pushState({ spare: ++spares }, '');
+  else if (mayAdd()) addSpares();
+}
+function addSpares() {
+  try {
+    while (spares < SPARES) {
+      history.pushState({ spare: spares + 1 }, '');
+      spares++;
+    }
+  } catch {
+    // Safari only allows so many in half a minute. The next tap tries again.
+  }
 }
 
 /** Steps back to the first entry. Also done before the page reloads itself, or old copies would be left in the history. */

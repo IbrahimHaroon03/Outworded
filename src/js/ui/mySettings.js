@@ -26,7 +26,7 @@ const VIBRATION_ROW =
 
 /** Fills in each panel (class `mine`). */
 export function setUpMySettings() {
-  const content = `<summary>${ICON}<span>My settings</span><small>Only on your phone</small></summary>${SWITCHES.map(switchRow).join('')}${canVibrate() ? VIBRATION_ROW : ''}${notificationPanel(NOTIFICATION_SWITCHES.map(switchRow).join(''))}`;
+  const content = `<summary>${ICON}<span>My settings</span><small>Only on this device</small></summary>${SWITCHES.map(switchRow).join('')}${canVibrate() ? VIBRATION_ROW : ''}${notificationPanel(NOTIFICATION_SWITCHES.map(switchRow).join(''))}`;
   for (const panel of document.querySelectorAll('.mine')) panel.innerHTML = content;
   setUpNotificationSettings();
   for (const slider of document.querySelectorAll('.vs1 input')) {
