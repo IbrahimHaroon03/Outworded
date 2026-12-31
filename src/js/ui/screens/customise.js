@@ -46,6 +46,7 @@ export function setUpCustomise(openShop) {
 }
 export const isCustomising = () => isOpen;
 export function forgetCustomise() {
+  watcher?.disconnect();
   if (isOpen) startPreview({}); // stops the one that's playing
   isOpen = false;
 }
@@ -105,13 +106,27 @@ function draw() {
   $('pick').replaceChildren(
     back,
     make('div', 'custh', make('h1', '', 'Customise'), shop),
+    make('i', 'custtop'),
     make('div', `custsee see-${kind}`),
     chips(),
     make('div', 'custall', ...LISTS[kind]()),
     make('div', 'sure hid', make('div', 'got'), makeButton('Use it', 'wide hid', use)),
   );
+  watchTop();
   drawPreview();
   showButton();
+}
+
+let watcher = null;
+/** Notices when the picture has stuck to the top, which is once the mark above it has gone. */
+function watchTop() {
+  watcher?.disconnect();
+  watcher = new IntersectionObserver(([{ isIntersecting, boundingClientRect }]) =>
+    $('pick')
+      .querySelector('.custsee')
+      ?.classList.toggle('pinned', !isIntersecting && boundingClientRect.top < 0),
+  );
+  watcher.observe($('pick').querySelector('.custtop'));
 }
 
 function chips() {

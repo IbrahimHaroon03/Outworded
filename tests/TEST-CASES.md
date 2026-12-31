@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 648 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 649 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1240,6 +1240,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | CUST-14 | Open Lines, pick one and tap Use it | It shows at the top, then has the tick |
 | CUST-15 | Open Win effects, pick one and tap Use it | It shows at the top, then has the tick |
 | CUST-16 | Open Music, pick one and tap Use it | It shows at the top, then has the tick |
+| CUST-19 | Scroll down Avatars and pick one near the end | The picture at the top stays on the screen and changes |
 | CUST-20 | Look at what’s saved | All of them are on |
 | CUST-21 | Pick the still Rainbow and use it, then go back to Plain | The tick moves |
 | CUST-22 | Listen to some music, then open Home | It goes back to the usual tune |
