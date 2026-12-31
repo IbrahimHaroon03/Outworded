@@ -99,6 +99,7 @@ const forgetAccount = () =>
     postedDays: {},
     coins: 0,
     ownedItems: [],
+    seenItems: null,
     waitingCoins: [],
     coinNotes: [],
     claimedRewards: [],

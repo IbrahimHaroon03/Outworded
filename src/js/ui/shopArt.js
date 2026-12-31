@@ -82,6 +82,10 @@ const DISC = (label, detail) =>
   `<circle cx="60" cy="40" r="31" fill="#0a1226"/><circle cx="60" cy="40" r="25" fill="none" stroke="#24355e" stroke-width="1.500"/><circle cx="60" cy="40" r="20" fill="none" stroke="#24355e" stroke-width="1.500"/><circle cx="60" cy="40" r="15" fill="${label}"/>${detail}`;
 /** A record for each music pack. */
 const RECORDS = {
+  '': [
+    '#7f93b8',
+    '<path d="M57 47V32l10-3v14" stroke="#fff" stroke-width="2.200" fill="none" stroke-linejoin="round"/><circle cx="54.500" cy="47" r="3" fill="#fff"/><circle cx="64.500" cy="43.500" r="3" fill="#fff"/>',
+  ],
   fiddle: [
     '#a5522d',
     '<path d="M60 28v20" stroke="#ffe0b0" stroke-width="2"/><path d="M60 34c-5 0-5 4-3 6-3 2-3 9 3 9s6-7 3-9c2-2 2-6-3-6z" fill="#ffb45c"/><path d="M69 31L55 49" stroke="#fff" stroke-width="1.500"/>',
@@ -146,6 +150,24 @@ const LEAF = 'M0-9C6-5 6 4 0 9C-6 4-6-5 0-9z';
 const STAR = 'M0-9l2.700 5.700 6.200.8-4.600 4.300 1.200 6.200L0 4l-5.500 3 1.200-6.200L-8.900-2.500l6.200-.8z';
 const WING = 'M0 0C4-10 15-11 14-3 13 2 6 2 0 0 6 1 11 6 8 9 4 12 1 6 0 0z';
 const PICTURES = {
+  confetti: () =>
+    each(
+      [
+        [20, 20, 20, '#5cc8ff'],
+        [45, 14, -30, '#ffd84a'],
+        [70, 24, 45, '#ff6f91'],
+        [96, 16, 10, '#4be5a4'],
+        [30, 46, 60, '#ff9f43'],
+        [58, 42, -15, '#4be5a4'],
+        [86, 48, 30, '#c08bff'],
+        [104, 40, 70, '#ffd84a'],
+        [16, 62, 5, '#ff6f91'],
+        [46, 66, 40, '#5cc8ff'],
+        [76, 68, -40, '#ff9f43'],
+      ],
+      (x, y, turn, colour) =>
+        `<rect x="${x}" y="${y}" width="9" height="6" rx="1.500" fill="${colour}" transform="rotate(${turn} ${x} ${y})"/>`,
+    ),
   meteors: () =>
     '<path d="M0 0h120v80H0z" fill="#140f33"/>' +
     each(

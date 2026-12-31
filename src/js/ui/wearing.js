@@ -1,13 +1,14 @@
 // Putting things on and taking them off, whether they came from the shop or an achievement.
 import { ANIMATED, borderItem, comesBothWays, levelNeeded } from '../core/shopItems.js';
 import { myLook } from '../state/levels.js';
+import { markSeen } from '../state/owned.js';
 import { state } from '../state/store.js';
 import { borderOf } from './itemPictures.js';
 import { changeLook } from './levelCard.js';
 import { isMyLineStill } from './lines.js';
 
 /** Where what's being worn is kept. */
-const SLOTS = {
+export const SLOTS = {
   tiles: 'tiles',
   card: 'card',
   effect: 'winEffect',
@@ -27,6 +28,7 @@ export function isInUse(item, isAnimated) {
   return !comesBothWays(item) || isAnimated !== isMyLineStill();
 }
 export function putOn(item, isAnimated) {
+  markSeen([item.id]);
   if (item.kind === 'border') changeLook({ border: borderOf(item), borderStill: 0 });
   else changeLook({ [SLOTS[item.kind]]: item.id, ...(comesBothWays(item) ? { lineStill: isAnimated ? 0 : 1 } : {}) });
 }

@@ -37,6 +37,7 @@ export const state = {
   musicPack: '',
   coins: 0,
   ownedItems: [],
+  seenItems: null,
   waitingCoins: [],
   coinNotes: [],
   claimedRewards: [],

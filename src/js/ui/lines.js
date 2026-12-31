@@ -271,6 +271,6 @@ export function linePicture(id, isStill) {
     [1.9, 1.6],
     [2.6, 0.45],
   ]);
-  svg.querySelector('.gaps').remove(); // no letters here
+  svg.querySelector('.gaps')?.remove(); // no letters here
   return svg;
 }

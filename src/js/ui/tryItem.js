@@ -30,7 +30,7 @@ export function listenTo(pack) {
       for (const other of buttons) other.setAttribute('aria-pressed', !isOn && other === button);
       record.classList.toggle('on', !isOn);
       if (isOn) tryMusic();
-      else tryMusic(pack, moment);
+      else tryMusic(pack || 'usual', moment); // a name it doesn't know plays the usual music
     });
     button.setAttribute('aria-pressed', false);
     return button;
@@ -39,7 +39,7 @@ export function listenTo(pack) {
 }
 
 /** A grid to swipe on, with the line joining the letters as in a round. Words don't count for anything. */
-export function tryBoard(skin, lineLook, isStill) {
+export function tryBoard(skin, lineLook, isStill, atRest = []) {
   const size = 4;
   const grid = board(skin, BIG_WORD, size);
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -47,7 +47,7 @@ export function tryBoard(skin, lineLook, isStill) {
   setUpLine(line, lineLook, isStill);
   line.setAttribute('viewBox', `0 0 ${size} ${size}`);
   const box = make('div', 'try', grid, line);
-  let trail = [];
+  let trail = atRest;
   let last = null; // where the finger was
   const draw = () => {
     [...grid.children].forEach((tile, square) => tile.classList.toggle('on', trail.includes(square)));
@@ -73,13 +73,13 @@ export function tryBoard(skin, lineLook, isStill) {
     }
   };
   const clear = () => {
-    trail = [];
+    trail = atRest;
     last = null;
     draw();
   };
   box.addEventListener('pointerdown', event => {
     event.preventDefault();
-    clear();
+    trail = [];
     box.setPointerCapture(event.pointerId);
     last = [event.clientX, event.clientY];
     reach(squareAt(...last));
@@ -96,5 +96,6 @@ export function tryBoard(skin, lineLook, isStill) {
   });
   box.addEventListener('pointerup', clear);
   box.addEventListener('pointercancel', clear);
+  draw();
   return box;
 }

@@ -31,23 +31,35 @@ export function smallPicture(item, isStill) {
   return drawing(kind === 'music' ? recordPicture(id) : effectPicture(id));
 }
 
-/** Your row in the lobby, with a name card and title you may not be wearing. */
-function lobbyRow(card, title) {
+/** The one everyone starts with. @param {string} kind  @param {string} name */
+export function usualPicture(kind, name) {
+  if (kind === 'tiles') return board('', 'WORD', 2);
+  if (kind === 'line') return make('span', 'efp', linePicture('', true));
+  if (kind === 'title') return make('span', '', name);
+  if (kind === 'card') return make('span', 'pr ncard', make('b', '', name));
+  return drawing(kind === 'music' ? recordPicture('') : effectPicture('confetti'));
+}
+
+/** Your row in the lobby, with a name card you may not be wearing. @param {{ title?: string, avatar?: string, border?: number, moving?: boolean }} [change] */
+export function myRow(card, change) {
   const name = state.name || 'You';
-  const badge = state.accountId ? accountBadge(state.accountId, name) : make('span', 'av', name[0]);
-  const look = { level: 1, ...myLook() };
-  if (title) look.title = title;
+  const badge = state.accountId
+    ? change
+      ? tryOn(change)
+      : accountBadge(state.accountId, name)
+    : make('span', 'av', name[0]);
+  const look = { level: 1, ...myLook(), ...change };
   return wearCard(make('span', 'pr ncard', badge, nameAndLevel(make('b', '', name), look)), card);
 }
 
-/** Big enough to try. A win effect needs previewEffect() on its canvas once it's on the page. */
-export function bigPicture(item, isStill) {
+/** Big enough to try. `trail` is squares to join up until it's swiped on. A win effect needs previewEffect() on its canvas once it's on the page. */
+export function bigPicture(item, isStill, trail) {
   const { id, kind } = item;
-  if (kind === 'tiles') return [tryBoard(id, itemOf('line', state.line), isMyLineStill())];
-  if (kind === 'line') return [tryBoard(itemOf('tiles', state.tiles), id, isStill)];
+  if (kind === 'tiles') return [tryBoard(id, itemOf('line', state.line), isMyLineStill(), trail)];
+  if (kind === 'line') return [tryBoard(itemOf('tiles', state.tiles), id, isStill, trail)];
   if (kind === 'music') return listenTo(id);
-  if (kind === 'card') return [lobbyRow(id)];
-  if (kind === 'title') return [lobbyRow(itemOf('card', state.card), id)];
+  if (kind === 'card') return [myRow(id)];
+  if (kind === 'title') return [myRow(itemOf('card', state.card), { title: id })];
   if (kind === 'avatar') return [tryOn({ avatar: id })];
   if (kind === 'border') return [tryOn({ border: borderOf(item), moving: true })];
   return [drawExamplePodium(), make('canvas')];

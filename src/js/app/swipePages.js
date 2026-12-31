@@ -5,7 +5,7 @@ import { $ } from '../ui/dom.js';
 import { beside, canAnimate } from '../ui/glide.js';
 import { isComparingFriend } from '../ui/screens/friends.js';
 import { areAchievementsOpen } from '../ui/screens/achievements.js';
-import { isPicking } from '../ui/screens/picker.js';
+import { isCustomising } from '../ui/screens/customise.js';
 import { isShopPageOpen } from '../ui/screens/shop.js';
 import { isSheetOpen } from '../ui/sheet.js';
 import { drawBeside } from './draw.js';
@@ -30,7 +30,7 @@ let finishMoving = null; // puts both pages where they're going straight away, w
 const canSwipe = target =>
   TABS.includes(state.view) &&
   !isSheetOpen() &&
-  !isPicking() &&
+  !isCustomising() &&
   !areAchievementsOpen() &&
   !isComparingFriend() &&
   !isShopPageOpen() &&

@@ -85,34 +85,6 @@
   top: -3px;
   right: -3px;
 }
-.ttls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.ttls button {
-  display: grid;
-  place-items: center;
-  min-height: 58px;
-  margin: 0;
-  padding: 6px;
-  border-radius: 14px;
-  font-size: 15.5px;
-  background: var(--box);
-}
-.ttls.one {
-  grid-template-columns: 1fr;
-  margin-top: 10px;
-}
-.ttls.one button {
-  min-height: 46px;
-}
-.ttls [aria-pressed='true'] {
-  box-shadow: inset 0 0 0 3px #fff;
-}
-#pick .none {
-  margin: 14px 0;
-}
 /* Boxes line up when one theme's name takes two lines */
 .thms > div {
   display: grid;

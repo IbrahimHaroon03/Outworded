@@ -10,7 +10,7 @@ function account(t, uid, name) {
 const signIn = async (t, p, name) => { await p.tap('#nav [data-t=account]'); await p.tap('#tin'); await p.fill('#acname', name); await p.fill('#acpass', 'password1'); await p.tap('#acgo'); await t.pass(3500); };
 const signedIn = (i, uid, name, more = {}) => ({ ...saved(i, {}, { ...structuredClone(old), uid, email: name.toLowerCase() + AT, fcode: name.toLowerCase(), name, ...more }) });
 const stub = (uid, name) => p => p.page.evaluate(v => localStorage.setItem('stub-user', v), JSON.stringify({ uid, email: name.toLowerCase() + AT }));
-const online = (t, uid) => { const { look, rwd, rwn, ...d } = JSON.parse(t.world.db.docs[`users/${uid}`].d); return Object.values(d).reduce((n, x) => n + Object.keys(x).length, 0); };
+const online = (t, uid) => { const { look, rwd, rwn, sen, ...d } = JSON.parse(t.world.db.docs[`users/${uid}`].d); return Object.values(d).reduce((n, x) => n + Object.keys(x).length, 0); };
 const onPhone = p => p.page.evaluate(() => { const s = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^rattle/.test(k)))); return ['hist', 'best', 'kwon', 'days'].reduce((n, k) => n + Object.keys(s[k] || {}).length, 0); });
 export default {
   'Starting the test accounts’ stats again': async t => {

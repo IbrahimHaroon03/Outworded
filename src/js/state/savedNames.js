@@ -47,6 +47,7 @@ export const STATE_NAMES = {
   // Coins (see account/coins.js)
   coins: 'coin', // as last heard from Cloudflare
   ownedItems: 'own',
+  seenItems: 'seen', // the ones they've looked at in Customise, or null until it's known what they already had
   waitingCoins: 'cw', // what's earned some, until Cloudflare has been told
   coinNotes: 'cn', // the last few of those, told or not
 

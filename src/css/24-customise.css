@@ -1,0 +1,142 @@
+/* Customise: how it will look, the kinds to pick from, then everything that's theirs */
+.custh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+}
+#pick .custh h1 {
+  margin: 0;
+  font-size: 34px;
+}
+.custh button {
+  flex: none;
+  width: auto;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--box);
+  font-size: 14.5px;
+}
+.custsee {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 104px;
+  margin-bottom: 12px;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #0e2147;
+}
+.custsee .ncard {
+  width: 100%;
+  min-height: 70px;
+  padding: 8px 13px;
+  border-radius: 16px;
+  background: var(--box);
+}
+.custsee .ncard .av {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: 0 8px 0 6px;
+  font-size: 21px;
+}
+.custsee .ncard .av.rg {
+  margin: 0 20px 0 15px;
+}
+.custsee .ncard b {
+  font-size: 17px;
+}
+.custsee .try {
+  position: relative;
+  width: 178px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.custsee.see-effect {
+  display: block;
+  height: 236px;
+  padding: 0;
+}
+.custsee canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.custsee .podex {
+  zoom: 0.72;
+}
+.custsee .record svg {
+  height: 96px;
+}
+.custsee .hear {
+  gap: 6px;
+  margin-top: 8px;
+}
+.custsee .hear button {
+  width: auto;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 13px;
+  font-size: 14.5px;
+}
+#pick .chs button {
+  position: relative;
+}
+.custnew::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff6b81;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+#pick .custall h2:first-child {
+  margin-top: 0;
+}
+.shelf.custone {
+  grid-template-columns: 1fr;
+}
+.custall .it[aria-pressed='true']::after {
+  box-shadow: inset 0 0 0 3px #fff;
+  opacity: 1;
+}
+.custall .bords {
+  margin-top: 0;
+}
+.bords .owntick {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 21px;
+  height: 21px;
+}
+.newtag {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  z-index: 3;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #ff6b81;
+  color: var(--dark);
+  font: 700 11.5px/1.3 Rubik, sans-serif;
+}
+.faces .newtag {
+  left: -3px;
+  top: -4px;
+}
+@media (max-width: 345px) {
+  #pick .custh h1 {
+    font-size: 28px;
+  }
+}

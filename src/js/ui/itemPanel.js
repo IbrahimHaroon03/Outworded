@@ -53,11 +53,11 @@ function draw() {
   drawActions();
   startPreview(item);
 }
-/** Plays a win effect on the podium in the panel. */
-export function startPreview({ id, kind }) {
+/** Plays a win effect on the podium in the panel, or somewhere else. Call it with {} to stop whatever's playing. */
+export function startPreview({ id, kind }, place = $('shb')) {
   stopPreview();
   stopPreview = () => {};
-  if (kind === 'effect') stopPreview = previewEffect($('shb').querySelector('canvas'), id);
+  if (kind === 'effect') stopPreview = previewEffect(place.querySelector('canvas'), id);
   if (kind === 'music') stopPreview = () => tryMusic();
 }
 
