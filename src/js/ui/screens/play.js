@@ -128,7 +128,7 @@ function drawCounter({ id, name, words, isMe }) {
   const team = teamOf(state.activeRound.round, id);
   box.title = name;
   if (team !== undefined) box.style.borderColor = TEAM_COLOURS[team];
-  box.append(playerBadge(id, name), make('b', '', words));
+  box.append(playerBadge(id, name), make('span', 'rn', name), make('b', '', words));
   return box;
 }
 

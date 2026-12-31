@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 653 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 659 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1261,3 +1261,21 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | LONG-10 | Open Friends with 3 friends | The box is only as tall as it needs to be |
+
+## Tablets
+
+### A game on a tablet, turned over during it
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TAB-01 | Turn the tablet in the lobby | Upright, players are under the code. On its side, they’re beside it |
+| TAB-02 | Find words with it on its side, then upright | The timer and everyone’s words are on the left of the grid, or around it upright. Swiping works both ways |
+| TAB-03 | See the podium | 4th place and the shared words are beside the podium, with the buttons along the bottom, all on one screen |
+| TAB-04 | Open the breakdown | Your words are on the left and everyone else’s on the right |
+
+### The main pages at every size of tablet
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TAB-05 | Open every page on small and large tablets, both ways up | Nothing goes off the edge, and the bar names every page |
+| TAB-06 | Turn a phone on its side | It isn’t a tablet, so it keeps the phone’s layout |

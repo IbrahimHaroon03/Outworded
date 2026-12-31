@@ -1,0 +1,855 @@
+/* Tablets and iPads. Each page's HTML is in parts (class `part`): on a phone they do nothing, and here they become columns.
+   Upright, a page is one wide column. On its side, it's two. A phone on its side isn't tall enough to count as a tablet. */
+.part {
+  display: contents;
+}
+#riv .rn {
+  display: none;
+}
+
+@media (min-width: 700px) and (min-height: 600px) {
+  body:not(.tv) {
+    font-size: 17px;
+  }
+  body:not(.tv) main {
+    /* From the page to the edge of the screen, for rows that scroll sideways */
+    --side-gap: calc((100vw - min(700px, 100vw)) / 2 + 24px);
+    max-width: 700px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  body.hasnav main {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom));
+  }
+  main .part {
+    display: block;
+    min-width: 0;
+  }
+  main h2 {
+    font-size: 27px;
+  }
+  #stats > h1,
+  #friends > h1,
+  #account > h1,
+  #shop h1 {
+    font-size: 46px !important;
+  }
+
+  /* The bar: every name shows */
+  #nav {
+    max-width: 640px;
+    height: 76px;
+    padding: 8px;
+    border-radius: 30px;
+  }
+  #nav button,
+  #nav button[aria-current="page"] {
+    flex: 1;
+    font-size: 16px;
+    border-radius: 23px;
+  }
+  #nav b,
+  #nav [aria-current] b {
+    max-width: 90px;
+    opacity: 1;
+    margin-left: 9px;
+  }
+  #nav button:has(.bd:not([hidden])) b {
+    margin-left: 13px;
+  }
+
+  /* Home: the modes in a row, then Create lobby */
+  #home {
+    --lw: 420px;
+    --gap: 0px;
+  }
+  #home .ha {
+    padding-bottom: 8px;
+  }
+  #logo {
+    margin: 48px auto 0;
+  }
+  #modebox {
+    margin-top: 38px;
+  }
+  #mname {
+    font-size: 54px;
+  }
+  #mrow {
+    min-height: 0;
+  }
+  #mrow p {
+    font-size: 18px;
+  }
+  #home .hb,
+  #make:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  .ms {
+    order: -1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 32px 0 0;
+  }
+  .ms button {
+    width: 100%;
+    height: 118px;
+    padding-bottom: 26px;
+    border-radius: 26px;
+    box-shadow: 0 7px 0 var(--e);
+  }
+  .ms button::after {
+    top: 82px;
+    font-size: 16px;
+    color: var(--dark) !important;
+  }
+  .ms svg {
+    width: 46px;
+    height: 46px;
+  }
+  #create {
+    min-height: 124px;
+    margin-top: 34px;
+  }
+  #home #optf {
+    margin-top: 24px;
+  }
+  #home .opt {
+    padding: 6px 20px 18px;
+  }
+  #home .opt:not([open]) {
+    padding-bottom: 6px;
+  }
+  #home :is(#howpts, #toplay, #ver) {
+    display: none;
+  }
+  #joinf {
+    margin-top: 14px;
+  }
+
+  /* Panels sit in the middle */
+  #sheet {
+    align-items: center;
+  }
+  #shbox {
+    max-width: 540px;
+    padding: 26px 26px 24px;
+    border-radius: 28px;
+  }
+
+  /* Lobby */
+  #lcode b {
+    height: 92px;
+    font-size: 62px;
+  }
+  .lt h2 {
+    font-size: 42px;
+  }
+  #lset span {
+    font-size: 16px;
+  }
+  #peers .pr {
+    padding: 13px 16px;
+  }
+  #peers b {
+    font-size: 20px;
+  }
+  #peers .av {
+    width: 50px;
+    height: 50px;
+    font-size: 26px;
+  }
+  #tbar {
+    max-width: 600px;
+  }
+
+  /* A round */
+  #tray,
+  #rtray {
+    container-type: inline-size;
+  }
+  #tray {
+    max-width: min(100%, 62vh);
+  }
+  :is(#tray, #rtray) .grid b {
+    font-size: 13cqw;
+  }
+  :is(#tray, #rtray) .grid.s5 b {
+    font-size: 10.5cqw;
+  }
+  :is(#tray, #rtray) .grid.s6 b {
+    font-size: 8.8cqw;
+  }
+  #grid,
+  #line {
+    --m: 8px !important;
+  }
+  #word {
+    height: 66px;
+    font-size: 42px;
+  }
+  #word span {
+    padding: 9px 20px;
+    border-radius: 16px;
+  }
+  .top .big {
+    font-size: 56px;
+  }
+  #play .bar {
+    height: 18px;
+  }
+  #pbtns button {
+    min-height: 56px;
+  }
+  #mbtn,
+  #vbtn {
+    width: 62px;
+  }
+  #turn {
+    padding: 0 26px;
+    font-size: 18px;
+  }
+  #riv {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #riv .av {
+    width: 40px;
+    height: 40px;
+    font-size: 21px;
+  }
+  #riv b {
+    font-size: 30px;
+  }
+  #found {
+    justify-content: center;
+  }
+  #found span {
+    padding: 6px 13px;
+    font-size: 18px;
+  }
+  #tip {
+    text-align: center;
+  }
+
+  /* The count and the podium */
+  #rhead {
+    font-size: 44px !important;
+  }
+  #rtray {
+    width: min(60%, 34vh);
+  }
+  #rtray .grid {
+    --m: 4px;
+  }
+  #rword {
+    zoom: 1.35;
+    margin-top: 8px;
+  }
+  #cols {
+    zoom: 1.4;
+  }
+  #rmix,
+  #mixes {
+    zoom: 1.2;
+  }
+  #stand {
+    zoom: 1.3;
+  }
+  #rest {
+    margin-top: 10px;
+  }
+  #rest div {
+    padding: 11px 16px;
+    font-size: 18px;
+  }
+  #rest .av {
+    width: 42px;
+    height: 42px;
+    font-size: 22px;
+  }
+  #rest .p {
+    font-size: 30px;
+  }
+  .facts {
+    padding: 16px;
+  }
+  .facts b {
+    font-size: 30px;
+  }
+
+  /* Stats */
+  .duo {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .duo > div {
+    min-height: 92px;
+  }
+  .duo > .h {
+    grid-column: span 2;
+    min-height: 176px;
+    padding: 18px;
+  }
+  .duo .h .big {
+    font-size: 80px;
+  }
+  .duo > .h svg {
+    width: 110px;
+    height: 110px;
+  }
+  .duo .t .l {
+    font-size: 13.5px;
+  }
+  .duo .t .big {
+    font-size: 22px;
+  }
+  .lens > div {
+    margin: 9px 0;
+  }
+  .lens i {
+    height: 20px;
+  }
+
+  /* Shop */
+  .chs {
+    flex-wrap: wrap;
+    margin: 0 0 14px;
+    padding: 0;
+  }
+  .chs button {
+    font-size: 16px;
+  }
+  .shelf {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 11px;
+  }
+  .shelf.k-avatar {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .shelf:is(.k-title, .k-card, .k-music) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .shelf.side {
+    grid-template-columns: none;
+    grid-auto-columns: 134px;
+    margin: 0 calc(-1 * var(--side-gap));
+    padding: 0 var(--side-gap);
+    scroll-padding: var(--side-gap);
+  }
+  .shelf.side.k-avatar {
+    grid-auto-columns: 106px;
+  }
+  .shelf.side:is(.k-title, .k-card, .k-music) {
+    grid-template-columns: none;
+    grid-auto-columns: 216px;
+  }
+  .packs {
+    margin: 0 calc(-1 * var(--side-gap));
+    padding: 2px var(--side-gap);
+    scroll-padding: var(--side-gap);
+  }
+  .pack {
+    flex-basis: 172px;
+  }
+  .thms {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 14px 11px;
+  }
+  .thms .shelf {
+    align-content: start;
+    grid-auto-rows: max-content;
+  }
+  #shop .thms h3 {
+    overflow: visible;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  /* Friends: about six rows before a list scrolls, as on a phone */
+  main [data-scrolls] {
+    max-height: 500px;
+  }
+  main .bw {
+    max-height: 420px;
+  }
+
+  /* Profile, Customise and Achievements */
+  #meface .av {
+    zoom: 1.25;
+  }
+  .faces {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  .bords {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .bords button:last-child {
+    grid-column: auto;
+  }
+  #achs:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  #achs > :not(.arow) {
+    grid-column: 1 / -1;
+  }
+  #achs .fback {
+    justify-self: start;
+  }
+  .arow {
+    margin: 0;
+    padding: 11px 12px;
+  }
+}
+
+/* The biggest ones, upright */
+@media (min-width: 900px) and (min-height: 1200px) and (orientation: portrait) {
+  body:not(.tv) main {
+    --side-gap: calc((100vw - 820px) / 2 + 24px);
+    max-width: 820px;
+  }
+  #logo {
+    margin-top: 110px;
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
+  body:not(.tv) main {
+    --side-gap: calc((100vw - min(1120px, 100vw)) / 2 + 36px);
+    max-width: 1120px;
+    padding: 28px 36px 40px;
+  }
+  body.hasnav main {
+    padding-bottom: calc(118px + env(safe-area-inset-bottom));
+  }
+
+  /* Two columns. Where the left one has two parts, the right one runs beside both */
+  :is(#home, #lobby, #counting, #podium, #statbody, #fin2, #results):not([hidden]),
+  #account:not([hidden]):not(:has(#pick:not([hidden]), #achs:not([hidden]))) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 40px;
+    align-items: start;
+  }
+  #lobby .lb,
+  #fin2 .fb,
+  #statbody .sb {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  /* Home */
+  #home:not([hidden]) {
+    --lw: 480px;
+    grid-template-rows: auto;
+    align-items: center;
+    min-height: calc(100vh - 146px);
+  }
+  /* It stays put when Settings opens beside it */
+  #home .ha {
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100vh - 146px);
+    padding: 0;
+  }
+  #logo {
+    margin-top: 0;
+  }
+  #modebox {
+    margin-top: 30px;
+  }
+  #mname {
+    font-size: 60px;
+  }
+  .ms {
+    gap: 10px;
+    margin-top: 0;
+  }
+  .ms button {
+    height: 122px;
+    border-radius: 24px;
+  }
+  .ms button::after {
+    top: 86px;
+    font-size: 14px;
+  }
+  #home.guest .ms {
+    margin-top: 22px;
+  }
+  #create {
+    min-height: 112px;
+    margin-top: 30px;
+  }
+  #home #optf {
+    margin-top: 26px;
+  }
+  #home .opt label {
+    margin-top: 10px;
+  }
+  #home .opt .seg button {
+    min-height: 40px;
+  }
+
+  /* Lobby */
+  #here .head {
+    margin-top: 0;
+  }
+  body.hastaunts #tbar {
+    max-width: 640px;
+  }
+
+  /* A round: the timer and everyone's words on the left, the grid on the right */
+  #play:not([hidden]) {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 40px;
+    max-width: 1080px;
+    min-height: calc(100vh - 68px);
+    margin: auto;
+  }
+  #low,
+  #play .pb {
+    background: #12284f99;
+  }
+  #low {
+    padding: 22px 22px 0;
+    border-radius: 28px 28px 0 0;
+  }
+  #play .pb {
+    display: flex;
+    flex-direction: column;
+    padding: 0 22px 22px;
+    border-radius: 0 0 28px 28px;
+  }
+  #play .pa {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  #word {
+    height: 74px;
+  }
+  #tray {
+    max-width: calc(100vh - 210px);
+    margin-bottom: 18px;
+  }
+  #riv {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 10px 0 18px;
+  }
+  #riv div {
+    gap: 12px;
+    padding: 8px 14px;
+  }
+  #riv b {
+    margin-left: auto;
+  }
+  #riv .rn {
+    display: block;
+    overflow: hidden;
+    font:
+      700 18px Rubik,
+      sans-serif;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #found {
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    max-height: none;
+  }
+  #tip {
+    text-align: left;
+  }
+  #finish {
+    margin-top: auto !important;
+  }
+
+  /* The count */
+  #reveal {
+    max-width: 1060px;
+    margin: auto;
+  }
+  #counting:not([hidden]) {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    column-gap: 48px;
+    align-items: center;
+    margin-top: 34px;
+  }
+  #rtray {
+    width: 100%;
+    max-width: min(480px, 58vh);
+    margin: 0 auto 14px;
+  }
+  #rtray .grid {
+    --m: 6px;
+  }
+  #cols {
+    zoom: 1.5;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+  .col {
+    max-width: 130px;
+  }
+  .col small {
+    font-size: 12px;
+  }
+
+  /* The podium: everyone's places on top, the level and the buttons along the bottom */
+  #podium:not([hidden]) {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 22px 40px;
+    min-height: calc(100vh - 262px);
+    margin-top: 24px;
+  }
+  #stand {
+    align-self: end;
+  }
+  #podium .ob {
+    padding-top: 24px;
+  }
+  #rest {
+    margin: 0;
+  }
+  #mixes {
+    zoom: 1.05;
+  }
+  /* Six or more players: closer together, so the buttons still fit */
+  #podium .ob:has(#rest > :nth-child(3)) {
+    padding-top: 0;
+  }
+  #podium .ob #rest:has(> :nth-child(3)) div {
+    margin-top: 5px;
+    padding: 5px 14px;
+  }
+  #podium .ob:has(#rest > :nth-child(3)) #mixes {
+    margin-top: 8px;
+    padding: 8px 12px;
+    zoom: 0.95;
+  }
+  #podium .ob:has(#rest > :nth-child(3)) .mixrow {
+    margin-top: 2px;
+  }
+  #podium .oc {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    align-items: stretch;
+  }
+  #podium .oc > * {
+    margin: 0;
+  }
+  #plvl:not([hidden]) {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #podium .ends {
+    flex: 1.25 1 0;
+  }
+  #podium .ends > :first-child {
+    margin-top: 0;
+  }
+  #rtot {
+    order: 9;
+    flex: 1 0 100%;
+  }
+
+  /* Results: a round on your own, then the breakdown */
+  #results:not([hidden]) {
+    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  #results > :not(.ra, #det) {
+    grid-column: 1 / -1;
+  }
+  #results:not(:has(#totbox:not([hidden]))) #det {
+    grid-column: 1 / -1;
+  }
+  #solo:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 48px;
+    align-items: center;
+  }
+  #det:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 36px;
+  }
+  #others {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    columns: 2;
+    column-gap: 26px;
+  }
+  #others h2 {
+    font-size: 23px;
+    break-after: avoid;
+  }
+  #others p {
+    break-after: avoid;
+  }
+  #others > :first-child {
+    margin-top: 12px;
+  }
+  #det > :is(.ends, .row) {
+    grid-column: 1 / -1;
+  }
+
+  /* Stats */
+  #statbody:not([hidden]) {
+    grid-template-rows: auto auto 1fr;
+  }
+  #tiles {
+    grid-column: 1 / -1;
+    grid-template-columns: 1.3fr 1.3fr repeat(4, 1fr);
+  }
+  #statbody .sb {
+    grid-row: 2 / span 2;
+  }
+  .duo > .h {
+    grid-column: span 1;
+    grid-row: span 2;
+    min-height: 0;
+  }
+  .duo > .t {
+    grid-column: span 1;
+    padding: 10px 8px;
+  }
+  .duo .h .big {
+    margin-top: 14px;
+    font-size: 64px;
+  }
+  .duo > .h svg {
+    width: 84px;
+    height: 84px;
+  }
+  .duo .h i {
+    top: auto;
+    right: -14px;
+    bottom: -14px;
+  }
+  .duo .t .big {
+    font-size: 19px;
+  }
+
+  /* Shop */
+  .shelf {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .shelf.k-avatar {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  .shelf:is(.k-title, .k-card, .k-music) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .thms {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  #shop .thms h3 {
+    white-space: normal;
+  }
+  .packs {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .pack {
+    min-width: 0;
+  }
+  .pack b {
+    white-space: normal;
+  }
+
+  /* Profile */
+  #account > h1,
+  #acout {
+    grid-column: 1 / -1;
+  }
+  #account:not([hidden]) {
+    grid-template-rows: auto auto 1fr !important;
+  }
+  #account > .mine {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    margin-top: 10px;
+  }
+  #achs:not([hidden]) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Customise: the picture stays on the left, everything that's theirs is on the right */
+  #pick:has(.custsee) {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0 36px;
+    align-items: start;
+  }
+  #pick:has(.custsee) > :is(.fback, .custh, .chs) {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  #pick > .custh {
+    width: 100%;
+  }
+  #pick > .custsee {
+    grid-column: 1;
+    grid-row: 4;
+    top: 28px;
+    min-height: 170px;
+  }
+  .custsee .try {
+    width: 270px;
+  }
+  .custsee .podex {
+    zoom: 1;
+  }
+  .custsee.see-effect {
+    height: 330px;
+  }
+  #pick > .custall {
+    grid-column: 2;
+    grid-row: 4;
+  }
+  .custtop {
+    display: none;
+  }
+  #pick .faces {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  #pick .bords {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The smaller ones, on their side */
+@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) and (max-height: 800px) {
+  #podium:not([hidden]) {
+    gap: 16px 40px;
+    min-height: 0;
+    margin-top: 8px;
+  }
+  #podium .ob {
+    padding-top: 10px;
+  }
+  #stand {
+    zoom: 1.12;
+  }
+}

@@ -1,6 +1,6 @@
 // Lists that could get very long stop growing after a few rows, and scroll inside their own box instead.
 
-const NEARLY = 3; // pixels from the end that count as there
+const NEARLY = 12; // pixels from the end that count as there, as the border on the last row's picture can stick out
 
 const watcher = new ResizeObserver(entries => {
   for (const { target } of entries) rowsChanged(target);
