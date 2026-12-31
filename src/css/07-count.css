@@ -132,6 +132,18 @@
     transform: translateY(26px);
   }
 }
+#rhead {
+  font-size: 34px;
+  text-align: center;
+}
+/* The same height however small its letters are */
+#rhead.oneline {
+  height: 40px;
+  line-height: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 #rlabel {
   text-align: center;
   color: #ffd84a;
@@ -472,6 +484,9 @@
     sans-serif;
   color: var(--mix);
 }
+.mixsays .only b {
+  margin: 0 0 0 6px;
+}
 #rmix {
   min-height: 45px;
   margin-top: 14px;
@@ -544,11 +559,15 @@
   color: var(--ink);
 }
 #tv .cmix {
+  min-height: 72px; /* so the grid doesn't move when it's filled */
   margin-top: 24px;
 }
 #tv .mixsays {
   margin-bottom: 9px;
   font-size: 23px;
+}
+#tv .mixsays .only b {
+  margin: 0 0 0 9px;
 }
 #tv .mixsays b {
   margin-right: 9px;
@@ -571,6 +590,29 @@
   overflow: visible;
   font-size: 23px;
   color: var(--mix);
+}
+#tv .wds small {
+  display: block;
+  font-size: 21px;
+  font-weight: 600;
+  color: #bcd0f5;
+}
+#tv .nm .wds small {
+  margin-top: 5px;
+}
+#tv .rr .wds {
+  flex: none;
+  text-align: center;
+  line-height: 1.1;
+}
+#tv .rr .wds small {
+  font-size: 18px;
+}
+#tv .sm .rr .wds small {
+  font-size: 15px;
+}
+#tv .xs .rr .sidemix + small {
+  display: none; /* no room */
 }
 #tv .nm .sidemix {
   margin: 7px 12px 0;
@@ -600,7 +642,7 @@
   display: flex;
   justify-content: center;
   gap: 10px;
-  height: 222px;
+  height: clamp(222px, 36 * var(--vh), 300px);
   margin-top: 2px;
 }
 .col {

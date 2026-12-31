@@ -109,6 +109,18 @@ export function countWordsDue(elapsed) {
   return word;
 }
 
+/** How tall each column is, from 0 to 1. The gap to the leader is stretched a little, so it's plain to see from the first few
+ * words, and the leader still has room to climb. */
+export function columnHeights() {
+  const { totals, highest } = count;
+  const best = Math.max(...totals);
+  if (!best) return totals.map(() => 0);
+  const leader = LEADER_STARTS + ((1 - LEADER_STARTS) * best) / highest;
+  return totals.map(total => leader * (total / best) ** STRETCH);
+}
+const LEADER_STARTS = 0.4;
+const STRETCH = 1.25;
+
 export const skipToEnd = () => {
   count.startedAt = Date.now() - count.endsAt;
 };

@@ -72,6 +72,9 @@ export function drawLevelCard(box, round, wait = 0) {
     return;
   }
   counting = key;
+  // As tall as it'll end up from the start, or it would push the buttons down when there's a new border to show
+  drawResult(box, from, to, coins);
+  box.style.minHeight = `${box.offsetHeight}px`;
   const show = drawCounting(box, from, to, coins);
   setTimeout(() => {
     whenOnScreen(box, () => {
@@ -83,6 +86,7 @@ function finish(box, key, from, to, coins) {
   if (counting !== key) return;
   counting = '';
   played.add(key);
+  box.style.minHeight = '';
   drawResult(box, from, to, coins);
 }
 

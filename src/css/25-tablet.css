@@ -242,7 +242,11 @@
 
   /* The count and the podium */
   #rhead {
-    font-size: 44px !important;
+    font-size: 44px;
+  }
+  #rhead.oneline {
+    height: 50px;
+    line-height: 50px;
   }
   #rtray {
     width: min(60%, 34 * var(--vh));
@@ -255,6 +259,7 @@
     margin-top: 8px;
   }
   #cols {
+    height: 250px;
     zoom: 1.4;
   }
   #rmix,
@@ -588,6 +593,7 @@
     --m: 6px;
   }
   #cols {
+    height: 285px;
     zoom: 1.5;
     gap: 7px;
     margin-bottom: 8px;

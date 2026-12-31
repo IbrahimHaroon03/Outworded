@@ -73,7 +73,7 @@ export function playerBadge(id, name) {
   element.dataset.who = id;
   return element;
 }
-/** For the top of a bar on a podium: an avatar or border gets a circle behind it that's part of the bar. */
+/** For the top of a bar on a podium: an avatar or border gets a dark circle behind it. */
 export function onBar(badge) {
   if (badge.children.length) badge.classList.add('on-bar');
   return badge;
@@ -99,6 +99,7 @@ export function titleTag(id) {
   const [name, look] = TITLES[id];
   const isPlain = look[0] === '#';
   const tag = make('span', isPlain ? 'ttag' : `ttag ${look.startsWith('still-') ? '' : 'moves-'}${look}`, name);
+  tag.dataset.title = id;
   if (isPlain) tag.style.background = look;
   if (look === 'grand' || look === 'nova') tag.append(...titleSparks());
   if (look === 'thunder') tag.append(...titleBolts());

@@ -66,6 +66,7 @@ import { setUpAchievements, tellCompleted } from './ui/screens/achievements.js';
 import { drawShop, setUpShop, showInShop } from './ui/screens/shop.js';
 import { drawProfile, setUpProfile } from './ui/screens/profile.js';
 import { setUpTauntBar } from './ui/tauntBar.js';
+import { setUpTitleSource } from './ui/titleSource.js';
 import { setUpFitScreen } from './ui/fitScreen.js';
 
 const DAILY_REFRESH = 30000;
@@ -90,6 +91,7 @@ function setUpEverything() {
   setUpSheet();
   setUpItemPanel();
   setUpScoringGuide();
+  setUpTitleSource();
   setUpDefinitions();
   setInterval(() => {
     if (!document.hidden) refreshDaily();

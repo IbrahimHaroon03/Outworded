@@ -8,6 +8,7 @@ import { TEAM_SHORT_NAMES } from '../../config.js';
 import { wantsLessMovement } from '../../device.js';
 import {
   clearCount,
+  columnHeights,
   count,
   countWordsDue,
   openCount,
@@ -35,8 +36,7 @@ const FADE_OUT = 270;
 const GIVE_UP_AFTER = 5000; // milliseconds
 const WOW_SIZE = [0, 1.1, 1.2, 1.34];
 const SPARK_DISTANCE = 120;
-const COLUMN_BASE = 62;
-const COLUMN_RANGE = 96; // pixels
+const COLUMN_BASE = 58; // pixels, enough for the place and the points
 
 /** Opens the page and starts counting. Does nothing if a count is already on show. */
 export async function drawCount() {
@@ -48,6 +48,26 @@ export async function drawCount() {
   drawRoundButtons();
   startCountTimer(step);
   step();
+}
+
+const SMALLEST_HEADING = 19; // pixels
+/** The heading, always on one line while the words are counted, or the grid under it would move. */
+function say(text) {
+  const heading = $('rhead');
+  if (heading.textContent === text && heading.classList.contains('oneline')) return;
+  heading.textContent = text;
+  heading.classList.add('oneline');
+  heading.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(heading).fontSize);
+  while (heading.scrollWidth > heading.clientWidth && size > SMALLEST_HEADING) {
+    size -= 1;
+    heading.style.fontSize = `${size}px`;
+  }
+}
+/** For the podium, where a long name can take two lines. */
+function letHeadingWrap() {
+  $('rhead').classList.remove('oneline');
+  $('rhead').style.fontSize = '';
 }
 
 function drawEmptyPage() {
@@ -93,10 +113,9 @@ export function step() {
 function startCounting() {
   const { round } = count;
   const now = Date.now();
-  const heading = $('rhead');
   const knockout = state.knockouts[roundKey(round)];
   const wait = text => {
-    heading.textContent = text;
+    say(text);
     count.waitingSince = now;
     return false;
   };
@@ -109,7 +128,7 @@ function startCounting() {
   const sides = sidesOf(round);
   if (sides.length < 2) {
     // nobody to compare with
-    heading.textContent = 'Time’s up!';
+    say('Time’s up!');
     if (knockout || now - count.waitingSince > GIVE_UP_AFTER) {
       state.view = 'results';
       save();
@@ -124,7 +143,7 @@ function startCounting() {
     skipToEnd();
     count.leaving = true;
   }
-  heading.textContent = firstUnique ? 'Counting the words' : 'Get ready…';
+  say(firstUnique ? 'Counting the words' : 'Get ready…');
   $('cols').replaceChildren(...sides.map(side => drawColumn(side, sides.length)));
   $('rmix').replaceChildren(roundMix());
   drawColumns();
@@ -144,14 +163,18 @@ function drawColumn({ id, name, words, members }, howMany) {
 
 /** Moves the columns to the scores so far. `word` is the one just counted, whose points pop up over those who found it. */
 function drawColumns(word) {
-  const { sides, totals, highest } = count;
+  const { sides, totals } = count;
   const best = Math.max(...totals);
-  [...$('cols').children].forEach((column, i) => {
+  const heights = columnHeights();
+  const box = $('cols');
+  const [popRoom, , nameRoom] = [...box.firstChild.children].map(part => part.offsetHeight);
+  const room = box.clientHeight - popRoom - nameRoom - COLUMN_BASE;
+  [...box.children].forEach((column, i) => {
     const [pop, pillar] = column.children;
     const [place, points] = pillar.children;
     const total = totals[i];
     column.classList.toggle('lead', best > 0 && total === best);
-    pillar.style.height = `${COLUMN_BASE + (COLUMN_RANGE * total) / highest}px`;
+    pillar.style.height = `${COLUMN_BASE + room * heights[i]}px`;
     place.textContent = best ? ordinal(1 + totals.filter(other => other > total).length) : '';
     points.textContent = oneDecimal(total);
     pop.className = `pop ${word ? lengthClass(word) : ''}`;
@@ -163,7 +186,7 @@ function drawColumns(word) {
 }
 
 function sayDoublePoints() {
-  $('rhead').textContent = count.next ? 'Now the unique words!' : 'All unique words!';
+  say(count.next ? 'Now the unique words!' : 'All unique words!');
   replayClass($('rhead'), 'arrive');
   for (const tile of $('rgrid').children) tile.classList.remove('on');
   $('rword').classList.remove('wow');
@@ -195,11 +218,7 @@ function drawWord(word, level) {
     box.style.setProperty('--s', WOW_SIZE[level]);
     addSparks(box, SPARK_DISTANCE, level);
   }
-  $('rhead').textContent = level
-    ? `${word.length} letters!`
-    : count.saidDouble
-      ? 'Now the unique words!'
-      : 'Counting the words';
+  say(level ? `${word.length} letters!` : count.saidDouble ? 'Now the unique words!' : 'Counting the words');
   drawColumns(word);
 }
 
@@ -223,6 +242,7 @@ function finishCounting() {
   $('rhead').classList.remove('leave');
   for (const id of ['rhead', 'podium']) replayClass($(id), 'arrive');
   count.done = true;
+  letHeadingWrap();
   showWinner(count.round, sides);
   drawPodium(sides, state.knockouts[roundKey(count.round)] ? knockoutResult(count.round) : null);
   drawRoundButtons();

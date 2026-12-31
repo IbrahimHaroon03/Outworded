@@ -58,8 +58,8 @@ export const inPage = pixels => pixels / zoom;
 /** Where something is on the screen, in the same pixels as a finger. Browsers disagree on whether that counts the zoom, so it's
  * checked against the page, whose width is known. */
 export function boxOnScreen(element) {
-  const { left, top, width } = element.getBoundingClientRect();
-  if (zoom === 1) return { left, top, width };
+  const { left, top, width, height } = element.getBoundingClientRect();
+  if (zoom === 1) return { left, top, width, height };
   const scale = document.documentElement.clientWidth / document.body.getBoundingClientRect().width;
-  return { left: left * scale, top: top * scale, width: width * scale };
+  return { left: left * scale, top: top * scale, width: width * scale, height: height * scale };
 }

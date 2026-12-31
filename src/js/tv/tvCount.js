@@ -3,7 +3,7 @@ import { playEffect } from '../audio/effects.js';
 import { dictionaryReady } from '../core/dictionary.js';
 import { cleanName, joinNames, oneDecimal, plural } from '../core/text.js';
 import { celebrationLevel, lengthClass } from '../core/words.js';
-import { clearCount, count, countWordsDue, openCount, planCount, popPitch, skipToEnd, startCountTimer, stopCountTimer } from '../game/count.js';
+import { clearCount, columnHeights, count, countWordsDue, openCount, planCount, popPitch, skipToEnd, startCountTimer, stopCountTimer } from '../game/count.js';
 import { knockoutResult } from '../game/knockouts.js';
 import { scoreRound, sidesOf } from '../game/scoring.js';
 import { hostId } from '../net/host.js';
@@ -115,11 +115,11 @@ function drawColumn({ id, name, words }, isMany) {
 /** Moves the columns to the scores so far. The tallest gets whatever room is left, so the names never slide off the bottom. */
 function drawColumns(word) {
   if (count.sides.length > 1) fillRoundMix(onTvPage('.cmix').firstChild);
-  const { sides, totals, highest } = count; const badge = badgeSize(sides.length > MANY); const box = onTvPage('.cols');
-  const lowest = badge * 0.5 + 86; const room = box.clientHeight - 54 - badge * 0.5 - (box.querySelector('.nm')?.offsetHeight || 0); const tallest = Math.max(lowest + 10, room);
+  const { sides, totals } = count; const heights = columnHeights(); const badge = badgeSize(sides.length > MANY); const box = onTvPage('.cols');
+  const lowest = badge * 0.5 + 98; const room = box.clientHeight - 54 - badge * 0.5 - (box.querySelector('.nm')?.offsetHeight || 0); const tallest = Math.max(lowest + 10, room);
   [...box.children].forEach((column, i) => {
     const [pop, , pillar] = column.children; const side = sides[i];
-    pillar.style.height = `${lowest + (tallest - lowest) * totals[i] / highest}px`;
+    pillar.style.height = `${lowest + (tallest - lowest) * heights[i]}px`;
     pillar.firstChild.textContent = oneDecimal(totals[i]);
     pop.className = `pop ${word ? lengthClass(word) : ''}`;
     pop.replaceChildren(...(word && side.words.includes(word) ? [make('span', '', `+${oneDecimal(side.points[word])}`)] : []));
