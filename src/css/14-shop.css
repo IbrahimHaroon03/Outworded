@@ -592,6 +592,12 @@
 #pick .moving-choice + div > .wide {
   margin-top: 14px;
 }
+#pick .pickof {
+  margin-bottom: 16px;
+}
+#pick .pickof :disabled {
+  opacity: 0.4;
+}
 .rw {
   display: flex;
   justify-content: space-between;
