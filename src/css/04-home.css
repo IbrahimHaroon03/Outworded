@@ -172,17 +172,6 @@
   position: absolute;
   inset: -9px;
 }
-.lk {
-  display: inline;
-  min-height: 0;
-  padding: 0;
-  background: none;
-  color: var(--sun);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  border-radius: 4px;
-}
 .tip2 {
   font-size: 14px;
   color: #bcd0f5;

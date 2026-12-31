@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 660 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 680 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1285,3 +1285,70 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 |---|---|---|
 | TAB-05 | Open every page on small and large tablets, both ways up | Nothing goes off the edge, and the bar names every page |
 | TAB-06 | Turn a phone on its side | It isn’t a tablet, so it keeps the phone’s layout |
+
+## Steady count
+
+### Steady on a phone
+
+| Case | Do this | This should happen |
+|---|---|---|
+| STEADY-A1 | Watch the whole count | Columns climb a long way apart, and nothing else moves |
+| STEADY-A2 | Watch the podium | The bars rise and nothing below them moves |
+
+### Steady on a small phone
+
+| Case | Do this | This should happen |
+|---|---|---|
+| STEADY-B1 | Watch the whole count | Columns climb a long way apart, and nothing else moves |
+| STEADY-B2 | Watch the podium | The bars rise and nothing below them moves |
+
+### Steady on a tablet upright
+
+| Case | Do this | This should happen |
+|---|---|---|
+| STEADY-C1 | Watch the whole count | Columns climb a long way apart, and nothing else moves |
+| STEADY-C2 | Watch the podium | The bars rise and nothing below them moves |
+
+### Steady on a tablet on its side
+
+| Case | Do this | This should happen |
+|---|---|---|
+| STEADY-D1 | Watch the whole count | Columns climb a long way apart, and nothing else moves |
+| STEADY-D2 | Watch the podium | The bars rise and nothing below them moves |
+
+### Steady on a TV
+
+| Case | Do this | This should happen |
+|---|---|---|
+| STEADY-1 | Watch the TV count | The grid and the bar under it stay put |
+| STEADY-2 | Watch the TV podium | Shared and unique words, with how many altogether underneath |
+
+### How far apart the columns are
+
+| Case | Do this | This should happen |
+|---|---|---|
+| STEADY-20 | Watch a count with one player far ahead | It’s plain from the first few words, and the unique number is after its word |
+| STEADY-21 | Open Breakdown and tap the question mark | How scoring works |
+
+### Steady when you level up
+
+| Case | Do this | This should happen |
+|---|---|---|
+| STEADY-25 | Go up a level on the podium | The box is ready for what it’ll say, so the buttons don’t move |
+
+### Avatars and borders on the bars
+
+| Case | Do this | This should happen |
+|---|---|---|
+| STEADY-40 | See the podium | The circle behind each is dark, as wide as the border, and none of the bar shows through |
+| STEADY-41 | The same count on a TV | The same |
+| STEADY-42 | And its podium | The same |
+
+### Tapping a title
+
+| Case | Do this | This should happen |
+|---|---|---|
+| STEADY-30 | Tap your own title on Profile | The achievement it came from, and what it took |
+| STEADY-31 | Tap a friend’s title in the lobby | The same |
+| STEADY-32 | Tap a friend’s title from the shop, in the friends list | It says it’s from the shop, without opening their stats |
+| STEADY-33 | Close it and tap the friend’s name | Their stats still open |

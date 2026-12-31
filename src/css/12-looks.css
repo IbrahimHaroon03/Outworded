@@ -71,6 +71,22 @@
   color: var(--dark);
   white-space: nowrap;
 }
+.nlv .ttag,
+#metitle .ttag {
+  cursor: pointer;
+}
+.tsrc {
+  margin-top: 14px;
+  text-align: center;
+}
+.tsrc .ttag {
+  padding: 4px 14px;
+  font-size: 21px;
+}
+#shbox .how.small {
+  margin-top: 4px;
+  color: #bcd0f5;
+}
 /* Titles that move: a pattern sliding along */
 [class*='moves-'] {
   background-size: 300% 100%;
@@ -202,30 +218,43 @@
   font-size: 15px;
   margin: 2px 9px 2px 5px;
 }
-/* On a bar, a circle in the bar's colour behind the avatar, half of it in the bar */
+/* On a bar, a dark circle behind the avatar, or the bar's colour would show through its border */
 .av.on-bar {
   z-index: 1;
 }
 .av.on-bar::before {
   content: '';
   position: absolute;
-  left: -21%;
-  right: -21%;
-  top: -21%;
-  bottom: -21%;
+  inset: 0;
   z-index: -1;
   border-radius: 50%;
-  background: var(--c);
   box-shadow: 0 0 0 4px var(--bg);
+}
+/* As far out as the border goes. The picture of one is 2.2 times as wide as the badge */
+.av.on-bar.rg::before {
+  background: var(--bg);
+  inset: calc((1 - var(--reach, 0.62) * 2.2) * 50%);
+}
+/* With just a letter, the badge's own colour goes in the middle */
+.av.on-bar.rg:not(.pic)::before {
+  background: radial-gradient(
+    circle closest-side,
+    var(--c) calc(100% / (var(--reach, 0.62) * 2.2) - 0.5px),
+    var(--bg) calc(100% / (var(--reach, 0.62) * 2.2))
+  );
 }
 .st .av.on-bar {
   box-shadow: none;
 }
-.st .av.on-bar + .b {
-  padding-top: 42px;
+/* Clear of the crown */
+.st .av.on-bar.rg {
+  margin-top: calc((var(--reach, 0.62) * 2.2 - 1) * 25px + 3px);
+}
+.st .av.on-bar.rg + .b {
+  padding-top: 47px;
 }
 #stand.dressed {
-  margin-top: 46px;
+  margin-top: 54px;
 }
 .vh .av.rg {
   margin: 9px 0 12px;
@@ -550,14 +579,17 @@
 #tv .av.on-bar::before {
   box-shadow: 0 0 0 6px var(--bg);
 }
-#tv .pi .av.on-bar + .bx {
-  padding-top: 64px;
+#tv .pi .av.on-bar.rg {
+  margin-top: calc(var(--z) * 0.32);
 }
-#tv .col .av.on-bar + .pil {
-  padding-top: 60px;
+#tv .pi .av.on-bar.rg + .bx {
+  padding-top: 72px;
 }
-#tv .many .av.on-bar + .pil {
-  padding-top: 40px;
+#tv .col .av.on-bar.rg + .pil {
+  padding-top: 72px;
+}
+#tv .many .av.on-bar.rg + .pil {
+  padding-top: 44px;
 }
 #tv .nlv {
   line-height: 1.1;

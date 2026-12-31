@@ -62,11 +62,11 @@ function fitBars(bars) {
   const names = Math.max(...bars.map(({ element }) => element.lastChild.offsetHeight));
   const room = onTvPage('.pod').clientHeight - onTvPage('.pod .h').offsetHeight - names - ABOVE_BAR;
   const share = Math.min(1, room / BAR_HEIGHTS[0]);
-  for (const bar of bars) bar.height *= share;
+  for (const bar of bars) bar.height = Math.max(bar.height * share, bar.bar.offsetHeight + 8); // always tall enough for what's in it
 }
 
-/** Shared and unique words, or just how many if there was nobody to share with. */
-const wordsOf = side => (count.sides.length > 1 ? sideMix(side) : make('small', '', plural(side.words.length, 'word')));
+/** Shared and unique words, if there was anybody to share with, and how many altogether. */
+const wordsOf = side => make('div', 'wds', ...(count.sides.length > 1 ? [sideMix(side)] : []), make('small', '', plural(side.words.length, 'word')));
 function drawBar(side, rank, isOut) {
   const element = make('div', 'pi'); const points = make('b', '', '0'); const name = make('b', '', side.name);
   const bar = make('div', 'bx', points, make('span', '', side.average ? 'average' : side.score === 1 ? 'point' : 'points'));

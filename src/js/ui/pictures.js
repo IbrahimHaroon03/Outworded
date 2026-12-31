@@ -7,6 +7,21 @@ import { canBorderMove, movingBorder } from './movingBorders.js';
 import { canAvatarMove, movingAvatar } from './movingAvatars.js';
 
 const PLAIN = 1;
+// How far out each border goes, as a share of its picture, for the dark circle behind it on a bar. The rest are thin ones
+const REACH = {
+  20: 0.69,
+  30: 0.73,
+  40: 0.83,
+  50: 0.83,
+  65: 0.83,
+  80: 0.83,
+  100: 0.83,
+  angel: 0.83,
+  blades: 0.76,
+  clockwork: 0.76,
+  dragon: 0.83,
+  roses: 0.75,
+};
 const arrived = new Set();
 
 function picture(file, className, whenHere) {
@@ -42,6 +57,7 @@ export function dressUp(badge, { avatar, border, moving }, showsBorder) {
   const still = picture(`border-${border}`, 'ring', () => {});
   badge.append(still);
   if (border !== PLAIN) badge.classList.add('rg');
+  if (REACH[border]) badge.style.setProperty('--reach', REACH[border]);
   if (moving && canBorderMove(border) && !wantsLessMovement()) putMovingBorder(border, still);
 }
 /** Swaps a border for the one that moves, once all its pictures are here. */

@@ -54,7 +54,7 @@ export async function drawBreakdown(goBack) {
 
   const showsScoreOnly = playingAlone && !isOpenAlone;
   $('solo').hidden = !showsScoreOnly;
-  for (const id of ['rtitle', 'rsub', 'rtap', 'det']) $(id).hidden = showsScoreOnly;
+  for (const id of ['rtop', 'rsub', 'rtap', 'det']) $(id).hidden = showsScoreOnly;
   $('sends').hidden = !playingAlone;
   $('mlens').hidden = playingAlone || !me;
   if (me && !playingAlone) showLengthBars('mlens', countLengths(me.words), '', currentSettings().minLetters);

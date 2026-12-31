@@ -22,11 +22,15 @@ function bar(mix) {
 /** The whole round's bar, still empty. Call fillRoundMix() as the words are counted. */
 export function roundMix() {
   const { words, shared } = count;
-  const says = (className, name) => make('span', className, make('b', '', '0'), name);
   return make(
     'div',
     'mix',
-    make('div', 'mixsays', says('both', 'shared'), says('only', 'unique')),
+    make(
+      'div',
+      'mixsays',
+      make('span', 'both', make('b', '', '0'), 'shared'),
+      make('span', 'only', 'unique', make('b', '', '0')),
+    ),
     bar([shared, words.length - shared]),
   );
 }
@@ -36,7 +40,7 @@ export function fillRoundMix(mix) {
   const all = [shared, words.length - shared];
   const [says, parts] = mix.children;
   done.forEach((counted, i) => {
-    says.children[i].firstChild.textContent = counted;
+    says.children[i].querySelector('b').textContent = counted;
     parts.children[i].firstChild.style.width = `${all[i] ? (counted / all[i]) * 100 : 0}%`;
   });
 }

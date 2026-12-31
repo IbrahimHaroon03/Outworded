@@ -31,3 +31,9 @@
 .rank small {
   font-size: 14px;
 }
+
+#rtop {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
