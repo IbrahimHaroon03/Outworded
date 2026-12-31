@@ -285,11 +285,6 @@
   background: var(--lc);
   min-width: 15px;
 }
-.lens i.none {
-  background: var(--pale);
-  min-width: 0;
-  width: 15px;
-}
 .lens b {
   font-size: 16px;
   min-width: 22px;

@@ -37,14 +37,14 @@ export function showLengthBars(boxId, counts, note, shortest = 3) {
   const rows = [];
   for (let length = shortest; length <= longest; length++) {
     const amount = counts[length] || 0;
-    const bar = make('i', amount ? '' : 'none');
-    if (amount) bar.style.width = `${(amount / most) * 100}%`;
+    const bar = make('i');
+    bar.style.width = `${(amount / most) * 100}%`;
     rows.push(
       make(
         'div',
         `l${Math.min(8, length)}`,
         make('span', '', `${length} letters`),
-        make('span', '', bar),
+        make('span', '', ...(amount ? [bar] : [])),
         make('b', '', withCommas(amount)),
       ),
     );
