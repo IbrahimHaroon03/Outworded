@@ -63,23 +63,23 @@ function drawPicker() {
 
 const toShop = (name, kind) => makeButton(name, 'wide', () => openShopAt(kind));
 const avatarPage = () => [
-  ...drawMine('avatar', drawTheme),
   toShop('More avatars in the shop', 'avatar'),
+  ...drawMine('avatar', drawTheme),
   ...THEMES.flatMap(({ name, avatars }) => drawTheme({ name, items: avatars })),
 ];
 const borderPage = () => [
   toShop('Animated borders in the shop', 'border'),
+  make('div', 'moving-choice', ...movingChoice()),
   ...wonBorders(),
   make('div', 'bords', ...BORDERS.map(drawBorder)),
-  make('div', 'moving-choice', ...movingChoice()),
 ];
 function titlePage() {
   const mine = drawMine('title', drawTitles);
   const none = choice('');
   none.append('No title');
   return [
-    ...(mine.length ? [make('div', 'ttls', none), ...mine] : [make('p', 'none', 'You don’t have any titles yet')]),
     toShop(mine.length ? 'More titles in the shop' : 'Titles in the shop', 'title'),
+    ...(mine.length ? [make('div', 'ttls', none), ...mine] : [make('p', 'none', 'You don’t have any titles yet')]),
   ];
 }
 
@@ -104,9 +104,10 @@ function showButton() {
   box.replaceChildren(...(from ? [make('b', '', from.name), make('span', '', from.how)] : []));
 }
 
-/** Under the borders: Still or Animated, if they have both. */
+/** Above the borders: Still or Animated. It's greyed out for a border they only have still, so the page doesn't jump. */
 function movingChoice() {
-  if (!ownsMoving(chosen)) return [];
+  if (![...ITEMS, ...REWARDS].some(({ id, kind }) => kind === 'border' && owns(id))) return [];
+  const hasBoth = ownsMoving(chosen);
   const row = make('div', 'pickof');
   for (const [still, name] of [
     [true, 'Still'],
@@ -117,7 +118,8 @@ function movingChoice() {
       drawMovingChoice();
       showButton();
     });
-    button.setAttribute('aria-pressed', isStill === still);
+    button.disabled = !hasBoth;
+    button.setAttribute('aria-pressed', (isStill || !hasBoth) === still);
     row.append(button);
   }
   return [row];
