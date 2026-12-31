@@ -77,10 +77,9 @@ function titlePage() {
   const mine = drawMine('title', drawTitles);
   const none = choice('');
   none.append('No title');
-  return [
-    toShop(mine.length ? 'More titles in the shop' : 'Titles in the shop', 'title'),
-    ...(mine.length ? [make('div', 'ttls', none), ...mine] : [make('p', 'none', 'You don’t have any titles yet')]),
-  ];
+  return mine.length
+    ? [make('div', 'ttls one', none), toShop('More titles in the shop', 'title'), ...mine]
+    : [toShop('Titles in the shop', 'title'), make('p', 'none', 'You don’t have any titles yet')];
 }
 
 function change() {
