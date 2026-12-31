@@ -88,7 +88,7 @@ function drawBar(side, rank, isOut) {
   if (isOut) markOut(name, shownName(side));
   const bar = make('div', 'b', points, side.average ? 'average' : side.score === 1 ? 'point' : 'points');
   element.append(
-    onBar(playerBadge(side.id, side.name)),
+    onBar(playerBadge(side.id, side.name), element),
     bar,
     make('div', 'f', name, make('small', '', plural(side.words.length, 'word'))),
   );

@@ -1340,7 +1340,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| STEADY-40 | See the podium | The circle behind each is dark, as wide as the border, and none of the bar shows through |
+| STEADY-40 | See the podium | Each bar has a gap around the badge, as wide as its border, with the page showing through |
 | STEADY-41 | The same count on a TV | The same |
 | STEADY-42 | And its podium | The same |
 

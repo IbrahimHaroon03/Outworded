@@ -182,10 +182,11 @@
 }
 .st .av {
   position: relative;
+  display: grid;
   width: 50px;
   height: 50px;
   font-size: 26px;
-  margin-bottom: -24px;
+  margin: 0 auto -10px;
   box-shadow: 0 0 0 4px var(--bg);
 }
 .st .b {

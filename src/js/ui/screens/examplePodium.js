@@ -6,7 +6,7 @@ import { accountBadge, onBar } from '../playerColours.js';
 import { CROWN } from './podium.js';
 
 const OTHERS = { Sam: ['#ff9d42', 31, 11, 128], Zoe: ['#4be3a4', 22, 9, 104] };
-const MINE = ['#5cc8ff', 46, 15, 172];
+const MINE = ['#5cc8ff', 46, 15, 154];
 
 function bar(name, [colour, points, words, height], badge) {
   const block = make('div', 'b', make('b', '', points), 'points');
@@ -19,6 +19,7 @@ function bar(name, [colour, points, words, height], badge) {
     make('div', 'f', make('span', '', name), make('small', '', plural(words, 'word'))),
   );
   element.style.setProperty('--c', colour);
+  onBar(badge, element);
   return element;
 }
 function letterBadge(name) {
@@ -28,7 +29,7 @@ function letterBadge(name) {
 }
 
 export function drawExamplePodium() {
-  const badge = state.accountId ? onBar(accountBadge(state.accountId, state.name)) : make('span', 'av', 'Y');
+  const badge = state.accountId ? accountBadge(state.accountId, state.name) : make('span', 'av', 'Y');
   badge.style.setProperty('--c', MINE[0]);
   const me = bar('You', MINE, badge);
   me.classList.add('crowned');

@@ -7,7 +7,7 @@ import { canBorderMove, movingBorder } from './movingBorders.js';
 import { canAvatarMove, movingAvatar } from './movingAvatars.js';
 
 const PLAIN = 1;
-// How far out each border goes, as a share of its picture, for the dark circle behind it on a bar. The rest are thin ones
+// How far out each border goes, as a share of its picture, for the gap around it on a bar. The rest are thin ones
 const REACH = {
   20: 0.69,
   30: 0.73,
@@ -49,6 +49,11 @@ export function avatarPicture(id, whenHere = () => {}) {
   swapWhenHere(still, whenLoaded => movingAvatar(id, file => picture(file, '', whenLoaded())));
   return box;
 }
+
+const THIN = 0.62;
+const PICTURE_SIZE = 2.2; // times as wide as the badge
+/** How far out a badge's border goes, compared with the badge. */
+export const reachOf = badge => (+badge.style.getPropertyValue('--reach') || THIN) * PICTURE_SIZE;
 
 /** Puts someone's avatar over a badge's letter, and their border around it. */
 export function dressUp(badge, { avatar, border, moving }, showsBorder) {
