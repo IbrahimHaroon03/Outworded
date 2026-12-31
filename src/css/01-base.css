@@ -41,6 +41,10 @@
   min-width: 0;
   -webkit-tap-highlight-color: transparent;
 }
+/* An iPhone would offer to save a picture that's held down */
+img {
+  -webkit-touch-callout: none;
+}
 [hidden] {
   display: none !important;
 }
