@@ -1,4 +1,5 @@
 // Choosing an avatar, a border or a title: pages that open from Profile.
+import { ACHIEVEMENTS } from '../../core/achievements.js';
 import { BORDERS, THEMES } from '../../core/looks.js';
 import { borderItem, ITEMS, REWARDS } from '../../core/shopItems.js';
 import { owns } from '../../state/owned.js';
@@ -55,8 +56,9 @@ function drawPicker() {
     back,
     make('h1', '', { avatar: 'Avatar', border: 'Border', title: 'Title' }[open]),
     ...pages[open](),
-    make('div', 'sure hid', makeButton(`Change ${open}`, 'wide', change)),
+    make('div', 'sure hid', make('div', 'got'), makeButton(`Change ${open}`, 'wide hid', change)),
   );
+  showButton();
 }
 
 const toShop = (name, kind) => makeButton(name, 'wide', () => openShopAt(kind));
@@ -90,7 +92,17 @@ function change() {
 
 const ownsMoving = border => owns(borderItem(border));
 const isNew = () => chosen !== inUse() || (open === 'border' && ownsMoving(chosen) && isStill === !!myLook().moving);
-const showButton = () => $('pick').querySelector('.sure').classList.toggle('hid', !isNew());
+/** Shows the button for a new one, and above it the achievement a title came from. Ones from the shop don't have one. */
+function showButton() {
+  const from = open === 'title' && chosen && ACHIEVEMENTS.find(({ reward }) => reward === chosen);
+  const box = $('pick').querySelector('.got');
+  $('pick')
+    .querySelector('.sure')
+    .classList.toggle('hid', !isNew() && !from);
+  $('pick').querySelector('.sure button').classList.toggle('hid', !isNew());
+  box.hidden = !from;
+  box.replaceChildren(...(from ? [make('b', '', from.name), make('span', '', from.how)] : []));
+}
 
 /** Under the borders: Still or Animated, if they have both. */
 function movingChoice() {

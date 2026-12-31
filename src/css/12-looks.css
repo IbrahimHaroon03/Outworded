@@ -386,6 +386,21 @@
   place-items: center;
 }
 
+/* The longest titles just fit beside the buttons in the friends list */
+.fr:has(.cmp),
+.fr:has(.cmp) .open {
+  gap: 6px;
+}
+.fr:has(.cmp) :is(.cmp, .rm) {
+  width: 40px;
+}
+.fr .ttag {
+  white-space: normal; /* the longest wrap on the smallest phones */
+  margin: 3px 0;
+  padding: 2px 7px;
+  font-size: 12px;
+}
+
 /* The button that puts it on. It stays above the bar at the bottom of the screen while you scroll */
 #pick .sure {
   position: sticky;
@@ -402,6 +417,26 @@
   background: var(--good);
   color: var(--dark);
   box-shadow: 0 0 0 5px var(--bg);
+}
+#pick .got {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 8px;
+  padding: 11px 16px;
+  text-align: center;
+  background: #2b4a85;
+  border-radius: 16px;
+  box-shadow: 0 0 0 5px var(--bg);
+}
+#pick .got[hidden],
+#pick .got:not([hidden]) + .hid {
+  display: none;
+}
+#pick .got b {
+  font-size: 17px;
+}
+#pick .got span {
+  font-size: 15px;
 }
 #pick .hid {
   opacity: 0;

@@ -210,7 +210,7 @@ export function rememberPlayer({ accountId, name: theirName }) {
   save();
 }
 
-const LOOKS_LAST = 60000;
+const LOOKS_LAST = 15000;
 let looksLoadedAt = 0;
 /** Fetches every friend's avatar, border and level now and then, and redraws if any have changed. */
 export async function loadFriendLooks() {
