@@ -78,7 +78,7 @@ function titlePage() {
   const none = choice('');
   none.append('No title');
   return mine.length
-    ? [make('div', 'ttls one', none), toShop('More titles in the shop', 'title'), ...mine]
+    ? [toShop('More titles in the shop', 'title'), make('div', 'ttls one', none), ...mine]
     : [toShop('Titles in the shop', 'title'), make('p', 'none', 'You don’t have any titles yet')];
 }
 
