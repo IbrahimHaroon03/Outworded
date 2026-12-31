@@ -14,6 +14,7 @@ import { state } from '../state/store.js';
 import { make, replayClass } from '../ui/dom.js';
 import { gridPicture } from '../ui/gridPicture.js';
 import { colourOf, onBar } from '../ui/playerColours.js';
+import { fillRoundMix, roundMix } from '../ui/mixBar.js';
 import { addSparks } from '../ui/sparks.js';
 import { drawTvPodium } from './tvPodium.js';
 import { isNewPicture, letterTiles, onTvPage, showOnTvPage, tvBadge } from './tvParts.js';
@@ -31,7 +32,7 @@ export async function drawTvCount() {
   openCount();
   showOnTvPage(make('div', 'cwrap',
     make('div', 'cnt', make('h1', 'ch1'), make('div', 'wd'), make('div', 'by'), make('div', 'cols')),
-    make('div', 'cg')));
+    make('div', 'cg', make('div', 'cgrid'), make('div', 'cmix'))));
   drawGrid('');
   startCountTimer(step);
   step();
@@ -84,6 +85,7 @@ function startCounting() {
   const isMany = sides.length > MANY;
   onTvPage('.cwrap').classList.toggle('lots', isMany);
   onTvPage('.cols').className = `cols${isMany ? ' many' : ''}`;
+  if (sides.length > 1) onTvPage('.cmix').replaceChildren(roundMix());
   onTvPage('.cols').replaceChildren(...sides.map(side => drawColumn(side, isMany)));
   drawColumns();
   return true;
@@ -100,7 +102,7 @@ function drawHeading(text, isYellow) {
 function drawGrid(word) {
   const box = onTvPage('.cg');
   box.className = `cg ${word ? lengthClass(word) : ''}`;
-  box.innerHTML = gridPicture(count.board, word, true);
+  box.firstChild.innerHTML = gridPicture(count.board, word, true);
 }
 
 const badgeSize = isMany => (isMany ? 56 : 88);
@@ -112,6 +114,7 @@ function drawColumn({ id, name, words }, isMany) {
 }
 /** Moves the columns to the scores so far. The tallest gets whatever room is left, so the names never slide off the bottom. */
 function drawColumns(word) {
+  if (count.sides.length > 1) fillRoundMix(onTvPage('.cmix').firstChild);
   const { sides, totals, highest } = count; const badge = badgeSize(sides.length > MANY); const box = onTvPage('.cols');
   const lowest = badge * 0.5 + 86; const room = box.clientHeight - 54 - badge * 0.5 - (box.querySelector('.nm')?.offsetHeight || 0); const tallest = Math.max(lowest + 10, room);
   [...box.children].forEach((column, i) => {

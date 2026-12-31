@@ -417,10 +417,182 @@
 .ends .row button {
   padding: 8px 6px;
 }
-#rcount {
+
+/* Shared words in blue against unique ones in yellow */
+.both {
+  --mix: #5cc8ff;
+}
+.only {
+  --mix: #ffd84a;
+}
+.mixbar {
+  display: flex;
+  height: 16px;
+}
+.mixbar > i {
+  flex: 1 1 0;
+  min-width: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #0c1c3d;
+}
+/* No words at all */
+.mixbar.none {
+  border-radius: 99px;
+  background: #0c1c3d;
+}
+.mixbar > i[hidden] {
+  display: none;
+}
+.mixbar > .both:not([hidden]) + .only {
+  margin-left: 4px;
+}
+.mixbar > i > i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--mix);
+}
+.mix .mixbar i > i {
+  transition: width 0.25s ease-out;
+}
+.mixsays {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  margin-bottom: 6px;
+  color: #bcd0f5;
+  font-size: 15px;
+  font-weight: 600;
+}
+.mixsays b {
+  margin-right: 6px;
+  font:
+    400 23px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+  color: var(--mix);
+}
+#rmix {
+  min-height: 45px;
+  margin-top: 14px;
+}
+.mixkey {
+  display: flex;
+  justify-content: center;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.mixkey span + span {
+  margin-left: 20px;
+}
+.mixkey span::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--mix);
+}
+.sidemix {
+  display: flex;
+  align-items: center;
+}
+.sidemix b {
+  min-width: 24px;
+  font:
+    400 18px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+  color: var(--mix);
+}
+.sidemix .both {
+  text-align: right;
+}
+.sidemix .mixbar {
+  flex: 1;
+  height: 13px;
+  margin: 0 8px;
+}
+#mixes {
+  margin-top: 12px;
+  padding: 11px 12px 12px;
+  border-radius: 18px;
+  background: var(--box);
+}
+.mixrow {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+}
+.mixrow .av {
+  width: 28px;
+  height: 28px;
+  margin: 0 4px;
+  font-size: 15px;
+}
+.mixrow .sidemix {
+  flex: 1;
+}
+#mixes p {
+  margin: 10px 0 0;
+  text-align: center;
+  color: #bcd0f5;
+  font-size: 14.5px;
+}
+#mixes p b {
+  color: var(--ink);
+}
+#tv .cmix {
+  margin-top: 24px;
+}
+#tv .mixsays {
+  margin-bottom: 9px;
+  font-size: 23px;
+}
+#tv .mixsays b {
+  margin-right: 9px;
+  font-size: 38px;
+}
+#tv .mix .mixbar {
+  height: 24px;
+}
+#tv .mixkey {
+  margin-top: 14px;
+  font-size: 20px;
+}
+#tv .sm .mixkey {
+  margin-top: 8px;
+  font-size: 18px;
+}
+#tv .sidemix b {
+  flex: none;
+  min-width: 26px;
+  overflow: visible;
+  font-size: 23px;
+  color: var(--mix);
+}
+#tv .nm .sidemix {
+  margin: 7px 12px 0;
+}
+#tv .rr .sidemix {
+  flex: none;
+  width: 104px;
+}
+#tv .rr:has(.sidemix) {
+  gap: 9px;
+}
+#tv .rr .sidemix .mixbar {
+  margin: 0 5px;
+}
+#tv .rr .sidemix b {
+  flex: none;
+  min-width: 22px;
+  font-size: 21px;
+}
+#tv .rr .mixbar i {
+  flex: 1 1 0;
+  width: auto;
 }
 
 /* The columns */

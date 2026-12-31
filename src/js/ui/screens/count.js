@@ -26,6 +26,7 @@ import { save, state } from '../../state/store.js';
 import { stopConfetti } from '../confetti.js';
 import { $, make, replayClass, scrollToTop } from '../dom.js';
 import { drawLookAtTv } from '../lookAtTv.js';
+import { fillRoundMix, roundMix } from '../mixBar.js';
 import { drawRoundButtons } from '../roundButtons.js';
 import { addSparks } from '../sparks.js';
 import { drawPodium, showWinner } from './podium.js';
@@ -56,9 +57,8 @@ function drawEmptyPage() {
   grid.className = `grid s${board.size}`;
   grid.style.gridTemplateColumns = `repeat(${board.size},1fr)`;
   grid.replaceChildren(...board.letters.map(letter => make('b', '', tileText(letter))));
-  for (const id of ['rword', 'cols']) $(id).replaceChildren();
-  for (const id of ['rc1', 'rc2', 'rtot']) $(id).textContent = '';
-  $('rfill').style.width = '0';
+  for (const id of ['rword', 'cols', 'rmix']) $(id).replaceChildren();
+  $('rtot').textContent = '';
   $('counting').hidden = false;
   $('podium').hidden = true;
   $('counting').classList.remove('leave');
@@ -126,6 +126,7 @@ function startCounting() {
   }
   heading.textContent = firstUnique ? 'Counting the words' : 'Get ready…';
   $('cols').replaceChildren(...sides.map(side => drawColumn(side, sides.length)));
+  $('rmix').replaceChildren(roundMix());
   drawColumns();
   return true;
 }
@@ -143,7 +144,7 @@ function drawColumn({ id, name, words, members }, howMany) {
 
 /** Moves the columns to the scores so far. `word` is the one just counted, whose points pop up over those who found it. */
 function drawColumns(word) {
-  const { sides, totals, highest, next, words } = count;
+  const { sides, totals, highest } = count;
   const best = Math.max(...totals);
   [...$('cols').children].forEach((column, i) => {
     const [pop, pillar] = column.children;
@@ -158,9 +159,7 @@ function drawColumns(word) {
       ...(word && sides[i].words.includes(word) ? [make('span', '', `+${oneDecimal(sides[i].points[word])}`)] : []),
     );
   });
-  $('rc1').textContent = `Words counted: ${next}`;
-  $('rc2').textContent = `Total: ${words.length}`;
-  $('rfill').style.width = `${words.length ? (next / words.length) * 100 : 100}%`;
+  fillRoundMix($('rmix').firstChild);
 }
 
 function sayDoublePoints() {

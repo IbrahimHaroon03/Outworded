@@ -55,7 +55,7 @@ const MOST_CELEBRATING = 30000;
 
 /**
  * Plans the count: shared words first, then unique ones, and short words before long ones in each. Adds to `count`:
- *   sides, words, times (when each word shows), doubleAt (when "Double points" shows), endsAt, totals (so far), highest (final score)
+ *   sides, words, shared (how many of them were), times (when each word shows), doubleAt (when "Double points" shows), endsAt, totals (so far), highest (final score)
  * Gives the place of the first unique word.
  */
 export function planCount(sides) {
@@ -87,6 +87,7 @@ export function planCount(sides) {
   Object.assign(count, {
     sides,
     words,
+    shared: firstUnique < 0 ? words.length : firstUnique,
     times,
     doubleAt,
     endsAt: Math.ceil(at + PAUSE_AT_END), // whole, or skipping to the end could stop just short of it
