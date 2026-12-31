@@ -962,7 +962,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| LOOK-30 | Finish a Time challenge | The level box is under High score and Possible |
+| LOOK-30 | Finish a Time challenge | The level box is under Found and Possible |
 
 ### Friends
 

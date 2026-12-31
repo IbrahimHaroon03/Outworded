@@ -68,7 +68,7 @@ export default {
   },
   'On your own': async t => {
     const p = await t.phone('Ib', { saved: saved(0, { solo: 1 }, { ...withXp(300), name: '' }) });
-    await t.step('LOOK-30', 'Finish a Time challenge', 'The level box is under High score and Possible', async () => { await make(t, p, 'Ibrahim'); await p.tap('#nav [data-t=home]'); await p.tap('#create'); await t.pass(3600); await p.type((await p.words(t.dictionary)).slice(0, 2).map(x => x.w)); await p.tap('#finish'); await p.tap('#finish'); await t.pass(8000); t.check.has('box', await p.text('#slvl'), /XP/); }, { picture: true });
+    await t.step('LOOK-30', 'Finish a Time challenge', 'The level box is under Found and Possible', async () => { await make(t, p, 'Ibrahim'); await p.tap('#nav [data-t=home]'); await p.tap('#create'); await t.pass(3600); await p.type((await p.words(t.dictionary)).slice(0, 2).map(x => x.w)); await p.tap('#finish'); await p.tap('#finish'); await t.pass(8000); t.check.has('box', await p.text('#slvl'), /XP/); }, { picture: true });
   },
   'Friends': async t => {
     const p = await t.phone('Ib', { saved: saved(0, {}, { ...withXp(4200), name: '' }) }), q = await t.phone('Sam', { saved: saved(1, {}, { ...withXp(29200), name: '' }) });
