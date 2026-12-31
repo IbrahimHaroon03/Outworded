@@ -6,7 +6,7 @@ import { dateKey, dayBefore } from '../../game/daily.js';
 import { state } from '../../state/store.js';
 import { $, labelled, make, makeButton } from '../dom.js';
 import { easeHeight, glide } from '../glide.js';
-import { accountBadge } from '../playerColours.js';
+import { accountBadge, accountLook } from '../playerColours.js';
 import { fitHighlight, watchHighlight } from '../segments.js';
 import { closeSheet, openSheet } from '../sheet.js';
 import { tappable } from '../wordParts.js';
@@ -89,8 +89,9 @@ function drawDay(parts, isToday) {
     return;
   }
   const { rows, problem } = leaderboard(dayShown);
-  // The page is drawn again whenever stats finish saving. If the scores are the same, leave them be.
-  const picture = rows && JSON.stringify([dayShown, rows]);
+  // The page is drawn again whenever stats finish saving. If the scores and everyone's looks are the same, leave them be.
+  const picture =
+    rows && JSON.stringify([dayShown, rows.map(row => [row, accountLook(row.id)]), state.settings.borders]);
   if (picture && picture === parts.picture) return;
   if (!rows) {
     if (problem) show(parts, [make('p', '', problem)]);
