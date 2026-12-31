@@ -14,6 +14,7 @@ import { $, replayClass } from '../dom.js';
 import { isIPhoneBrowser } from '../install.js';
 import { showVibration } from '../mySettings.js';
 import { showChoices } from '../segments.js';
+import { inPage } from '../fitScreen.js';
 
 const COLOUR_NAMES = {
   [MODE.CLASSIC]: '',
@@ -109,7 +110,7 @@ function holdHeight() {
     if (state.view !== 'home') return;
     const canScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
     const spare = Math.max(0, canScroll - Math.max(scrollY, Math.min(canScroll, KEEP_SCROLL)));
-    home.style.minHeight = `${home.offsetHeight - spare}px`;
+    home.style.minHeight = `${home.offsetHeight - inPage(spare)}px`;
   }, FOLD_TIME);
 }
 export function releaseHeight() {

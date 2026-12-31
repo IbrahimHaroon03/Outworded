@@ -1,0 +1,65 @@
+// Tablets come in many sizes, so everything on them grows or shrinks to fit the screen. Phones are left alone.
+import { IS_TV } from '../device.js';
+import { isTyping } from './bottomBar.js';
+import { make } from './dom.js';
+
+const TABLET = '(min-width: 700px) and (min-height: 600px)'; // as in css/25-tablet.css
+// The room the layouts need, across and down
+const UPRIGHT = [760, 1050];
+const ON_ITS_SIDE = [1120, 740];
+const SMALLEST = 0.85;
+const BIGGEST = 3;
+const BAR = 130; // a browser's own bar, coming and going as the page scrolls, is no taller than this
+
+let zoom = 1;
+let fitted = [0, 0];
+
+function fit() {
+  const [width, height] = [innerWidth, innerHeight];
+  const isOnlyBar = width === fitted[0] && Math.abs(height - fitted[1]) < BAR;
+  if (isOnlyBar || (width === fitted[0] && isTyping())) return; // or only the keyboard
+  fitted = [width, height];
+  const [across, down] = width > height ? ON_ITS_SIDE : UPRIGHT;
+  const room = Math.min(width / across, height / down);
+  zoom = matchMedia(TABLET).matches ? Math.min(BIGGEST, Math.max(SMALLEST, room)) : 1;
+  const { style } = document.documentElement;
+  if (zoom === 1) {
+    for (const name of ['--grow', '--vh', '--vw', '--cq']) style.removeProperty(name);
+    return;
+  }
+  // Browsers disagree on whether vh and vw count the zoom, so they're given in pixels
+  style.setProperty('--grow', zoom);
+  style.setProperty('--vh', `${height / 100 / zoom}px`);
+  style.setProperty('--vw', `${width / 100 / zoom}px`);
+  style.setProperty('--cq', cqwIsOutBy());
+}
+
+/** How many times too big this browser makes letters sized in cqw when the page has grown: 1 if it gets it right. */
+function cqwIsOutBy() {
+  const inside = make('div');
+  const box = make('div', '', inside);
+  box.style.cssText = 'position:absolute;visibility:hidden;width:200px;container-type:inline-size';
+  inside.style.cssText = 'width:1em;font-size:50cqw';
+  document.body.append(box);
+  const width = inside.offsetWidth;
+  box.remove();
+  return width / 100 || 1;
+}
+
+export function setUpFitScreen() {
+  if (IS_TV) return;
+  fit();
+  addEventListener('resize', fit);
+}
+
+/** Pixels on the screen, as pixels in the page's own styles. */
+export const inPage = pixels => pixels / zoom;
+
+/** Where something is on the screen, in the same pixels as a finger. Browsers disagree on whether that counts the zoom, so it's
+ * checked against the page, whose width is known. */
+export function boxOnScreen(element) {
+  const { left, top, width } = element.getBoundingClientRect();
+  if (zoom === 1) return { left, top, width };
+  const scale = document.documentElement.clientWidth / document.body.getBoundingClientRect().width;
+  return { left: left * scale, top: top * scale, width: width * scale };
+}

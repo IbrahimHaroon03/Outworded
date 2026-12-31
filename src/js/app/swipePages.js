@@ -11,11 +11,13 @@ import { isShopPageOpen } from '../ui/screens/shop.js';
 import { isSheetOpen } from '../ui/sheet.js';
 import { drawBeside } from './draw.js';
 import { openTab } from './navigation.js';
+import { inPage } from '../ui/fitScreen.js';
 
 const EDGE = IS_IPHONE ? 20 : 0; // an iPhone's own back gesture starts this close to the sides. Android takes its own ones away from us
 const DECIDE_AFTER = 8; // pixels before it's clear which way a finger is going
 const STEEPEST = 1.2; // thumbs move in a curve, so it can go up or down a little more than across
 const FAR_ENOUGH = 0.16; // of the page's width
+const FARTHEST = 110; // pixels, as tablets are much wider than a thumb can move
 const FAST_ENOUGH = 0.2; // pixels a millisecond, over the last moments
 const FAST_MINIMUM = 18;
 const MOMENTS = 110; // milliseconds
@@ -40,13 +42,15 @@ const canSwipe = target =>
 /** The page on that side: -1 left, 1 right. */
 const neighbour = side => TABS[TABS.indexOf(state.view) + side];
 
+const pointOf = touch => [inPage(touch.clientX), inPage(touch.clientY)];
+
 function start(event) {
   finishMoving?.();
   if (swipe) stop();
   const [touch] = event.touches;
   if (event.touches.length > 1 || !canSwipe(event.target)) return;
-  const { clientX: x, clientY: y } = touch;
-  if (x < EDGE || x > innerWidth - EDGE) return;
+  if (touch.clientX < EDGE || touch.clientX > innerWidth - EDGE) return;
+  const [x, y] = pointOf(touch);
   swipe = { from: x, x, y, page: $(state.view), at: 0, isSideways: false, moves: [[x, event.timeStamp]] };
   // If the page is drawn again under the finger, only what was touched still hears about it
   event.target.addEventListener('touchmove', move, { passive: false });
@@ -61,7 +65,7 @@ function move(event) {
     stop();
     return;
   }
-  const { clientX: x, clientY: y } = event.touches[0];
+  const [x, y] = pointOf(event.touches[0]);
   const across = x - swipe.x;
   if (!swipe.isSideways) {
     const down = Math.abs(y - swipe.y);
@@ -73,7 +77,7 @@ function move(event) {
     swipe.isSideways = true;
     swipe.x = x; // so the page doesn't jump
     swipe.page.sliding?.cancel();
-    swipe.scrolled = scrollY;
+    swipe.scrolled = inPage(scrollY);
     swipe.page.parentNode.classList.add('sliding');
   }
   event.preventDefault(); // it isn't a tap or a scroll any more
@@ -131,12 +135,12 @@ function end(event) {
   }
   const { from, page, moves } = swipe;
   const old = state.view;
-  const far = Math.abs(event.changedTouches[0].clientX - from); // all of it, with the part before the page moved
+  const far = Math.abs(pointOf(event.changedTouches[0])[0] - from); // all of it, with the part before the page moved
   const recent = moves.filter(([, time]) => event.timeStamp - time < MOMENTS);
   const speed = recent.length > 1 ? (recent.at(-1)[0] - recent[0][0]) / (event.timeStamp - recent[0][1]) : 0;
   const isFast = Math.abs(speed) > FAST_ENOUGH && far > FAST_MINIMUM && Math.sign(speed) === Math.sign(swipe.at);
   const next = beside.page;
-  if (!next || (far < page.offsetWidth * FAR_ENOUGH && !isFast)) {
+  if (!next || (far < Math.min(FARTHEST, page.offsetWidth * FAR_ENOUGH) && !isFast)) {
     stop();
     return;
   }

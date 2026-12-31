@@ -123,7 +123,7 @@
 #look {
   display: none;
   text-align: center;
-  padding-top: 16vh;
+  padding-top: calc(16 * var(--vh));
   color: var(--ink);
 }
 #look > svg {
@@ -138,10 +138,10 @@
   font-size: 18px;
 }
 #look .ends {
-  margin-top: 9vh;
+  margin-top: calc(9 * var(--vh));
 }
 #lookskip {
-  margin-top: 9vh;
+  margin-top: calc(9 * var(--vh));
 }
 #reveal.tvon > *:not(#look):not(style) {
   display: none !important;

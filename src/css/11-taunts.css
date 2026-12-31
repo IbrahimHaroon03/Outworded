@@ -120,7 +120,7 @@ body.typing #tbar {
 .tpick {
   display: flex;
   flex-direction: column;
-  max-height: calc(min(90vh, 100vh - var(--keyboard, 0px) - 24px) - 92px);
+  max-height: calc(min(90 * var(--vh), 100 * var(--vh) - var(--keyboard, 0px) - 24px) - 92px);
 }
 .tlist {
   overflow-y: auto;

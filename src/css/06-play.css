@@ -129,7 +129,7 @@
 #tray {
   position: relative;
   touch-action: none;
-  max-width: min(100%, 54vh);
+  max-width: min(100%, 54 * var(--vh));
   margin: 0 auto 22px;
   cursor: pointer;
 }

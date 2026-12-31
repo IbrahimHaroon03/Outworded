@@ -55,7 +55,15 @@ html,
 body {
   height: 100%;
 }
+:root {
+  /* These change on a tablet (ui/fitScreen.js) */
+  --grow: 1; /* how much bigger everything is */
+  --vh: 1vh; /* a hundredth of the screen's height, in the page's own pixels */
+  --vw: 1vw;
+  --cq: 1; /* what to divide cqw by */
+}
 body {
+  zoom: var(--grow);
   margin: 0;
   background: var(--bg);
   color: var(--ink);

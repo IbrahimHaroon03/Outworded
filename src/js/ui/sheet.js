@@ -1,6 +1,7 @@
 // The panel that slides up from the bottom, for questions and extra details.
 import { $ } from './dom.js';
 import { canAnimate, easeHeight } from './glide.js';
+import { inPage } from './fitScreen.js';
 
 const OPENING = { duration: 340, easing: 'cubic-bezier(.2,.85,.25,1)' };
 const CLOSING = { duration: 240, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' };
@@ -76,7 +77,7 @@ function stayAboveKeyboard() {
   if (!view) return;
   const update = () => {
     const covered = Math.max(0, innerHeight - view.height - view.offsetTop);
-    $('sheet').style.setProperty('--keyboard', `${view.scale > 1.05 ? 0 : Math.round(covered)}px`); // not when zoomed in
+    $('sheet').style.setProperty('--keyboard', `${view.scale > 1.05 ? 0 : Math.round(inPage(covered))}px`); // not when zoomed in
   };
   view.addEventListener('resize', update);
   view.addEventListener('scroll', update);

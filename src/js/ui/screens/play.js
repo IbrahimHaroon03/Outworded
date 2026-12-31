@@ -21,6 +21,7 @@ import { inOrder } from '../tileOrder.js';
 import { $, labelled, make } from '../dom.js';
 import { isMyLineStill, middleOf, moveLine, setUpLine } from '../lines.js';
 import { playerBadge } from '../playerColours.js';
+import { boxOnScreen } from '../fitScreen.js';
 
 const FLASH_FOR = 180;
 const TURN_FOR = 260; // milliseconds
@@ -221,7 +222,7 @@ function submitWord(word) {
 /** The square at a point on the screen, allowing for how the grid is turned, or -1. When sliding, only the middle of a square
  * counts, so passing a corner on the way to a diagonal one doesn't pick it. */
 function squareAt(x, y, isFirst) {
-  const box = $('grid').getBoundingClientRect();
+  const box = boxOnScreen($('grid'));
   const { size } = board;
   const cell = box.width / size;
   const across = (x - box.left) / cell;

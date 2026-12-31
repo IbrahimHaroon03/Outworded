@@ -6,6 +6,7 @@ import { make, makeButton } from './dom.js';
 import { middleOf, moveLine, setUpLine } from './lines.js';
 import { inOrder } from './tileOrder.js';
 import { recordPicture } from './shopArt.js';
+import { boxOnScreen } from './fitScreen.js';
 
 const BIG_WORD = 'PLANSOTERIDGEAMK';
 
@@ -58,7 +59,7 @@ export function tryBoard(skin, lineLook, isStill, atRest = []) {
   };
   /** The square there, or -1. Once it's moving, only the middle of a square counts, so corners aren't picked by accident. */
   const squareAt = (x, y) => {
-    const { left, top, width } = grid.getBoundingClientRect();
+    const { left, top, width } = boxOnScreen(grid);
     const [across, down] = [((x - left) / width) * size, ((y - top) / width) * size];
     const [column, row] = [Math.floor(across), Math.floor(down)];
     if (column < 0 || row < 0 || column >= size || row >= size) return -1;
