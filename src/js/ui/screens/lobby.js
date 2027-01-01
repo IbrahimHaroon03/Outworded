@@ -17,6 +17,7 @@ import { isIPhoneBrowser } from '../install.js';
 import { showVibration } from '../mySettings.js';
 import { lookOf, markOut, nameAndLevel, playerBadge } from '../playerColours.js';
 import { wearCard } from '../shopArt.js';
+import { rowsChanged, scrollWhen } from '../scrollBox.js';
 import { showChoices } from '../segments.js';
 import { copyCode } from '../share.js';
 
@@ -104,7 +105,9 @@ function drawSettingsPanel(settings, isHost) {
   $('ltbox').hidden = !settings.teams;
 }
 
+const MOST_FULL_ROWS = 6; // more than this go two in a row, in a box that scrolls
 function drawPlayers(rules) {
+  const box = $('peers');
   const {
     settings: { teams },
     friends,
@@ -117,8 +120,12 @@ function drawPlayers(rules) {
   const outdated = onOldVersion().map(friend =>
     drawPlayer({ id: '', name: cleanName(friend.name), friend, isOutdated: true }, rules),
   );
+  const isBig = rows.length + outdated.length > MOST_FULL_ROWS;
+  box.classList.toggle('two', isBig);
+  scrollWhen(box, isBig);
+  setTimeout(rowsChanged, 0, box);
   if (!teams) {
-    $('peers').replaceChildren(...rows.map(({ element }) => element), ...outdated);
+    box.replaceChildren(...rows.map(({ element }) => element), ...outdated);
     return;
   }
 
@@ -141,7 +148,7 @@ function drawPlayers(rules) {
           }),
         ]
       : [];
-  $('peers').replaceChildren(...undealt, ...boxes, ...shuffle, ...outdated);
+  box.replaceChildren(...undealt, ...boxes, ...shuffle, ...outdated);
 }
 
 function drawTeam(name, team, members) {

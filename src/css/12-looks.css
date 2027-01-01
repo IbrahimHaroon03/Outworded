@@ -218,37 +218,24 @@
   font-size: 15px;
   margin: 2px 9px 2px 5px;
 }
-/* On a bar. The bar has a gap around the badge, so the page shows through. --gap is how wide it is, compared with the badge */
+/* On a bar. The bar dips around the badge, and it's partly see-through there. ui/barShape.js sets these */
 .av.on-bar {
   z-index: 1;
 }
 .on-bar + * {
-  --hole: radial-gradient(circle calc(var(--gap) * var(--half) + var(--more)) at 50% var(--middle), #0000 calc(100% - 0.7px), #000);
-  -webkit-mask: var(--hole);
-  mask: var(--hole);
+  -webkit-mask: var(--shape) 50% 0 / 500px 900px no-repeat;
+  mask: var(--shape) 50% 0 / 500px 900px no-repeat;
 }
-.st .on-bar + .b {
-  --half: 25px;
-  --more: 4px;
-  --middle: -15px;
-}
-#tv .on-bar + * {
-  --half: calc(var(--size) * 0.5);
-  --more: 6px;
-  --middle: calc(var(--size) * -0.09);
-}
-#tv .on-bar.rg + * {
-  --half: calc(var(--size) * 0.41);
-  --middle: 0px;
-}
-#tv .on-bar + .bx {
-  --size: 92px;
-}
+.st .on-bar + .b,
+#tv .on-bar + .bx,
 #tv .on-bar + .pil {
-  --size: 88px;
+  --round: clamp(4px, 50% - var(--dip-width) / 2, 18px);
+  border-radius: var(--round) var(--round) 0 0 / 14px 14px 0 0;
+  background: linear-gradient(var(--faint), var(--c) var(--solid-from));
 }
-#tv .many .on-bar + .pil {
-  --size: 56px;
+#tv .on-bar + :is(.bx, .pil) {
+  --round: clamp(4px, 50% - var(--dip-width) / 2, 28px);
+  border-radius: var(--round) var(--round) 0 0 / 24px 24px 0 0;
 }
 .st .av.on-bar {
   box-shadow: none;

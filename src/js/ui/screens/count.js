@@ -2,7 +2,7 @@
 import { playEffect } from '../../audio/effects.js';
 import { findPath, tileText } from '../../core/grid.js';
 import { dictionaryReady } from '../../core/dictionary.js';
-import { joinNames, cleanName, oneDecimal, ordinal, plural } from '../../core/text.js';
+import { cleanName, oneDecimal, ordinal, plural, waitingFor } from '../../core/text.js';
 import { celebrationLevel, lengthClass } from '../../core/words.js';
 import { TEAM_SHORT_NAMES } from '../../config.js';
 import { wantsLessMovement } from '../../device.js';
@@ -28,6 +28,8 @@ import { stopConfetti } from '../confetti.js';
 import { $, make, replayClass, scrollToTop } from '../dom.js';
 import { drawLookAtTv } from '../lookAtTv.js';
 import { fillRoundMix, roundMix } from '../mixBar.js';
+import { playerBadge } from '../playerColours.js';
+import { drawRace, moveRace } from '../race.js';
 import { drawRoundButtons } from '../roundButtons.js';
 import { addSparks } from '../sparks.js';
 import { drawPodium, showWinner } from './podium.js';
@@ -36,6 +38,8 @@ const FADE_OUT = 270;
 const GIVE_UP_AFTER = 5000; // milliseconds
 const WOW_SIZE = [0, 1.1, 1.2, 1.34];
 const SPARK_DISTANCE = 120;
+const MOST_COLUMNS = 6; // with more than this it's a list
+const PLACES = 6; // on the list: the first five and you
 const COLUMN_BASE = 58; // pixels, enough for the place and the points
 
 /** Opens the page and starts counting. Does nothing if a count is already on show. */
@@ -78,6 +82,7 @@ function drawEmptyPage() {
   grid.style.gridTemplateColumns = `repeat(${board.size},1fr)`;
   grid.replaceChildren(...board.letters.map(letter => make('b', '', tileText(letter))));
   for (const id of ['rword', 'cols', 'rmix']) $(id).replaceChildren();
+  $('cols').classList.remove('race', 'cut');
   $('rtot').textContent = '';
   $('counting').hidden = false;
   $('podium').hidden = true;
@@ -120,10 +125,10 @@ function startCounting() {
     return false;
   };
   const late = stillPlaying(round).map(({ name }) => cleanName(name));
-  if (late.length) return wait(`Waiting for ${late.join(', ')}…`);
+  if (late.length) return wait(waitingFor(late));
   if (knockout && !knockoutResult(round)) {
     const missing = knockout.p.filter(([id]) => !resultsOf(round)[id]).map(([, name]) => name);
-    return wait(missing.length ? `Waiting for ${joinNames(missing)}…` : 'Time’s up!');
+    return wait(missing.length ? waitingFor(missing) : 'Time’s up!');
   }
   const sides = sidesOf(round);
   if (sides.length < 2) {
@@ -144,7 +149,14 @@ function startCounting() {
     count.leaving = true;
   }
   say(firstUnique ? 'Counting the words' : 'Get ready…');
-  $('cols').replaceChildren(...sides.map(side => drawColumn(side, sides.length)));
+  if (sides.length > MOST_COLUMNS) {
+    drawRace($('cols'), sides, {
+      badge: ({ id, name }) => playerBadge(id, name),
+      nameOf: ({ id, name }) => (id === state.playerId ? 'You' : name),
+      mine: state.playerId,
+      places: PLACES,
+    });
+  } else $('cols').replaceChildren(...sides.map(side => drawColumn(side, sides.length)));
   $('rmix').replaceChildren(roundMix());
   drawColumns();
   return true;
@@ -164,6 +176,11 @@ function drawColumn({ id, name, words, members }, howMany) {
 /** Moves the columns to the scores so far. `word` is the one just counted, whose points pop up over those who found it. */
 function drawColumns(word) {
   const { sides, totals } = count;
+  fillRoundMix($('rmix').firstChild);
+  if ($('cols').classList.contains('race')) {
+    moveRace($('cols'), totals, word);
+    return;
+  }
   const best = Math.max(...totals);
   const heights = columnHeights();
   const box = $('cols');
@@ -182,7 +199,6 @@ function drawColumns(word) {
       ...(word && sides[i].words.includes(word) ? [make('span', '', `+${oneDecimal(sides[i].points[word])}`)] : []),
     );
   });
-  fillRoundMix($('rmix').firstChild);
 }
 
 function sayDoublePoints() {

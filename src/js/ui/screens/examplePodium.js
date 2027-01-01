@@ -2,7 +2,8 @@
 import { plural } from '../../core/text.js';
 import { state } from '../../state/store.js';
 import { make } from '../dom.js';
-import { accountBadge, onBar } from '../playerColours.js';
+import { BAR, onBar } from '../barShape.js';
+import { accountBadge } from '../playerColours.js';
 import { CROWN } from './podium.js';
 
 const OTHERS = { Sam: ['#ff9d42', 31, 11, 128], Zoe: ['#4be3a4', 22, 9, 104] };
@@ -19,7 +20,7 @@ function bar(name, [colour, points, words, height], badge) {
     make('div', 'f', make('span', '', name), make('small', '', plural(words, 'word'))),
   );
   element.style.setProperty('--c', colour);
-  onBar(badge, element);
+  onBar(badge, element, BAR.PHONE, colour);
   return element;
 }
 function letterBadge(name) {

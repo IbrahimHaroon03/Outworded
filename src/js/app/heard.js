@@ -1,4 +1,5 @@
 // What this phone does when it hears from the others. Runs on every message and every two seconds.
+import { MOST_IN_LOBBY } from '../config.js';
 import { rememberPlayer } from '../account/friends.js';
 import { dictionary } from '../core/dictionary.js';
 import { areSettings, isCountSpeed, NORMAL_SPEED, unpackSettings } from '../core/settings.js';
@@ -16,7 +17,7 @@ import {
   readKnockout,
   readTeamRound,
 } from '../net/checks.js';
-import { hostId, learnHost } from '../net/host.js';
+import { hostId, keepToLimit, learnHost, wasFull } from '../net/host.js';
 import { friendsHere, isRemoved, listening, nextRound, onOldVersion, room, tell } from '../net/room.js';
 import { allTvs, hearTv, isTvOn } from '../net/tvLink.js';
 import { lastRound, myResult, roundKey } from '../state/roundInfo.js';
@@ -62,6 +63,7 @@ function hostLeft() {
 /** Learns anything new from everyone's latest state, joins or ends a round if the others have, then redraws if it matters. */
 function catchUp() {
   if (!state.code) return;
+  if (!IS_TV) keepToLimit();
   let hasChanged = false;
   let shouldPassOn = false; // pass on what we learn, so our own messages are never out of date
   const learned = ({ passOn } = {}) => {
@@ -120,7 +122,7 @@ function obeyHost(host, learned) {
     state.removedPlayers = host.removedPlayers;
     learned({ passOn: true });
     if (isRemoved({ id: state.playerId, visitId: state.visitId })) {
-      sendHome('The host removed you from the game.');
+      sendHome(wasFull() ? `That lobby is full. ${MOST_IN_LOBBY} is the most.` : 'The host removed you from the game.');
       return 'removed';
     }
   }

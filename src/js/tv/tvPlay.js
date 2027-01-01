@@ -12,7 +12,7 @@ import { colourOf, lookOf } from '../ui/playerColours.js';
 import { isNewPicture, onTvPage, showOnTvPage, tvBadge } from './tvParts.js';
 import { markStep } from './tvReport.js';
 
-const MOST_PLAYERS = 18;
+const MOST_PLAYERS = 21;
 let wordsShown = {};                                                     // by player, to spot when a number goes up
 
 export function drawTvPlay() {
@@ -54,8 +54,8 @@ function drawPage(round, players) {
 
 /** Up to six in a row, then two rows, then smaller ones. */
 function drawCards(players) {
-  const total = players.length; const perRow = total < 7 ? total : total < 13 ? Math.ceil(total / 2) : 6;
-  const cards = make('div', `cards${total > 12 ? ' c3' : total > 6 ? ' c2' : ''}`, ...players.map(drawCard));
+  const total = players.length; const perRow = total < 7 ? total : total < 13 ? Math.ceil(total / 2) : total < 19 ? 6 : 7;
+  const cards = make('div', `cards${total > 18 ? ' c3 c4' : total > 12 ? ' c3' : total > 6 ? ' c2' : ''}`, ...players.map(drawCard));
   cards.style.gridTemplateColumns = `repeat(${Math.max(1, perRow)},minmax(0,${total < 4 ? 300 : total < 7 ? 230 : 400}px))`;
   return cards;
 }

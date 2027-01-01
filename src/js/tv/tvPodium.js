@@ -10,7 +10,8 @@ import { state } from '../state/store.js';
 import { throwConfetti } from '../ui/confetti.js';
 import { make } from '../ui/dom.js';
 import { mixKey, sideMix } from '../ui/mixBar.js';
-import { colourOf, effectOf, markOut, onBar } from '../ui/playerColours.js';
+import { BAR, onBar } from '../ui/barShape.js';
+import { colourOf, effectOf, markOut } from '../ui/playerColours.js';
 import { letterTiles, onTvPage, showOnTvPage, tvBadge, whoStarts } from './tvParts.js';
 import { reportToPhones } from './tvReport.js';
 
@@ -73,7 +74,7 @@ function drawBar(side, rank, isOut) {
   if (isOut) markOut(name, side.name);
   element.style.setProperty('--c', colourOf(side.id));
   if (rank === 1 && side.score > 0) element.innerHTML = CROWN;
-  element.append(onBar(tvBadge(side.id, side.name, 92), element), bar, make('div', 'nm', name, wordsOf(side)));
+  element.append(onBar(tvBadge(side.id, side.name, 92), element, BAR.TV_PODIUM, colourOf(side.id)), bar, make('div', 'nm', name, wordsOf(side)));
   return { element, bar, points };
 }
 

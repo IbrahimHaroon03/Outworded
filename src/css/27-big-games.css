@@ -1,0 +1,353 @@
+/* Games with lots of players: two in a row in the lobby, and a list instead of columns in the count (ui/race.js) */
+#peers.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+  margin-top: 8px;
+}
+#peers.two[data-scrolls] {
+  max-height: clamp(222px, 100 * var(--vh) - 504px, 430px);
+  margin: 8px -8px 0;
+}
+#peers.two .pr {
+  margin: 0;
+  padding: 7px 6px;
+  gap: 4px 5px;
+  border-radius: 15px;
+}
+#peers.two .pr > .av {
+  width: 31px;
+  height: 31px;
+  margin: 0 4px 0 3px;
+  font-size: 17px;
+}
+#peers.two .pr > .av.rg {
+  width: 27px;
+  height: 27px;
+  margin: 0 6px 0 5px;
+  font-size: 14px;
+}
+#peers.two .pr > b,
+#peers.two .nlv {
+  flex: 1 1 44px;
+  min-width: 0;
+}
+#peers.two b {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#peers.two .nlv,
+#peers.two .nl {
+  display: block;
+}
+#peers.two .nlv b,
+#peers.two .lvl {
+  display: block;
+}
+#peers.two .ttag {
+  display: none;
+}
+#peers.two i {
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 8px;
+}
+#peers.two .dots {
+  min-height: 34px;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 10px;
+}
+#peers.two .pr:has(.acts),
+#peers.two .tmb,
+#peers.two > .wide {
+  grid-column: 1 / -1;
+}
+#peers.two .tmb {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+}
+#peers.two .tmb {
+  padding: 9px 8px;
+}
+#peers.two .tmb .pr {
+  padding: 6px 4px;
+}
+#peers.two .tmb .av {
+  margin: 0 2px 0 1px;
+}
+#peers.two .tmb b {
+  font-size: 14px;
+}
+#peers.two .tmb > :is(h3, p) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* The podium's list, open */
+#rest[data-scrolls] {
+  max-height: var(--closed);
+}
+#restall {
+  margin-top: 8px;
+}
+#mixrows[data-scrolls] {
+  max-height: 176px;
+}
+
+/* The count as a list */
+.race {
+  --gap-down: 5px;
+  --gap-across: 0px;
+  --tail: 0px;
+  --row-height: calc((100% - var(--tail)) / var(--down));
+  position: relative;
+}
+#cols.race,
+#tv .cols.race {
+  display: block;
+}
+#cols.race {
+  margin-top: 12px;
+}
+.race.cut {
+  --tail: 22px;
+}
+.racer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc((100% + var(--gap-across)) / var(--across) - var(--gap-across));
+  height: calc((100% - var(--tail)) / var(--down));
+  padding-bottom: var(--gap-down);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translate(
+    calc((100% + var(--gap-across)) * var(--at-column, 0)),
+    calc(100% * var(--at-row, 0))
+  );
+  transition:
+    transform 0.35s cubic-bezier(0.3, 0.8, 0.3, 1),
+    opacity 0.2s;
+}
+.racer.off {
+  opacity: 0;
+}
+.racer.mine {
+  z-index: 1;
+}
+.racer > small {
+  flex: none;
+  width: 34px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 700;
+  color: #a9c2ee;
+}
+.racer .av {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+  margin: 0 3px;
+}
+.racer .av.rg {
+  width: 23px;
+  height: 23px;
+  font-size: 12px;
+  margin: 0 5.5px;
+}
+.racetrack {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--box);
+}
+.racer.mine .racetrack {
+  box-shadow: 0 0 0 2px #c08cff;
+}
+.racetrack > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--tray);
+  color: var(--ink);
+  font-style: normal;
+  transition: width 0.25s ease-out;
+}
+.racer.lead .racetrack > i {
+  background: var(--sun);
+  color: var(--dark);
+}
+.racename {
+  flex: none;
+  padding-left: 11px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.racetrack > .pop {
+  position: relative;
+  height: auto;
+  margin-left: auto;
+  padding-right: 9px;
+  font-size: 17px;
+}
+.racer.lead .pop {
+  color: var(--dark);
+}
+.racetrack > b {
+  position: relative;
+  padding-right: 11px;
+  font:
+    400 20px/1 "Lilita One",
+    Rubik,
+    sans-serif;
+}
+.racer.lead .racetrack > b {
+  color: var(--dark);
+}
+.race > p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: #a9c2ee;
+}
+
+/* The same on a TV, where everyone has a place and their own colour */
+#tv .cols.race {
+  --gap-down: 6px;
+  --gap-across: 22px;
+  margin: 8px 0 26px;
+}
+#tv .racer {
+  gap: 9px;
+}
+#tv .racer > small {
+  width: 42px;
+  font-size: 18px;
+}
+#tv .racer .av {
+  width: 32px;
+  height: 32px;
+  font-size: 17px;
+  margin: 0 3px;
+  box-shadow: none;
+}
+#tv .racer .av.rg {
+  width: 27px;
+  height: 27px;
+  font-size: 14px;
+  margin: 0 5.5px;
+}
+#tv .racetrack,
+#tv .racetrack > i {
+  border-radius: 11px;
+}
+#tv .racetrack > i {
+  background: var(--c);
+  color: var(--dark);
+}
+#tv .racename {
+  padding-left: 13px;
+  font-size: 20px;
+}
+#tv .racetrack > .pop {
+  height: auto;
+  font-size: 22px;
+}
+#tv .racetrack > b {
+  padding-right: 13px;
+  font-size: 25px;
+}
+
+/* The TV's lobby and round with more than 16 and 18 players */
+#tv .three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 13px;
+}
+#tv .three .r {
+  --z: 32px;
+  gap: 6px;
+  height: 62px;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 19px;
+  font-size: 19px;
+}
+#tv .three .ttag {
+  display: none;
+}
+#tv .three em {
+  font-size: 11px;
+  padding: 2px 5px;
+  border-radius: 7px;
+}
+#tv .cards.c4 {
+  gap: 14px;
+}
+#tv .c4 .pc {
+  --z: 36px;
+  padding: 8px 10px;
+  gap: 2px 8px;
+}
+#tv .c4 .pc > b {
+  font-size: 20px;
+}
+
+/* Tablets */
+@media (min-width: 700px) and (min-height: 600px) {
+  #peers.two .pr {
+    padding: 9px 12px;
+  }
+  #peers.two .pr > .av {
+    width: 38px;
+    height: 38px;
+    font-size: 20px;
+  }
+  #peers.two .pr > .av.rg {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
+  }
+  #peers.two b {
+    font-size: 18px;
+  }
+  #peers.two i {
+    font-size: 14px;
+  }
+  #peers.two[data-scrolls] {
+    max-height: max(222px, min(100 * var(--vh) - 560px, 560px));
+  }
+}
+@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
+  #peers.two[data-scrolls] {
+    max-height: max(222px, 100 * var(--vh) - 330px);
+  }
+  #mixrows[data-scrolls] {
+    max-height: 128px;
+  }
+}
