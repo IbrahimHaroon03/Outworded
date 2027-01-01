@@ -13,9 +13,21 @@ export function rowsChanged(box) {
   box.toggleAttribute('data-below', scrollTop + clientHeight < scrollHeight - NEARLY);
 }
 
+/** For a list that's only sometimes long enough to need it. */
+export function scrollWhen(box, isLong) {
+  if (box.hasAttribute('data-scrolls') === isLong) return;
+  if (isLong) {
+    letScroll(box);
+    return;
+  }
+  for (const name of ['data-scrolls', 'data-above', 'data-below']) box.removeAttribute(name);
+  box.onscroll = null;
+  watcher.unobserve(box);
+}
+
 /** @param {HTMLElement} box  holds the rows, and nothing else */
 export function letScroll(box) {
   box.setAttribute('data-scrolls', '');
-  box.addEventListener('scroll', () => rowsChanged(box), { passive: true });
+  box.onscroll = () => rowsChanged(box);
   watcher.observe(box);
 }

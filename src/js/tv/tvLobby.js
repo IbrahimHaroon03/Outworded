@@ -20,7 +20,7 @@ const COLOURS = {
   Knockouts: ['#ffd84a', '#4a3d14', '#ffefb6', '#ffe38a', '#2b2205'],
   Teams: ['#4be3a4', '#0f4a40', '#c5f7e2', '#b4f3d6', '#04261d'],
 };
-const MOST_ROWS = 16;
+const MOST_ROWS = 21;
 const LIST_ENDS = 604; // how far down the 720-high page the teams can go
 
 let makeQr = null;
@@ -121,9 +121,9 @@ function drawTeams(players, teams) {
   return make('div', `teams n${teams}`, ...boxes);
 }
 
-/** Rows get smaller as more people join, then go into two columns. */
+/** Rows get smaller as more people join, then go into two columns, and then three. */
 function drawList(players) {
   const shown = players.slice(0, players.length > MOST_ROWS ? MOST_ROWS - 1 : MOST_ROWS); const extra = players.length - shown.length;
-  const size = players.length > 8 ? ' two sm' : players.length > 6 ? ' sm' : '';
+  const size = players.length > 16 ? ' three' : players.length > 8 ? ' two sm' : players.length > 6 ? ' sm' : '';
   return make('div', `list${size}`, ...shown.map(drawRow), ...(extra ? [make('div', 'r', make('b', '', `and ${extra} more`))] : []));
 }

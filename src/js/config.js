@@ -1,7 +1,7 @@
 // Fixed values used across the app. Nothing here changes while it runs.
 
 // Raise this with every update. The build writes it into version.txt too, and phones only play together on the same version.
-export const VERSION = 124;
+export const VERSION = 125;
 
 export const HOME_URL = location.origin + location.pathname;
 export const INVITE_URL = `${HOME_URL}?v=${VERSION}`;
@@ -28,6 +28,9 @@ export const PUSH_URL = window.PUSH_URL ?? 'https://outworded.ibrahim-haroon03.w
 export const EMAILS_URL =
   window.EMAILS_URL ??
   'https://script.google.com/macros/s/AKfycbyc8u6xGDlfwZuggXZnhcyY2f6b04Y4aZRIQVdXegyZYQJeSe4HHtvkGUxLJHyJNmDg/exec';
+
+// The most players in a lobby. All of them fit on the TV, and the phones can keep up with that many.
+export const MOST_IN_LOBBY = 20;
 
 // How long someone can be off the page before they leave the lobby.
 export const AWAY_LIMIT = window.AWAY || 122000;

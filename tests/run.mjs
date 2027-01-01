@@ -76,7 +76,7 @@ for (const f of files) {
       record.push({ group: title, id, action, expected, checks: check.list, state: s });
       if (picture)
         for (const p of world.phones)
-          if (!p.closed)
+          if (!p.closed && (picture === true || picture.includes(p.name)))
             await p.page.screenshot({
               path: path.join(shots, `${id}-${p.name}.png`),
               animations: 'disabled',

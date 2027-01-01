@@ -10,16 +10,22 @@ import { overallScores, teamOf } from '../../game/scoring.js';
 import { recordRound } from '../../game/stats.js';
 import { roundKey } from '../../state/roundInfo.js';
 import { save, state } from '../../state/store.js';
+import { BAR, onBar } from '../barShape.js';
 import { throwConfetti } from '../confetti.js';
 import { $, make, scrollToTop } from '../dom.js';
 import { drawLevelCard } from '../levelCard.js';
 import { mixKey, sideMix } from '../mixBar.js';
-import { colourOf, effectOf, markOut, onBar, playerBadge } from '../playerColours.js';
+import { colourOf, effectOf, markOut, playerBadge } from '../playerColours.js';
+import { rowsChanged, scrollWhen } from '../scrollBox.js';
 
 export const CROWN =
   '<svg width="44" height="34" viewBox="0 0 30 24" fill="#ffd84a"><path d="M3 22L1 7l8 6 6-11 6 11 8-6-2 15z"/></svg>';
 const TALL_BARS = [250, 184, 128];
 const SHORT_BARS = [164, 128, 98];
+const MOST_NAMED = 5; // in the line of overall scores
+const MOST_ROWS = 6; // a longer list only shows some until it's opened
+const ROWS_KEPT = 5;
+const MOST_MIXES = 6;
 const SMALLEST_BAR = 40; // short ones leave room for a list
 const shownName = ({ id, name }) => (id === state.playerId ? 'You' : name);
 
@@ -35,7 +41,11 @@ export function showWinner(round, sides) {
   const { scores, roundInGame, isFinal } = overallScores(round);
   if (roundInGame < 2 || scores.length < 2) return;
   const [first, second] = scores;
-  const list = scores.map(side => `${shownName(side)} ${side.score}`).join(', ');
+  const named = scores.filter(({ id }, i) => i < MOST_NAMED || id === state.playerId);
+  const extra = scores.length - named.length;
+  const list = [...named.map(side => `${shownName(side)} ${side.score}`), ...(extra ? [`and ${extra} more`] : [])].join(
+    ', ',
+  );
   const result = first.score === second.score ? 'The game is a tie! ' : `${wins(first)} the game! `;
   $('rtot').textContent = `${isFinal ? `${result}Final scores: ` : 'Overall: '}${list}`;
 }
@@ -72,9 +82,16 @@ export function drawPodium(sides, knockout) {
 /** Everyone's shared and unique words, and how many were found of all there were. */
 function drawMixes(ranked) {
   const { words, board } = count;
+  const rows = make(
+    'div',
+    '',
+    ...ranked.map(side => make('div', 'mixrow', playerBadge(side.id, side.name), sideMix(side))),
+  );
+  rows.id = 'mixrows';
+  scrollWhen(rows, ranked.length > MOST_MIXES);
   $('mixes').replaceChildren(
     mixKey(),
-    ...ranked.map(side => make('div', 'mixrow', playerBadge(side.id, side.name), sideMix(side))),
+    rows,
     make('p', '', 'Found ', make('b', '', words.length), ' of ', make('b', '', board.words.length), ' possible'),
   );
 }
@@ -88,7 +105,7 @@ function drawBar(side, rank, isOut) {
   if (isOut) markOut(name, shownName(side));
   const bar = make('div', 'b', points, side.average ? 'average' : side.score === 1 ? 'point' : 'points');
   element.append(
-    onBar(playerBadge(side.id, side.name), element),
+    onBar(playerBadge(side.id, side.name), element, BAR.PHONE, colourOf(side.id)),
     bar,
     make('div', 'f', name, make('small', '', plural(side.words.length, 'word'))),
   );
@@ -111,9 +128,37 @@ function drawList(others, sides, isTeams, isOut) {
       row.style.animationDelay = `${1 + i * 0.12}s`;
       if (isOut(side)) markOut(name, shownName(side));
       row.append(make('small', '', plural(side.words.length, 'word')), make('span', 'p', side.score));
+      row.dataset.mine = side.id === state.playerId ? 1 : 0;
       return row;
     }),
   );
+  shortenList(rows.length, isTeams ? players.length : sides.length);
+}
+
+/** A long list shows its first few rows and yours, with a button for the rest. They then scroll in the same space. */
+function shortenList(howMany, howManyPlayers) {
+  const box = $('rest');
+  const button = $('restall');
+  scrollWhen(box, false);
+  button.hidden = howMany <= MOST_ROWS;
+  if (button.hidden) return;
+  const rows = [...box.children];
+  const mine = rows.findIndex(({ dataset }) => dataset.mine === '1');
+  const isKept = i => i < ROWS_KEPT - 1 || i === (mine >= ROWS_KEPT ? mine : ROWS_KEPT - 1);
+  const show = isOpen => {
+    if (isOpen) box.style.setProperty('--closed', `${box.offsetHeight}px`);
+    rows.forEach((row, i) => {
+      row.hidden = !isOpen && !isKept(i);
+      if (isOpen) row.style.animation = 'none'; // they've already slid in
+    });
+    scrollWhen(box, isOpen);
+    button.textContent = isOpen ? 'Show less' : `See all ${howManyPlayers}`;
+    button.setAttribute('aria-expanded', isOpen);
+    button.onclick = () => show(!isOpen);
+    if (isOpen && mine >= 0) box.scrollTop = rows[mine].offsetTop - box.offsetTop - box.clientHeight / 2;
+    rowsChanged(box);
+  };
+  show(false);
 }
 
 function raiseBars(bars, bestScore) {

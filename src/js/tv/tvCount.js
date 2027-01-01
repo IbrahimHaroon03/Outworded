@@ -1,7 +1,7 @@
 // The count, laid out for a big screen. The order and timing come from game/count.js, the same as on a phone.
 import { playEffect } from '../audio/effects.js';
 import { dictionaryReady } from '../core/dictionary.js';
-import { cleanName, joinNames, oneDecimal, plural } from '../core/text.js';
+import { cleanName, joinNames, oneDecimal, plural, waitingFor } from '../core/text.js';
 import { celebrationLevel, lengthClass } from '../core/words.js';
 import { clearCount, columnHeights, count, countWordsDue, openCount, planCount, popPitch, skipToEnd, startCountTimer, stopCountTimer } from '../game/count.js';
 import { knockoutResult } from '../game/knockouts.js';
@@ -13,7 +13,9 @@ import { redraw } from '../state/redraw.js';
 import { state } from '../state/store.js';
 import { make, replayClass } from '../ui/dom.js';
 import { gridPicture } from '../ui/gridPicture.js';
-import { colourOf, onBar } from '../ui/playerColours.js';
+import { BAR, onBar } from '../ui/barShape.js';
+import { drawRace, moveRace } from '../ui/race.js';
+import { colourOf } from '../ui/playerColours.js';
 import { fillRoundMix, roundMix } from '../ui/mixBar.js';
 import { addSparks } from '../ui/sparks.js';
 import { drawTvPodium } from './tvPodium.js';
@@ -22,6 +24,7 @@ import { markStep } from './tvReport.js';
 
 const FADE_OUT = 520; const SHOW_TIMES_UP_FOR = 700; const ONE_PLAYER_AFTER = 1500; const NOBODY_AFTER = 6000;             // milliseconds
 const WOW_SIZE = [0, 1.03, 1.07, 1.12]; const SPARK_DISTANCE = 330;
+const MOST_COLUMNS = 10; const MOST_IN_RACE = 20;                        // with more than ten it's a list
 const MANY = 6;                                                          // more sides than this get thinner columns
 
 export async function drawTvCount() {
@@ -58,10 +61,10 @@ function startCounting() {
   const { round } = count; const now = Date.now(); const knockout = state.knockouts[roundKey(round)];
   const wait = text => { drawHeading(text); count.waitingSince = now; return false; };
   const late = stillPlaying(round).map(({ name }) => cleanName(name));
-  if (late.length) return wait(`Waiting for ${joinNames(late)}…`);
+  if (late.length) return wait(waitingFor(late));
   if (knockout && !knockoutResult(round)) {
     const missing = knockout.p.filter(([id]) => !resultsOf(round)[id]).map(([, name]) => name);
-    return wait(missing.length ? `Waiting for ${joinNames(missing)}…` : 'Time’s up!');
+    return wait(missing.length ? waitingFor(missing) : 'Time’s up!');
   }
   const sides = sidesOf(round); const waited = now - count.waitingSince;
   if (sides.length < 2) {
@@ -86,7 +89,10 @@ function startCounting() {
   onTvPage('.cwrap').classList.toggle('lots', isMany);
   onTvPage('.cols').className = `cols${isMany ? ' many' : ''}`;
   if (sides.length > 1) onTvPage('.cmix').replaceChildren(roundMix());
-  onTvPage('.cols').replaceChildren(...sides.map(side => drawColumn(side, isMany)));
+  if (sides.length > MOST_COLUMNS) {
+    onTvPage('.cols').className = 'cols';
+    drawRace(onTvPage('.cols'), sides, { badge: ({ id, name }) => tvBadge(id, name, 32), colourOf: ({ id }) => colourOf(id), places: MOST_IN_RACE, across: 2 });
+  } else onTvPage('.cols').replaceChildren(...sides.map(side => drawColumn(side, isMany)));
   drawColumns();
   return true;
 }
@@ -108,7 +114,7 @@ function drawGrid(word) {
 const badgeSize = isMany => (isMany ? 56 : 88);
 function drawColumn({ id, name, words }, isMany) {
   const column = make('div', 'col');
-  column.append(make('div', 'pop'), onBar(tvBadge(id, name, badgeSize(isMany)), column), make('div', 'pil', make('b', '', '0')),
+  column.append(make('div', 'pop'), onBar(tvBadge(id, name, badgeSize(isMany)), column, isMany ? BAR.TV_THIN : BAR.TV_COUNT, colourOf(id)), make('div', 'pil', make('b', '', '0')),
     make('div', 'nm', make('b', '', name), make('small', '', plural(words.length, 'word'))));
   column.style.setProperty('--c', colourOf(id));
   return column;
@@ -116,6 +122,7 @@ function drawColumn({ id, name, words }, isMany) {
 /** Moves the columns to the scores so far. The tallest gets whatever room is left, so the names never slide off the bottom. */
 function drawColumns(word) {
   if (count.sides.length > 1) fillRoundMix(onTvPage('.cmix').firstChild);
+  if (onTvPage('.cols').classList.contains('race')) { moveRace(onTvPage('.cols'), count.totals, word); return; }
   const { sides, totals } = count; const heights = columnHeights(); const badge = badgeSize(sides.length > MANY); const box = onTvPage('.cols');
   const lowest = badge * 0.5 + 98; const room = box.clientHeight - 54 - badge * 0.5 - (box.querySelector('.nm')?.offsetHeight || 0); const tallest = Math.max(lowest + 10, room);
   [...box.children].forEach((column, i) => {

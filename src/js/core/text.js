@@ -43,3 +43,6 @@ const shortName = name =>
 
 // Longest first, then A to Z.
 export const byLength = (a, b) => b.length - a.length || (a < b ? -1 : 1);
+
+/** With lots of names it's just how many. */
+export const waitingFor = names => `Waiting for ${names.length > 3 ? `${names.length} players` : joinNames(names)}…`;

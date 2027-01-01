@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 741 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 760 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1477,3 +1477,39 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | LINK-20 | Try to delete it with the wrong password | Nothing is asked for |
 | LINK-21 | Delete it | Asked for before it goes and again once it’s gone |
 | LINK-22 | Delete one while the emails aren’t working | It’s still deleted |
+
+## Big games
+
+### Twenty players and a TV
+
+| Case | Do this | This should happen |
+|---|---|---|
+| BIG-01 | Fill a lobby with 20 | Two in a row, scrolling in their own box, with Start still on screen |
+| BIG-02 | Scroll down, then wait | It stays where it was |
+| BIG-03 | Open someone’s options | They all fit, across both columns |
+| BIG-04 | A 21st tries to join | Sent home and told why. Nobody else is affected |
+| BIG-05 | Someone leaves, and the 21st tries again | In this time |
+| BIG-06 | Look at the TV | All 20 names fit |
+| BIG-07 | Play a round | All 20 are on the TV |
+| BIG-08 | Count the words | All 20 in order, with whole names |
+| BIG-09 | See the podium | The rest are listed, and how many more |
+
+### Eleven players on phones
+
+| Case | Do this | This should happen |
+|---|---|---|
+| BIG-19 | Look at the lobby on a small phone and tablets | Start is on screen on all of them |
+| BIG-20 | Start the count | The first five and you, and how many more |
+| BIG-21 | Watch it | They’re in order, and nothing overlaps or moves the page |
+| BIG-22 | Look at the winner’s phone | They’re in the list once |
+| BIG-23 | See the podium | 4th to 7th and you, with a button for the rest |
+| BIG-24 | Tap See all 11 | Everyone, scrolling in the same space with your row in view |
+| BIG-25 | Tap Show less | Back to five |
+
+### Nine players in teams
+
+| Case | Do this | This should happen |
+|---|---|---|
+| BIG-30 | Switch to Teams | Two in a row inside each team |
+| BIG-31 | Count the words | Still columns, as there are only two teams |
+| BIG-32 | See the podium | Five of the nine players, and a button |

@@ -1,5 +1,5 @@
 // Who the host is. Whoever made the lobby is. If they leave or go quiet, someone else stands in until they're back.
-import { AWAY_LIMIT } from '../config.js';
+import { AWAY_LIMIT, MOST_IN_LOBBY } from '../config.js';
 import { packSettings } from '../core/settings.js';
 import { state, save } from '../state/store.js';
 import { nextSettings } from '../state/roundInfo.js';
@@ -69,11 +69,21 @@ export function changeLobbySetting(name, value) {
 }
 
 const MOST_REMOVED = 30;
-export function removePlayer({ id, visitId }) {
+const FULL = 1; // why, in a removed player's entry
+/** Anyone over the limit is sent away by the host. Friends are in the order they were first heard from, so it's the last to arrive. */
+export function keepToLimit() {
+  const extra = amHost() ? friendsHere().slice(MOST_IN_LOBBY - 1) : [];
+  for (const friend of extra) removePlayer(friend, FULL);
+}
+/** True if this phone was sent away because the lobby was full. */
+export const wasFull = () => state.removedPlayers.some(([id, , why]) => id === state.playerId && why === FULL);
+
+export function removePlayer({ id, visitId }, why) {
   if (!amHost() || id === state.playerId) return false;
-  state.removedPlayers = [...state.removedPlayers.filter(([player]) => player !== id), [id, visitId || '']].slice(
-    -MOST_REMOVED,
-  );
+  state.removedPlayers = [
+    ...state.removedPlayers.filter(([player]) => player !== id),
+    [id, visitId || '', ...(why ? [why] : [])],
+  ].slice(-MOST_REMOVED);
   save();
   tell({});
   return true;

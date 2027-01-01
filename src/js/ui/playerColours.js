@@ -7,7 +7,7 @@ import { myLook } from '../state/levels.js';
 import { friendsHere } from '../net/room.js';
 import { state } from '../state/store.js';
 import { make } from './dom.js';
-import { dressUp, reachOf } from './pictures.js';
+import { dressUp } from './pictures.js';
 import { titleBolts, titleSparks } from './shopArt.js';
 
 const COLOURS = [
@@ -72,13 +72,6 @@ export function playerBadge(id, name) {
   const element = badge(name, colourOf(id), lookOf(id));
   element.dataset.who = id;
   return element;
-}
-/** For the top of a bar: the bar has a gap around the badge, as wide as its border, with the page showing through.
- * @param {HTMLElement} badge  @param {HTMLElement} column  what holds the badge and the bar */
-export function onBar(badge, column) {
-  badge.classList.add('on-bar');
-  column.style.setProperty('--gap', badge.classList.contains('rg') ? reachOf(badge) : 1);
-  return badge;
 }
 /** The same for an account, outside any game. */
 export const accountBadge = (id, name) => badge(name, accountColour(id), accountLook(id));
