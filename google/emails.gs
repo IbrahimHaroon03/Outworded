@@ -44,26 +44,32 @@ function findAccount(token) {
   });
   const { users, error } = JSON.parse(reply.getContentText());
   const user = users && users[0];
-  const isConfirmed = user && user.email && user.emailVerified;
-  return { user: isConfirmed ? user : null, problem: error ? error.message : '' };
+  return { user, email: user ? confirmedEmail(user) : '', problem: error ? error.message : '' };
+}
+
+/** Their own confirmed address. Older accounts that added Google have it there instead. */
+function confirmedEmail({ email, emailVerified, providerUserInfo }) {
+  if (email && emailVerified) return email;
+  const google = (providerUserInfo || []).find(({ providerId }) => providerId === 'google.com');
+  return (google && google.email) || '';
 }
 
 function passwordChanged(token) {
-  const { user } = findAccount(token);
-  if (!user || !(Date.now() - Number(user.passwordUpdatedAt) < RECENT)) return false;
+  const { user, email } = findAccount(token);
+  if (!email || !(Date.now() - Number(user.passwordUpdatedAt) < RECENT)) return false;
   const sent = 'changed ' + user.localId + ' ' + user.passwordUpdatedAt;
   const cache = CacheService.getScriptCache();
   if (cache.get(sent)) return true; // one email for each change
   cache.put(sent, '1', 3600);
-  send(user.email, CHANGED);
+  send(email, CHANGED);
   return true;
 }
 
 /** Notes the address before the account goes, as it can't be looked up afterwards. */
 function aboutToDelete(token) {
-  const { user } = findAccount(token);
-  if (user) CacheService.getScriptCache().put(shorten(token), user.email, 900);
-  return !!user;
+  const { email } = findAccount(token);
+  if (email) CacheService.getScriptCache().put(shorten(token), email, 900);
+  return !!email;
 }
 function accountDeleted(token) {
   const cache = CacheService.getScriptCache();
