@@ -1,7 +1,7 @@
 // The page that links in emails open: choosing a new password, confirming an email, and undoing a change of email. It's separate from
 // the game, so it's small and works on a phone that's never opened it. Firebase is told its address under Authentication, Templates.
 // It talks to Google directly rather than loading fb.js, as it only needs a few requests.
-import { confirmByEmail } from '../account/confirmations.js';
+import { askScript } from '../account/emailScript.js';
 import { FIREBASE } from '../config.js';
 import { $, make, makeButton } from '../ui/dom.js';
 
@@ -128,7 +128,7 @@ async function choosePassword() {
 async function confirmChange(email, password) {
   try {
     const { idToken } = await ask('signInWithPassword', { email, password, returnSecureToken: true });
-    await confirmByEmail('changed', idToken);
+    await askScript('changed', { token: idToken });
   } catch {} // it's changed either way
 }
 
@@ -154,7 +154,9 @@ async function undoEmailChange() {
     const button = makeButton('Send me a link', 'go', async () => {
       button.disabled = true;
       try {
-        await ask('sendOobCode', { requestType: 'PASSWORD_RESET', email, continueUrl: GAME.href });
+        if (!(await askScript('reset', { email }))) {
+          await ask('sendOobCode', { requestType: 'PASSWORD_RESET', email, continueUrl: GAME.href });
+        }
         show('Check your email', make('p', '', 'Tap the link we’ve just sent you to choose a new password.'));
       } catch (wrong) {
         problem.textContent = explain(wrong);

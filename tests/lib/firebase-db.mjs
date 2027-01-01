@@ -109,10 +109,10 @@ export function makeDatabase(now) {
       byId(uid).google = email;
       return seen(byId(uid));
     },
-    mail: (uid, kind, email, back) => {
+    mail: (uid, kind, email, back, isNice) => {
       if (set.badAddress && back) fail('auth/unauthorized-continue-uri');
       const isPointless = kind === 'change' ? !!users[email] : kind === 'reset' && !users[email];
-      if (!isPointless) mails.push({ kind, email, uid: uid || users[email].uid, code: `code${mails.length}` }); // the real one doesn't say either
+      if (!isPointless) mails.push({ kind, email, uid: uid || users[email].uid, code: `code${mails.length}`, isNice: !!isNice }); // the real one doesn't say either
       return null;
     },
     deleteUser: uid => {

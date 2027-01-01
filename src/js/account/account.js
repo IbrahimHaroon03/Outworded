@@ -1,6 +1,6 @@
 // Creating an account, signing in and out, changing a username and deleting an account.
-import { confirmByEmail } from './confirmations.js';
 import { googleChoice, noteEmail, rememberTyped, sendLink } from './email.js';
+import { askScript } from './emailScript.js';
 import { settleCoins } from './coins.js';
 import { forgetEveryPhone, forgetThisPhone } from './notifications.js';
 import { hasBadName, NAME_NOT_ALLOWED } from '../core/badWords.js';
@@ -63,7 +63,7 @@ export async function createAccount({ email, name, password }) {
   rememberTyped(email, password);
   await takeName(F, db, user, name);
   beginNew(user, name);
-  if (state.emailPending) await sendLink(F, user).catch(() => {}); // the next page can send another
+  if (state.emailPending) sendLink(F, user).catch(() => {}); // the next page can send another
 }
 /** If making an account was interrupted before it had a username, it's picked up from there. */
 async function carryOnMaking(F, auth, db, email, password) {
@@ -104,7 +104,7 @@ export async function continueWithGoogle() {
 /** If they've signed in with a new password, they're sent an email to say it was changed, in case it wasn't them. */
 async function checkForNewPassword(user) {
   try {
-    await confirmByEmail('changed', await user.getIdToken());
+    await askScript('changed', { token: await user.getIdToken() });
   } catch {} // it's not worth stopping them for
 }
 async function arrive(F, db, user, password) {
@@ -115,7 +115,6 @@ async function arrive(F, db, user, password) {
   if (!state.accountId) state.name = ''; // the one that was saved comes back
   begin(user);
   if (state.emailPending && password) rememberTyped(user.email, password);
-  // if it's a new password, they're told it was changed, in case it wasn't them
   if (password) checkForNewPassword(user);
   return true;
 }
@@ -125,7 +124,7 @@ export async function nameNewcomer(name) {
   await checkNameIsFree(F, db, name);
   await takeName(F, db, user, name);
   beginNew(user, name);
-  if (state.emailPending) await sendLink(F, user).catch(() => {});
+  if (state.emailPending) sendLink(F, user).catch(() => {});
 }
 /** They've changed their mind, so the unfinished account goes. */
 export async function forgetNewcomer() {
@@ -268,7 +267,7 @@ export async function deleteAccount(password) {
   if (password) await F.signInWithEmailAndPassword(auth, state.email, password);
   else await F.reauthenticateWithPopup(auth.currentUser, googleChoice(F), F.googleWindow);
   const token = await auth.currentUser.getIdToken();
-  const isNoted = confirmByEmail('leaving', token); // it has to know the address before the account goes
+  const isNoted = askScript('leaving', { token }); // it has to know the address before the account goes
   await syncFinished();
   cancelSync();
   await forgetEveryPhone();
@@ -286,7 +285,7 @@ export async function deleteAccount(password) {
   await F.deleteDoc(at('users', account));
   await isNoted;
   await F.deleteUser(auth.currentUser);
-  confirmByEmail('left', token);
+  askScript('left', { token });
   forgetAccount();
   forgetLeaderboards();
 }

@@ -32,6 +32,16 @@ export default {
     await t.step('LINK-07', 'Save a good one', 'It’s changed, and the confirmation is asked for once', async () => { await l.tap('#box .go'); await t.pass(1000); await l.page.waitForTimeout(200); t.check.is('heading', await heading(l), 'Password changed'); t.check.is('changed', db.users['ib@mail.com'].pw, 'newpassword'); t.check.is('asked', t.world.confirmations, [['changed', true]]); }, { picture: true });
     await t.step('LINK-08', 'Undo a change of email from the old address', 'It’s put back, and a link for a new password can be sent', async () => { db.mails.push({ kind: 'change', email: 'old@mail.com', uid: db.users['ib@mail.com'].uid, code: 'undo' }); await l.reload(link({ code: 'undo' }, 'recoverEmail')); await t.pass(300); t.check.is('heading', await heading(l), 'Your email’s been put back'); t.check.that('back', !!db.users['old@mail.com']); await l.tap('#box .go'); await t.pass(300); t.check.is('sent', [db.mails.at(-1).kind, db.mails.at(-1).email], ['reset', 'old@mail.com']); t.check.is('then', await heading(l), 'Check your email'); }, { picture: true });
   },
+  'Emails from the script, or from Firebase if it can’t': async t => {
+    const { db } = t.world;
+    db.set.checksEmail = true;
+    const sent = () => db.mails.map(m => [m.kind, m.isNice]);
+    const p = await t.phone('Ib', { saved: saved(0, {}, { name: '' }), emails: true });
+    await t.step('LINK-30', 'Make an account', 'The nice email is sent, and not Firebase’s as well', async () => { await make(t, p, 'Ibrahim', 'wrong@mail.com'); await p.page.waitForTimeout(200); t.check.is('sent', sent(), [['confirm', true]]); });
+    await t.step('LINK-31', 'Use a different email', 'The same', async () => { await p.tap('#mailpage .card .wide:nth-of-type(2)'); await p.fill('#mailpage input[type=email]', 'ib@mail.com'); await p.fill('#mailpage input[type=password]', 'password1'); await p.tap('#mailpage .go'); await p.page.waitForTimeout(200); t.check.is('sent', sent().slice(1), [['change', true]]); db.tapLink(); await t.pass(4000); t.check.that('open', !(await p.sees('#mailpage'))); });
+    await t.step('LINK-32', 'Ask for a new password', 'The same', async () => { await p.tap('#nav [data-t=account]'); await p.tap('#acsignout'); await p.tap('#shb .end'); await t.pass(3000); await p.tap('#nav [data-t=account]'); await p.tap('#tin'); await p.tap('#acforgot'); await p.fill('#shb input', 'ib@mail.com'); await p.tap('#shb .go'); await p.page.waitForTimeout(200); await p.settle(); t.check.is('sent', sent().slice(2), [['reset', true]]); t.check.has('says', await p.text('#shb'), 'we’ve sent it a link'); await p.tap('#shb button'); });
+    await t.step('LINK-33', 'Do each while the script isn’t working', 'Firebase’s plain ones are sent instead', async () => { t.world.emailsDown = true; db.mails.length = 0; await p.tap('#acforgot'); await p.fill('#shb input', 'ib@mail.com'); await p.tap('#shb .go'); await p.page.waitForTimeout(200); await p.settle(); await p.tap('#shb button'); await make(t, p, 'Second', 'second@mail.com'); await p.page.waitForTimeout(200); t.check.is('sent', sent(), [['reset', false], ['confirm', false]]); });
+  },
   'Confirming that a password was changed': async t => {
     const { db } = t.world;
     const p = await t.phone('Ib', { saved: saved(0, {}, { name: '' }), emails: true });

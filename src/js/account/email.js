@@ -3,6 +3,7 @@
 import { HOME_URL } from '../config.js';
 import { redraw } from '../state/redraw.js';
 import { save, state } from '../state/store.js';
+import { askScript } from './emailScript.js';
 import { firebase, sayInstead, USERNAME_DOMAIN } from './firebase.js';
 
 /** What `state.emailState` can be. */
@@ -79,7 +80,7 @@ async function signInTyped() {
 
 /** Where the button on the page the link opens goes. */
 const comeBack = { url: HOME_URL };
-/** Sends an email, without the way back if Firebase hasn't been told about this website. */
+/** Has Firebase send its own plain email, without the way back if Firebase hasn't been told about this website. */
 async function send(how) {
   try {
     await how(comeBack);
@@ -88,7 +89,15 @@ async function send(how) {
     await how();
   }
 }
-export const sendLink = (F, user) => send(back => F.sendEmailVerification(user, back));
+// Each of these asks the script for the nice email first, and has Firebase send its own if that doesn't work.
+export async function sendLink(F, user) {
+  if (await askScript('verify', { token: await user.getIdToken() })) return;
+  await send(back => F.sendEmailVerification(user, back));
+}
+async function sendAddLink(F, user, email) {
+  if (await askScript('add', { token: await user.getIdToken(), email })) return;
+  await send(back => F.verifyBeforeUpdateEmail(user, email, back));
+}
 
 /** Sends a link to an email. It's only added to the account once that's been tapped. */
 export async function addEmail(email, password) {
@@ -98,7 +107,7 @@ export async function addEmail(email, password) {
     throw problem;
   }); // makes sure it's them
   if (email === user.email) await sendLink(F, user);
-  else await send(back => F.verifyBeforeUpdateEmail(user, email, back));
+  else await sendAddLink(F, user, email);
   rememberTyped(email, password);
   state.emailPending = email;
   save();
@@ -109,7 +118,7 @@ export async function sendAgain() {
   const email = state.emailPending;
   try {
     if (email === user.email) await sendLink(F, user);
-    else await send(back => F.verifyBeforeUpdateEmail(user, email, back));
+    else await sendAddLink(F, user, email);
   } catch (problem) {
     if (!/requires-recent-login/.test(problem?.code)) throw problem;
     useAnotherEmail();
@@ -142,6 +151,7 @@ export async function getGoogleReady() {
 
 /** Sends a link for choosing a new password. It doesn't say whether there's an account with that email. */
 export async function sendReset(email) {
+  if (await askScript('reset', { email })) return;
   const { F, auth } = await firebase();
   await send(back => F.sendPasswordResetEmail(auth, email, back)).catch(problem => {
     if (!/user-not-found/.test(problem?.code)) throw problem;

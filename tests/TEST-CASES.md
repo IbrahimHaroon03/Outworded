@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 734 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 741 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1452,6 +1452,23 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | LINK-06 | Try with no internet | Says so, and it can be tried again |
 | LINK-07 | Save a good one | It’s changed, and the confirmation is asked for once |
 | LINK-08 | Undo a change of email from the old address | It’s put back, and a link for a new password can be sent |
+
+### Emails from the script, or from Firebase if it can’t
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LINK-30 | Make an account | The nice email is sent, and not Firebase’s as well |
+| LINK-31 | Use a different email | The same |
+| LINK-32 | Ask for a new password | The same |
+| LINK-33 | Do each while the script isn’t working | Firebase’s plain ones are sent instead |
+
+### Confirming that a password was changed
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LINK-10 | Make an account | Nothing is asked for, as it’s the first password |
+| LINK-11 | Choose a new password from the email, then sign in with it | The script is asked, so it can send the email |
+| LINK-12 | Sign in while the emails aren’t working | Still signed in |
 
 ### Confirming that an account was deleted
 
