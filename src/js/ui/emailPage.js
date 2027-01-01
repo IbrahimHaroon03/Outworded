@@ -51,7 +51,7 @@ export function drawEmailPage() {
   if (page) getGoogleReady();
 }
 
-const wrongText = () => {
+export const wrongText = () => {
   const line = make('p', 'wrong');
   line.setAttribute('role', 'alert');
   return line;
@@ -63,8 +63,8 @@ export function box(label, options) {
   text.htmlFor = input.id;
   return [text, input];
 }
-export function passwordBox(label) {
-  const [text, input] = box(label, { type: 'password', autocomplete: 'current-password' });
+export function passwordBox(label, autocomplete = 'current-password') {
+  const [text, input] = box(label, { type: 'password', autocomplete });
   const show = makeButton('Show', '', () => {
     const isShown = input.type === 'password';
     input.type = isShown ? 'text' : 'password';
@@ -78,7 +78,7 @@ export function addGoogleLogo(button) {
   const logo = Object.assign(new Image(), { alt: '', src: GOOGLE_LOGO, onerror: () => logo.remove() });
   button.prepend(logo);
 }
-function googleButton(action, problem) {
+export function googleButton(action, problem) {
   const button = makeButton('Continue with Google', 'wide google', () => run(button, problem, action));
   button.type = 'button';
   addGoogleLogo(button);

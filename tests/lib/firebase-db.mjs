@@ -102,13 +102,35 @@ export function makeDatabase(now) {
       if (!email) fail('auth/popup-closed-by-user');
       const owner = Object.values(users).find(u => u.google === email);
       if (!uid) {
+        const isNew = !owner && !users[email];
         const user = owner || users[email] || (users[email] = { email, uid: ('user' + ++n).padEnd(28, 'x') });
         Object.assign(user, { google: email, verified: true });
-        return seen(user);
+        return { ...seen(user), isNew };
       }
       if (owner && owner.uid !== uid) fail('auth/credential-already-in-use');
       byId(uid).google = email;
       return seen(byId(uid));
+    },
+    leaveGoogle: uid => {
+      delete byId(uid).google;
+      return seen(byId(uid));
+    },
+    setPassword: (uid, pw) => {
+      const user = byId(uid);
+      Object.assign(user, { pw, session: (user.session || 0) + 1 });
+      return seen(user);
+    },
+    /** What swapGoogle() in google/emails.gs does. */
+    swapGoogle: (uid, newUid) => {
+      const user = byId(uid);
+      const { google } = byId(newUid);
+      ops.deleteUser(newUid);
+      if (user.email === user.google) {
+        delete users[user.email];
+        users[google] = Object.assign(user, { email: google, session: (user.session || 0) + 1 });
+      }
+      user.google = google;
+      return null;
     },
     mail: (uid, kind, email, back, isNice) => {
       if (set.badAddress && back) fail('auth/unauthorized-continue-uri');

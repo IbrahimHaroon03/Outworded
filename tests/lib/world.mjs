@@ -130,12 +130,14 @@ export class World {
     }
     if (u.hostname === 'emails.test') {
       // the script in google/emails.gs: tests/emails-script.mjs tests the real one
-      const { action, token, email } = r.request().postDataJSON();
+      const { action, token, email, newToken } = r.request().postDataJSON();
       if (this.emailsDown) return r.abort();
       const user = Object.values(this.db.users).find(({ uid }) => uid === token);
       if (['verify', 'add', 'reset'].includes(action)) {
         const kind = { verify: 'confirm', add: 'change', reset: 'reset' }[action];
         this.db.run(JSON.stringify(['mail', token || null, kind, email || user.email, null, true]));
+      } else if (action === 'google' && !this.emailsAreOld) {
+        this.db.run(JSON.stringify(['swapGoogle', token, newToken]));
       } else (this.confirmations ||= []).push([action, !!user]);
       return r.fulfill({ contentType: 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: 'yes' });
     }

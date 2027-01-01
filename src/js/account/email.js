@@ -1,17 +1,17 @@
 // The email or Google account that gets someone back in if they forget their password. Every account needs one. An email only counts
 // once they've tapped the link that was sent to it. ui/emailPage.js covers the game until then.
-import { HOME_URL } from '../config.js';
+import { FIREBASE, HOME_URL } from '../config.js';
 import { redraw } from '../state/redraw.js';
 import { save, state } from '../state/store.js';
 import { askScript } from './emailScript.js';
-import { firebase, sayInstead, USERNAME_DOMAIN } from './firebase.js';
+import { firebase, GOOGLE_TAKEN, sayInstead, USERNAME_DOMAIN } from './firebase.js';
 
 /** What `state.emailState` can be. */
 export const EMAIL = { UNKNOWN: 0, CONFIRMED: 1, NEEDED: 2, SIGN_IN_AGAIN: 3 };
 
 export const isEmail = text => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(text) && !text.endsWith(USERNAME_DOMAIN);
-const usesGoogle = user => user.providerData.some(({ providerId }) => providerId === 'google.com');
-const isConfirmed = user => usesGoogle(user) || (user.emailVerified && !user.email.endsWith(USERNAME_DOMAIN));
+const googleOf = user => user.providerData.find(({ providerId }) => providerId === 'google.com');
+const isConfirmed = user => !!googleOf(user) || (user.emailVerified && !user.email.endsWith(USERNAME_DOMAIN));
 
 /** Google ends everyone's sign-in when an email or a password is changed. */
 const hasEnded = problem => /user-token-expired|invalid-user-token|user-not-found|user-disabled/.test(problem?.code);
@@ -35,6 +35,7 @@ export const onEmailChanged = then => {
 
 /** Notes where someone stands just after they've signed in. */
 export function noteEmail(user) {
+  if (state.emailChange?.leavesGoogle && user.email === state.emailChange.to) leaveGoogle(user);
   state.email = user.email || '';
   state.emailState = isConfirmed(user) ? EMAIL.CONFIRMED : EMAIL.NEEDED;
   state.emailPending = state.emailState === EMAIL.NEEDED && isEmail(state.email) ? state.email : '';
@@ -143,6 +144,22 @@ export async function changeEmail(email, password) {
   state.emailChange = { to: email, at: Date.now() };
   save();
 }
+/** The same for someone who uses Google, who signs in with the email and a password afterwards. Call it straight from a tap. */
+export async function changeFromGoogle(email, password) {
+  await checkWithGoogle();
+  const { F, auth } = await firebase();
+  await F.updatePassword(auth.currentUser, password);
+  await changeEmail(email, password);
+  state.emailChange.leavesGoogle = true;
+  save();
+}
+/** Once they have the new email, their old Google account shouldn't open this one any more. */
+async function leaveGoogle(user) {
+  const google = googleOf(user);
+  if (!google || google.email === user.email) return; // it's the new email's own Google account
+  const { F } = await firebase();
+  await F.unlink(user, google.providerId).catch(() => {});
+}
 export function keepOldEmail() {
   state.emailChange = null;
   typed = null;
@@ -172,16 +189,54 @@ export async function addGoogle() {
   const { user } = await F.linkWithPopup(auth.currentUser, googleChoice(F), F.googleWindow);
   finish(user);
 }
+/** Has Google make sure it's them. Call it straight from a tap. */
+export async function checkWithGoogle() {
+  const { F, auth } = await firebase();
+  await F.reauthenticateWithPopup(auth.currentUser, googleChoice(F), F.googleWindow);
+}
+let spare = null; // a second sign-in, so they stay in their own account while they pick a new Google one
+function spareSignIn(F) {
+  return (spare ||= F.initializeAuth(F.initializeApp(FIREBASE, 'spare'), { persistence: F.inMemoryPersistence }));
+}
+const SWAP_TAKES = 60000;
+/** Swaps the Google account they sign in with for another. They need to have just done checkWithGoogle(). Gives the new one's email.
+ * Call it straight from a tap. */
+export async function swapGoogle() {
+  const { F, auth } = await firebase();
+  const account = state.accountId;
+  const other = spareSignIn(F);
+  const picked = await F.signInWithPopup(other, googleChoice(F), F.googleWindow);
+  const { email } = googleOf(picked.user);
+  const credential = F.GoogleAuthProvider.credentialFromResult(picked);
+  if (picked.user.uid === account || !F.getAdditionalUserInfo(picked)?.isNewUser) {
+    await F.signOut(other);
+    throw sayInstead(
+      picked.user.uid === account ? 'That’s the one you already use. Pick a different one.' : GOOGLE_TAKEN,
+    );
+  }
+  // Picking it made an empty account. The script deletes that, and moves the Google account over to this one
+  const [token, newToken] = [await auth.currentUser.getIdToken(), await picked.user.getIdToken()];
+  await askScript('google', { token, newToken }, SWAP_TAKES);
+  const { user } = await F.signInWithCredential(other, credential); // whose is it now?
+  if (user.uid !== account) {
+    await F.deleteUser(user).catch(() => {});
+    throw sayInstead('That didn’t work, so nothing’s changed. Try again in a few minutes.');
+  }
+  await F.signOut(other);
+  finish((await F.signInWithCredential(auth, credential)).user); // the old sign-in may have ended
+  return email;
+}
 export function googleChoice(F) {
   const google = new F.GoogleAuthProvider();
   google.setCustomParameters({ prompt: 'select_account' }); // or it would use whichever they're in, without asking
   return google;
 }
 /** Loads what Google's page needs, so it can open as soon as the button's tapped. */
-export async function getGoogleReady() {
+export async function getGoogleReady(isForSwap = false) {
   try {
     const { F, auth } = await firebase();
     await F.getGoogleReady(auth);
+    if (isForSwap) await F.getGoogleReady(spareSignIn(F));
   } catch {} // it tries again when the button's tapped
 }
 
@@ -197,10 +252,10 @@ export async function sendReset(email) {
 /** How they can prove it's them: { hasPassword, hasGoogle, googleEmail }. */
 export async function waysIn() {
   const { auth } = await firebase();
-  const ways = auth.currentUser?.providerData || [];
-  const google = ways.find(({ providerId }) => providerId === 'google.com');
+  const user = auth.currentUser || { providerData: [] };
+  const google = googleOf(user);
   return {
-    hasPassword: ways.some(({ providerId }) => providerId === 'password'),
+    hasPassword: user.providerData.some(({ providerId }) => providerId === 'password'),
     hasGoogle: !!google,
     googleEmail: google?.email || '',
   };

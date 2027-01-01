@@ -14,7 +14,7 @@ import {
 } from '../../account/account.js';
 import { getGoogleReady, isEmail, waysIn } from '../../account/email.js';
 import { hasBadName, NAME_NOT_ALLOWED } from '../../core/badWords.js';
-import { explain, hasUsername, isUsername, signsInWithName } from '../../account/firebase.js';
+import { explain, hasUsername, isUsername, SHORTEST_PASSWORD, signsInWithName } from '../../account/firebase.js';
 import { isSyncing, syncProblem } from '../../account/sync.js';
 import { settingName } from '../../state/savedNames.js';
 import { levelFor } from '../../core/looks.js';
@@ -39,7 +39,6 @@ import {
 } from './achievements.js';
 import { forgetCustomise, isCustomising, openCustomise, setUpCustomise } from './customise.js';
 
-const SHORTEST_PASSWORD = 8;
 const JUST_NOW = 9e4;
 let isCreating = true; // the form is for a new account, not signing in
 

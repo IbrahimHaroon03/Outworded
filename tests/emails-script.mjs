@@ -10,6 +10,19 @@ let quota = 100;
 let firebaseSays = ({ requestType }) => ({
   oobLink: `https://x.firebaseapp.com/__/auth/action?mode=z&oobCode=c%2Fd${requestType[0]}&apiKey=k`,
 });
+let refuses = () => false; // whether Firebase turns something down
+/** What Firebase does for the project's owner. */
+function asOwner(what, { localId, deleteProvider, email, linkProviderUserInfo }) {
+  const find = id => Object.entries(world).find(([, user]) => user.localId === id);
+  if (what === 'lookup') return { users: [find(localId[0])[1]] };
+  const [sign, user] = find(localId);
+  if (what === 'delete') return delete world[sign] && {};
+  if (refuses(linkProviderUserInfo || {})) return { error: { message: 'NO' } };
+  if (deleteProvider) user.providerUserInfo = user.providerUserInfo.filter(({ providerId }) => !deleteProvider.includes(providerId));
+  if (email) user.email = email;
+  if (linkProviderUserInfo) user.providerUserInfo.push(linkProviderUserInfo);
+  return {};
+}
 const token = (name, signedIn = Date.now()) =>
   `h.${Buffer.from(JSON.stringify({ sub: name, auth_time: signedIn / 1000 })).toString('base64url')}.s`;
 const shelf = prefix => ({
@@ -44,6 +57,8 @@ const google = vm.createContext({
       if (address.includes(':sendOobCode')) {
         asked.push([address, headers, details]);
         answer = firebaseSays(details);
+      } else if (headers) {
+        answer = asOwner(address.split(':').at(-1), details);
       } else {
         const user = world[details.idToken];
         answer = user
@@ -129,6 +144,46 @@ takeMails();
 world[kim.token].email = 'kim2@b.com';
 is('email changed', [post('changed', kim), post('changed', kim)], ['yes', 'no']);
 is('the old address is told once', takeMails(), [['kim@b.com', 'Your Outworded email was changed']]);
+
+// swapping a Google account
+const withGoogle = (name, more) =>
+  account(name, {
+    email: `${name}@gmail.com`,
+    createdAt: String(now - 3000),
+    passwordUpdatedAt: undefined,
+    providerUserInfo: [{ providerId: 'google.com', rawId: `id ${name}`, email: `${name}@gmail.com` }],
+    ...more,
+  }).token;
+const googleNow = sign => [world[sign].email, ...world[sign].providerUserInfo.map(({ rawId }) => rawId)];
+const ann = withGoogle('ann', { createdAt: '5' });
+const swap = newToken => post('google', { token: ann, newToken });
+is('one with its own account', swap(withGoogle('bob', { createdAt: '5' })), 'no');
+is('the same one', swap(ann), 'no');
+is('no second sign-in', swap(undefined), 'no');
+is('untouched', googleNow(ann), ['ann@gmail.com', 'id ann']);
+const long = token('long', now - 3600000);
+world[long] = { ...world[ann], localId: 'long' };
+is('long after signing in', post('google', { token: long, newToken: withGoogle('cat') }), 'no');
+refuses = ({ rawId }) => rawId === 'id dan';
+is('Firebase says no', swap(withGoogle('dan')), 'no');
+is('put back', googleNow(ann), ['ann@gmail.com', 'id ann']);
+refuses = () => false;
+is('none sent', takeMails(), []);
+const eve = withGoogle('eve');
+is('swapped', swap(eve), 'yes');
+is('has the new one', [googleNow(ann), eve in world], [['eve@gmail.com', 'id eve'], false]);
+is('the old one is told', takeMails(), [['ann@gmail.com', 'Your Outworded email was changed']]);
+const early = withGoogle('fay', { createdAt: '5', email: 'fay@outworded-3f5c5.firebaseapp.com', emailVerified: false });
+is('an older account', post('google', { token: early, newToken: withGoogle('gus') }), 'yes');
+is('keeps its username', googleNow(early), ['fay@outworded-3f5c5.firebaseapp.com', 'id gus']);
+is('and is told', takeMails(), [['fay@gmail.com', 'Your Outworded email was changed']]);
+const hal = withGoogle('hal', { createdAt: '5' });
+post('add', { token: hal, email: 'hal@b.com' });
+takeMails();
+Object.assign(world[hal], { email: 'hal@b.com', passwordUpdatedAt: now });
+is('leaving Google', [post('changed', { token: hal }), post('changed', { token: hal })], ['yes', 'no']);
+is('one email', takeMails(), [['hal@gmail.com', 'Your Outworded email was changed']]);
+
 const stale = token('stale', now - 3600000);
 world[stale] = { localId: 'stale', email: 's@b.com' };
 is('add long after signing in', post('add', { token: stale, email: 'new2@b.com' }), 'no');

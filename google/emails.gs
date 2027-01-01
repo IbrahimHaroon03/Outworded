@@ -1,5 +1,6 @@
 // Sends every email about Outworded accounts: verifying an email, choosing a new password, and saying that a password or an email
-// was changed, or an account was deleted. It runs as Outworded's own Gmail. google/appsscript.json goes with it.
+// was changed, or an account was deleted. It also swaps the
+// Google account someone signs in with, as the game can't do that by itself. It runs as Outworded's own Gmail. google/appsscript.json goes with it.
 // If it can't send one of the first two, it replies "no" and the game has Firebase send its plain one instead.
 const KEY = 'AIzaSyBrk96RxR-BY09ulTMeyypTJka4MGYq7q0'; // the same public one that's in the game
 const PROJECT = 'outworded-3f5c5';
@@ -71,8 +72,9 @@ function doPost(request) {
       ['changed', signedIn],
       ['leaving', aboutToDelete],
       ['left', accountDeleted],
+      ['google', swapGoogle],
     ]);
-    const isShort = [asked.token, asked.email].every(text => String(text || '').length < 4000);
+    const isShort = [asked.token, asked.newToken, asked.email].every(text => String(text || '').length < 4000);
     if (answers.has(asked.action) && isShort && answers.get(asked.action)(asked)) reply = 'yes';
   } catch (problem) {
     console.error(problem);
@@ -112,16 +114,20 @@ function sendLink(kind, to, isTest, request) {
   send(to, EMAILS[kind], GAME + 'email/?' + asks.join('&'));
   return true;
 }
-/** Has Firebase make the code that goes in a link, without sending its own email. */
-function makeCode(request) {
-  const reply = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/projects/' + PROJECT + '/accounts:sendOobCode', {
+/** Asks Firebase for something only the project's owner can have. */
+function askAsOwner(what, request) {
+  const reply = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/projects/' + PROJECT + '/accounts:' + what, {
     method: 'post',
     contentType: 'application/json',
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'x-goog-user-project': PROJECT },
-    payload: JSON.stringify({ ...request, returnOobLink: true }),
+    payload: JSON.stringify(request),
     muteHttpExceptions: true,
   });
-  const { oobLink, error } = JSON.parse(reply.getContentText());
+  return JSON.parse(reply.getContentText());
+}
+/** Has Firebase make the code that goes in a link, without sending its own email. */
+function makeCode(request) {
+  const { oobLink, error } = askAsOwner('sendOobCode', { ...request, returnOobLink: true });
   if (error && !/^(EMAIL_NOT_FOUND|EMAIL_EXISTS)/.test(error.message)) console.error(error.message);
   const code = /[?&]oobCode=([^&]+)/.exec(oobLink || '');
   return { code: code ? decodeURIComponent(code[1]) : '', problem: error ? error.message.split(' ')[0] : '' };
@@ -141,8 +147,11 @@ const isEmail = text => typeof text === 'string' && text.length < 200 && /^[^\s@
 function signedIn({ token }) {
   const { user, email } = findAccount(token);
   if (!email) return false;
-  const hasMoved = emailMoved(user);
-  return passwordChanged(user, email) || hasMoved;
+  if (emailMoved(user)) {
+    noteNewPassword(user); // someone leaving Google has just chosen their first one, so that isn't news
+    return true;
+  }
+  return passwordChanged(user, email);
 }
 const OLD_EMAIL = 'old email ';
 const KEPT_FOR = 7 * 24 * 60 * MINUTE; // longer than a link works
@@ -169,12 +178,14 @@ function passwordChanged(user, email) {
   const changedAt = Number(user.passwordUpdatedAt);
   const isFirstOne = !(changedAt - Number(user.createdAt) > MINUTE);
   if (isFirstOne || !(Date.now() - changedAt < RECENT)) return false;
-  const told = PropertiesService.getScriptProperties();
-  if (Number(told.getProperty(user.localId)) >= changedAt) return false;
-  told.setProperty(user.localId, String(changedAt));
+  if (Number(PropertiesService.getScriptProperties().getProperty(user.localId)) >= changedAt) return false;
+  noteNewPassword(user);
   send(email, EMAILS.changed);
   return true;
 }
+
+const noteNewPassword = ({ localId, passwordUpdatedAt }) =>
+  PropertiesService.getScriptProperties().setProperty(localId, String(Number(passwordUpdatedAt) || 0));
 
 /** Notes the address before the account goes, as it can't be looked up afterwards. */
 function aboutToDelete({ token }) {
@@ -189,6 +200,51 @@ function accountDeleted({ token }) {
   cache.remove(shorten(token));
   send(email, EMAILS.deleted);
   return true;
+}
+
+// ---------- a different Google account ----------
+
+/**
+ * Moves the Google account that `newToken` is for onto the account that `token` is for. Both have to have just signed in with Google,
+ * and the new one's own account has to have just been made, by picking it.
+ */
+function swapGoogle({ token, newToken }) {
+  const { user } = findAccount(token);
+  const picked = findAccount(newToken).user;
+  const from = user && googleOf(user);
+  const to = picked && googleOf(picked);
+  if (!from || !to || user.localId === picked.localId) return false;
+  if ([token, newToken].some(one => Date.now() - signedInAt(one) > JUST_SIGNED_IN)) return false;
+  if (Date.now() - Number(picked.createdAt) > 2 * JUST_SIGNED_IN || picked.providerUserInfo.length !== 1) return false;
+  if (isOverLimit('google ' + user.localId)) return false;
+
+  const id = user.localId;
+  askAsOwner('delete', { localId: picked.localId });
+  // the account's own email only changes if it was the old Google one
+  const usesItsEmail = same(user.email, from.email);
+  if (moveGoogle(id, to, usesItsEmail)) {
+    send(from.email, EMAILS.moved);
+    return true;
+  }
+  if (!moveGoogle(id, from, usesItsEmail)) console.error('Account ' + id + ' has lost its Google account, ' + from.email);
+  return false;
+}
+const same = (one, other) => String(one).toLowerCase() === String(other).toLowerCase();
+/** Gives an account this Google account instead of the one it has, then checks that it worked. */
+function moveGoogle(localId, { rawId, email }, isItsEmail) {
+  const steps = [
+    { deleteProvider: ['google.com'] },
+    ...(isItsEmail ? [{ email, emailVerified: true }] : []),
+    { linkProviderUserInfo: { providerId: 'google.com', rawId, email } },
+  ];
+  steps.forEach(step => {
+    const { error } = askAsOwner('update', { localId, ...step });
+    if (error) console.error(error.message);
+  });
+  const { users } = askAsOwner('lookup', { localId: [localId] });
+  const now = users && users[0];
+  const google = now && googleOf(now);
+  return !!google && google.rawId === rawId && (!isItsEmail || same(now.email, email));
 }
 
 // ---------- shared ----------
@@ -206,12 +262,13 @@ function findAccount(token) {
   return { user, email: user ? confirmedEmail(user) : '', problem: error ? error.message : '' };
 }
 /** Their own confirmed address. Older accounts that added Google have it there instead. */
-function confirmedEmail({ email, emailVerified, providerUserInfo }) {
-  if (email && emailVerified) return email;
-  const google = (providerUserInfo || []).find(({ providerId }) => providerId === 'google.com');
+function confirmedEmail(user) {
+  if (user.email && user.emailVerified) return user.email;
+  const google = googleOf(user);
   return (google && google.email) || '';
 }
-/** When they last typed their password. Only for a token that findAccount() has had Google check. */
+const googleOf = ({ providerUserInfo }) => (providerUserInfo || []).find(({ providerId }) => providerId === 'google.com');
+/** When they last signed in. Only for a token that findAccount() has had Google check. */
 function signedInAt(token) {
   const middle = Utilities.base64DecodeWebSafe(token.split('.')[1]);
   return JSON.parse(Utilities.newBlob(middle).getDataAsString()).auth_time * 1000;

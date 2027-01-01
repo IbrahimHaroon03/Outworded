@@ -1,9 +1,9 @@
 // Google's Firebase library, with only what Outworded uses.
 import { browserPopupRedirectResolver } from 'firebase/auth';
 export {
-  browserLocalPersistence, createUserWithEmailAndPassword, deleteUser, GoogleAuthProvider, indexedDBLocalPersistence, initializeAuth,
-  linkWithPopup, onAuthStateChanged, reauthenticateWithPopup, reload, sendEmailVerification, sendPasswordResetEmail,
-  signInWithEmailAndPassword, signInWithPopup, signOut, verifyBeforeUpdateEmail,
+  browserLocalPersistence, createUserWithEmailAndPassword, deleteUser, getAdditionalUserInfo, GoogleAuthProvider,
+  indexedDBLocalPersistence, initializeAuth, inMemoryPersistence, linkWithPopup, onAuthStateChanged, reauthenticateWithPopup, reload, sendEmailVerification, sendPasswordResetEmail,
+  signInWithCredential, signInWithEmailAndPassword, signInWithPopup, signOut, unlink, updatePassword, verifyBeforeUpdateEmail,
 } from 'firebase/auth';
 export { initializeApp } from 'firebase/app';
 export { collection, deleteDoc, doc, getDoc, getDocs, initializeFirestore, setDoc } from 'firebase/firestore/lite';

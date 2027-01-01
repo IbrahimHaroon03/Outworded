@@ -6,16 +6,18 @@ const LONGEST_WAIT = 15000; // milliseconds. It's slow to wake up
 const isTest = FOLDER_URL.endsWith('/test/'); // so the button in the email comes back to the test page
 
 /**
- * @param {'verify' | 'add' | 'reset' | 'changed' | 'leaving' | 'left'} action
+ * @param {'verify' | 'add' | 'reset' | 'changed' | 'leaving' | 'left' | 'google'} action
  *   verify, add, reset: a link to verify a new account's email, swap an account's email, or choose a new password
  *   changed: goes after signing in with a password. The script works out whether that or the email is new
  *   leaving, left: go before and after an account's deleted
- * @param {{ token?: string, email?: string }} details  from their sign-in, and the address that isn't on the account yet
+ *   google: swaps the Google account they sign in with for the one `newToken` belongs to
+ * @param {{ token?: string, email?: string, newToken?: string }} details  from their sign-in, and the address that isn't on the
+ *   account yet
  * @returns {Promise<boolean>} whether it was done
  */
-export async function askScript(action, details) {
+export async function askScript(action, details, longestWait = LONGEST_WAIT) {
   if (!EMAILS_URL) return false;
-  const tooLong = new Promise(resolve => setTimeout(resolve, LONGEST_WAIT, false));
+  const tooLong = new Promise(resolve => setTimeout(resolve, longestWait, false));
   const ask = async () => {
     // sent as plain text, because Google's scripts can't answer the question a browser asks before sending anything else
     const reply = await fetch(EMAILS_URL, { method: 'POST', body: JSON.stringify({ action, isTest, ...details }) });
