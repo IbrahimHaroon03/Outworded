@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 760 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 761 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -643,11 +643,11 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| TVL-01 | 8 people in the lobby | The rows get smaller, then go into two columns, then “and … more” |
-| TVL-02 | 13 people in the lobby | The rows get smaller, then go into two columns, then “and … more” |
-| TVL-03 | 21 people in the lobby | The rows get smaller, then go into two columns, then “and … more” |
+| TVL-01 | 8 people in the lobby | The rows get smaller, then go into two columns, then three |
+| TVL-02 | 13 people in the lobby | The rows get smaller, then go into two columns, then three |
+| TVL-03 | 20 people in the lobby | The rows get smaller, then go into two columns, then three |
 | TVL-04 | One of them is in the middle of a round | Playing beside their name, “The round has already started”, and Start is off |
-| TVL-05 | Eighteen of them play | Small boxes, six in a row |
+| TVL-05 | All of them play | Small boxes, seven in a row |
 
 ### TV codes and sound
 
@@ -1479,6 +1479,12 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | LINK-22 | Delete one while the emails aren’t working | It’s still deleted |
 
 ## Big games
+
+### How many can join
+
+| Case | Do this | This should happen |
+|---|---|---|
+| BIG-00 | Make a lobby | It says 1 / 20 before anyone joins, and it’s read aloud in words |
 
 ### Twenty players and a TV
 

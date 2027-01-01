@@ -1,5 +1,5 @@
 // The lobby on a TV: the settings, a QR code and game code for joining, and everyone who's here.
-import { HOME_URL, MODE_NAMES, TEAM_COLOURS, TEAM_NAMES } from '../config.js';
+import { HOME_URL, MODE_NAMES, MOST_IN_LOBBY, TEAM_COLOURS, TEAM_NAMES } from '../config.js';
 import { cleanName } from '../core/text.js';
 import { knockoutInProgress, knockoutLabel, knockoutResult, stillIn } from '../game/knockouts.js';
 import { hostId } from '../net/host.js';
@@ -34,7 +34,7 @@ export function drawTvLobby() {
   const goesOn = result && !result.winner && stillIn(result).length > 1;
   const footer = footerText(settings, players, goesOn);
   if (!isNewPicture(JSON.stringify(['lobby', state.code, settings, players, footer, !!makeQr, goesOn && knockout.s]))) return;
-  const heading = make('div', 'top', make('h2', '', settings.teams ? 'Teams' : 'Players'), make('span', '', players.length ? `${players.length} in the lobby` : 'Connecting…'));
+  const heading = make('div', 'top', make('h2', '', settings.teams ? 'Teams' : 'Players'), make('span', '', players.length ? `${Math.min(players.length, MOST_IN_LOBBY)} / ${MOST_IN_LOBBY}` : 'Connecting…'));
   const list = settings.teams ? drawTeams(players, settings.teams) : drawList(players);
   showOnTvPage(make('div', 'lob', drawModeCard(settings), make('div', 'who', heading, list, make('p', 'foot', footer))));
   if (settings.teams) fitTeams(list);

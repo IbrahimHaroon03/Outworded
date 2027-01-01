@@ -22,15 +22,19 @@ const race = p => p.page.evaluate(() => [...document.querySelectorAll('.racer:no
 const isInOrder = rows => rows.every(({ points }, i) => !i || points <= rows[i - 1].points);
 
 export default {
+  'How many can join': async t => {
+    const a = await join(t, 0, ''); await a.tap('#create'); await t.pass(3000);
+    await t.step('BIG-00', 'Make a lobby', 'It says 1 / 20 before anyone joins, and it’s read aloud in words', async () => { t.check.is('said', await a.text('#net'), '1 / 20'); t.check.is('aloud', await a.attr('#net span', 'aria-label'), '1 of 20 players'); }, { picture: ['Ibrahim'] });
+  },
   'Twenty players and a TV': async t => {
     const { host, all, code } = await gather(t, MOST);
-    await t.step('BIG-01', 'Fill a lobby with 20', 'Two in a row, scrolling in their own box, with Start still on screen', async () => { t.check.is('said', await host.text('#net'), '20 in the lobby'); t.check.is('rows', await host.count('#peers .pr'), 20); const list = await box(host, '#peers'); t.check.that(`scrolls (${list.height} of ${list.inside})`, list.scrolls && list.inside > list.height + 100); t.check.that('start on screen', await host.page.evaluate(() => document.getElementById('start').getBoundingClientRect().bottom <= innerHeight)); }, { picture: ['Ibrahim', 'TV'] });
+    await t.step('BIG-01', 'Fill a lobby with 20', 'Two in a row, scrolling in their own box, with Start still on screen', async () => { t.check.is('said', await host.text('#net'), '20 / 20'); t.check.is('rows', await host.count('#peers .pr'), 20); const list = await box(host, '#peers'); t.check.that(`scrolls (${list.height} of ${list.inside})`, list.scrolls && list.inside > list.height + 100); t.check.that('start on screen', await host.page.evaluate(() => document.getElementById('start').getBoundingClientRect().bottom <= innerHeight)); }, { picture: ['Ibrahim', 'TV'] });
     await t.step('BIG-02', 'Scroll down, then wait', 'It stays where it was', async () => { await host.page.evaluate(() => { document.getElementById('peers').scrollTop = 120; }); await t.pass(5000); t.check.is('place', (await box(host, '#peers')).top, 120); });
     await t.step('BIG-03', 'Open someone’s options', 'They all fit, across both columns', async () => { await host.tap('#peers .pr:nth-child(6) .dots'); t.check.that('make host', await host.sees('#peers .acts button')); const wide = await host.page.evaluate(() => document.querySelector('#peers .pr:has(.acts)').offsetWidth / document.getElementById('peers').clientWidth); t.check.that(`wide (${wide.toFixed(2)})`, wide > 0.9); await host.tap('#peers .pr:nth-child(6) .dots'); }, { picture: ['Ibrahim', 'TV'] });
     const late = await join(t, 20, code); await t.pass(5000);
-    await t.step('BIG-04', 'A 21st tries to join', 'Sent home and told why. Nobody else is affected', async () => { t.check.is('message', await late.text('#homemsg'), 'That lobby is full. 20 is the most.'); t.check.is('still 20', await host.text('#net'), '20 in the lobby'); t.check.that('the 20th is still in', await all[19].sees('#lobby')); });
+    await t.step('BIG-04', 'A 21st tries to join', 'Sent home and told why. Nobody else is affected', async () => { t.check.is('message', await late.text('#homemsg'), 'That lobby is full. 20 is the most.'); t.check.is('still 20', await host.text('#net'), '20 / 20'); t.check.that('the 20th is still in', await all[19].sees('#lobby')); });
     await all[19].tap('#leave'); await all[19].tap('#shb button').catch(() => {}); await t.pass(3000);
-    await t.step('BIG-05', 'Someone leaves, and the 21st tries again', 'In this time', async () => { t.check.is('19', await host.text('#net'), '19 in the lobby'); await late.fill('#code', code); await late.press('Enter'); await t.pass(5000); t.check.that('in', await late.sees('#lobby')); t.check.is('20', await host.text('#net'), '20 in the lobby'); });
+    await t.step('BIG-05', 'Someone leaves, and the 21st tries again', 'In this time', async () => { t.check.is('19', await host.text('#net'), '19 / 20'); await late.fill('#code', code); await late.press('Enter'); await t.pass(5000); t.check.that('in', await late.sees('#lobby')); t.check.is('20', await host.text('#net'), '20 / 20'); });
     all[19] = late;
     const tv = await t.phone('TV', { size: [1280, 720], at: '?tv' }); await t.pass(300);
     const pair = (await tv.texts('.card .tl b')).join(''); await host.tap('#tvd summary'); await host.fill('#tvc', pair); await host.tap('#tvj'); await t.pass(4000);
