@@ -11,7 +11,6 @@ import { checkAway, setUpAway } from './app/away.js';
 import { setUpBackGesture } from './app/backGesture.js';
 import { draw } from './app/draw.js';
 import { setUpFinishButton } from './app/finishButton.js';
-import { forgetOldName } from './app/guestName.js';
 import { setUpInvites } from './app/invites.js';
 import { roomEvents } from './app/heard.js';
 import {
@@ -192,7 +191,6 @@ function startPhone() {
   setUpTaunting();
   tidyState();
   $('ver').textContent = `Version ${VERSION}`;
-  forgetOldName();
   $('name').value = state.name;
   const cameByLink = performance.getEntriesByType('navigation')[0]?.type === 'navigate' && codeInAddress();
   if (!cameByLink) checkAway();
