@@ -24,7 +24,12 @@ const user = v =>
         getIdToken: async () => v.uid,
       }
     : null;
-const remember = v => {
+let spare; // a second sign-in, which is never saved
+const remember = (v, a = auth) => {
+  if (a === spare && spare) {
+    spare.currentUser = user(v);
+    return { user: spare.currentUser };
+  }
   v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY);
   auth.currentUser = user(v);
   return { user: auth.currentUser };
@@ -33,7 +38,9 @@ const me = () => auth?.currentUser?.uid || null;
 export const indexedDBLocalPersistence = 1,
   browserLocalPersistence = 2;
 export const initializeApp = x => ({ x });
-export const initializeAuth = () =>
+export const inMemoryPersistence = 'memory';
+export const initializeAuth = (app, { persistence } = {}) =>
+  persistence === 'memory' ? (spare = { currentUser: null }) :
   (auth = { currentUser: user(JSON.parse(localStorage.getItem(KEY) || 'null')), authStateReady: async () => {} });
 export const initializeFirestore = () => ({});
 export const doc = (db, ...p) => ({ path: p.join('/'), id: p.at(-1) });
@@ -54,12 +61,12 @@ export const deleteDoc = async r => {
 export const getDocs = async r => ({ docs: (await call('list', me(), r.path)).map(([p, v]) => snap(p, v)) });
 export const createUserWithEmailAndPassword = async (a, email, pw) => remember(await call('signUp', null, email, pw));
 export const signInWithEmailAndPassword = async (a, email, pw) => remember(await call('signIn', null, email, pw));
-export const signOut = async () => {
-  remember(null);
+export const signOut = async a => {
+  remember(null, a);
 };
 export const deleteUser = async u => {
   await call('deleteUser', u.uid);
-  remember(null);
+  remember(null, spare?.currentUser === u ? spare : auth);
 };
 export const reload = async u => {
   try {
@@ -74,11 +81,20 @@ export const verifyBeforeUpdateEmail = (u, email, back) => call('mail', u.uid, '
 export const sendPasswordResetEmail = (a, email, back) => call('mail', null, 'reset', email, back?.url);
 export class GoogleAuthProvider {
   setCustomParameters() {}
+  static credentialFromResult = ({ picked }) => picked;
 }
 export const googleWindow = {};
 export const getGoogleReady = async () => {};
 // The test says which Google account is picked by setting window.__google, or leaves it out to close the window
-export const signInWithPopup = async () => remember(await call('google', null, window.__google));
+export const signInWithPopup = async a => {
+  const picked = window.__google;
+  const found = await call('google', null, picked);
+  return { ...remember(found, a), picked, isNewUser: found.isNew };
+};
+export const getAdditionalUserInfo = result => result;
+export const signInWithCredential = async (a, picked) => remember(await call('google', null, picked), a);
+export const unlink = async u => Object.assign(u, remember(await call('leaveGoogle', u.uid)).user);
+export const updatePassword = async (u, pw) => Object.assign(u, remember(await call('setPassword', u.uid, pw)).user);
 export const linkWithPopup = async u => remember(await call('google', u.uid, window.__google));
 export const reauthenticateWithPopup = async u => {
   const found = await call('google', null, window.__google);

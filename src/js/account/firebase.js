@@ -32,6 +32,7 @@ async function start() {
 // Accounts made before they needed an email were given an address on the project's own domain, made from the username. Nothing is
 // ever sent to it. It's swapped for a real one when they add theirs.
 export const USERNAME_DOMAIN = '@outworded-3f5c5.firebaseapp.com';
+export const SHORTEST_PASSWORD = 8;
 export const isUsername = text => /^[A-Za-z0-9_]{3,16}$/.test(text);
 /** True if they still sign in with their username, as they haven't added an email. */
 export const signsInWithName = () => state.email.endsWith(USERNAME_DOMAIN);
@@ -64,7 +65,7 @@ export const wasDenied = problem => /permission-denied/.test(problem?.code);
 
 const WRONG_LOGIN = 'That email or password isn’t right.';
 const NOT_SWITCHED_ON = 'That way of signing in isn’t switched on yet.';
-const GOOGLE_TAKEN =
+export const GOOGLE_TAKEN =
   'That Google account already has an Outworded account. Pick a different one, or sign out and sign in with it.';
 const EXPLANATIONS = {
   'email-already-in-use': 'There’s already an account with that email. Sign in instead.',
@@ -82,6 +83,7 @@ const EXPLANATIONS = {
   'popup-blocked': 'Your browser stopped Google’s page from opening. Allow pop-ups, or use an email.',
   'unauthorized-domain': 'Google isn’t switched on for this page yet. Use an email for now.',
   'credential-already-in-use': GOOGLE_TAKEN,
+  'user-mismatch': 'That’s a different Google account. Pick the one you use for Outworded now.',
   'provider-already-linked': 'You’ve already added a Google account.',
   'account-exists-with-different-credential': 'There’s already an account with that email. Sign in with your password.',
   'quota-exceeded': 'We’ve sent too many emails today. Try again tomorrow, or use Google.',

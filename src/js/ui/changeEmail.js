@@ -1,9 +1,20 @@
 // Changing an account's email, from Profile. A link goes to the new one, and the old one stays until it's been tapped.
-import { changeEmail, isEmail, keepOldEmail, newEmail, onEmailChanged, waysIn } from '../account/email.js';
-import { explain, signsInWithName } from '../account/firebase.js';
+import {
+  changeEmail,
+  changeFromGoogle,
+  checkWithGoogle,
+  getGoogleReady,
+  isEmail,
+  keepOldEmail,
+  newEmail,
+  onEmailChanged,
+  swapGoogle,
+  waysIn,
+} from '../account/email.js';
+import { explain, SHORTEST_PASSWORD, signsInWithName } from '../account/firebase.js';
 import { state } from '../state/store.js';
 import { make, makeButton } from './dom.js';
-import { box, passwordBox } from './emailPage.js';
+import { box, googleButton, passwordBox, wrongText } from './emailPage.js';
 import { closeSheet, isSheetOpen, openSheet, setSheetContent } from './sheet.js';
 
 const TITLE = 'Change email';
@@ -12,26 +23,50 @@ const close = text => makeButton(text, '', closeSheet);
 let waiting = null; // the panel that says to look for the link, while it's up
 
 export async function openChangeEmail() {
-  const { hasPassword, hasGoogle, googleEmail } = await waysIn().catch(() => ({ hasPassword: true }));
-  // Accounts from before emails were needed still have a password, but the only email on them is Google's
-  if (!hasPassword || (hasGoogle && signsInWithName())) {
-    openSheet(TITLE, [
-      make('p', '', 'You sign in with Google, so your email is the one on your Google account:'),
-      make('p', '', bold(googleEmail || state.email)),
-      make('p', '', 'It can’t be changed here.'),
-      close('OK'),
-    ]);
-  } else if (newEmail()) {
-    openSheet(TITLE, []);
-    showWaiting();
-  } else openSheet(TITLE, form());
+  const { hasGoogle, googleEmail } = await waysIn().catch(() => ({ hasGoogle: false }));
+  openSheet(TITLE, []);
+  if (newEmail()) showWaiting(hasGoogle);
+  else if (hasGoogle) showGoogleChoices(googleEmail);
+  else setSheetContent(form());
 }
 
-function form() {
+// ---------- someone who uses Google ----------
+
+function showGoogleChoices(now) {
+  getGoogleReady(true);
+  setSheetContent([
+    make('p', '', 'You sign in with Google as ', bold(now), '.'),
+    makeButton('Use a different Google account', '', () => showOldGoogle(now)),
+    makeButton('Use another email', '', () => setSheetContent(form(true))),
+    close('Cancel'),
+  ]);
+}
+function showOldGoogle(now) {
+  showGoogleStep(['First, let’s check it’s you. Pick ', bold(now), '.'], async () => {
+    await checkWithGoogle();
+    showNewGoogle();
+  });
+}
+const showNewGoogle = () =>
+  showGoogleStep(['Now pick the Google account you want to use instead.'], async () => {
+    const email = await swapGoogle();
+    if (!isSheetOpen()) return;
+    setSheetContent([make('p', '', 'You now sign in with Google as ', bold(email), '.'), close('OK')]);
+  });
+function showGoogleStep(words, action) {
+  const problem = wrongText();
+  setSheetContent([make('p', '', ...words), googleButton(action, problem), problem, close('Cancel')]);
+}
+
+// ---------- typing a new one ----------
+
+/** `isFromGoogle`: they don't have a password yet, so they choose one. */
+function form(isFromGoogle = false) {
   const [mailLabel, mail] = box('New email', { type: 'email', autocomplete: 'email', maxLength: 120 });
-  const [passwordLabel, passwordRow, password] = passwordBox('Your password');
-  const problem = make('p', 'wrong');
-  problem.setAttribute('role', 'alert');
+  const [passwordLabel, passwordRow, password] = isFromGoogle
+    ? passwordBox('Choose a password', 'new-password')
+    : passwordBox('Your password');
+  const problem = wrongText();
   const button = make('button', 'go', 'Send me a link');
   const element = make(
     'form',
@@ -39,7 +74,11 @@ function form() {
     make(
       'p',
       '',
-      ...(signsInWithName() ? ['You haven’t added an email yet.'] : ['Your email now is ', bold(state.email)]),
+      ...(isFromGoogle
+        ? ['You’ll sign in with this instead of Google. Google will check it’s you first.']
+        : signsInWithName()
+          ? ['You haven’t added an email yet.']
+          : ['Your email now is ', bold(state.email)]),
     ),
     mailLabel,
     mail,
@@ -57,8 +96,10 @@ function form() {
       : email === state.email.toLowerCase()
         ? ['That’s already your email.', mail]
         : !password.value
-          ? ['Type your password too, so we know it’s you.', password]
-          : null;
+          ? [isFromGoogle ? 'Choose a password too.' : 'Type your password too, so we know it’s you.', password]
+          : isFromGoogle && password.value.length < SHORTEST_PASSWORD
+            ? [`Your password needs at least ${SHORTEST_PASSWORD} characters.`, password]
+            : null;
     problem.textContent = wrong ? wrong[0] : '';
     if (wrong) {
       wrong[1].focus();
@@ -67,8 +108,8 @@ function form() {
     button.disabled = true;
     button.textContent = 'One moment…';
     try {
-      await changeEmail(email, password.value);
-      if (element.isConnected) showWaiting();
+      await (isFromGoogle ? changeFromGoogle : changeEmail)(email, password.value);
+      if (element.isConnected) showWaiting(isFromGoogle);
     } catch (reason) {
       problem.textContent = explain(reason);
     }
@@ -78,12 +119,16 @@ function form() {
   return [element, close('Cancel')];
 }
 
-function showWaiting() {
+function showWaiting(isFromGoogle) {
   waiting = make(
     'div',
     '',
     make('p', '', 'We’ve sent a link to ', bold(newEmail()), '. Tap it to finish changing your email.'),
-    make('p', '', 'Until then, you still sign in with the old one.'),
+    make(
+      'p',
+      '',
+      isFromGoogle ? 'Until then, you still sign in with Google.' : 'Until then, you still sign in with the old one.',
+    ),
     make(
       'p',
       'hint',
@@ -92,7 +137,7 @@ function showWaiting() {
   );
   const startOver = makeButton('Send it again, or use a different email', '', () => {
     keepOldEmail();
-    setSheetContent(form());
+    openChangeEmail();
   });
   setSheetContent([waiting, startOver, close('Close')]);
 }
@@ -104,7 +149,10 @@ export function setUpChangeEmail(drawProfile) {
     const isWatching = isSheetOpen() && waiting?.isConnected;
     waiting = null;
     if (isWatching) {
-      setSheetContent([make('p', '', 'Your email is now ', bold(email), '. Your password is the same.'), close('OK')]);
+      setSheetContent([
+        make('p', '', 'Your email is now ', bold(email), '. Sign in with it and your password from now on.'),
+        close('OK'),
+      ]);
     }
   });
 }

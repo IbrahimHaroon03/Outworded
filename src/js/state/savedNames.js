@@ -73,7 +73,7 @@ export const STATE_NAMES = {
   accountId: 'uid',
   email: 'email', // the one they sign in with. Older accounts have one made from their username instead (see account/firebase.js)
   emailState: 'eml', // see EMAIL in account/email.js
-  emailChange: 'emc', // a new one they've asked to swap to: { to, at: when }, until its link is tapped, or null
+  emailChange: 'emc', // a new one they've asked to swap to: { to, at: when, leavesGoogle }, until its link is tapped, or null
   emailPending: 'emp', // the one a link has been sent to, until it's tapped, or ''
   friendCode: 'fcode',
   friends: 'fr', // { account: name }
