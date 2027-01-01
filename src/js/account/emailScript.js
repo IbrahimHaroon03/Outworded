@@ -8,7 +8,7 @@ const isTest = FOLDER_URL.endsWith('/test/'); // so the button in the email come
 /**
  * @param {'verify' | 'add' | 'reset' | 'changed' | 'leaving' | 'left'} action
  *   verify, add, reset: a link to verify a new account's email, swap an account's email, or choose a new password
- *   changed: goes after signing in with a password. The script works out whether it's a new one
+ *   changed: goes after signing in with a password. The script works out whether that or the email is new
  *   leaving, left: go before and after an account's deleted
  * @param {{ token?: string, email?: string }} details  from their sign-in, and the address that isn't on the account yet
  * @returns {Promise<boolean>} whether it was done

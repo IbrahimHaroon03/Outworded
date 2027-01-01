@@ -16,9 +16,21 @@ const isConfirmed = user => usesGoogle(user) || (user.emailVerified && !user.ema
 /** Google ends everyone's sign-in when an email or a password is changed. */
 const hasEnded = problem => /user-token-expired|invalid-user-token|user-not-found|user-disabled/.test(problem?.code);
 
-let typed = null; // { email, password } while waiting for the link, as they have to be signed in again after it. Never saved
+let typed = null; // { email, password, at } while waiting for the link, as they have to be signed in again after it. Never saved
 export const rememberTyped = (email, password) => {
-  typed = { email, password };
+  typed = { email, password, at: Date.now() };
+};
+
+const LINK_LASTS = 3 * 24 * 3600000;
+const WATCHED_FOR = 15 * 60000;
+/** The email they've asked to change to, while its link still works, or ''. */
+export const newEmail = () =>
+  state.emailChange && Date.now() - state.emailChange.at < LINK_LASTS ? state.emailChange.to : '';
+/** True for a while after asking, on the page where they typed their password. */
+export const isWatchingForChange = () => !!newEmail() && !!typed && Date.now() - typed.at < WATCHED_FOR;
+let whenChanged = () => {};
+export const onEmailChanged = then => {
+  whenChanged = then;
 };
 
 /** Notes where someone stands just after they've signed in. */
@@ -26,6 +38,7 @@ export function noteEmail(user) {
   state.email = user.email || '';
   state.emailState = isConfirmed(user) ? EMAIL.CONFIRMED : EMAIL.NEEDED;
   state.emailPending = state.emailState === EMAIL.NEEDED && isEmail(state.email) ? state.email : '';
+  state.emailChange = null;
   if (state.emailState === EMAIL.CONFIRMED) typed = null;
 }
 function change(emailState) {
@@ -42,13 +55,14 @@ export async function signInEnded() {
 /** Finds out whether the account has a confirmed email. If it can't be checked, nothing changes, so nobody is shut out by mistake. */
 export async function checkEmail() {
   const account = state.accountId;
-  if (!account || state.emailState === EMAIL.CONFIRMED) return;
+  if (!account || (state.emailState === EMAIL.CONFIRMED && !newEmail())) return;
   try {
     const { F, auth } = await firebase();
     const user = auth.currentUser;
     if (user?.uid !== account) return; // sync.js deals with that
     await F.reload(user);
     if (state.accountId !== account) return;
+    if (newEmail() && user.email !== newEmail()) return; // not tapped yet
     if (isConfirmed(user)) finish(user);
     else if (state.emailState !== EMAIL.NEEDED) {
       noteEmail(user);
@@ -60,9 +74,13 @@ export async function checkEmail() {
   }
 }
 function finish(user) {
+  const isNew = !!newEmail() && user.email === newEmail();
   noteEmail(user);
   save();
   redraw();
+  if (!isNew) return;
+  whenChanged(user.email);
+  user.getIdToken().then(token => askScript('changed', { token })); // lets the old address know
 }
 /** Their email has just been changed, which signed them out. If they typed their password on this page, that gets them back in. */
 async function signInTyped() {
@@ -99,17 +117,35 @@ async function sendAddLink(F, user, email) {
   await send(back => F.verifyBeforeUpdateEmail(user, email, back));
 }
 
-/** Sends a link to an email. It's only added to the account once that's been tapped. */
-export async function addEmail(email, password) {
+/** Signs in again with the password they've just typed, to make sure it's them. */
+async function signInWith(password) {
   const { F, auth } = await firebase();
   const { user } = await F.signInWithEmailAndPassword(auth, state.email, password).catch(problem => {
     if (/invalid-credential|wrong-password/.test(problem?.code)) throw sayInstead('That password isn’t right.');
     throw problem;
-  }); // makes sure it's them
+  });
+  return { F, user };
+}
+/** Sends a link to an email. It's only added to the account once that's been tapped. */
+export async function addEmail(email, password) {
+  const { F, user } = await signInWith(password);
   if (email === user.email) await sendLink(F, user);
   else await sendAddLink(F, user, email);
   rememberTyped(email, password);
   state.emailPending = email;
+  save();
+}
+/** Sends a link to a new email. The account keeps the one it has until that's been tapped. */
+export async function changeEmail(email, password) {
+  const { F, user } = await signInWith(password);
+  await sendAddLink(F, user, email);
+  rememberTyped(email, password);
+  state.emailChange = { to: email, at: Date.now() };
+  save();
+}
+export function keepOldEmail() {
+  state.emailChange = null;
+  typed = null;
   save();
 }
 export async function sendAgain() {

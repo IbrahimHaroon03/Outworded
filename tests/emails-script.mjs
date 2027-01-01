@@ -18,6 +18,9 @@ const shelf = prefix => ({
   remove: key => delete store[prefix + key],
   getProperty: key => store[prefix + key] ?? null,
   setProperty: (key, value) => (store[prefix + key] = value),
+  deleteProperty: key => delete store[prefix + key],
+  getProperties: () =>
+    Object.fromEntries(Object.entries(store).filter(([key]) => key.startsWith(prefix)).map(([key, v]) => [key.slice(prefix.length), v])),
 });
 const google = vm.createContext({
   console: { log() {}, error() {} },
@@ -117,6 +120,15 @@ is('already verified', [post('verify', account('done')), mails.length], ['yes', 
 is('verify with a made-up sign-in', post('verify', { token: 'x' }), 'no');
 is('add', post('add', { ...sam, email: 'new@b.com' }), 'yes');
 is('add sent', takeMails(), [['new@b.com', 'Verify your email for Outworded']]);
+const kim = account('kim', { passwordUpdatedAt: 5 });
+store['told old email gone'] = JSON.stringify({ email: 'x@b.com', at: 5 });
+is('change email', post('add', { ...kim, email: 'kim2@b.com' }), 'yes');
+is('old notes go', 'told old email gone' in store, false);
+is('link not tapped', post('changed', kim), 'no');
+takeMails();
+world[kim.token].email = 'kim2@b.com';
+is('email changed', [post('changed', kim), post('changed', kim)], ['yes', 'no']);
+is('the old address is told once', takeMails(), [['kim@b.com', 'Your Outworded email was changed']]);
 const stale = token('stale', now - 3600000);
 world[stale] = { localId: 'stale', email: 's@b.com' };
 is('add long after signing in', post('add', { token: stale, email: 'new2@b.com' }), 'no');
@@ -151,7 +163,7 @@ is(
   ['no', 'no', 'no', 'no'],
 );
 google.tryIt();
-is('tryIt', mails.length, 4);
+is('tryIt', mails.length, 5);
 if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(mails));
 console.log(wrong ? `${wrong} wrong` : 'all right');
 process.exit(wrong ? 1 : 0);

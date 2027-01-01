@@ -1,5 +1,5 @@
-// Sends every email about Outworded accounts: verifying an email, choosing a new password, and saying that a password was changed
-// or an account was deleted. It runs as Outworded's own Gmail. google/appsscript.json goes with it.
+// Sends every email about Outworded accounts: verifying an email, choosing a new password, and saying that a password or an email
+// was changed, or an account was deleted. It runs as Outworded's own Gmail. google/appsscript.json goes with it.
 // If it can't send one of the first two, it replies "no" and the game has Firebase send its plain one instead.
 const KEY = 'AIzaSyBrk96RxR-BY09ulTMeyypTJka4MGYq7q0'; // the same public one that's in the game
 const PROJECT = 'outworded-3f5c5';
@@ -42,6 +42,14 @@ const EMAILS = {
       'If it wasn’t, open Outworded and tap Profile, Sign in, then “Forgot your password?” to choose a new one. Change the password for this email too, as someone may be able to read your emails.',
     ],
   },
+  moved: {
+    subject: 'Your Outworded email was changed',
+    title: 'Your email was changed',
+    lines: [
+      'You now sign in to Outworded with a different email. If this was you, there’s nothing to do.',
+      'If it wasn’t, reply to this email straight away. Change the password for this email too, as someone may be able to read your emails.',
+    ],
+  },
   deleted: {
     subject: 'Your Outworded account was deleted',
     title: 'Your account was deleted',
@@ -60,7 +68,7 @@ function doPost(request) {
       ['verify', sendVerifyLink],
       ['add', sendAddLink],
       ['reset', sendResetLink],
-      ['changed', passwordChanged],
+      ['changed', signedIn],
       ['leaving', aboutToDelete],
       ['left', accountDeleted],
     ]);
@@ -85,6 +93,8 @@ function sendAddLink({ token, email, isTest }) {
   const { user } = findAccount(token);
   if (!user || !isEmail(email) || Date.now() - signedInAt(token) > JUST_SIGNED_IN) return false;
   if (isOverLimit(user.localId)) return false;
+  const old = confirmedEmail(user);
+  if (old) noteOldEmail(user.localId, old);
   return sendLink('add', email, isTest, { requestType: 'VERIFY_AND_CHANGE_EMAIL', email: user.email, newEmail: email });
 }
 /** Always says yes if it worked, whether or not there's an account, so nobody can use it to find out who has one. */
@@ -127,10 +137,35 @@ const isEmail = text => typeof text === 'string' && text.length < 200 && /^[^\s@
 
 // ---------- news ----------
 
-/** Asked after every sign-in with a password. Sends one email the first time a new password is used. */
-function passwordChanged({ token }) {
+/** Asked after every sign-in with a password. */
+function signedIn({ token }) {
   const { user, email } = findAccount(token);
   if (!email) return false;
+  const hasMoved = emailMoved(user);
+  return passwordChanged(user, email) || hasMoved;
+}
+const OLD_EMAIL = 'old email ';
+const KEPT_FOR = 7 * 24 * 60 * MINUTE; // longer than a link works
+/** Remembers the address an account might be about to leave, as it can't be looked up afterwards. */
+function noteOldEmail(id, email) {
+  const notes = PropertiesService.getScriptProperties();
+  const all = notes.getProperties();
+  Object.keys(all).forEach(key => {
+    if (key.indexOf(OLD_EMAIL) === 0 && Date.now() - JSON.parse(all[key]).at > KEPT_FOR) notes.deleteProperty(key);
+  });
+  notes.setProperty(OLD_EMAIL + id, JSON.stringify({ email, at: Date.now() }));
+}
+/** Tells the old address, once, when the account has a new one. */
+function emailMoved(user) {
+  const notes = PropertiesService.getScriptProperties();
+  const old = JSON.parse(notes.getProperty(OLD_EMAIL + user.localId) || 'null');
+  if (!old || !user.emailVerified || user.email === old.email) return false;
+  notes.deleteProperty(OLD_EMAIL + user.localId);
+  send(old.email, EMAILS.moved);
+  return true;
+}
+/** Sends one email the first time a new password is used. */
+function passwordChanged(user, email) {
   const changedAt = Number(user.passwordUpdatedAt);
   const isFirstOne = !(changedAt - Number(user.createdAt) > MINUTE);
   if (isFirstOne || !(Date.now() - changedAt < RECENT)) return false;
@@ -204,6 +239,6 @@ function tryIt() {
   const answer = makeCode({ requestType: 'PASSWORD_RESET', email: 'nobody@outworded.invalid' });
   if (!/^(EMAIL_NOT_FOUND|)$/.test(answer.problem)) throw new Error('It can’t make links yet: ' + answer.problem);
   const me = Session.getEffectiveUser().getEmail();
-  ['verify', 'reset', 'changed', 'deleted'].forEach(kind => send(me, EMAILS[kind]));
-  console.log('It all works. Four emails are on their way to ' + me);
+  ['verify', 'reset', 'changed', 'moved', 'deleted'].forEach(kind => send(me, EMAILS[kind]));
+  console.log('It all works. Five emails are on their way to ' + me);
 }

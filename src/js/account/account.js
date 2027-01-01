@@ -181,6 +181,7 @@ const forgetAccount = () =>
     email: '',
     emailState: 0,
     emailPending: '',
+    emailChange: null,
     friendCode: '',
     friends: {},
     friendLooks: {},

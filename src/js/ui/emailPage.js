@@ -8,6 +8,8 @@ import {
   EMAIL,
   getGoogleReady,
   isEmail,
+  isWatchingForChange,
+  newEmail,
   sendAgain,
   useAnotherEmail,
 } from '../account/email.js';
@@ -54,14 +56,14 @@ const wrongText = () => {
   line.setAttribute('role', 'alert');
   return line;
 };
-function box(label, options) {
+export function box(label, options) {
   const input = Object.assign(make('input'), { autocapitalize: 'off', spellcheck: false, ...options });
   input.id = `mp-${options.autocomplete}`;
   const text = make('label', '', label);
   text.htmlFor = input.id;
   return [text, input];
 }
-function passwordBox(label) {
+export function passwordBox(label) {
   const [text, input] = box(label, { type: 'password', autocomplete: 'current-password' });
   const show = makeButton('Show', '', () => {
     const isShown = input.type === 'password';
@@ -181,7 +183,7 @@ const PAGES = {
     const isJustConfirmed = !!state.emailPending;
     const [mailLabel, mail] = box('Email', { type: 'text', autocomplete: 'username', maxLength: 120 });
     const [passwordLabel, passwordRow, password] = passwordBox('Password');
-    mail.value = state.emailPending || (isEmail(state.email) ? state.email : '');
+    mail.value = state.emailPending || newEmail() || (isEmail(state.email) ? state.email : '');
     const button = make('button', 'go', 'Sign in');
     const arrive = async action => {
       if ((await action()) === false) {
@@ -208,7 +210,9 @@ const PAGES = {
         '',
         isJustConfirmed
           ? 'Sign in with it to carry on. Your password is the same.'
-          : 'Your email or password was changed. Sign in with your email, or with Google if you added it.',
+          : newEmail()
+            ? 'If you’ve tapped the link to change your email, sign in with the new one. Your password is the same.'
+            : 'Your email or password was changed. Sign in with your email, or with Google if you added it.',
       ),
       form(
         send,
@@ -242,10 +246,17 @@ const openForgottenNow = () =>
 
 export function setUpEmailPage() {
   const look = () => {
-    if (shown === 'wait' && !document.hidden) checkEmail();
+    if (document.hidden) return;
+    if (shown === 'wait' || (isWatchingForChange() && state.view !== 'play')) checkEmail();
   };
   setInterval(look, LOOK_EVERY);
-  document.addEventListener('visibilitychange', look); // back from the email
+  document.addEventListener('visibilitychange', () => {
+    if (newEmail() && !document.hidden && state.view !== 'play') {
+      checkEmail(); // back from the email
+    } else {
+      look();
+    }
+  });
   addGoogleLogo($('acgoogle'));
   labelled($('mailpage'), 'Your account').setAttribute('role', 'dialog');
 }
