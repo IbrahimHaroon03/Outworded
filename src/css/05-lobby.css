@@ -109,7 +109,15 @@
 .lcard .row span {
   pointer-events: none;
 }
-.lcard #invite {
+.lcard #showqr {
+  flex: none;
+  width: 54px;
+}
+.lcard #showqr svg {
+  width: 24px;
+  height: 24px;
+}
+.lcard :is(#invite, #showqr) {
   background: var(--ice);
   color: var(--dark);
 }
@@ -291,4 +299,30 @@
 .chips .me {
   background: var(--sun);
   color: var(--dark);
+}
+
+/* The QR code for friends in the same room */
+.qrbox {
+  width: min(100%, 270px, 44 * var(--vh));
+  aspect-ratio: 1;
+  margin: 12px auto 14px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.qrbox svg {
+  display: block;
+  width: 100%;
+  border-radius: 22px;
+}
+.qrcode {
+  margin: 0;
+  padding-left: 0.12em;
+  text-align: center;
+  font:
+    400 40px/1.1 "Lilita One",
+    Rubik,
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: #fff;
 }

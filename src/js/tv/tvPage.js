@@ -2,7 +2,7 @@
 // and winners always match, but it never counts as a player: its messages carry no player ID and it saves nothing.
 import { updateMusic } from '../audio/music.js';
 import { isAudioRunning } from '../audio/player.js';
-import { FOLDER_URL, VERSION } from '../config.js';
+import { VERSION } from '../config.js';
 import { readGameCode } from '../core/settings.js';
 import { IS_CAST } from '../device.js';
 import { clearCount, stopCountTimer } from '../game/count.js';
@@ -12,10 +12,11 @@ import { stopClock } from '../app/round.js';
 import { checkVersion } from '../app/version.js';
 import { stopConfetti } from '../ui/confetti.js';
 import { $, make } from '../ui/dom.js';
+import { loadQrMaker } from '../ui/qrPicture.js';
 import { closeCastPage, startCastReceiver } from './castReceiver.js';
 import { stayAwake } from './stayAwake.js';
 import { drawTvCount } from './tvCount.js';
-import { drawTvLobby, setQrMaker } from './tvLobby.js';
+import { drawTvLobby } from './tvLobby.js';
 import { drawTvPlay } from './tvPlay.js';
 import { startPairing, stopPairing, tvCode } from './tvPairing.js';
 import { forgetPicture, isNewPicture, letterTiles, showOnTvPage } from './tvParts.js';
@@ -43,7 +44,7 @@ export function startTv() {
   addEventListener('click', okPressed);
   addEventListener('keydown', event => { if (event.key === 'Enter') okPressed(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) stayAwake(); });
-  import(`${FOLDER_URL}qr.js?v=${VERSION}`).then(({ qr }) => { setQrMaker(qr); drawAfresh(); }).catch(() => {});
+  loadQrMaker().then(drawAfresh).catch(() => {});
 
   let lastGame = null;
   try { lastGame = readGameCode(sessionStorage.getItem(GAME_KEY)); } catch {}

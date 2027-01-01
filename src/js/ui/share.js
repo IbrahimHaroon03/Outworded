@@ -1,5 +1,7 @@
 // Copying and sharing text.
 import { canShare } from '../device.js';
+import { make, makeButton } from './dom.js';
+import { closeSheet, openSheet } from './sheet.js';
 
 const SAY_COPIED_FOR = 2000;
 const SHOW_BOX_FOR = 30000;
@@ -39,4 +41,33 @@ export async function shareText(button, text) {
     }
   }
   copyText(button, text);
+}
+
+/** Sends a picture with some words. Where that can't be done, a phone sends just the words, and a computer shows the picture to save.
+ * @param {File | null} file */
+export async function sharePicture(button, file, text) {
+  if (!canShare()) {
+    if (file) showPicture(file, text);
+    else copyText(button, text);
+    return;
+  }
+  if (!file || !navigator.canShare?.({ files: [file] })) {
+    shareText(button, text);
+    return;
+  }
+  try {
+    await navigator.share({ files: [file], text });
+  } catch (problem) {
+    if (problem.name !== 'AbortError') shareText(button, text);
+  }
+}
+
+function showPicture(file, text) {
+  const address = URL.createObjectURL(file);
+  const picture = make('img', 'shpic');
+  Object.assign(picture, { src: address, alt: 'Your result' });
+  const link = Object.assign(make('a'), { href: address, download: file.name });
+  const save = makeButton('Save picture', 'go', () => link.click());
+  const copy = makeButton('Copy the link', '', () => copyText(copy, text));
+  openSheet('Share', [picture, save, copy, makeButton('Close', '', closeSheet)]);
 }
