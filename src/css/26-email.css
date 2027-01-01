@@ -15,7 +15,7 @@
   margin: 6px 0 0;
   font-size: 14px;
 }
-.google {
+button.wide.google {
   display: flex;
   align-items: center;
   justify-content: center;

@@ -175,7 +175,7 @@ function problemWith(login, name, password) {
 
 /** Runs something that opens an account, with the button showing it's busy. It gives false if they still need a username. */
 async function open(button, problemBox, action) {
-  const label = button.textContent;
+  const label = [...button.childNodes];
   problemBox.textContent = problemBox.className === 'wrong' ? '' : problemBox.textContent;
   button.disabled = true;
   button.textContent = 'One moment…';
@@ -194,7 +194,7 @@ async function open(button, problemBox, action) {
     problemBox.textContent = explain(wrong);
   }
   button.disabled = false;
-  button.textContent = label;
+  button.replaceChildren(...label);
   redraw();
   if (state.accountId) scrollToTop();
 }
