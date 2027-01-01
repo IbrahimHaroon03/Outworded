@@ -17,6 +17,7 @@ export const state = {
   removedPlayers: [],
   visitId: '',
   awaySince: 0,
+  nameUsedAt: 0,
   watchedRound: '',
   watchedUntil: 0,
   sittingOut: '',
