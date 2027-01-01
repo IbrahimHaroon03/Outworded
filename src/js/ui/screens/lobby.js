@@ -1,6 +1,6 @@
 // The lobby: the game's settings and code, who's here, and the Start button.
 import { changeLobbySetting, passHostTo, removePlayer } from '../../net/host.js';
-import { MODE, MODE_NAMES, TEAM_COLOURS, TEAM_NAMES, TEAM_SHORT_NAMES } from '../../config.js';
+import { MODE, MODE_NAMES, MOST_IN_LOBBY, TEAM_COLOURS, TEAM_NAMES, TEAM_SHORT_NAMES } from '../../config.js';
 import { lettersLabel } from '../../core/settings.js';
 import { cleanName, plural } from '../../core/text.js';
 import { isSittingOut, knockoutLabel, stillIn } from '../../game/knockouts.js';
@@ -43,16 +43,22 @@ export const lobbyMode = settings => (settings.knockout ? MODE.KNOCKOUTS : setti
 /** The icon on a mode's button on the home page. */
 export const modeIcon = mode => document.querySelector(`.ms [data-v="${mode}"]`).innerHTML;
 
+/** How many are here, out of the most there can be. 0 means it isn't connected yet. */
+export function showHowMany(element, here) {
+  const text = here ? `${here} / ${MOST_IN_LOBBY}` : 'Connecting…';
+  if (element.textContent === text) return;
+  element.replaceChildren(
+    ...(here ? [labelled(make('span', '', text), `${here} of ${MOST_IN_LOBBY} players`)] : [text]),
+  );
+  if (here) element.firstChild.setAttribute('role', 'img'); // so the label is what's read aloud
+}
+
 export function drawLobby() {
   const rules = startRules();
   const { settings, isHost } = rules;
   drawSettingsCard(rules);
   drawSettingsPanel(settings, isHost);
-  $('net').textContent = !rules.isOnline
-    ? 'Connecting…'
-    : rules.friends.length
-      ? `${rules.friends.length + 1} in the lobby`
-      : 'Waiting for friends…';
+  showHowMany($('net'), rules.isOnline ? Math.min(rules.friends.length + 1, MOST_IN_LOBBY) : 0);
   $('useapp').hidden = !isIPhoneBrowser || state.hostId === state.playerId;
   $('start').textContent = rules.label;
   $('start').disabled = rules.blocked;
