@@ -315,8 +315,10 @@ main > .beside {
   position: absolute;
 }
 /* Sideways is for changing page (app/swipePages.js) */
+html,
 body.hasnav {
   touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: none;
 }
 body.hasnav main {
   padding-bottom: calc(94px + env(safe-area-inset-bottom));

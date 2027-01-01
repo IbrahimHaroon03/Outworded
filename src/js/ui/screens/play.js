@@ -32,6 +32,7 @@ let board = null;
 let trail = []; // squares in the word being swiped
 let typed = ''; // letters typed on a keyboard instead
 let isSwiping = false;
+let finger = 0; // the one that's swiping, as another may be holding the tablet
 let hasMoved = false;
 let lastPoint = null;
 let flashTimer = 0;
@@ -255,7 +256,7 @@ function slideTo(square) {
 function setUpSwiping() {
   const tray = $('tray');
   tray.addEventListener('pointerdown', event => {
-    if (!isLive() || !event.isPrimary) return;
+    if (!isLive() || (isSwiping && !event.isPrimary)) return;
     event.preventDefault();
     const square = squareAt(event.clientX, event.clientY, true);
     if (square < 0) return;
@@ -263,6 +264,7 @@ function setUpSwiping() {
     typed = '';
     tray.setPointerCapture(event.pointerId);
     isSwiping = true;
+    finger = event.pointerId;
     hasMoved = false;
     lastPoint = [event.clientX, event.clientY];
     trail = [square];
@@ -270,7 +272,7 @@ function setUpSwiping() {
   });
   // A quick swipe can jump right over a square, so every 6 pixels along the way is checked.
   tray.addEventListener('pointermove', event => {
-    if (!isSwiping || !isLive()) return;
+    if (!isSwiping || event.pointerId !== finger || !isLive()) return;
     const [fromX, fromY] = lastPoint;
     const { clientX: x, clientY: y } = event;
     const steps = Math.max(1, Math.ceil(Math.hypot(x - fromX, y - fromY) / 6));
@@ -279,8 +281,8 @@ function setUpSwiping() {
     }
     lastPoint = [x, y];
   });
-  tray.addEventListener('pointerup', () => {
-    if (!isSwiping) return;
+  tray.addEventListener('pointerup', event => {
+    if (!isSwiping || event.pointerId !== finger) return;
     isSwiping = false;
     if (trail.length > 1 && isLive()) submitWord(spelled());
     else {
@@ -289,7 +291,8 @@ function setUpSwiping() {
     }
   });
   tray.addEventListener('contextmenu', event => event.preventDefault());
-  tray.addEventListener('pointercancel', () => {
+  tray.addEventListener('pointercancel', event => {
+    if (event.pointerId !== finger) return;
     isSwiping = false;
     trail = [];
     drawWord();
