@@ -20,6 +20,12 @@ const c = vm.createContext({
       },
     }),
   },
+  PropertiesService: {
+    getScriptProperties: () => ({
+      getProperty: k => cache['p' + k] ?? null,
+      setProperty: (k, v) => (cache['p' + k] = v),
+    }),
+  },
   MailApp: { sendEmail: m => mails.push(m) },
   UrlFetchApp: {
     fetch: (u, o) => {
@@ -37,10 +43,12 @@ const c = vm.createContext({
 vm.runInContext(fs.readFileSync(new URL('../google/emails.gs', import.meta.url), 'utf8'), c);
 const post = (action, token) => c.doPost({ postData: { contents: JSON.stringify({ action, token }) } });
 const a = (n, x, y) => console.log(x === y ? 'ok' : 'BAD', n, x);
-world.t = { localId: 'u', email: 'a@b.c', emailVerified: true, passwordUpdatedAt: Date.now() - 5000 };
+world.t = { localId: 'u', email: 'a@b.c', emailVerified: true, passwordUpdatedAt: Date.now() - 5000, createdAt: '5' };
 a('changed', post('changed', 't'), 'yes');
-a('twice', post('changed', 't'), 'yes');
+a('twice', post('changed', 't'), 'no');
 a('mails', mails.length, 1);
+world.n = { ...world.t, localId: 'n', createdAt: String(Date.now() - 5200) };
+a('new account', post('changed', 'n'), 'no');
 world.o = { ...world.t, localId: 'o', passwordUpdatedAt: 1 };
 a('old', post('changed', 'o'), 'no');
 world.v = { ...world.t, localId: 'v', emailVerified: false };

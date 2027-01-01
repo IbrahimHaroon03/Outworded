@@ -5,7 +5,8 @@ import { EMAILS_URL } from '../config.js';
 const LONGEST_WAIT = 10000; // milliseconds
 
 /**
- * @param {'changed' | 'leaving' | 'left'} what  the last two go before and after an account's deleted
+ * @param {'changed' | 'leaving' | 'left'} what  'changed' goes after signing in with a password, and
+ *   the script works out whether it's a new one. The other two go before and after an account's deleted
  * @param {string} token  from their sign-in
  * @returns {Promise<boolean>} whether it was sent, or noted
  */

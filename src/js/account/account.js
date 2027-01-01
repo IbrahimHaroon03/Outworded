@@ -101,6 +101,12 @@ export async function continueWithGoogle() {
   const { user } = await F.signInWithPopup(auth, googleChoice(F), F.googleWindow);
   return arrive(F, db, user);
 }
+/** If they've signed in with a new password, they're sent an email to say it was changed, in case it wasn't them. */
+async function checkForNewPassword(user) {
+  try {
+    await confirmByEmail('changed', await user.getIdToken());
+  } catch {} // it's not worth stopping them for
+}
 async function arrive(F, db, user, password) {
   if (!(await hasName(F, db, user))) {
     newcomer = user;
@@ -109,6 +115,8 @@ async function arrive(F, db, user, password) {
   if (!state.accountId) state.name = ''; // the one that was saved comes back
   begin(user);
   if (state.emailPending && password) rememberTyped(user.email, password);
+  // if it's a new password, they're told it was changed, in case it wasn't them
+  if (password) checkForNewPassword(user);
   return true;
 }
 export async function nameNewcomer(name) {

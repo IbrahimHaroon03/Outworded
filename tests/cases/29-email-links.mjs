@@ -32,6 +32,14 @@ export default {
     await t.step('LINK-07', 'Save a good one', 'It’s changed, and the confirmation is asked for once', async () => { await l.tap('#box .go'); await t.pass(1000); await l.page.waitForTimeout(200); t.check.is('heading', await heading(l), 'Password changed'); t.check.is('changed', db.users['ib@mail.com'].pw, 'newpassword'); t.check.is('asked', t.world.confirmations, [['changed', true]]); }, { picture: true });
     await t.step('LINK-08', 'Undo a change of email from the old address', 'It’s put back, and a link for a new password can be sent', async () => { db.mails.push({ kind: 'change', email: 'old@mail.com', uid: db.users['ib@mail.com'].uid, code: 'undo' }); await l.reload(link({ code: 'undo' }, 'recoverEmail')); await t.pass(300); t.check.is('heading', await heading(l), 'Your email’s been put back'); t.check.that('back', !!db.users['old@mail.com']); await l.tap('#box .go'); await t.pass(300); t.check.is('sent', [db.mails.at(-1).kind, db.mails.at(-1).email], ['reset', 'old@mail.com']); t.check.is('then', await heading(l), 'Check your email'); }, { picture: true });
   },
+  'Confirming that a password was changed': async t => {
+    const { db } = t.world;
+    const p = await t.phone('Ib', { saved: saved(0, {}, { name: '' }), emails: true });
+    const signIn = async password => { await p.tap('#nav [data-t=account]').catch(() => {}); await p.tap('#tin'); await p.fill('#acmail', 'ib@mail.com'); await p.fill('#acpass', password); await p.tap('#acgo'); await t.pass(3500); await p.page.waitForTimeout(200); };
+    await t.step('LINK-10', 'Make an account', 'Nothing is asked for, as it’s the first password', async () => { await make(t, p, 'Ibrahim', 'ib@mail.com'); t.check.is('none', t.world.confirmations, undefined); });
+    await t.step('LINK-11', 'Choose a new password from the email, then sign in with it', 'The script is asked, so it can send the email', async () => { await p.tap('#acsignout'); await p.tap('#shb .end'); await t.pass(3000); db.run(JSON.stringify(['mail', null, 'reset', 'ib@mail.com'])); db.tapLink('newpassword'); await signIn('password1'); t.check.is('not for a wrong one', t.world.confirmations, undefined); await p.fill('#acpass', 'newpassword'); await p.tap('#acgo'); await t.pass(3500); await p.page.waitForTimeout(200); t.check.is('in', await p.text('#acwho'), 'Ibrahim'); t.check.is('asked', t.world.confirmations, [['changed', true]]); });
+    await t.step('LINK-12', 'Sign in while the emails aren’t working', 'Still signed in', async () => { t.world.emailsDown = true; await p.tap('#acsignout'); await p.tap('#shb .end'); await t.pass(3000); await signIn('newpassword'); t.check.is('in', await p.text('#acwho'), 'Ibrahim'); });
+  },
   'Confirming that an account was deleted': async t => {
     const { db } = t.world;
     const p = await t.phone('Ib', { saved: saved(0, {}, { name: '' }), emails: true });

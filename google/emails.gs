@@ -2,7 +2,8 @@
 // It only ever emails the confirmed address of the account that asked.
 const KEY = 'AIzaSyBrk96RxR-BY09ulTMeyypTJka4MGYq7q0'; // the same public one that's in the game
 const GAME = 'https://ibrahimharoon03.github.io/Outworded/';
-const RECENT = 15 * 60 * 1000;
+const RECENT = 30 * 24 * 60 * 60 * 1000; // a change older than this isn't news
+const JUST_MADE = 60 * 1000;
 
 const CHANGED = {
   subject: 'Your Outworded password was changed',
@@ -54,13 +55,16 @@ function confirmedEmail({ email, emailVerified, providerUserInfo }) {
   return (google && google.email) || '';
 }
 
+/** Asked after every sign-in with a password. Sends one email the first time a new password is used. */
 function passwordChanged(token) {
   const { user, email } = findAccount(token);
-  if (!email || !(Date.now() - Number(user.passwordUpdatedAt) < RECENT)) return false;
-  const sent = 'changed ' + user.localId + ' ' + user.passwordUpdatedAt;
-  const cache = CacheService.getScriptCache();
-  if (cache.get(sent)) return true; // one email for each change
-  cache.put(sent, '1', 3600);
+  if (!email) return false;
+  const changedAt = Number(user.passwordUpdatedAt);
+  const isFirstOne = !(changedAt - Number(user.createdAt) > JUST_MADE);
+  if (isFirstOne || !(Date.now() - changedAt < RECENT)) return false;
+  const told = PropertiesService.getScriptProperties();
+  if (Number(told.getProperty(user.localId)) >= changedAt) return false;
+  told.setProperty(user.localId, String(changedAt));
   send(email, CHANGED);
   return true;
 }
