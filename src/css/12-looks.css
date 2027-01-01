@@ -294,8 +294,19 @@
 #mecard .wide {
   margin: 0 0 10px;
 }
-#mecard #cust {
-  margin-top: 16px;
+.mepair {
+  display: flex;
+  margin: 16px 0 10px;
+}
+#mecard .mepair .wide {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+#mecard .mepair .wide + .wide {
+  margin-left: 10px;
 }
 .xpbar {
   position: relative;

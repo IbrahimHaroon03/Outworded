@@ -12,11 +12,12 @@ const close = text => makeButton(text, '', closeSheet);
 let waiting = null; // the panel that says to look for the link, while it's up
 
 export async function openChangeEmail() {
-  const { hasPassword } = await waysIn().catch(() => ({ hasPassword: true }));
-  if (!hasPassword) {
+  const { hasPassword, hasGoogle, googleEmail } = await waysIn().catch(() => ({ hasPassword: true }));
+  // Accounts from before emails were needed still have a password, but the only email on them is Google's
+  if (!hasPassword || (hasGoogle && signsInWithName())) {
     openSheet(TITLE, [
       make('p', '', 'You sign in with Google, so your email is the one on your Google account:'),
-      make('p', '', bold(state.email)),
+      make('p', '', bold(googleEmail || state.email)),
       make('p', '', 'It can’t be changed here.'),
       close('OK'),
     ]);
