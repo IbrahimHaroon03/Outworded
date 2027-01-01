@@ -7,7 +7,7 @@ function account(t, uid, name) {
   users[name.toLowerCase() + AT] = { email: name.toLowerCase() + AT, pw: 'password1', uid };
   Object.assign(docs, { [`codes/${name.toLowerCase()}`]: { uid, name }, [`users/${uid}`]: { name, code: name.toLowerCase(), fm: 1, sent: {}, d: JSON.stringify(old) }, [`users/${uid}/friends/${FRIEND}`]: { name: 'Zoe' }, [`users/${uid}/stats/all`]: { d: '{"n":2}' }, [`daily/2026-01-02/scores/${uid}`]: { name, s: 9, n: 1, w: ['plane'] } });
 }
-const signIn = async (t, p, name) => { await p.tap('#nav [data-t=account]'); await p.tap('#tin'); await p.fill('#acname', name); await p.fill('#acpass', 'password1'); await p.tap('#acgo'); await t.pass(3500); };
+const signIn = async (t, p, name) => { await p.tap('#nav [data-t=account]'); await p.tap('#tin'); await p.fill('#acmail', name); await p.fill('#acpass', 'password1'); await p.tap('#acgo'); await t.pass(3500); };
 const signedIn = (i, uid, name, more = {}) => ({ ...saved(i, {}, { ...structuredClone(old), uid, email: name.toLowerCase() + AT, fcode: name.toLowerCase(), name, ...more }) });
 const stub = (uid, name) => p => p.page.evaluate(v => localStorage.setItem('stub-user', v), JSON.stringify({ uid, email: name.toLowerCase() + AT }));
 const online = (t, uid) => { const { look, rwd, rwn, sen, ...d } = JSON.parse(t.world.db.docs[`users/${uid}`].d); return Object.values(d).reduce((n, x) => n + Object.keys(x).length, 0); };

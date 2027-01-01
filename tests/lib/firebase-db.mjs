@@ -5,7 +5,9 @@ export function makeDatabase(now) {
     docs = {},
     made = {},
     writes = [],
-    set = { down: false, oldRules: false, noStats: false };
+    mails = [],
+    // `checksEmail` is off for the cases that aren't about emails, so that every account counts as confirmed
+    set = { down: false, oldRules: false, noStats: false, checksEmail: false, badAddress: false };
   let n = 0;
   const good = d => typeof d.name === 'string' && d.name.length > 0 && d.name.length <= 16;
   const only = (d, k) => Object.keys(d).every(x => k.includes(x));
@@ -54,6 +56,15 @@ export function makeDatabase(now) {
   const fail = c => {
     throw c;
   };
+  const byId = uid => Object.values(users).find(u => u.uid === uid);
+  /** What a phone's told about an account. */
+  const seen = u => ({
+    uid: u.uid,
+    email: u.email,
+    session: u.session || 0,
+    verified: !set.checksEmail || !!u.verified,
+    providers: [...(u.pw ? ['password'] : []), ...(u.google || !set.checksEmail ? ['google.com'] : [])],
+  });
   const ops = {
     get: (uid, p) => (allowed(uid, 'get', p) ? (docs[p] ?? null) : fail('permission-denied')),
     set: (uid, p, v) => {
@@ -78,9 +89,32 @@ export function makeDatabase(now) {
         : fail('permission-denied'),
     signUp: (_, email, pw) => {
       if (users[email]) fail('auth/email-already-in-use');
-      return (users[email] = { email, pw, uid: ('user' + ++n).padEnd(28, 'x') });
+      return seen((users[email] = { email, pw, uid: ('user' + ++n).padEnd(28, 'x') }));
     },
-    signIn: (_, email, pw) => (users[email]?.pw === pw ? users[email] : fail('auth/invalid-credential')),
+    signIn: (_, email, pw) => (pw && users[email]?.pw === pw ? seen(users[email]) : fail('auth/invalid-credential')),
+    look: (uid, session) => {
+      const user = byId(uid);
+      if (!user) return set.checksEmail ? fail('auth/user-not-found') : seen({ uid, email: '' });
+      return (user.session || 0) === (session || 0) ? seen(user) : fail('auth/user-token-expired');
+    },
+    google: (uid, email) => {
+      if (!email) fail('auth/popup-closed-by-user');
+      const owner = Object.values(users).find(u => u.google === email);
+      if (!uid) {
+        const user = owner || users[email] || (users[email] = { email, uid: ('user' + ++n).padEnd(28, 'x') });
+        Object.assign(user, { google: email, verified: true });
+        return seen(user);
+      }
+      if (owner && owner.uid !== uid) fail('auth/credential-already-in-use');
+      byId(uid).google = email;
+      return seen(byId(uid));
+    },
+    mail: (uid, kind, email, back) => {
+      if (set.badAddress && back) fail('auth/unauthorized-continue-uri');
+      const isPointless = kind === 'change' ? !!users[email] : kind === 'reset' && !users[email];
+      if (!isPointless) mails.push({ kind, email, uid: uid || users[email].uid }); // the real one doesn't say either
+      return null;
+    },
     deleteUser: uid => {
       for (const e in users) if (users[e].uid === uid) delete users[e];
       writes.push(['deleteUser', uid]);
@@ -91,6 +125,19 @@ export function makeDatabase(now) {
     users,
     docs,
     set,
+    mails,
+    /** Taps the link in the newest email. `newPassword` is what they choose, if it's that kind. */
+    tapLink(newPassword) {
+      const { kind, email, uid } = mails.at(-1);
+      const user = byId(uid);
+      if (kind === 'change') {
+        delete users[user.email];
+        users[email] = user;
+      }
+      if (kind === 'reset') user.pw = newPassword;
+      if (kind !== 'confirm') user.session = (user.session || 0) + 1; // ends every sign-in
+      Object.assign(user, { email, verified: true });
+    },
     takeWrites: () => writes.splice(0),
     /** What Google's own address gives for a collection: just enough to say when each record was made. */
     listTimes(uid, p) {

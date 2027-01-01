@@ -67,6 +67,8 @@ import { drawShop, setUpShop, showInShop } from './ui/screens/shop.js';
 import { drawProfile, setUpProfile } from './ui/screens/profile.js';
 import { setUpTauntBar } from './ui/tauntBar.js';
 import { setUpTitleSource } from './ui/titleSource.js';
+import { setUpEmailPage } from './ui/emailPage.js';
+import { checkEmail } from './account/email.js';
 import { setUpFitScreen } from './ui/fitScreen.js';
 
 const DAILY_REFRESH = 30000;
@@ -92,6 +94,7 @@ function setUpEverything() {
   setUpItemPanel();
   setUpScoringGuide();
   setUpTitleSource();
+  setUpEmailPage();
   setUpDefinitions();
   setInterval(() => {
     if (!document.hidden) refreshDaily();
@@ -195,6 +198,7 @@ function startPhone() {
   if (!state.visitId) state.visitId = randomId(6);
   if (state.code) connect();
   checkVersion();
+  checkEmail();
   if (state.accountId) setTimeout(sync, FIRST_SYNC);
   dictionaryReady().then(
     () => {

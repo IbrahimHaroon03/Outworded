@@ -4,7 +4,7 @@ import { saved } from '../lib/players.mjs';
 const OWNED = ['wood', 'galaxy', 'crystal', 'rainbow', 'rainbow+', 'line-pink', 'vowel-thief', 'golden-touch', 'reef', 'tide', 'bubbles', 'hearts', 'fiddle', 'island', 'n1', 'r1', 'border-30'];
 const make = async (t, p, name) => {
   await p.tap('#nav [data-t=account]');
-  await p.fill('#acname', name);
+  await p.fill('#acmail', `${name.toLowerCase()}@mail.com`);  await p.fill('#acname', name);
   await p.fill('#acpass', 'password1');
   await p.fill('#acpass2', 'password1');
   await p.tap('#acgo');
@@ -75,7 +75,7 @@ export default {
       await go(p, 'Music'); await p.tap('.custsee .hear button >> nth=1'); t.check.is('listening', await p.count('.custsee .hear [aria-pressed=true]'), 1); await p.tap('#nav [data-t=home]'); await p.tap('#nav [data-t=account]'); t.check.that('Profile again', await p.sees('#mecard')); t.check.that('nothing new', !(await p.sees('#cust b')));
     });
     await t.step('CUST-23', 'Sign in on another phone', 'Nothing is marked as new there', async () => {
-      const q = await t.phone('Other', { size: [320, 568], saved: saved(1, {}, { name: '' }), push: { phone: 'Ib2' } }); await q.tap('#nav [data-t=account]'); await q.tap('#tin'); await q.fill('#acname', 'Ibrahim'); await q.fill('#acpass', 'password1'); await q.tap('#acgo'); await t.pass(9000);
+      const q = await t.phone('Other', { size: [320, 568], saved: saved(1, {}, { name: '' }), push: { phone: 'Ib2' } }); await q.tap('#nav [data-t=account]'); await q.tap('#tin'); await q.fill('#acmail', 'ibrahim@mail.com'); await q.fill('#acpass', 'password1'); await q.tap('#acgo'); await t.pass(9000);
       t.check.that('no number', !(await q.sees('#cust b'))); await q.tap('#cust'); await go(q, 'Name cards'); t.check.is('cards', (await names(q)).length, 3); t.check.that('fits', await q.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (process.env.SHOTS) for (const kind of ['Avatars', 'Borders', 'Titles', 'Name cards', 'Tiles', 'Win effects', 'Music']) { await go(q, kind); await q.page.waitForTimeout(600); await q.page.screenshot({ path: `${process.env.SHOTS}/small-${kind.split(' ')[0]}.png` }); }
     }, { picture: true });

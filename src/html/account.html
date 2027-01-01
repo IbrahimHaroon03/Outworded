@@ -9,25 +9,42 @@
         <button type="button" id="tnew">Create account</button>
         <button type="button" id="tin">Sign in</button>
       </div>
-      <label for="acname">Username</label>
-      <input id="acname" maxlength="60" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
-      <p id="unhint" style="font-size:14px;color:#a9c2ee">3 to 16 letters or numbers, no spaces. This is the name your friends will see.</p>
+      <button type="button" class="wide google" id="acgoogle">Continue with Google</button>
+      <div class="orline">or</div>
+      <label for="acmail">Email</label>
+      <input id="acmail" type="email" maxlength="120" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="hint" id="mailhint"></p>
+      <div id="acnameb">
+        <label for="acname">Username</label>
+        <input id="acname" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <p class="hint">Your friends will see this.</p>
+      </div>
       <label for="acpass">Password</label>
       <div class="pw">
-        <input id="acpass" type="password" required>
+        <input id="acpass" type="password">
         <button type="button" id="acshow" aria-pressed="false">Show</button>
       </div>
-      <p id="achint" style="font-size:14px;color:#a9c2ee">At least 8 characters.</p>
+      <p class="hint" id="achint">At least 8 characters.</p>
       <div id="ac2b">
         <label for="acpass2">Password again</label>
         <input id="acpass2" type="password" autocomplete="new-password">
-        <p id="acmatch" role="status" style="font-size:14px"></p>
+        <p id="acmatch" role="status"></p>
       </div>
       <p id="acerr" role="alert"></p>
       <button class="go" id="acgo"></button>
       <button type="button" class="link" id="acforgot">Forgot your password?</button>
     </form>
-    <p style="font-size:14px;color:#a9c2ee">No email needed. People you play with can see your username, and friends can see your stats and daily scores. Accounts are stored by Google Firebase.</p>
+    <form id="acpick" class="card" hidden>
+      <h2>Pick a username</h2>
+      <p class="hint" id="acpickwho"></p>
+      <label for="acpickname">Username</label>
+      <input id="acpickname" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="hint">3 to 16 letters or numbers. Your friends will see this.</p>
+      <p id="acpickerr" class="wrong" role="alert"></p>
+      <button class="go" id="acpickgo">Create account</button>
+      <button type="button" class="link" id="acpickno">Cancel</button>
+    </form>
+    <p class="hint" id="acnote">Other players only ever see your username. Friends can see your stats and daily scores. Accounts are stored by Google Firebase.</p>
   </div>
   <div id="acin">
     <div class="card" id="mecard">

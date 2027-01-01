@@ -47,6 +47,8 @@ export const state = {
   teamChoices: {},
   accountId: '',
   email: '',
+  emailState: 0,
+  emailPending: '',
   friendCode: '',
   friends: {},
   friendLooks: {},

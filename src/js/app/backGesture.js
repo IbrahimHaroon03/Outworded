@@ -10,6 +10,7 @@ import { sidesOf } from '../game/scoring.js';
 import { dictionary } from '../core/dictionary.js';
 import { state } from '../state/store.js';
 import { scrollToTop } from '../ui/dom.js';
+import { isEmailPageOpen } from '../ui/emailPage.js';
 import { TABS } from '../ui/bottomBar.js';
 import { hideBreakdownAlone, isBreakdownAloneOpen } from '../ui/screens/breakdown.js';
 import { openPodium } from '../ui/screens/count.js';
@@ -84,6 +85,7 @@ function steppedTo({ state: entry }) {
 function goBack() {
   const { view } = state;
   if (isSheetOpen()) closeSheet();
+  else if (isEmailPageOpen()) return;
   else if (view === 'friends' && isComparingFriend()) goBackToFriends();
   else if (view === 'shop' && isShopPageOpen()) closeShopPage();
   else if (view === 'account' && isCustomising()) closeCustomise();

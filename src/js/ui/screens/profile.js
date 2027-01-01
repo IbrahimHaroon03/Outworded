@@ -1,14 +1,20 @@
 // The Profile page: creating an account, signing in and out, and changing or deleting it.
 import {
   changeUsername,
+  continueWithGoogle,
+  createAccount,
   deleteAccount,
   finishOpening,
-  openAccount,
+  forgetNewcomer,
+  nameNewcomer,
+  newcomerEmail,
+  signIn,
   signOut,
   startAgain,
 } from '../../account/account.js';
+import { getGoogleReady, isEmail, waysIn } from '../../account/email.js';
 import { hasBadName, NAME_NOT_ALLOWED } from '../../core/badWords.js';
-import { explain, hasUsername, isUsername, USERNAME_DOMAIN } from '../../account/firebase.js';
+import { explain, hasUsername, isUsername, signsInWithName } from '../../account/firebase.js';
 import { isSyncing, syncProblem } from '../../account/sync.js';
 import { settingName } from '../../state/savedNames.js';
 import { levelFor } from '../../core/looks.js';
@@ -22,6 +28,7 @@ import { showVibration } from '../mySettings.js';
 import { accountBadge, titleTag } from '../playerColours.js';
 import { showChoices } from '../segments.js';
 import { closeSheet, openSheet } from '../sheet.js';
+import { openReset } from '../resetPassword.js';
 import {
   areAchievementsOpen,
   drawAchievements,
@@ -58,7 +65,7 @@ export function drawProfile() {
   if (isCovered) $('acend').hidden = $('acin').hidden = true;
   drawMyLevel();
   $('acwho').textContent = state.name;
-  $('acmail2').textContent = hasUsername() ? '' : state.email;
+  $('acmail2').textContent = signsInWithName() ? '' : state.email;
   $('acsync').textContent =
     syncProblem ||
     (isSyncing() && !state.syncedAt ? 'Saving your stats…' : state.syncedAt ? `Stats saved ${whenSaved()}` : '');
@@ -90,13 +97,27 @@ const whenSaved = () =>
         minute: '2-digit',
       });
 
+let isGoogleReady = false;
 function drawForm() {
+  const isPicking = !!newcomerEmail();
+  $('acform').hidden = $('acnote').hidden = isPicking;
+  $('acpick').hidden = !isPicking;
+  $('acpickwho').textContent = `Signed in as ${newcomerEmail()}`;
   $('tnew').setAttribute('aria-pressed', isCreating);
   $('tin').setAttribute('aria-pressed', !isCreating);
-  $('unhint').hidden = $('achint').hidden = $('ac2b').hidden = !isCreating;
+  $('acnameb').hidden = $('achint').hidden = $('ac2b').hidden = !isCreating;
+  $('mailhint').textContent = isCreating
+    ? 'Other players can’t see this.'
+    : 'Not added an email yet? Use your username.';
   $('acforgot').hidden = isCreating;
+  $('acmail').type = isCreating ? 'email' : 'text'; // or a username can't be typed
+  $('acmail').autocomplete = isCreating ? 'email' : 'username';
   $('acpass').autocomplete = isCreating ? 'new-password' : 'current-password';
   if (!$('acgo').disabled) $('acgo').textContent = isCreating ? 'Create account' : 'Sign in';
+  if (!isGoogleReady && state.view === 'account') {
+    isGoogleReady = true;
+    getGoogleReady();
+  }
 }
 export const chooseForm = creating => {
   isCreating = creating;
@@ -128,56 +149,89 @@ function comparePasswords(isFinished) {
   $('acmatch').className = isSame ? 'good' : 'bad';
 }
 
+/** What's wrong with a username, or ''. */
+const problemWithName = name =>
+  !isUsername(name)
+    ? 'Pick a username with 3 to 16 letters or numbers, and no spaces.'
+    : hasBadName(name)
+      ? NAME_NOT_ALLOWED
+      : '';
 /** What's wrong with the form, as [message, the box to fix], or null. */
-function problemWith(name, password, usesEmail) {
-  if (!usesEmail && !isUsername(name)) {
-    return [
-      isCreating
-        ? 'Pick a username with 3 to 16 letters or numbers, and no spaces.'
-        : 'That doesn’t look like a username. Check the spelling.',
-      'acname',
-    ];
+function problemWith(login, name, password) {
+  if (!isCreating) {
+    return isEmail(login) || isUsername(login)
+      ? null
+      : ['That doesn’t look like an email. Check the spelling.', 'acmail'];
   }
-  if (isCreating && hasBadName(name)) return [NAME_NOT_ALLOWED, 'acname'];
-  if (isCreating && password.length < SHORTEST_PASSWORD) {
-    return ['Your password needs at least 8 characters.', 'acpass'];
-  }
-  if (isCreating && password !== $('acpass2').value) {
+  if (!isEmail(login)) return ['Type your email. Check the spelling, as we’ll send a link to it.', 'acmail'];
+  if (problemWithName(name)) return [problemWithName(name), 'acname'];
+  if (password.length < SHORTEST_PASSWORD) return ['Your password needs at least 8 characters.', 'acpass'];
+  if (password !== $('acpass2').value) {
     comparePasswords(true);
     return ['The two passwords don’t match.', 'acpass2'];
   }
   return null;
 }
 
-async function submitForm(event) {
+/** Runs something that opens an account, with the button showing it's busy. It gives false if they still need a username. */
+async function open(button, problemBox, action) {
+  const label = button.textContent;
+  problemBox.textContent = problemBox.className === 'wrong' ? '' : problemBox.textContent;
+  button.disabled = true;
+  button.textContent = 'One moment…';
+  let isOpen = false;
+  try {
+    isOpen = (await action()) !== false;
+    if (isOpen) {
+      await finishOpening();
+      for (const id of ['acmail', 'acname', 'acpickname', 'acpass', 'acpass2']) $(id).value = '';
+      comparePasswords();
+      showPasswords(false);
+      $('name').value = state.name;
+      save();
+    }
+  } catch (wrong) {
+    problemBox.textContent = explain(wrong);
+  }
+  button.disabled = false;
+  button.textContent = label;
+  redraw();
+  if (state.accountId) scrollToTop();
+}
+
+function submitForm(event) {
   event.preventDefault();
+  const login = $('acmail').value.trim();
+  const email = login.toLowerCase();
   const name = $('acname').value.trim();
   const password = $('acpass').value;
-  const button = $('acgo');
-  const problem = problemWith(name, password, !isCreating && name.includes('@'));
+  const problem = problemWith(login, name, password);
+  showFormMessage(problem ? problem[0] : '');
   if (problem) {
-    showFormMessage(problem[0]);
     $(problem[1]).focus();
     return;
   }
+  open($('acgo'), $('acerr'), () =>
+    isCreating
+      ? createAccount({ email, name, password })
+      : signIn({ login: login.includes('@') ? email : login, password }),
+  );
+}
+function submitName(event) {
+  event.preventDefault();
+  const name = $('acpickname').value.trim();
+  const problem = problemWithName(name);
+  $('acpickerr').textContent = problem;
+  if (!problem) open($('acpickgo'), $('acpickerr'), () => nameNewcomer(name));
+}
+async function cancelNewcomer() {
+  $('acpickerr').textContent = '';
+  await forgetNewcomer().catch(() => {});
+  drawProfile();
+}
+function useGoogle() {
   showFormMessage('');
-  button.disabled = true;
-  button.textContent = 'One moment…';
-  try {
-    await openAccount({ name, password, isNew: isCreating });
-    $('acpass').value = $('acpass2').value = '';
-    comparePasswords();
-    showPasswords(false);
-    await finishOpening(name);
-    $('acname').value = '';
-    $('name').value = state.name;
-    save();
-  } catch (wrong) {
-    showFormMessage(explain(wrong));
-  }
-  button.disabled = false;
-  redraw();
-  if (state.accountId) scrollToTop();
+  open($('acgoogle'), $('acerr'), continueWithGoogle);
 }
 
 // ---------- the panels ----------
@@ -218,14 +272,13 @@ function openRename() {
   box.onkeydown = ({ key }) => {
     if (key === 'Enter') button.click();
   };
-  const signsInWithName = state.email.endsWith(USERNAME_DOMAIN);
   openSheet('Change username', [
     make(
       'p',
       '',
-      signsInWithName
+      signsInWithName()
         ? 'You’ll use the new one to sign in. Your password stays the same.'
-        : 'This is the name your friends will see and use to add you. Keep signing in with your email.',
+        : 'This is the name your friends will see and use to add you. You sign in the same way as before.',
     ),
     box,
     problem,
@@ -235,24 +288,14 @@ function openRename() {
   box.focus();
 }
 
-const openForgotten = () =>
-  openSheet('Forgotten your password?', [
-    make('p', '', 'We don’t have your email, so we can’t send you a new one.'),
-    make(
-      'p',
-      '',
-      'If you’re still signed in on another phone, open Profile there, tap Sign out, and choose “New account, keep my stats”.',
-    ),
-    make('p', '', 'If not, you’ll need to make a new account.'),
-    makeButton('OK', '', closeSheet),
-  ]);
-
-const openSignOut = () =>
+export const openSignOut = () =>
   openSheet('Sign out?', [
     make(
       'p',
       '',
-      'You’ll need your username and password to get back in. There’s no way to reset a password, so make sure you know it.',
+      signsInWithName()
+        ? 'You’ll need your username and password to get back in.'
+        : `You’ll need your email and password to get back in, or Google if that’s what you use.`,
     ),
     makeButton('Sign out', 'end', () => {
       closeSheet();
@@ -294,7 +337,7 @@ const openStartAgain = () =>
     make(
       'p',
       '',
-      'Use this if you’ve forgotten your password. Your stats stay on this phone and move to the new account. You’ll need a new username, as the old one stays taken, and you’ll have to add your friends again.',
+      'Your stats stay on this phone and move to the new account. You’ll need a new username, as the old one stays taken, and you’ll have to add your friends again.',
     ),
     makeButton('Carry on', 'end', async () => {
       closeSheet();
@@ -305,13 +348,14 @@ const openStartAgain = () =>
     cancel(),
   ]);
 
-function openDelete() {
+async function openDelete() {
+  const { hasPassword } = await waysIn().catch(() => ({ hasPassword: true }));
   const box = make('input');
   const problem = redText();
   Object.assign(box, { type: 'password', autocomplete: 'current-password' });
   box.setAttribute('aria-label', 'Password');
   const button = makeButton('Delete my account', 'end', async () => {
-    if (!box.value) {
+    if (hasPassword && !box.value) {
       problem.textContent = 'Type your password first.';
       return;
     }
@@ -328,13 +372,14 @@ function openDelete() {
       button.disabled = false;
     }
   });
+  if (!hasPassword) getGoogleReady();
   openSheet('Delete your account?', [
     make(
       'p',
       '',
-      'This removes your account, your friends list and your daily scores for good. Your stats stay on this phone. Your username will be free for someone else. Type your password to confirm.',
+      `This removes your account, your friends list and your daily scores for good. Your stats stay on this phone. Your username will be free for someone else. ${hasPassword ? 'Type your password to confirm.' : 'Google will check it’s you.'}`,
     ),
-    box,
+    ...(hasPassword ? [box] : []),
     problem,
     button,
     cancel(),
@@ -357,7 +402,10 @@ export function setUpProfile(go, openShopAt) {
   $('acach').onclick = () => openAchievements(drawProfile);
   $('cust').onclick = () => openCustomise(drawProfile);
   setUpCustomise(openShopAt);
-  $('acforgot').onclick = openForgotten;
+  $('acgoogle').onclick = useGoogle;
+  $('acpick').onsubmit = submitName;
+  $('acpickno').onclick = cancelNewcomer;
+  $('acforgot').onclick = () => openReset($('acmail').value.trim());
   $('acsignout').onclick = openSignOut;
   $('acdel').onclick = openDelete;
 }

@@ -1,9 +1,8 @@
 // Creating an account, signing in and out, changing a username and deleting an account.
+import { googleChoice, noteEmail, rememberTyped, sendLink } from './email.js';
 import { settleCoins } from './coins.js';
 import { forgetEveryPhone, forgetThisPhone } from './notifications.js';
-import { randomId } from '../core/random.js';
 import { hasBadName, NAME_NOT_ALLOWED } from '../core/badWords.js';
-import { cleanName } from '../core/text.js';
 import { save, state } from '../state/store.js';
 import { firebase, isUsername, loginName, sayInstead, USERNAME_DOMAIN, wasDenied } from './firebase.js';
 import { hasOldRules } from './friends.js';
@@ -11,43 +10,127 @@ import { forgetLeaderboards } from './leaderboard.js';
 import { cancelSync, statsText, sync, syncFinished } from './sync.js';
 
 const NAME_TAKEN = 'That username is taken. Try another one.';
+const EMAIL_TAKEN = 'There’s already an account with that email. Sign in instead.';
 
-/** Creates an account or signs in. `name` is a username, or an email address for the first accounts. Throws if it can't. */
-export async function openAccount({ name, password, isNew }) {
-  const usesEmail = !isNew && name.includes('@');
-  const username = name.toLowerCase();
-  const { F, auth, db } = await firebase();
-  const claim = usesEmail
-    ? null
-    : await F.getDoc(F.doc(db, 'codes', username)).catch(problem => {
-        if (wasDenied(problem)) return null;
-        throw problem;
-      });
-  if (isNew && claim?.exists()) throw { code: 'auth/email-already-in-use' };
+/** Signed in, but without a username yet: someone new from Google, or a new account that was interrupted. Nothing's saved until
+ * they've picked one. */
+let newcomer = null;
+export const newcomerEmail = () => newcomer?.email || '';
 
-  const ownAddress = usesEmail ? name : username + USERNAME_DOMAIN;
-  const login =
-    claim?.exists() && typeof claim.data().login === 'string' ? claim.data().login + USERNAME_DOMAIN : ownAddress;
-  const create = address => F.createUserWithEmailAndPassword(auth, address, password);
-  // If the name is free but its address isn't, someone used to have it and has since changed theirs.
-  const createAnother = problem => {
-    if (claim && /email-already/.test(problem?.code)) return create(`${username}.${randomId(6)}${USERNAME_DOMAIN}`);
-    throw problem;
-  };
-  const { user } = await (isNew
-    ? create(ownAddress).catch(createAnother)
-    : F.signInWithEmailAndPassword(auth, login, password));
-  state.name = isNew ? cleanName(name) : ''; // signing in brings back the name that was saved
+const findName = (F, db, name) => F.getDoc(F.doc(db, 'codes', name.toLowerCase()));
+async function checkNameIsFree(F, db, name) {
+  if ((await findName(F, db, name)).exists()) throw sayInstead(NAME_TAKEN);
+}
+async function takeName(F, db, user, name) {
+  try {
+    await F.setDoc(F.doc(db, 'codes', name.toLowerCase()), { uid: user.uid, name });
+  } catch (problem) {
+    throw wasDenied(problem) ? sayInstead(NAME_TAKEN) : problem; // someone else has just taken it
+  }
+}
+/** An account is only finished once it has a username. The ones from before emails have one in their address. */
+async function hasName(F, db, user) {
+  if (user.email?.endsWith(USERNAME_DOMAIN)) return true;
+  const record = await F.getDoc(F.doc(db, 'users', user.uid));
+  return record.exists() && !!record.data().code;
+}
+
+/** Puts an account on this phone. */
+function begin(user) {
+  if (state.accountId && state.accountId !== user.uid) clearPhone();
+  newcomer = null;
   state.recentPlayers = state.recentPlayers.filter(({ id }) => id !== user.uid);
   state.accountId = user.uid;
-  state.email = user.email || ownAddress;
   state.postedDays = {};
+  noteEmail(user);
 }
+function beginNew(user, name) {
+  begin(user);
+  state.name = name;
+  state.friendCode = name.toLowerCase();
+}
+
+/** Makes an account, and sends the link that confirms its email. Throws if it can't. */
+export async function createAccount({ email, name, password }) {
+  const { F, auth, db } = await firebase();
+  await checkNameIsFree(F, db, name);
+  const { user } = await F.createUserWithEmailAndPassword(auth, email, password).catch(problem => {
+    if (/email-already/.test(problem?.code)) return carryOnMaking(F, auth, db, email, password);
+    throw problem;
+  });
+  newcomer = user;
+  rememberTyped(email, password);
+  await takeName(F, db, user, name);
+  beginNew(user, name);
+  if (state.emailPending) await sendLink(F, user).catch(() => {}); // the next page can send another
+}
+/** If making an account was interrupted before it had a username, it's picked up from there. */
+async function carryOnMaking(F, auth, db, email, password) {
+  const taken = () => sayInstead(EMAIL_TAKEN);
+  const result = await F.signInWithEmailAndPassword(auth, email, password).catch(() => {
+    throw taken();
+  });
+  if (!(await hasName(F, db, result.user))) return result;
+  await F.signOut(auth);
+  throw taken();
+}
+
+/** Signs in. `login` is an email, or a username for an account that hasn't added one. Gives false if they need to pick a username. */
+export async function signIn({ login, password }) {
+  const { F, auth, db } = await firebase();
+  let address = login;
+  if (!login.includes('@')) {
+    const claim = await findName(F, db, login);
+    const madeWith =
+      claim.exists() && typeof claim.data().login === 'string' ? claim.data().login : login.toLowerCase();
+    address = madeWith + USERNAME_DOMAIN;
+  }
+  const { user } = await F.signInWithEmailAndPassword(auth, address, password).catch(problem => {
+    const isWrong = /invalid-credential|wrong-password|user-not-found/.test(problem?.code);
+    if (isWrong && !login.includes('@')) {
+      throw sayInstead('That username or password isn’t right. If you’ve added an email, sign in with that.');
+    }
+    throw problem;
+  });
+  return arrive(F, db, user, password);
+}
+/** Signs in with Google, or starts a new account. Gives false if they need to pick a username. Call it straight from a tap. */
+export async function continueWithGoogle() {
+  const { F, auth, db } = await firebase();
+  const { user } = await F.signInWithPopup(auth, googleChoice(F), F.googleWindow);
+  return arrive(F, db, user);
+}
+async function arrive(F, db, user, password) {
+  if (!(await hasName(F, db, user))) {
+    newcomer = user;
+    return false;
+  }
+  if (!state.accountId) state.name = ''; // the one that was saved comes back
+  begin(user);
+  if (state.emailPending && password) rememberTyped(user.email, password);
+  return true;
+}
+export async function nameNewcomer(name) {
+  const { F, db } = await firebase();
+  const user = newcomer;
+  await checkNameIsFree(F, db, name);
+  await takeName(F, db, user, name);
+  beginNew(user, name);
+  if (state.emailPending) await sendLink(F, user).catch(() => {});
+}
+/** They've changed their mind, so the unfinished account goes. */
+export async function forgetNewcomer() {
+  const user = newcomer;
+  newcomer = null;
+  const { F, auth } = await firebase();
+  await F.deleteUser(user).catch(() => F.signOut(auth));
+}
+
 /** Fetches the account's stats after signing in. */
-export async function finishOpening(name) {
+export async function finishOpening() {
   save();
   await sync();
-  if (!state.name) state.name = cleanName(name.split('@')[0]);
+  if (!state.name) state.name = 'Player';
 }
 
 /** Changes the username. Throws { say } with what's wrong if it can't. */
@@ -88,6 +171,8 @@ const forgetAccount = () =>
   Object.assign(state, {
     accountId: '',
     email: '',
+    emailState: 0,
+    emailPending: '',
     friendCode: '',
     friends: {},
     friendLooks: {},
@@ -132,11 +217,22 @@ export async function signOut() {
   await forgetThisPhone();
   await signOutOnline();
   cancelSync();
+  clearPhone();
+  return true;
+}
+/** Takes the account and everything in it off this phone. */
+function clearPhone() {
   forgetAccount();
   Object.assign(state, { history: {}, bestScores: {}, knockoutsWon: {}, days: {}, results: {}, lastAlone: null });
   Object.assign(state, { avatar: '', border: 0, lookChangedAt: 0 });
   forgetLeaderboards();
-  return true;
+}
+/** For someone who's been signed out by Google and doesn't want to sign in again. Their stats stay on this phone. */
+export async function carryOnAsGuest() {
+  cancelSync();
+  await signOutOnline();
+  forgetAccount();
+  forgetLeaderboards();
 }
 
 /** Signs out but keeps the stats here, for someone starting again with a new account. Their friends are offered to add again. */
@@ -153,13 +249,15 @@ export async function startAgain() {
   forgetLeaderboards();
 }
 
-/** Deletes the account and everything online. The stats stay on this phone. */
+/** Deletes the account and everything online. The stats stay on this phone. Without a password, Google checks it's them. */
 export async function deleteAccount(password) {
   const { F, auth, db } = await firebase();
   const account = state.accountId;
   const at = (...path) => F.doc(db, ...path);
   const tidyUp = (...path) => F.deleteDoc(at(...path)).catch(() => {});
-  await F.signInWithEmailAndPassword(auth, state.email, password); // makes sure it's them
+  // either way makes sure it's them
+  if (password) await F.signInWithEmailAndPassword(auth, state.email, password);
+  else await F.reauthenticateWithPopup(auth.currentUser, googleChoice(F), F.googleWindow);
   await syncFinished();
   cancelSync();
   await forgetEveryPhone();

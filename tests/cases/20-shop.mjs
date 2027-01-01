@@ -7,7 +7,7 @@ import { TIERS } from '../../src/js/core/tiers.js';
 
 const make = async (t, p, name) => {
   await p.tap('#nav [data-t=account]');
-  await p.fill('#acname', name);
+  await p.fill('#acmail', `${name.toLowerCase()}@mail.com`);  await p.fill('#acname', name);
   await p.fill('#acpass', 'password1');
   await p.fill('#acpass2', 'password1');
   await p.tap('#acgo');
@@ -61,7 +61,7 @@ export default {
     const tv = await t.phone('TV', { size: [1280, 720], at: '?tv' }); await t.pass(500);
     await t.step('SHOP-34', 'Play with Sam and a TV', 'Sam and the TV see the name card in the lobby', async () => { await p.tap('#nav [data-t=home]'); await p.tap('#create'); await t.pass(400); const code = (await p.attr('#lcode', 'aria-label')).slice(10).replace(/ /g, ''); await q.tap('#nav [data-t=home]'); await q.fill('#code', code); await q.press('Enter'); await t.pass(3000); const tvCode = (await tv.texts('.card .tl b')).join(''); await p.tap('#tvd summary'); await p.fill('#tvc', tvCode); await p.tap('#tvj'); await t.pass(4000); t.check.is('Sam', await q.count('#peers [data-card=sunset]'), 1); t.check.is('TV', await tv.count('#tv [data-card=sunset]'), 1); }, { picture: true });
     await t.step('SHOP-35', 'Start the round', 'Only Ibrahim’s grid is wood', async () => { await startRound(t, p); t.check.is('Ibrahim', await p.count('#grid.skin-wood'), 1); t.check.is('Sam', await q.count('#grid[class*=skin]'), 0); await findWords(t, [p, q], [[0, 1, 2], [3]]); }, { picture: true });
-    await t.step('SHOP-36', 'Reopen the app on another phone', 'Everything bought is there and in use', async () => { await endRound(t, p); await t.pass(6000); const r = await phone(t, 'Ib2', 2); await r.tap('#nav [data-t=account]'); await r.tap('#tin'); await r.fill('#acname', 'Ibrahim'); await r.fill('#acpass', 'password1'); await r.tap('#acgo'); await t.pass(5000); const s = await r.saved_(); t.check.is('wearing', [s.skin, s.crd, s.eff], ['wood', 'sunset', 'snow']); t.check.is('owned', [...s.own].sort(), ['snow', 'sunset', 'wood']); await r.tap('#acsignout'); await r.tap('#shb .end'); await t.pass(3000); const after = await r.saved_(); t.check.is('cleared on signing out', [after.skin, after.own, after.coin], ['', [], 0]); });
+    await t.step('SHOP-36', 'Reopen the app on another phone', 'Everything bought is there and in use', async () => { await endRound(t, p); await t.pass(6000); const r = await phone(t, 'Ib2', 2); await r.tap('#nav [data-t=account]'); await r.tap('#tin'); await r.fill('#acmail', 'ibrahim@mail.com'); await r.fill('#acpass', 'password1'); await r.tap('#acgo'); await t.pass(5000); const s = await r.saved_(); t.check.is('wearing', [s.skin, s.crd, s.eff], ['wood', 'sunset', 'snow']); t.check.is('owned', [...s.own].sort(), ['snow', 'sunset', 'wood']); await r.tap('#acsignout'); await r.tap('#shb .end'); await t.pass(3000); const after = await r.saved_(); t.check.is('cleared on signing out', [after.skin, after.own, after.coin], ['', [], 0]); });
   },
   'Lines, moving cards and music': async t => {
     const p = await phone(t, 'Ib', 0), q = await phone(t, 'Sam', 1);

@@ -2,7 +2,7 @@
 import { saved } from '../lib/players.mjs';
 
 const PEOPLE = 16;
-const make = async (t, p, name) => { await p.tap('#nav [data-t=account]'); await p.fill('#acname', name); await p.fill('#acpass', 'password1'); await p.fill('#acpass2', 'password1'); await p.tap('#acgo'); await t.pass(6000); };
+const make = async (t, p, name) => { await p.tap('#nav [data-t=account]'); await p.fill('#acmail', `${name.toLowerCase()}@mail.com`); await p.fill('#acname', name); await p.fill('#acpass', 'password1'); await p.fill('#acpass2', 'password1'); await p.tap('#acgo'); await t.pass(6000); };
 const look = (p, id) => p.page.evaluate(sel => { const box = document.querySelector(sel); return { height: box.offsetHeight, inside: box.scrollHeight, top: box.scrollTop, above: box.hasAttribute('data-above'), below: box.hasAttribute('data-below') }; }, id);
 const BOARD = '#fboard .bw > div';
 
