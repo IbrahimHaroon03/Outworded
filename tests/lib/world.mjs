@@ -119,6 +119,26 @@ export class World {
         body: JSON.stringify(this.db.listTimes(uid, u.pathname.split('/documents/')[1])),
       });
     }
+    if (u.hostname === 'identitytoolkit.googleapis.com') {
+      // what the page that links in emails open asks Google for directly
+      const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers });
+      if (this.db.set.down) return r.abort();
+      const answer = this.db.ask(u.pathname.split(':')[1], r.request().postDataJSON());
+      const status = answer.error ? 400 : 200;
+      return r.fulfill({ status, contentType: 'application/json', headers, body: JSON.stringify(answer) });
+    }
+    if (u.hostname === 'emails.test') {
+      // the script in google/emails.gs: tests/emails-script.mjs tests the real one
+      const { action, token, email } = r.request().postDataJSON();
+      if (this.emailsDown) return r.abort();
+      const user = Object.values(this.db.users).find(({ uid }) => uid === token);
+      if (['verify', 'add', 'reset'].includes(action)) {
+        const kind = { verify: 'confirm', add: 'change', reset: 'reset' }[action];
+        this.db.run(JSON.stringify(['mail', token || null, kind, email || user.email, null, true]));
+      } else (this.confirmations ||= []).push([action, !!user]);
+      return r.fulfill({ contentType: 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: 'yes' });
+    }
     if (u.hostname === 'push.test') {
       // the program on Cloudflare: cloudflare/test.mjs tests the real one
       const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization' };

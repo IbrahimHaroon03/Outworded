@@ -4,9 +4,9 @@ import { randomCode } from '../core/random.js';
 import { dateKey, dayNumber } from '../game/daily.js';
 import { giveFirstBorder, keepOldLevel } from '../state/levels.js';
 import { summariseStats } from '../game/stats.js';
-import { redraw } from '../state/redraw.js';
 import { takeOffUnclaimed } from '../state/owned.js';
 import { save, state } from '../state/store.js';
+import { signInEnded } from './email.js';
 import { explain, firebase, hasUsername, loginName, USERNAME_DOMAIN, wasDenied } from './firebase.js';
 import { notifyFinished } from './notifications.js';
 import { syncFriends } from './friends.js';
@@ -74,10 +74,8 @@ async function syncEverything() {
   const { F, auth, db } = await firebase();
   const account = state.accountId;
   if (auth.currentUser?.uid !== account) {
-    // signed out somewhere else
-    state.accountId = '';
-    save();
-    redraw();
+    // Google has ended it, which it does when a password or an email is changed on another phone
+    await signInEnded();
     return;
   }
   const record = F.doc(db, 'users', account);

@@ -13,7 +13,17 @@ const call = async (...a) => {
 };
 const KEY = 'stub-user';
 let auth;
-const user = v => (v ? { uid: v.uid, email: v.email, getIdToken: async () => v.uid } : null);
+const user = v =>
+  v
+    ? {
+        uid: v.uid,
+        email: v.email,
+        session: v.session,
+        emailVerified: !!v.verified,
+        providerData: (v.providers || ['password']).map(providerId => ({ providerId })),
+        getIdToken: async () => v.uid,
+      }
+    : null;
 const remember = v => {
   v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY);
   auth.currentUser = user(v);
@@ -50,4 +60,28 @@ export const signOut = async () => {
 export const deleteUser = async u => {
   await call('deleteUser', u.uid);
   remember(null);
+};
+export const reload = async u => {
+  try {
+    Object.assign(u, remember(await call('look', u.uid, u.session)).user); // it's the same object that changes
+  } catch (problem) {
+    if (problem.code === 'auth/user-token-expired') remember(null); // as the real one does
+    throw problem;
+  }
+};
+export const sendEmailVerification = (u, back) => call('mail', u.uid, 'confirm', u.email, back?.url);
+export const verifyBeforeUpdateEmail = (u, email, back) => call('mail', u.uid, 'change', email, back?.url);
+export const sendPasswordResetEmail = (a, email, back) => call('mail', null, 'reset', email, back?.url);
+export class GoogleAuthProvider {
+  setCustomParameters() {}
+}
+export const googleWindow = {};
+export const getGoogleReady = async () => {};
+// The test says which Google account is picked by setting window.__google, or leaves it out to close the window
+export const signInWithPopup = async () => remember(await call('google', null, window.__google));
+export const linkWithPopup = async u => remember(await call('google', u.uid, window.__google));
+export const reauthenticateWithPopup = async u => {
+  const found = await call('google', null, window.__google);
+  if (found.uid !== u.uid) throw Object.assign(new Error(), { code: 'auth/user-mismatch' });
+  return remember(found);
 };

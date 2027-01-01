@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 680 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 741 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -416,7 +416,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | ACC-08 | Go Home | No name box any more, as your username is your name |
 | ACC-09 | Change username | The new name shows everywhere |
 | ACC-10 | Tap Sign out, then Sign out again to confirm | Signed out, and this phone’s stats are cleared as they’re saved online |
-| ACC-11 | Sign in with the wrong password | “That username or password isn’t right.” |
+| ACC-11 | Sign in with the wrong password | “That email or password isn’t right.” |
 | ACC-12 | Tap Forgot your password? | Explains what to do |
 | ACC-13 | Sign in with the changed username and right password | Signed in and the stats come back |
 | ACC-14 | Reopen the app | Still signed in |
@@ -1352,3 +1352,128 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | STEADY-31 | Tap a friend’s title in the lobby | The same |
 | STEADY-32 | Tap a friend’s title from the shop, in the friends list | It says it’s from the shop, without opening their stats |
 | STEADY-33 | Close it and tap the friend’s name | Their stats still open |
+
+## Emails
+
+### New accounts with an email
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MAIL-01 | Open Create account | Google, email, username and two passwords |
+| MAIL-02 | Type something that isn’t an email | Says so |
+| MAIL-03 | Make an account | A link is sent and the game is covered |
+| MAIL-04 | Try to get past it: back, Escape and reopening | Still covered |
+| MAIL-05 | Tap Send it again | Another is sent |
+| MAIL-06 | Tap the link | The page moves on by itself and the stats are kept |
+| MAIL-07 | Look at what other players can read | The email isn’t in it |
+| MAIL-08 | Reopen | Not covered |
+| MAIL-09 | Someone else uses the same email | Turned down |
+| MAIL-10 | Someone else uses the same username | Turned down, and no account is made |
+| MAIL-11 | Type the wrong email, then tap Use a different email | The link goes to the new one, and the old one is free again |
+| MAIL-12 | Sign out and back in with the email | Straight in |
+
+### Making an account is interrupted
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MAIL-20 | Make an account where the email exists but never got a username | It carries on from there |
+| MAIL-21 | Sign out instead of waiting | Back to playing without an account |
+| MAIL-22 | Sign in before confirming | Still has to confirm it |
+| MAIL-23 | Sign in to one that never got a username | Asks for one |
+
+### Google accounts
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MAIL-30 | Tap Continue with Google, then close its window | Nothing happens |
+| MAIL-31 | Pick a Google account | Asks for a username only |
+| MAIL-32 | Cancel | The unfinished account goes |
+| MAIL-33 | Do it again and pick a username | Straight in with no email to confirm, and the stats are kept |
+| MAIL-34 | Sign out and back in with Google | No username asked, and everything comes back |
+| MAIL-35 | Delete the account | Google checks it’s them, with no password box |
+
+### Accounts from before emails
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MAIL-40 | Open the game | Covered until they add an email |
+| MAIL-41 | Send it empty, misspelt and with the wrong password | Each says what’s wrong |
+| MAIL-42 | Type a made-up email and the right password | Still covered until the link is tapped, even after reopening |
+| MAIL-43 | Use a different email and tap its link | Straight back in with everything the same |
+| MAIL-44 | Play on | New stats still save |
+| MAIL-45 | Sign in with the old username | Says to use the email |
+
+### Accounts from before emails, in other ways
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MAIL-50 | Close the game before tapping the link, then open it again | Only has to sign in with the new email |
+| MAIL-51 | Type the password | Back in with everything the same |
+| MAIL-52 | Look at their other phone | It asks them to sign in again |
+| MAIL-53 | On a third, use a Google account that isn’t theirs | Turned down, and no stray account is left |
+| MAIL-54 | Play without an account | Open, with the stats still on the phone |
+
+### Accounts from before emails, with Google
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MAIL-60 | Tap Continue with Google with one that has its own account | Turned down |
+| MAIL-61 | Pick their own | Straight in, without a password, with everything the same |
+| MAIL-62 | Reopen, then sign out and in with Google, then with the username | Each works |
+
+### When accounts can’t be checked
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MAIL-70 | Open the game with no internet | Not covered, as it can’t tell |
+| MAIL-71 | Open it again with internet | Covered |
+| MAIL-72 | Open it with no internet after that | Still covered |
+| MAIL-73 | Play without an account | Never covered |
+
+### Forgotten passwords
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MAIL-80 | Tap Forgot your password? and send the link | It goes to their email |
+| MAIL-81 | Send one to an email with no account | Says the same, and sends nothing |
+| MAIL-82 | Choose a new password and sign in with it | In, with the stats |
+
+## Email links
+
+### Links in emails
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LINK-01 | Tap the link that confirms an email | Says it’s confirmed, and the game moves on |
+| LINK-02 | Tap it again | Says it’s run out |
+| LINK-03 | Open the page with a bad link or none, or one that leads somewhere else | Nothing breaks, and the button only goes to Outworded |
+| LINK-04 | Ask for a new password and open the link | Says whose it is and asks for it twice |
+| LINK-05 | Type one that’s too short, two that differ, and one that’s too easy | Each says what’s wrong, and nothing’s changed or sent |
+| LINK-06 | Try with no internet | Says so, and it can be tried again |
+| LINK-07 | Save a good one | It’s changed, and the confirmation is asked for once |
+| LINK-08 | Undo a change of email from the old address | It’s put back, and a link for a new password can be sent |
+
+### Emails from the script, or from Firebase if it can’t
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LINK-30 | Make an account | The nice email is sent, and not Firebase’s as well |
+| LINK-31 | Use a different email | The same |
+| LINK-32 | Ask for a new password | The same |
+| LINK-33 | Do each while the script isn’t working | Firebase’s plain ones are sent instead |
+
+### Confirming that a password was changed
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LINK-10 | Make an account | Nothing is asked for, as it’s the first password |
+| LINK-11 | Choose a new password from the email, then sign in with it | The script is asked, so it can send the email |
+| LINK-12 | Sign in while the emails aren’t working | Still signed in |
+
+### Confirming that an account was deleted
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LINK-20 | Try to delete it with the wrong password | Nothing is asked for |
+| LINK-21 | Delete it | Asked for before it goes and again once it’s gone |
+| LINK-22 | Delete one while the emails aren’t working | It’s still deleted |

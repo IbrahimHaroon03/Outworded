@@ -1,0 +1,158 @@
+// Emails and Google: new accounts, the ones made before emails were needed, and forgotten passwords.
+import { saved } from '../lib/players.mjs';
+const AT = '@outworded-3f5c5.firebaseapp.com';
+const UID = 'oldplayerxxxxxxxxxxxxxxxxxxx';
+const FRIEND = 'friendxxxxxxxxxxxxxxxxxxxxxx';
+const round = { i: 2, s: 40, n: 4, ln: { 6: 1, 5: 2, 4: 1 }, w: ['planet', 'plane', 'plant', 'lane'], solo: 0, dy: 0, p: 3, won: 1, pos: 1, tie: 0 };
+const old = { hist: { 'BCDFG-1': round, 'BCDFG-2': round }, best: { '4-2-3': { s: 30, n: 12 } }, ttl: 'nightowl' };
+
+const isCovered = p => p.sees('#mailpage');
+const heading = p => p.text('#mailpage h1, #mailpage h2');
+const stored = (t, uid) => JSON.parse(t.world.db.docs[`users/${uid}`]?.d || '{}');
+const openAccount = async p => (await p.sees('#acform')) || p.tap('#nav [data-t=account]'); // the bar hides while typing
+async function make(t, p, name, email, password = 'password1') {
+  await openAccount(p);
+  await p.tap('#tnew');
+  await p.fill('#acmail', email);
+  await p.fill('#acname', name);
+  await p.fill('#acpass', password);
+  await p.fill('#acpass2', password);
+  await p.tap('#acgo');
+  await t.pass(3500);
+}
+async function signIn(t, p, login, password = 'password1') {
+  await openAccount(p);
+  await p.tap('#tin');
+  await p.fill('#acmail', login);
+  await p.fill('#acpass', password);
+  await p.tap('#acgo');
+  await t.pass(3500);
+}
+/** Someone who made their account with only a username, on a phone that's signed in. */
+async function existing(t, i = 0, name = 'Ibrahim') {
+  const { users, docs } = t.world.db;
+  const email = name.toLowerCase() + AT;
+  users[email] ||= { email, pw: 'password1', uid: UID };
+  docs[`codes/${name.toLowerCase()}`] ||= { uid: UID, name };
+  docs[`users/${UID}`] ||= { name, code: name.toLowerCase(), fm: 1, sent: {}, d: JSON.stringify(old) };
+  docs[`users/${UID}/friends/${FRIEND}`] ||= { name: 'Zoe' };
+  const p = await t.phone(name + i, { saved: saved(i, {}, { ...structuredClone(old), uid: UID, email, fcode: name.toLowerCase(), name }) });
+  await p.page.evaluate(v => localStorage.setItem('stub-user', v), JSON.stringify({ uid: UID, email }));
+  await p.reload();
+  await t.pass(4000);
+  return p;
+}
+const google = (p, email) => p.page.evaluate(e => (window.__google = e), email);
+/** Everything they had is still there. */
+async function checkKept(t, p) {
+  const now = await p.saved_();
+  t.check.is('same account', now.uid, UID);
+  t.check.is('name', now.name, 'Ibrahim');
+  t.check.is('rounds', Object.keys(now.hist).length, 2);
+  t.check.is('high score', now.best['4-2-3'].s, 30);
+  t.check.is('title', now.ttl, 'nightowl');
+  t.check.is('friend', t.world.db.docs[`users/${UID}/friends/${FRIEND}`]?.name, 'Zoe');
+  t.check.is('username', t.world.db.docs['codes/ibrahim'].uid, UID);
+  t.check.that('online too', Object.keys(stored(t, UID).hist || {}).length === 2);
+}
+
+export default {
+  'New accounts with an email': async t => {
+    const { db } = t.world;
+    db.set.checksEmail = true;
+    const p = await t.phone('Ib', { saved: saved(0, {}, { ...structuredClone(old), name: '' }) });
+    await t.step('MAIL-01', 'Open Create account', 'Google, email, username and two passwords', async () => { await p.tap('#nav [data-t=account]'); await p.tap('#tnew'); t.check.that('google', await p.sees('#acgoogle')); t.check.that('username', await p.sees('#acname')); t.check.is('private', await p.text('#mailhint'), 'Other players can’t see this.'); }, { picture: true });
+    await t.step('MAIL-02', 'Type something that isn’t an email', 'Says so', async () => { for (const bad of ['', 'ibrahim', 'ib@mail', 'a b@mail.com', `ib${AT}`]) { await p.fill('#acmail', bad); await p.tap('#acgo'); t.check.has(bad || 'empty', await p.text('#acerr'), 'Type your email.'); } });
+    await t.step('MAIL-03', 'Make an account', 'A link is sent and the game is covered', async () => { await make(t, p, 'Ibrahim', ' Ibrahim@Mail.com '); t.check.that('covered', await isCovered(p)); t.check.is('heading', await heading(p), 'Check your email'); t.check.has('address', await p.text('#mailpage'), 'ibrahim@mail.com'); t.check.is('sent', db.mails.map(m => [m.kind, m.email]), [['confirm', 'ibrahim@mail.com']]); }, { picture: true });
+    await t.step('MAIL-04', 'Try to get past it: back, Escape and reopening', 'Still covered', async () => { await p.page.evaluate(() => history.back()); await t.pass(300); t.check.that('back', await isCovered(p)); await p.press('Escape'); t.check.that('escape', await isCovered(p)); await p.reload(); t.check.that('at once', await isCovered(p)); await t.pass(4000); t.check.that('later', await isCovered(p)); t.check.that('can’t use the page behind', await p.page.evaluate(() => document.querySelector('main').inert && document.getElementById('nav').inert)); });
+    await t.step('MAIL-05', 'Tap Send it again', 'Another is sent', async () => { await p.tap('#mailpage .card .wide:nth-of-type(1)'); t.check.is('sent', db.mails.length, 2); t.check.is('button', await p.text('#mailpage .card .wide:nth-of-type(1)'), 'Sent again'); });
+    await t.step('MAIL-06', 'Tap the link', 'The page moves on by itself and the stats are kept', async () => { db.tapLink(); await t.pass(4000); t.check.that('open', !(await isCovered(p))); t.check.is('rounds', Object.keys((await p.saved_()).hist).length, 2); await p.tap('#nav [data-t=account]'); t.check.is('name', await p.text('#acwho'), 'Ibrahim'); t.check.is('their email', await p.text('#acmail2'), 'ibrahim@mail.com'); }, { picture: true });
+    await t.step('MAIL-07', 'Look at what other players can read', 'The email isn’t in it', async () => { t.check.is('username record', Object.keys(db.docs['codes/ibrahim']).sort(), ['name', 'uid']); t.check.that('nowhere online', !JSON.stringify(db.docs).includes('mail.com')); });
+    await t.step('MAIL-08', 'Reopen', 'Not covered', async () => { await p.reload(); await t.pass(4000); t.check.that('open', !(await isCovered(p))); });
+    const q = await t.phone('Sam', { saved: saved(1, {}, { name: '' }) });
+    await t.step('MAIL-09', 'Someone else uses the same email', 'Turned down', async () => { await make(t, q, 'Sam', 'ibrahim@mail.com', 'different1'); t.check.is('message', await q.text('#acerr'), 'There’s already an account with that email. Sign in instead.'); await make(t, q, 'Sam', 'ibrahim@mail.com'); t.check.is('even with the same password', await q.text('#acerr'), 'There’s already an account with that email. Sign in instead.'); t.check.is('no account', (await q.saved_()).uid, ''); });
+    await t.step('MAIL-10', 'Someone else uses the same username', 'Turned down, and no account is made', async () => { await make(t, q, 'IBRAHIM', 'sam@mail.com'); t.check.is('message', await q.text('#acerr'), 'That username is taken. Try another one.'); t.check.that('none made', !db.users['sam@mail.com']); });
+    await t.step('MAIL-11', 'Type the wrong email, then tap Use a different email', 'The link goes to the new one, and the old one is free again', async () => { await make(t, q, 'Sam', 'smm@mail.com'); await q.tap('#mailpage .card .wide:nth-of-type(2)'); t.check.is('heading', await heading(q), 'Add your email'); await q.fill('#mailpage input[type=email]', 'sam@mail.com'); await q.fill('#mailpage input[type=password]', 'password1'); await q.tap('#mailpage .go'); t.check.has('waits', await q.text('#mailpage'), 'sam@mail.com'); db.tapLink(); await t.pass(4000); t.check.that('open', !(await isCovered(q))); t.check.is('old', Object.keys(db.users).includes('smm@mail.com'), false); t.check.is('name', (await q.saved_()).name, 'Sam'); });
+    await t.step('MAIL-12', 'Sign out and back in with the email', 'Straight in', async () => { await q.tap('#nav [data-t=account]'); await q.tap('#acsignout'); await q.tap('#shb .end'); await t.pass(3000); await signIn(t, q, 'Sam@mail.com'); t.check.that('open', !(await isCovered(q))); t.check.is('name', await q.text('#acwho'), 'Sam'); });
+  },
+  'Making an account is interrupted': async t => {
+    const { db } = t.world;
+    db.set.checksEmail = true;
+    db.set.badAddress = true;
+    const p = await t.phone('Ib', { saved: saved(0, {}, { name: '' }) });
+    await t.step('MAIL-20', 'Make an account where the email exists but never got a username', 'It carries on from there', async () => { db.users['ib@mail.com'] = { email: 'ib@mail.com', pw: 'password1', uid: UID }; await make(t, p, 'Ibrahim', 'ib@mail.com'); t.check.is('heading', await heading(p), 'Check your email'); t.check.is('username', db.docs['codes/ibrahim'].uid, UID); t.check.is('sent without the way back', db.mails.length, 1); });
+    await t.step('MAIL-21', 'Sign out instead of waiting', 'Back to playing without an account', async () => { await p.tap('#mailpage > .link'); await p.tap('#shb .end'); await t.pass(3000); t.check.that('open', !(await isCovered(p))); t.check.is('no account', (await p.saved_()).uid, ''); });
+    await t.step('MAIL-22', 'Sign in before confirming', 'Still has to confirm it', async () => { await signIn(t, p, 'ib@mail.com'); t.check.is('heading', await heading(p), 'Check your email'); db.tapLink(); await t.pass(4000); t.check.that('open', !(await isCovered(p))); });
+    const q = await t.phone('Sam', { saved: saved(1, {}, { name: '' }) });
+    await t.step('MAIL-23', 'Sign in to one that never got a username', 'Asks for one', async () => { db.users['s@mail.com'] = { email: 's@mail.com', pw: 'password1', uid: 'sxxxxxxxxxxxxxxxxxxxxxxxxxxx', verified: true }; await signIn(t, q, 's@mail.com'); t.check.that('asks', await q.sees('#acpick')); await q.fill('#acpickname', 'Ibrahim'); await q.tap('#acpickgo'); await t.pass(500); t.check.is('taken', await q.text('#acpickerr'), 'That username is taken. Try another one.'); await q.fill('#acpickname', 'Sam'); await q.tap('#acpickgo'); await t.pass(3500); t.check.is('in', await q.text('#acwho'), 'Sam'); });
+  },
+  'Google accounts': async t => {
+    const { db } = t.world;
+    db.set.checksEmail = true;
+    const p = await t.phone('Ib', { saved: saved(0, {}, { ...structuredClone(old), name: '' }) });
+    await t.step('MAIL-30', 'Tap Continue with Google, then close its window', 'Nothing happens', async () => { await p.tap('#nav [data-t=account]'); await p.tap('#acgoogle'); await t.pass(300); t.check.is('no message', await p.text('#acerr'), ''); t.check.that('form', await p.sees('#acform')); t.check.that('can tap again', await p.page.evaluate(() => !document.getElementById('acgoogle').disabled)); });
+    await t.step('MAIL-31', 'Pick a Google account', 'Asks for a username only', async () => { await google(p, 'ib@gmail.com'); await p.tap('#acgoogle'); await t.pass(500); t.check.that('asks', await p.sees('#acpick')); t.check.that('form gone', !(await p.sees('#acform'))); t.check.is('who', await p.text('#acpickwho'), 'Signed in as ib@gmail.com'); t.check.is('nothing saved yet', (await p.saved_()).uid, ''); }, { picture: true });
+    await t.step('MAIL-32', 'Cancel', 'The unfinished account goes', async () => { await p.tap('#acpickno'); await t.pass(300); t.check.that('form', await p.sees('#acform')); t.check.is('accounts', Object.keys(db.users).length, 0); });
+    await t.step('MAIL-33', 'Do it again and pick a username', 'Straight in with no email to confirm, and the stats are kept', async () => { await p.tap('#acgoogle'); await t.pass(500); await p.fill('#acpickname', 'a b'); await p.tap('#acpickgo'); t.check.has('bad', await p.text('#acpickerr'), 'Pick a username'); await p.fill('#acpickname', 'Ibrahim'); await p.tap('#acpickgo'); await t.pass(3500); t.check.is('in', await p.text('#acwho'), 'Ibrahim'); t.check.that('open', !(await isCovered(p))); t.check.is('mails', db.mails.length, 0); t.check.is('rounds', Object.keys((await p.saved_()).hist).length, 2); t.check.is('username', db.docs['codes/ibrahim'].name, 'Ibrahim'); });
+    await t.step('MAIL-34', 'Sign out and back in with Google', 'No username asked, and everything comes back', async () => { await p.tap('#acsignout'); await p.tap('#shb .end'); await t.pass(3000); await p.tap('#nav [data-t=account]'); await p.tap('#acgoogle'); await t.pass(3500); t.check.is('in', await p.text('#acwho'), 'Ibrahim'); t.check.is('rounds', Object.keys((await p.saved_()).hist).length, 2); });
+    await t.step('MAIL-35', 'Delete the account', 'Google checks it’s them, with no password box', async () => { await p.tap('#acdel'); t.check.that('no box', !(await p.sees('#shb input'))); await google(p, ''); await p.tap('#shb .end'); await t.pass(500); t.check.that('still there', !!db.docs['codes/ibrahim']); await google(p, 'ib@gmail.com'); await p.tap('#shb .end'); await t.pass(2000); t.check.is('gone', Object.keys(db.docs).filter(k => !k.startsWith('daily')).length, 0); });
+  },
+  'Accounts from before emails': async t => {
+    const { db } = t.world;
+    db.set.checksEmail = true;
+    const p = await existing(t);
+    await t.step('MAIL-40', 'Open the game', 'Covered until they add an email', async () => { t.check.is('heading', await heading(p), 'Add your email'); await checkKept(t, p); }, { picture: true });
+    await t.step('MAIL-41', 'Send it empty, misspelt and with the wrong password', 'Each says what’s wrong', async () => { const message = () => p.text('#mailpage .wrong'); await p.tap('#mailpage .go'); t.check.has('empty', await message(), 'doesn’t look like an email'); await p.fill('#mailpage input[type=email]', 'ib@mail.com'); await p.tap('#mailpage .go'); t.check.has('no password', await message(), 'Type your password too'); await p.fill('#mailpage input[type=password]', 'wrong'); await p.tap('#mailpage .go'); t.check.is('wrong', await message(), 'That password isn’t right.'); t.check.is('none sent', db.mails.length, 0); });
+    await t.step('MAIL-42', 'Type a made-up email and the right password', 'Still covered until the link is tapped, even after reopening', async () => { await p.fill('#mailpage input[type=password]', 'password1'); await p.tap('#mailpage .go'); t.check.is('heading', await heading(p), 'Check your email'); await t.pass(10000); t.check.that('covered', await isCovered(p)); await p.reload(); await t.pass(5000); t.check.is('reopened', await heading(p), 'Check your email'); }, { picture: true });
+    await t.step('MAIL-43', 'Use a different email and tap its link', 'Straight back in with everything the same', async () => { await p.tap('#mailpage .card .wide:nth-of-type(2)'); await p.fill('#mailpage input[type=email]', 'real@mail.com'); await p.fill('#mailpage input[type=password]', 'password1'); await p.tap('#mailpage .go'); db.tapLink(); await t.pass(5000); t.check.that('open', !(await isCovered(p))); await checkKept(t, p); t.check.is('email', (await p.saved_()).email, 'real@mail.com'); });
+    await t.step('MAIL-44', 'Play on', 'New stats still save', async () => { await t.pass(4000); await p.tap('#nav [data-t=account]'); await p.tap('#acsync').catch(() => {}); await t.pass(3000); t.check.has('saved', await p.text('#acsync'), 'Stats saved'); });
+    await t.step('MAIL-45', 'Sign in with the old username', 'Says to use the email', async () => { await p.tap('#acsignout'); await p.tap('#shb .end'); await t.pass(3000); await signIn(t, p, 'Ibrahim'); t.check.has('message', await p.text('#acerr'), 'If you’ve added an email, sign in with that.'); await signIn(t, p, 'real@mail.com'); await checkKept(t, p); });
+  },
+  'Accounts from before emails, in other ways': async t => {
+    const { db } = t.world;
+    db.set.checksEmail = true;
+    const p = await existing(t), q = await existing(t, 1);
+    await t.step('MAIL-50', 'Close the game before tapping the link, then open it again', 'Only has to sign in with the new email', async () => { await p.fill('#mailpage input[type=email]', 'real@mail.com'); await p.fill('#mailpage input[type=password]', 'password1'); await p.tap('#mailpage .go'); await p.reload(); db.tapLink(); await t.pass(6000); t.check.is('heading', await heading(p), 'Email confirmed'); await checkKept(t, p); }, { picture: true });
+    await t.step('MAIL-51', 'Type the password', 'Back in with everything the same', async () => { await p.fill('#mailpage input[type=password]', 'password1'); await p.tap('#mailpage .go'); await t.pass(4000); t.check.that('open', !(await isCovered(p))); await checkKept(t, p); });
+    await t.step('MAIL-52', 'Look at their other phone', 'It asks them to sign in again', async () => { await q.reload(); await t.pass(5000); t.check.is('heading', await heading(q), 'Sign in again'); await q.fill('#mailpage input[type=text]', 'real@mail.com'); await q.fill('#mailpage input[type=password]', 'password1'); await q.tap('#mailpage .go'); await t.pass(4000); t.check.that('open', !(await isCovered(q))); await checkKept(t, q); }, { picture: true });
+    const r = await existing(t, 2, 'Ibrahim');
+    await t.step('MAIL-53', 'On a third, use a Google account that isn’t theirs', 'Turned down, and no stray account is left', async () => { const before = Object.keys(db.users).length; await google(r, 'other@gmail.com'); await r.tap('#mailpage .google'); await t.pass(1000); t.check.has('message', await r.text('#mailpage .wrong'), 'isn’t an Outworded account yet'); t.check.is('accounts', Object.keys(db.users).length, before); });
+    await t.step('MAIL-54', 'Play without an account', 'Open, with the stats still on the phone', async () => { await r.tap('#mailpage > .link'); await t.pass(1000); t.check.that('open', !(await isCovered(r))); const now = await r.saved_(); t.check.is('no account', now.uid, ''); t.check.is('rounds', Object.keys(now.hist).length, 2); });
+  },
+  'Accounts from before emails, with Google': async t => {
+    const { db } = t.world;
+    db.set.checksEmail = true;
+    const p = await existing(t);
+    await t.step('MAIL-60', 'Tap Continue with Google with one that has its own account', 'Turned down', async () => { db.users['x@gmail.com'] = { email: 'x@gmail.com', google: 'x@gmail.com', uid: FRIEND, verified: true }; await google(p, 'x@gmail.com'); await p.tap('#mailpage .google'); await t.pass(300); t.check.has('message', await p.text('#mailpage .wrong'), 'already has an Outworded account'); });
+    await t.step('MAIL-61', 'Pick their own', 'Straight in, without a password, with everything the same', async () => { await google(p, 'ib@gmail.com'); await p.tap('#mailpage .google'); await t.pass(3000); t.check.that('open', !(await isCovered(p))); await checkKept(t, p); });
+    await t.step('MAIL-62', 'Reopen, then sign out and in with Google, then with the username', 'Each works', async () => { await p.reload(); await t.pass(4000); t.check.that('open', !(await isCovered(p))); const out = async () => { await p.tap('#nav [data-t=account]'); await p.tap('#acsignout'); await p.tap('#shb .end'); await t.pass(3000); }; await out(); await p.tap('#nav [data-t=account]'); await google(p, 'ib@gmail.com'); await p.tap('#acgoogle'); await t.pass(3500); await checkKept(t, p); await out(); await signIn(t, p, 'Ibrahim'); t.check.that('still open', !(await isCovered(p))); await checkKept(t, p); });
+  },
+  'When accounts can’t be checked': async t => {
+    const { db } = t.world;
+    db.set.checksEmail = true;
+    db.set.down = true;
+    const p = await existing(t);
+    await t.step('MAIL-70', 'Open the game with no internet', 'Not covered, as it can’t tell', async () => { t.check.that('open', !(await isCovered(p))); await checkKept2(t, p); });
+    await t.step('MAIL-71', 'Open it again with internet', 'Covered', async () => { db.set.down = false; await p.reload(); await t.pass(3000); t.check.is('heading', await heading(p), 'Add your email'); });
+    await t.step('MAIL-72', 'Open it with no internet after that', 'Still covered', async () => { db.set.down = true; await p.reload(); await t.pass(3000); t.check.is('heading', await heading(p), 'Add your email'); db.set.down = false; });
+    const q = await t.phone('Guest', { saved: saved(1) });
+    await t.step('MAIL-73', 'Play without an account', 'Never covered', async () => { await t.pass(4000); t.check.that('open', !(await isCovered(q))); await q.tap('#create'); await t.pass(500); t.check.that('lobby', await q.sees('#lcode')); });
+  },
+  'Forgotten passwords': async t => {
+    const { db } = t.world;
+    db.set.checksEmail = true;
+    const p = await t.phone('Ib', { saved: saved(0, {}, { ...structuredClone(old), name: '' }) });
+    await make(t, p, 'Ibrahim', 'ib@mail.com');
+    db.tapLink();
+    await t.pass(4000);
+    const q = await t.phone('Ib2', { saved: saved(1, {}, { name: '' }) });
+    await t.step('MAIL-80', 'Tap Forgot your password? and send the link', 'It goes to their email', async () => { await q.tap('#nav [data-t=account]'); await q.tap('#tin'); await q.fill('#acmail', 'ib@mail.com'); await q.tap('#acforgot'); t.check.is('filled in', await q.page.inputValue('#shb input'), 'ib@mail.com'); await q.tap('#shb .go'); t.check.has('sent', await q.text('#shb'), 'we’ve sent it a link'); t.check.is('mail', db.mails.at(-1).kind, 'reset'); await q.tap('#shb button'); }, { picture: true });
+    await t.step('MAIL-81', 'Send one to an email with no account', 'Says the same, and sends nothing', async () => { const before = db.mails.length; await q.tap('#acforgot'); await q.fill('#shb input', 'who@mail.com'); await q.tap('#shb .go'); t.check.has('same words', await q.text('#shb'), 'If there’s an account'); t.check.is('none', db.mails.length, before); await q.tap('#shb button'); });
+    await t.step('MAIL-82', 'Choose a new password and sign in with it', 'In, with the stats', async () => { db.tapLink('newpassword'); await signIn(t, q, 'ib@mail.com'); t.check.is('old one fails', await q.text('#acerr'), 'That email or password isn’t right.'); await signIn(t, q, 'ib@mail.com', 'newpassword'); t.check.is('in', await q.text('#acwho'), 'Ibrahim'); t.check.is('rounds', Object.keys((await q.saved_()).hist).length, 2); });
+  },
+};
+async function checkKept2(t, p) {
+  const now = await p.saved_();
+  t.check.is('same account', now.uid, UID);
+  t.check.is('rounds', Object.keys(now.hist).length, 2);
+}

@@ -72,7 +72,9 @@ export const STATE_NAMES = {
 
   // Account
   accountId: 'uid',
-  email: 'email',
+  email: 'email', // the one they sign in with. Older accounts have one made from their username instead (see account/firebase.js)
+  emailState: 'eml', // see EMAIL in account/email.js
+  emailPending: 'emp', // the one a link has been sent to, until it's tapped, or ''
   friendCode: 'fcode',
   friends: 'fr', // { account: name }
   friendLooks: 'fl', // { account: [avatar, border, level] }, as last heard

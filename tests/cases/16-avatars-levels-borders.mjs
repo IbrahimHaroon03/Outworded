@@ -7,7 +7,7 @@ const withXp = xp => ({
 });
 const make = async (t, p, name) => {
   await p.tap('#nav [data-t=account]');
-  await p.fill('#acname', name);
+  await p.fill('#acmail', `${name.toLowerCase()}@mail.com`);  await p.fill('#acname', name);
   await p.fill('#acpass', 'password1');
   await p.fill('#acpass2', 'password1');
   await p.tap('#acgo');
@@ -42,7 +42,7 @@ export default {
     await t.step('LOOK-05b', 'Open Customise and use the phone’s back gesture', 'Profile, not Home', async () => { await p.tap('#cust'); await p.tap('#pick .chs button:text-is("Avatars")'); await t.pass(50); await p.page.evaluate(() => history.back()); await p.page.waitForTimeout(60); await t.pass(200); t.check.that('profile', (await p.sees('#mecard')) && !(await p.sees('#pick'))); });
     await t.step('LOOK-06', 'Reopen the app', 'Both are still there', async () => { await t.pass(3000); await p.reload(); await t.pass(3000); await p.tap('#nav [data-t=account]'); t.check.is('picture', await pictures(p, '#meface'), ['w2', 'border-10']); });
     await t.step('LOOK-07', 'Turn Borders off in My settings, then on', 'Your avatar stays and the border goes, then comes back', async () => { await p.tap('#account [data-k=bor] [data-v="0"]'); t.check.is('off', await pictures(p, '#meface'), ['w2']); await p.tap('#account [data-k=bor] [data-v="1"]'); t.check.is('on', await pictures(p, '#meface'), ['w2', 'border-10']); });
-    await t.step('LOOK-08', 'Sign out, then sign in on another phone', 'Cleared here, and the avatar and border come back there', async () => { await p.tap('#acsignout'); await p.tap('#shb .end'); await t.pass(3000); t.check.is('cleared', [(await p.saved_()).pic, (await p.saved_()).bdr], ['', 0]); const q = await t.phone('Ib2', { saved: saved(1, {}, { name: '' }) }); await q.tap('#nav [data-t=account]'); await q.tap('#tin'); await q.fill('#acname', 'Ibrahim'); await q.fill('#acpass', 'password1'); await q.tap('#acgo'); await t.pass(3500); t.check.is('picture', await pictures(q, '#meface'), ['w2', 'border-10']); t.check.is('level', await q.text('#melvl'), 'Lvl 23'); });
+    await t.step('LOOK-08', 'Sign out, then sign in on another phone', 'Cleared here, and the avatar and border come back there', async () => { await p.tap('#acsignout'); await p.tap('#shb .end'); await t.pass(3000); t.check.is('cleared', [(await p.saved_()).pic, (await p.saved_()).bdr], ['', 0]); const q = await t.phone('Ib2', { saved: saved(1, {}, { name: '' }) }); await q.tap('#nav [data-t=account]'); await q.tap('#tin'); await q.fill('#acmail', 'ibrahim@mail.com'); await q.fill('#acpass', 'password1'); await q.tap('#acgo'); await t.pass(3500); t.check.is('picture', await pictures(q, '#meface'), ['w2', 'border-10']); t.check.is('level', await q.text('#melvl'), 'Lvl 23'); });
   },
   'Wearing one that’s in the shop now': async t => {
     const p = await t.phone('Ib', { saved: saved(0, {}, { ...withXp(300), name: '' }), push: { phone: 'Ib' } }); await make(t, p, 'Ibrahim');
@@ -100,7 +100,7 @@ export default {
       await p.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('rattle')); delete s.xpx; window.__old = JSON.stringify(s); addEventListener('pagehide', () => localStorage.setItem('rattle', window.__old)); });
       await p.reload(); await t.pass(5000); await p.tap('#nav [data-t=account]'); t.check.is('level', await p.text('#melvl'), 'Lvl 23');
       const { xpx } = await p.saved_(); t.check.that('extra', xpx > 0, xpx); await t.pass(4000);
-      const q = await t.phone('Ib2', { saved: { ...saved(1), name: '' } }); await q.tap('#nav [data-t=account]'); await q.tap('#tin'); await q.fill('#acname', 'Ibrahim'); await q.fill('#acpass', 'password1'); await q.tap('#acgo'); await t.pass(5000); t.check.is('other phone', await q.text('#melvl'), 'Lvl 23'); t.check.is('the same extra', (await q.saved_()).xpx, xpx);
+      const q = await t.phone('Ib2', { saved: { ...saved(1), name: '' } }); await q.tap('#nav [data-t=account]'); await q.tap('#tin'); await q.fill('#acmail', 'ibrahim@mail.com'); await q.fill('#acpass', 'password1'); await q.tap('#acgo'); await t.pass(5000); t.check.is('other phone', await q.text('#melvl'), 'Lvl 23'); t.check.is('the same extra', (await q.saved_()).xpx, xpx);
     });
   },
   'The rules behind it': async t => {

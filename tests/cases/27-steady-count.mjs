@@ -12,7 +12,7 @@ async function movedDuring(t, p, parts, isOver, most = 120) {
   }
   return moved;
 }
-const account = async (t, p, name) => { await p.tap('#nav [data-t=account]'); await p.fill('#acname', name); await p.fill('#acpass', 'password1'); await p.fill('#acpass2', 'password1'); await p.tap('#acgo'); await t.pass(3500); await p.tap('#nav [data-t=home]'); };
+const account = async (t, p, name) => { await p.tap('#nav [data-t=account]'); await p.fill('#acmail', `${name.toLowerCase()}@mail.com`); await p.fill('#acname', name); await p.fill('#acpass', 'password1'); await p.fill('#acpass2', 'password1'); await p.tap('#acgo'); await t.pass(3500); await p.tap('#nav [data-t=home]'); };
 const heights = (p, sel) => p.page.evaluate(s => [...document.querySelectorAll(s)].map(x => x.offsetHeight), sel);
 const COUNT = ['#rgrid', '#cols', '#rmix', '#rnext'];
 const PODIUM = ['#rest', '#mixes', '#plvl', '#podium .ends'];

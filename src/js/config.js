@@ -1,7 +1,7 @@
 // Fixed values used across the app. Nothing here changes while it runs.
 
 // Raise this with every update. The build writes it into version.txt too, and phones only play together on the same version.
-export const VERSION = 123;
+export const VERSION = 124;
 
 export const HOME_URL = location.origin + location.pathname;
 export const INVITE_URL = `${HOME_URL}?v=${VERSION}`;
@@ -22,6 +22,12 @@ export const INVITE_TOPIC = GAME_TOPIC + 'invite/';
 // The program on Cloudflare that sends notifications and looks after coins (cloudflare/). If this is empty, there are none. Tests set
 // window.PUSH_URL before the page loads.
 export const PUSH_URL = window.PUSH_URL ?? 'https://outworded.ibrahim-haroon03.workers.dev/';
+
+// The script that sends the "password changed" and "account deleted" emails (google/emails.gs). If this is empty, none are sent. Tests
+// set window.EMAILS_URL before the page loads.
+export const EMAILS_URL =
+  window.EMAILS_URL ??
+  'https://script.google.com/macros/s/AKfycbyc8u6xGDlfwZuggXZnhcyY2f6b04Y4aZRIQVdXegyZYQJeSe4HHtvkGUxLJHyJNmDg/exec';
 
 // How long someone can be off the page before they leave the lobby.
 export const AWAY_LIMIT = window.AWAY || 122000;

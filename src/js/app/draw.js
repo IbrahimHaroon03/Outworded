@@ -23,6 +23,7 @@ import { drawProfile } from '../ui/screens/profile.js';
 import { drawShop, forgetShopPage, peekAtShop } from '../ui/screens/shop.js';
 import { drawStats } from '../ui/screens/stats.js';
 import { closeSheet } from '../ui/sheet.js';
+import { drawEmailPage } from '../ui/emailPage.js';
 import { drawTauntBar } from '../ui/tauntBar.js';
 import { runClock } from './round.js';
 import { quitAlone } from './alone.js';
@@ -70,6 +71,7 @@ export function draw() {
   drawRequestBadge();
   drawTauntBar();
   drawBottomBar(); // after the page, as it makes the page a little longer
+  drawEmailPage();
   prepareBack();
   updateInvites();
   drawNotificationSettings();

@@ -2,7 +2,7 @@ import { saved, startRound } from '../lib/players.mjs';
 
 const make = async (t, p, name) => {
   await p.tap('#nav [data-t=account]');
-  await p.fill('#acname', name);
+  await p.fill('#acmail', `${name.toLowerCase()}@mail.com`);  await p.fill('#acname', name);
   await p.fill('#acpass', 'password1');
   await p.fill('#acpass2', 'password1');
   await p.tap('#acgo');
