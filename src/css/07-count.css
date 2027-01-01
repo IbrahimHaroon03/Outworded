@@ -209,6 +209,12 @@
 .six .st .b b {
   font-size: 34px;
 }
+.shpic {
+  display: block;
+  width: min(100%, 36 * var(--vh));
+  margin: 8px auto 4px;
+  border-radius: 20px;
+}
 .st .f {
   background: var(--pale);
   border-radius: 0 0 14px 14px;

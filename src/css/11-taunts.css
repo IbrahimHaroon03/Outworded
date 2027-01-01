@@ -1,5 +1,5 @@
-/* The Taunt button, what appears when someone taunts, and the panel for picking one. */
-.tbtn {
+/* The Taunt button, the Share button that matches it, what appears when someone taunts, and the panel for picking one. */
+:is(.tbtn, .shbtn) {
   display: none;
   position: relative;
   align-items: center;
@@ -12,16 +12,20 @@
   color: var(--dark);
   font-size: 13px;
 }
+.shbtn {
+  background: var(--ice);
+}
+.shbtn:not([hidden]),
 body.hastaunts .tbtn {
   display: inline-flex;
 }
 /* Easier to tap than it looks */
-.tbtn::after {
+:is(.tbtn, .shbtn)::after {
   content: "";
   position: absolute;
   inset: -10px -8px;
 }
-.tbtn svg {
+:is(.tbtn, .shbtn) svg {
   width: 13px;
   height: 13px;
   fill: none;
@@ -39,7 +43,7 @@ body.hastaunts .tbtn {
 #reveal {
   position: relative;
 }
-#reveal > .tbtn {
+#reveal > :is(.tbtn, .shbtn) {
   position: absolute;
   top: -3px;
   right: 0;
@@ -207,8 +211,14 @@ body.hastaunts #lobby:not(.editing) #start:not(:disabled) {
     transform: scale(0.6) translateX(-50%);
   }
 }
-.maytaunt #rlabel {
+#reveal > .shbtn {
+  right: auto;
+  left: 0;
+  stroke-linecap: round;
+}
+.onpodium #rlabel {
   margin-bottom: 9px;
+  padding: 0 84px;
 }
 .maytaunt #stand {
   margin-top: 86px;

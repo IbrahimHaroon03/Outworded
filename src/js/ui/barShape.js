@@ -33,21 +33,30 @@ export function onBar(badge, column, kind, colour) {
   return badge;
 }
 
-/** A bar with the dip in its top, as a picture for a CSS mask. The dip is part of a circle whose middle is at `middle`. */
-function drawShape(radius, middle) {
-  const reach = Math.sqrt((radius + CORNER) ** 2 - (CORNER - middle) ** 2); // from the centre to where a corner starts
+/** From the centre to where a corner of the dip starts. */
+const reachOfDip = (radius, middle) => Math.sqrt((radius + CORNER) ** 2 - (CORNER - middle) ** 2);
+
+/** The outline of a bar with a dip in its top, for SVG or a canvas. The dip is part of a circle whose middle is at `middle`.
+ * @param {number} centre  how far across the dip is */
+export function shapePath(radius, middle, centre) {
+  const reach = reachOfDip(radius, middle);
   const share = radius / (radius + CORNER);
   const across = reach * share; // where the corner meets the circle
   const down = middle + (CORNER - middle) * share;
-  const centre = WIDEST / 2;
   const at = (x, y) => `${x.toFixed(2)} ${y.toFixed(2)}`;
-  const path = [
-    `M0 0H${(centre - reach).toFixed(2)}`,
+  const left = centre - WIDEST / 2;
+  return [
+    `M${left} 0H${(centre - reach).toFixed(2)}`,
     `A${CORNER} ${CORNER} 0 0 1 ${at(centre - across, down)}`,
     `A${at(radius, radius)} 0 0 0 ${at(centre + across, down)}`,
     `A${CORNER} ${CORNER} 0 0 1 ${at(centre + reach, 0)}`,
-    `H${WIDEST}V${TALLEST}H0z`,
+    `H${left + WIDEST}V${TALLEST}H${left}z`,
   ].join('');
+}
+
+/** The same, as a picture for a CSS mask. */
+function drawShape(radius, middle) {
+  const path = shapePath(radius, middle, WIDEST / 2);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDEST}" height="${TALLEST}"><path d="${path}"/></svg>`;
-  return { width: reach * 2, picture: `data:image/svg+xml,${encodeURIComponent(svg)}` };
+  return { width: reachOfDip(radius, middle) * 2, picture: `data:image/svg+xml,${encodeURIComponent(svg)}` };
 }

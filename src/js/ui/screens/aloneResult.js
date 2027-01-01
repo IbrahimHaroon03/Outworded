@@ -9,6 +9,7 @@ import { currentSettings } from '../../state/roundInfo.js';
 import { state } from '../../state/store.js';
 import { $ } from '../dom.js';
 import { drawLevelCard } from '../levelCard.js';
+import { prepareDailyPicture } from '../shareResult.js';
 import { showLengthBars } from '../wordParts.js';
 import { drawLeaderboard } from './leaderboard.js';
 
@@ -56,6 +57,7 @@ export function drawAloneResult(me, possibleWords) {
   possible.textContent = possibleWords;
   showLengthBars('slens', countLengths(me.words), '', settings.minLetters);
   drawLevelCard($('slvl'), state.round);
+  if (isDaily && state.days[state.dailyDate]) prepareDailyPicture(possibleWords);
   $('arc').setAttribute('stroke', last.top ? GOLD : BLUE);
   fillRing(last.s, howFar);
 }

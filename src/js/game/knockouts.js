@@ -48,15 +48,14 @@ export const isSittingOut = knockout =>
 /** Players still in, leaving out anyone the host has removed. */
 export const stillIn = result => result.left.filter(([id]) => !isGoneForGood(id));
 
-export function knockoutHeadline(round, result) {
+/** @param {string} [you]  who to call You. '' for nobody, if it's for someone else to read */
+export function knockoutHeadline(round, result, you = state.playerId) {
   if (!result) return 'Waiting for everyone’s results…';
   const { out, winner } = result;
-  if (winner) return winner[0] === state.playerId ? 'You win the knockout!' : `${winner[1]} wins the knockout!`;
+  if (winner) return winner[0] === you ? 'You win the knockout!' : `${winner[1]} wins the knockout!`;
   if (!out.length) return 'Tie for last. Nobody goes out!';
   const nameOf = id =>
-    id === state.playerId
-      ? 'You'
-      : state.knockouts[roundKey(round)].p.find(([player]) => player === id)?.[1] || 'Player';
+    id === you ? 'You' : state.knockouts[roundKey(round)].p.find(([player]) => player === id)?.[1] || 'Player';
   const names = out.map(nameOf);
   if (names.length > 1) return `${joinNames(names)} are knocked out!`;
   return names[0] === 'You' ? 'You’re knocked out!' : `${names[0]} is knocked out!`;

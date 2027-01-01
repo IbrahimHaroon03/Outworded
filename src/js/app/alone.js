@@ -1,11 +1,10 @@
 // Playing on your own: Time challenge and the daily challenge.
 import { sync } from '../account/sync.js';
-import { COUNTDOWN, HOME_URL } from '../config.js';
+import { COUNTDOWN } from '../config.js';
 import { packWords } from '../core/bits.js';
 import { dictionaryReady } from '../core/dictionary.js';
 import { makeGameCode, packSettings } from '../core/settings.js';
-import { plural } from '../core/text.js';
-import { bestDaily, dailyCode, DAILY_ROUND, DAILY_SETTINGS, dateKey, dayName } from '../game/daily.js';
+import { bestDaily, dailyCode, DAILY_ROUND, DAILY_SETTINGS, dateKey } from '../game/daily.js';
 import { storeResult } from '../game/scoring.js';
 import { closeRoom } from '../net/room.js';
 import { boardFor, roundKey } from '../state/roundInfo.js';
@@ -13,7 +12,7 @@ import { redraw } from '../state/redraw.js';
 import { save, state } from '../state/store.js';
 import { $, scrollToTop } from '../ui/dom.js';
 import { hideBreakdownAlone, showBreakdownAlone } from '../ui/screens/breakdown.js';
-import { shareText } from '../ui/share.js';
+import { shareDaily } from '../ui/shareResult.js';
 import { beginRound } from './round.js';
 import { updateAddress } from './address.js';
 import { checkVersion } from './version.js';
@@ -82,15 +81,6 @@ export function quitAlone() {
   redraw();
   scrollToTop();
   checkVersion();
-}
-
-function shareDaily(button) {
-  const { s, w: words, n } = state.days[state.dailyDate];
-  const longest = Math.max(0, ...words.map(word => word.length));
-  shareText(
-    button,
-    `Outworded daily, ${dayName(state.dailyDate)}\n${plural(s, 'point')} from ${plural(n, 'word')}${longest ? `\nLongest: ${longest} letters` : ''}\n${HOME_URL}`,
-  );
 }
 
 /** The buttons on the result page. */

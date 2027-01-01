@@ -9,6 +9,7 @@ import { unpackSettings } from '../core/settings.js';
 import { state } from '../state/store.js';
 import { $, make } from '../ui/dom.js';
 import { lookOf, markOut, nameAndLevel } from '../ui/playerColours.js';
+import { canDrawQr, qrPicture } from '../ui/qrPicture.js';
 import { wearCard } from '../ui/shopArt.js';
 import { lobbyMode, modeIcon, settingChips } from '../ui/screens/lobby.js';
 import { isNewPicture, showOnTvPage, tvBadge, whoStarts } from './tvParts.js';
@@ -23,17 +24,13 @@ const COLOURS = {
 const MOST_ROWS = 21;
 const LIST_ENDS = 604; // how far down the 720-high page the teams can go
 
-let makeQr = null;
-/** The QR code maker is a separate file (qr.js) that arrives a moment after the page. */
-export const setQrMaker = maker => { makeQr = maker; };
-
 export function drawTvLobby() {
   if (currentStep() !== 'lobby') markStep('lobby');
   const settings = nextSettings(); const players = listPlayers(settings);
   const knockout = settings.knockout ? knockoutInProgress() : null; const result = knockout && knockoutResult(knockout.r);
   const goesOn = result && !result.winner && stillIn(result).length > 1;
   const footer = footerText(settings, players, goesOn);
-  if (!isNewPicture(JSON.stringify(['lobby', state.code, settings, players, footer, !!makeQr, goesOn && knockout.s]))) return;
+  if (!isNewPicture(JSON.stringify(['lobby', state.code, settings, players, footer, canDrawQr(), goesOn && knockout.s]))) return;
   const heading = make('div', 'top', make('h2', '', settings.teams ? 'Teams' : 'Players'), make('span', '', players.length ? `${Math.min(players.length, MOST_IN_LOBBY)} / ${MOST_IN_LOBBY}` : 'Connecting…'));
   const list = settings.teams ? drawTeams(players, settings.teams) : drawList(players);
   showOnTvPage(make('div', 'lob', drawModeCard(settings), make('div', 'who', heading, list, make('p', 'foot', footer))));
@@ -83,23 +80,6 @@ function drawModeCard(settings) {
     make('p', '', 'Scan with your phone camera to join'));
   for (const [property, colour] of [['--c', main], ['--d', background], ['--t', text]]) card.style.setProperty(property, colour);
   return card;
-}
-
-/** Draws a QR code as one shape, joining up squares that are side by side. */
-function qrPicture(address, light, dark) {
-  if (!makeQr) return '';
-  const code = makeQr(address); const size = code.n; const margin = 2; const full = size + 2 * margin;
-  let shape = '';
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (!code.on(x, y)) continue;
-      let width = 1;
-      while (x + width < size && code.on(x + width, y)) width++;
-      shape += `M${x + margin} ${y + margin}h${width}v1h-${width}z`;
-      x += width - 1;
-    }
-  }
-  return `<svg viewBox="0 0 ${full} ${full}" shape-rendering="crispEdges" role="img" aria-label="Scan to join"><path fill="${light}" d="M0 0h${full}v${full}H0z"/><path fill="${dark}" d="${shape}"/></svg>`;
 }
 
 function drawRow({ id, name, label, isHost, online, isInRound, look }) {

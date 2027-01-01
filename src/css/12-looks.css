@@ -247,6 +247,9 @@
 .st .av.on-bar.rg + .b {
   padding-top: 47px;
 }
+.six .st .av.on-bar.rg + .b {
+  padding-top: 41px;
+}
 #stand.dressed {
   margin-top: 54px;
 }

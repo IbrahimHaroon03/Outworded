@@ -24,9 +24,10 @@ const REACH = {
 };
 const arrived = new Set();
 
+export const sourceOf = file => `${FOLDER_URL}pics/${file}.webp`;
 function picture(file, className, whenHere) {
   const image = new Image();
-  const source = `${FOLDER_URL}pics/${file}.webp`;
+  const source = sourceOf(file);
   Object.assign(image, { alt: '', className, decoding: 'sync', draggable: false });
   if (arrived.has(source)) whenHere();
   else {
@@ -54,11 +55,14 @@ const THIN = 0.62;
 const PICTURE_SIZE = 2.2; // times as wide as the badge
 /** How far out a badge's border goes, compared with the badge. */
 export const reachOf = badge => (+badge.style.getPropertyValue('--reach') || THIN) * PICTURE_SIZE;
+export const reachFor = border => (REACH[border] || THIN) * PICTURE_SIZE;
+/** The plain border only goes around an avatar. */
+export const showsBorder = ({ avatar, border }) => border !== PLAIN || !!avatar;
 
 /** Puts someone's avatar over a badge's letter, and their border around it. */
-export function dressUp(badge, { avatar, border, moving }, showsBorder) {
+export function dressUp(badge, { avatar, border, moving }, wantsBorder) {
   if (avatar) badge.append(avatarPicture(avatar, () => badge.classList.add('pic')));
-  if (!showsBorder || (border === PLAIN && !avatar)) return;
+  if (!wantsBorder || !showsBorder({ avatar, border })) return;
   const still = picture(`border-${border}`, 'ring', () => {});
   badge.append(still);
   if (border !== PLAIN) badge.classList.add('rg');

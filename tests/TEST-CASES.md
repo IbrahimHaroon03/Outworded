@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 767 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 776 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -198,7 +198,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | DAILY-02 | Close the app in the middle and open it again | You carry on from where you were. You can’t restart |
 | DAILY-03 | Open an invite link in the middle | The daily round carries on |
 | DAILY-04 | Finish | “Best daily score yet!”, the streak, the words you found out of all there were, and Share result |
-| DAILY-05 | Tap Share result on a computer | Copies a short text with the date, points, words and longest word |
+| DAILY-05 | Tap Share result on a computer | A picture with the points and how many words of each length, and none of the words. It can be saved |
 | DAILY-06 | Tap Home, then Daily challenge again | The button says See result and shows today’s score |
 | DAILY-07 | Tap See result | The result again, not another go |
 | DAILY-08 | Tap Create account under the leaderboard | Goes to the Profile page |
@@ -1540,3 +1540,29 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | BIG-30 | Switch to Teams | Two in a row inside each team |
 | BIG-31 | Count the words | Still columns, as there are only two teams |
 | BIG-32 | See the podium | Five of the nine players, and a button |
+
+## Sharing
+
+### The QR code
+
+| Case | Do this | This should happen |
+|---|---|---|
+| QR-01 | Tap the QR button beside Invite friends | A big code, with the game code underneath |
+| QR-02 | Look at a guest’s lobby | They have it too |
+
+### Sharing the podium
+
+| Case | Do this | This should happen |
+|---|---|---|
+| PIC-01 | Play a round | Share is on the podium and nowhere before it |
+| PIC-02 | The winner taps Share | A picture of the podium and “I won”, with the address |
+| PIC-03 | Someone else taps Share | It doesn’t say they won |
+| PIC-04 | Tap Share on a phone that can’t send pictures | It sends the words and the address |
+| PIC-05 | Tap Share on a computer | The picture, to save |
+| PIC-06 | Open Breakdown | No Share there, as it’s on the podium |
+
+### Sharing with a TV
+
+| Case | Do this | This should happen |
+|---|---|---|
+| PIC-10 | Finish a round with the podium on the TV, and tap Share on the phone | The same picture |

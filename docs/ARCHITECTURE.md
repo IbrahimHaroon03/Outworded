@@ -112,6 +112,8 @@ Two things keep this tidy:
 | Inviting friends: how invites travel, what happens, and the two panels | `net/inviteLink.js`, `app/invites.js` and `ui/invites.js` |
 | Avatars, borders, what level unlocks each, and how much XP a level takes | `core/looks.js` |
 | Avatars, borders and everything else someone owns: Customise, and the box after a round | `ui/screens/customise.js` and `ui/levelCard.js` |
+| Sharing: the pictures, and the buttons that send them | `ui/resultPicture.js`, `ui/shareResult.js` and `ui/share.js` |
+| The lobby's QR code | `ui/qrPanel.js` and `ui/qrPicture.js` |
 | Taunts: the ready-made lines, and what's allowed in lines and names | `core/taunts.js` and `core/badWords.js` |
 | Taunts: the bar, the panel and how they appear | `ui/taunting.js`, `ui/tauntSheet.js` and `ui/showTaunt.js` |
 
