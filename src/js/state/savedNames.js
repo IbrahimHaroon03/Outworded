@@ -4,7 +4,6 @@
 export const STATE_NAMES = {
   playerId: 'pid', // six letters or numbers, made once per phone
   name: 'name',
-  nameUsedAt: 'nat', // when they last played under it, for a guest (see app/guestName.js)
   saveVersion: 'v',
   dictionaryVersion: 'dict', // the word list the saved results were made with
   settings: 'set', // see SETTING_NAMES

@@ -89,12 +89,7 @@ export async function beginRound({ round, startsAt, settings, game, knockout, te
     tell({ round: { round, startsAt, watching, settings, game: null } });
     return;
   }
-  Object.assign(state, {
-    activeRound: { round, startsAt, found: [], watching },
-    round,
-    view: 'play',
-    nameUsedAt: Date.now(),
-  });
+  Object.assign(state, { activeRound: { round, startsAt, found: [], watching }, round, view: 'play' });
   save();
   redraw();
   tell({ round: { round, startsAt, watching, settings, game: game || null } });

@@ -126,7 +126,6 @@ function enterLobby(code, isMine) {
     teamChoices: {},
     removedPlayers: [],
     sittingOut: '',
-    nameUsedAt: Date.now(),
     visitId: randomId(6),
     hostId: isMine ? state.playerId : '',
     hostVersion: isMine ? 1 : 0,

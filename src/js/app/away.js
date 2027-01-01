@@ -9,7 +9,6 @@ import { wakeInvites } from '../net/inviteLink.js';
 import { settingsOfRound } from '../state/roundInfo.js';
 import { save, state } from '../state/store.js';
 import { $ } from '../ui/dom.js';
-import { forgetOldName } from './guestName.js';
 import { sendHome } from './navigation.js';
 import { finishRound } from './round.js';
 import { checkVersion } from './version.js';
@@ -40,13 +39,11 @@ export function checkAway() {
 function markAway() {
   if (state.awaySince) return;
   state.awaySince = Date.now();
-  if (state.code) state.nameUsedAt = state.awaySince; // still in a game
   save();
 }
 function comeBack() {
   checkAway();
   state.awaySince = 0;
-  forgetOldName();
   save();
 }
 
