@@ -112,7 +112,7 @@ Two things keep this tidy:
 | Avatars, borders, what level unlocks each, and how much XP a level takes | `core/looks.js` |
 | Avatars, borders and everything else someone owns: Customise, and the box after a round | `ui/screens/customise.js` and `ui/levelCard.js` |
 | Taunts: the ready-made lines, and what's allowed in lines and names | `core/taunts.js` and `core/badWords.js` |
-| Taunts: the bar, the panel and how they appear | `ui/tauntBar.js`, `ui/tauntSheet.js` and `ui/showTaunt.js` |
+| Taunts: the bar, the panel and how they appear | `ui/taunting.js`, `ui/tauntSheet.js` and `ui/showTaunt.js` |
 
 ## The tests
 

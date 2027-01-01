@@ -43,7 +43,7 @@ export function drawEmailPage() {
   shown = page;
   const cover = $('mailpage');
   cover.hidden = !page;
-  for (const behind of [document.querySelector('main'), $('nav'), $('tbar')]) behind.inert = !!page;
+  for (const behind of [document.querySelector('main'), $('nav')]) behind.inert = !!page;
   cover.replaceChildren(...(page ? PAGES[page]() : []));
   cover.scrollTop = 0;
   if (page) getGoogleReady();

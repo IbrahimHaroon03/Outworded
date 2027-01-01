@@ -10,7 +10,10 @@ let isOpen = false; // false as soon as it starts to close
 let moving = []; // animations under way
 let openedFrom = null;
 const whenClosed = [];
+const whenChanged = [];
 export const onSheetClosed = then => whenClosed.push(then);
+/** Once it's opened, closed, or shows something else. */
+export const onSheetChanged = then => whenChanged.push(then);
 export const isSheetOpen = () => isOpen;
 
 export function openSheet(title, content) {
@@ -26,6 +29,7 @@ export function openSheet(title, content) {
   if (isShowing) easeHeight($('shbox'), oldHeight);
   else move(true);
   $('shbox').focus({ preventScroll: true });
+  for (const then of whenChanged) then();
 }
 /** Changes what's in the panel, easing it to its new height. */
 export function setSheetContent(content) {
@@ -67,7 +71,7 @@ export function closeSheet() {
   } else {
     hide();
   }
-  for (const then of whenClosed) then();
+  for (const then of [...whenClosed, ...whenChanged]) then();
   openedFrom?.focus?.({ preventScroll: true }); // back to whatever was tapped
 }
 

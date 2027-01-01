@@ -24,7 +24,7 @@ import { drawShop, forgetShopPage, peekAtShop } from '../ui/screens/shop.js';
 import { drawStats } from '../ui/screens/stats.js';
 import { closeSheet } from '../ui/sheet.js';
 import { drawEmailPage } from '../ui/emailPage.js';
-import { drawTauntBar } from '../ui/tauntBar.js';
+import { drawTauntButton } from '../ui/taunting.js';
 import { runClock } from './round.js';
 import { quitAlone } from './alone.js';
 import { updateInvites } from './invites.js';
@@ -69,7 +69,7 @@ export function draw() {
   if (beside.drawn !== view) PAGES[view]?.();
   beside.drawn = '';
   drawRequestBadge();
-  drawTauntBar();
+  drawTauntButton();
   drawBottomBar(); // after the page, as it makes the page a little longer
   drawEmailPage();
   prepareBack();

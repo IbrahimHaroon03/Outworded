@@ -10,7 +10,7 @@ import { state } from '../state/store.js';
 import { make, makeButton } from './dom.js';
 import { drawLookAtTv } from './lookAtTv.js';
 import { openBreakdown, openPodium } from './screens/count.js';
-import { drawTauntBar } from './tauntBar.js';
+import { drawTauntButton } from './taunting.js';
 
 export function drawRoundButtons() {
   drawLookAtTv();
@@ -27,7 +27,7 @@ export function drawRoundButtons() {
     if (!box.children.length) fillBox(box, isBreakdown);
     updateBox(box, isBreakdown);
   }
-  drawTauntBar();
+  drawTauntButton();
 }
 
 function fillBox(box, isBreakdown) {

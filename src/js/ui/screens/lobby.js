@@ -17,6 +17,7 @@ import { isIPhoneBrowser } from '../install.js';
 import { showVibration } from '../mySettings.js';
 import { lookOf, markOut, nameAndLevel, playerBadge } from '../playerColours.js';
 import { wearCard } from '../shopArt.js';
+import { placeTaunts } from '../showTaunt.js';
 import { rowsChanged, scrollWhen } from '../scrollBox.js';
 import { showChoices } from '../segments.js';
 import { copyCode } from '../share.js';
@@ -130,6 +131,7 @@ function drawPlayers(rules) {
   box.classList.toggle('two', isBig);
   scrollWhen(box, isBig);
   setTimeout(rowsChanged, 0, box);
+  setTimeout(placeTaunts);
   if (!teams) {
     box.replaceChildren(...rows.map(({ element }) => element), ...outdated);
     return;

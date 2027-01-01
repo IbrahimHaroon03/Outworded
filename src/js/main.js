@@ -65,7 +65,7 @@ import { isLastTenSeconds, setUpPlay } from './ui/screens/play.js';
 import { setUpAchievements, tellCompleted } from './ui/screens/achievements.js';
 import { drawShop, setUpShop, showInShop } from './ui/screens/shop.js';
 import { drawProfile, setUpProfile } from './ui/screens/profile.js';
-import { setUpTauntBar } from './ui/tauntBar.js';
+import { setUpTaunting } from './ui/taunting.js';
 import { setUpTitleSource } from './ui/titleSource.js';
 import { setUpEmailPage } from './ui/emailPage.js';
 import { checkEmail } from './account/email.js';
@@ -184,7 +184,7 @@ function tidyState() {
 function startPhone() {
   load();
   takeOffUnclaimed();
-  setUpTauntBar(); // uses the emojis that were saved
+  setUpTaunting();
   tidyState();
   $('ver').textContent = `Version ${VERSION}`;
   $('name').value = state.name;
