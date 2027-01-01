@@ -130,7 +130,7 @@ export class World {
     }
     if (u.hostname === 'emails.test') {
       // the script in google/emails.gs: tests/emails-script.mjs tests the real one
-      const { action, token } = JSON.parse(r.request().postData());
+      const { action, token } = r.request().postDataJSON();
       (this.confirmations ||= []).push([action, !!Object.values(this.db.users).find(({ uid }) => uid === token)]);
       if (this.emailsDown) return r.abort();
       return r.fulfill({ contentType: 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: 'yes' });
