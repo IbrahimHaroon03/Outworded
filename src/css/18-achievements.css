@@ -4,10 +4,9 @@
 }
 :is(#acach, #cust) b {
   position: absolute;
-  right: 14px;
-  top: 50%;
+  right: -4px;
+  top: -9px;
   min-width: 26px;
-  margin-top: -13px;
   padding: 0 7px;
   border-radius: 99px;
   background: #ffd84a;

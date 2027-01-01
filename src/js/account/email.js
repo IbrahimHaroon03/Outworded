@@ -194,9 +194,14 @@ export async function sendReset(email) {
   });
 }
 
-/** How they can prove it's them: { hasPassword, hasGoogle }. */
+/** How they can prove it's them: { hasPassword, hasGoogle, googleEmail }. */
 export async function waysIn() {
   const { auth } = await firebase();
-  const ways = (auth.currentUser?.providerData || []).map(({ providerId }) => providerId);
-  return { hasPassword: ways.includes('password'), hasGoogle: ways.includes('google.com') };
+  const ways = auth.currentUser?.providerData || [];
+  const google = ways.find(({ providerId }) => providerId === 'google.com');
+  return {
+    hasPassword: ways.some(({ providerId }) => providerId === 'password'),
+    hasGoogle: !!google,
+    googleEmail: google?.email || '',
+  };
 }

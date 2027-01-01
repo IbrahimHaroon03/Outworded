@@ -61,6 +61,7 @@ export function makeDatabase(now) {
   const seen = u => ({
     uid: u.uid,
     email: u.email,
+    google: u.google,
     session: u.session || 0,
     verified: !set.checksEmail || !!u.verified,
     providers: [...(u.pw ? ['password'] : []), ...(u.google || !set.checksEmail ? ['google.com'] : [])],

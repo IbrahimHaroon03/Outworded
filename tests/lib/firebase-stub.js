@@ -20,7 +20,7 @@ const user = v =>
         email: v.email,
         session: v.session,
         emailVerified: !!v.verified,
-        providerData: (v.providers || ['password']).map(providerId => ({ providerId })),
+        providerData: (v.providers || ['password']).map(providerId => ({ providerId, email: providerId === 'google.com' ? v.google : v.email })),
         getIdToken: async () => v.uid,
       }
     : null;
