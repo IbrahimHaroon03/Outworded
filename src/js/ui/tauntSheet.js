@@ -1,4 +1,4 @@
-// The panel behind the Taunt button: bookmarked lines, ready-made ones, a box to type your own, and choosing the bar's emojis.
+// The panel behind the Taunt button: five emojis, bookmarked lines, ready-made ones, a box to type your own, and choosing the emojis.
 import {
   cleanLine,
   emojiName,
@@ -20,7 +20,7 @@ const NOT_ALLOWED = 'That has a word that isn’t allowed. Try another.';
 
 let draft = ''; // what was typed but not sent, in case the panel is closed by mistake
 
-export const barEmojis = () => state.myEmojis || Object.values(EMOJIS).map(([emoji]) => emoji);
+const myEmojis = () => state.myEmojis || Object.values(EMOJIS).map(([emoji]) => emoji);
 
 const isFavourite = line => state.favouriteLines.includes(line);
 function toggleFavourite(line) {
@@ -35,14 +35,21 @@ const keepKeyboard = element => element.addEventListener('pointerdown', event =>
 
 /**
  * @param {string[]} readyMade  the lines that suit this moment
- * @param {(line: string) => void} send
- * @param {() => void} onEmojisChanged
+ * @param {{ line: (text: string) => void, emoji: (emoji: string) => void }} send
  */
-export function openTauntSheet(readyMade, send, onEmojisChanged) {
-  const sendLine = line => {
+export function openTauntSheet(readyMade, send) {
+  const thenSend = kind => picked => {
     closeSheet();
-    send(line);
+    send[kind](picked);
   };
+  const sendLine = thenSend('line');
+  const sendEmoji = thenSend('emoji');
+  const emojis = myEmojis().map(emoji =>
+    labelled(
+      makeButton(emoji, '', () => sendEmoji(emoji)),
+      emojiName(emoji),
+    ),
+  );
   const row = line => makeRow(line, sendLine);
   const favourites = state.favouriteLines.filter(line => isLineAllowed(line));
   const others = readyMade.filter(line => !isFavourite(line));
@@ -50,10 +57,10 @@ export function openTauntSheet(readyMade, send, onEmojisChanged) {
   if (favourites.length) list.append(make('section', '', make('h3', '', 'Favourites'), ...favourites.map(row)));
   const ready = make('section', 'tready');
   if (others.length) ready.append(...(favourites.length ? [make('h3', '', 'Ready-made')] : []), ...others.map(row));
-  ready.append(makeButton('Change the emojis', 'tchange', () => openEmojiSheet(onEmojisChanged)));
+  ready.append(makeButton('Change the emojis', 'tchange', () => openEmojiSheet(() => openTauntSheet(readyMade, send))));
   list.append(ready);
   const typing = makeTypingBox(sendLine);
-  openSheet('Taunt', [make('div', 'tpick', list, ...typing.parts)]);
+  openSheet('Taunt', [make('div', 'tpick', make('div', 'temos', ...emojis), list, ...typing.parts)]);
   typing.update(); // now it's on the page and can be measured
 }
 
@@ -145,15 +152,15 @@ function shorten(value, lastValue) {
   return letters.join('');
 }
 
-function openEmojiSheet(onChanged) {
+/** @param {() => void} goBack  to the taunts */
+function openEmojiSheet(goBack) {
   const note = make('p', 'tno');
   note.setAttribute('role', 'alert');
   const change = emojis => {
     state.myEmojis = emojis;
     save();
-    onChanged();
   };
-  const slots = barEmojis().map((emoji, place) => {
+  const slots = myEmojis().map((emoji, place) => {
     const slot = make('input', 'tslot');
     const describe = () => labelled(slot, `Emoji ${place + 1}: ${emojiName(slot.value)}`);
     slot.value = emoji;
@@ -169,24 +176,24 @@ function openEmojiSheet(onChanged) {
             ? 'That one isn’t allowed. Try another.'
             : 'Use the emojis on your keyboard.';
       if (!isAllowed) {
-        if (slot.value) slot.value = barEmojis()[place];
+        if (slot.value) slot.value = myEmojis()[place];
         slot.select();
         return;
       }
       slot.value = picked;
       describe();
-      change(barEmojis().map((other, i) => (i === place ? picked : other)));
+      change(myEmojis().map((other, i) => (i === place ? picked : other)));
       slot.select();
     };
     slot.onblur = () => {
-      slot.value = barEmojis()[place];
+      slot.value = myEmojis()[place];
     };
     return slot;
   });
   const reset = makeButton('Use the usual five', '', () => {
     change(null);
     slots.forEach((slot, place) => {
-      slot.value = barEmojis()[place];
+      slot.value = myEmojis()[place];
     });
   });
   openSheet('Your emojis', [
@@ -194,6 +201,6 @@ function openEmojiSheet(onChanged) {
     make('div', 'tslots', ...slots),
     note,
     reset,
-    makeButton('Done', 'go', closeSheet),
+    makeButton('Done', 'go', goBack),
   ]);
 }

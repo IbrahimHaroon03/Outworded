@@ -167,9 +167,6 @@
     height: 50px;
     font-size: 26px;
   }
-  #tbar {
-    max-width: 600px;
-  }
 
   /* A round */
   #tray,
@@ -500,9 +497,6 @@
   #here .head {
     margin-top: 0;
   }
-  body.hastaunts #tbar {
-    max-width: 640px;
-  }
 
   /* A round: the timer and everyone's words on the left, the grid on the right */
   #play:not([hidden]) {
@@ -652,7 +646,6 @@
   #podium .oc > * {
     margin: 0;
   }
-  /* Short, so the buttons stay clear of the taunts */
   #podium .ends .row {
     margin-top: 12px;
   }

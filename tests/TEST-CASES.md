@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 759 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 767 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -803,16 +803,33 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 
 | Case | Do this | This should happen |
 |---|---|---|
-| TAUNT-01 | Make a lobby with nobody else in it | No taunt bar until someone joins |
-| TAUNT-02 | Tap an emoji | It shows inside the bar on every phone with who sent it. Their own circle stays as it was |
-| TAUNT-03 | Tap two emojis quickly | Only the first is sent |
-| TAUNT-04 | Tap Taunt and pick a line | It shows inside the bar on every phone with who said it, and covers nobody’s name |
+| TAUNT-01 | Make a lobby with nobody else in it | No Taunt button until someone joins |
+| TAUNT-02 | Tap an emoji | It’s in a bubble beside their name on every phone. Their own circle stays as it was |
+| TAUNT-03 | Tap two emojis quickly | The second waits until the first has been seen |
+| TAUNT-04 | Tap Taunt and pick a line | It’s beside their name on every phone, and covers nobody’s name |
 | TAUNT-05 | The host opens the lines, then goes back | A line for hosts, and nothing sent |
 | TAUNT-06 | Turn Taunts off in My settings | No bar, and no taunts from anyone |
 | TAUNT-07 | Someone joins just after a taunt | Old taunts aren’t shown to them |
 | TAUNT-08 | Play a round | No bar during the round or the count, then it’s there on the podium |
 | TAUNT-09 | Open the lines on the podium | One set for the winner and one for everyone else |
 | TAUNT-10 | Open Breakdown | No bar there |
+
+### Lots of taunts at once
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MANY-01 | Three people send the longest lines there can be, one straight after another | All three are there, each beside their own name, and nothing is covered |
+| MANY-02 | Wait | Each goes by itself, and the names are whole again |
+| MANY-03 | Open Taunt, then everyone else taunts | Three stack up above the panel, the newest at the bottom. The fourth waits for room |
+| MANY-04 | Close the panel while one is still showing | It moves beside their name |
+| MANY-05 | Scroll down until the players are off the page, and Sam taunts | It’s at the bottom. Scrolling back puts it beside Sam |
+| MANY-06 | Play a round, and everyone taunts on the podium | Above the bars and beside the others’ names, with nothing covered |
+
+### Taunts in a big lobby
+
+| Case | Do this | This should happen |
+|---|---|---|
+| MANY-10 | Seven players, two in a row. One sends the longest line and one an emoji | Both are on their own rows, and fit |
 
 ### Typing your own taunt
 
@@ -845,7 +862,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | EMOJI-01 | Tap Taunt, then Change the emojis | The five from the bar |
-| EMOJI-02 | Change the third one | The bar changes too |
+| EMOJI-02 | Change the third one | Done goes back to the taunts, with the new one |
 | EMOJI-03 | Send it | Sam sees it |
 | EMOJI-04 | Type a letter instead | It says to use an emoji, and keeps the old one |
 | EMOJI-05 | Pick ones made of several parts, then reload | They work and are remembered |
@@ -858,6 +875,12 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | TAUNT-20 | Send a line in the lobby | It’s on the phones, and on the TV in place of who starts the round |
 | TAUNT-21 | Finish a round and taunt while the TV shows the podium | It’s on the TV with their name. Other phones just say to look at the TV |
 | TAUNT-22 | Send the longest line there can be | It fits on the TV |
+
+### Two taunts on a TV
+
+| Case | Do this | This should happen |
+|---|---|---|
+| TAUNT-23 | Two people taunt at once | Both are on the TV |
 
 ### Taunts that aren’t real
 

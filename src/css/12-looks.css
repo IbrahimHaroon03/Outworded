@@ -212,7 +212,7 @@
 }
 #rest .av.rg,
 .board .av.rg,
-#tstrip .av.rg {
+.tchip .av.rg {
   width: 28px;
   height: 28px;
   font-size: 15px;

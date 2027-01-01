@@ -28,7 +28,7 @@ import { resetTv, TV_ID } from '../tv/tvPage.js';
 import { drawTvPlay } from '../tv/tvPlay.js';
 import { drawRoundButtons } from '../ui/roundButtons.js';
 import { drawCounters } from '../ui/screens/play.js';
-import { showNewTaunts } from '../ui/tauntBar.js';
+import { showNewTaunts } from '../ui/taunting.js';
 import { openLobby, sendHome } from './navigation.js';
 import { beginRound, finishRound, noteUnwatched } from './round.js';
 
