@@ -30,6 +30,7 @@ GitHub Pages then serves the files in the top folder exactly as they are.
 | `build/` | The script that joins it all into `index.html` |
 | `tests/` | The automatic tests, and `TEST-CASES.md`, the list of everything the app should do |
 | `pics/` | The avatars and borders, as small pictures. `art/` has the drawings they're made from |
+| `link-picture.jpg` | What chats show with a link to the game. `art/generators/link-picture.mjs` draws it |
 | `defs/`, `fb.js`, `qr.js`, `sw.js`, `awake.mp4`, `awake-cast.mp4`, `tv/` | Loaded separately, only when needed |
 
 ## The layers in `src/js/`
