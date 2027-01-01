@@ -1,4 +1,5 @@
 // Creating an account, signing in and out, changing a username and deleting an account.
+import { confirmByEmail } from './confirmations.js';
 import { googleChoice, noteEmail, rememberTyped, sendLink } from './email.js';
 import { settleCoins } from './coins.js';
 import { forgetEveryPhone, forgetThisPhone } from './notifications.js';
@@ -258,6 +259,8 @@ export async function deleteAccount(password) {
   // either way makes sure it's them
   if (password) await F.signInWithEmailAndPassword(auth, state.email, password);
   else await F.reauthenticateWithPopup(auth.currentUser, googleChoice(F), F.googleWindow);
+  const token = await auth.currentUser.getIdToken();
+  const isNoted = confirmByEmail('leaving', token); // it has to know the address before the account goes
   await syncFinished();
   cancelSync();
   await forgetEveryPhone();
@@ -273,7 +276,9 @@ export async function deleteAccount(password) {
   await tidyUp('users', account, 'stats', 'all');
   if (state.friendCode) await F.deleteDoc(at('codes', state.friendCode));
   await F.deleteDoc(at('users', account));
+  await isNoted;
   await F.deleteUser(auth.currentUser);
+  confirmByEmail('left', token);
   forgetAccount();
   forgetLeaderboards();
 }

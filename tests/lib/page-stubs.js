@@ -347,6 +347,7 @@
     note('video', this.src.split('/').pop(), this.muted);
     return Promise.resolve();
   };
+  window.EMAILS_URL = options.emails ? 'https://emails.test/' : '';
   window.PUSH_URL = '';
   if (options.push) {
     const answers = { permission: options.push.permission || 'default' };

@@ -1,0 +1,88 @@
+/* Added to 01-base.css for the page that links in emails open */
+body {
+  background:
+    radial-gradient(circle at 0% 8%, #5b2fb077, transparent 46%),
+    radial-gradient(circle at 105% 48%, #1f8f7466, transparent 42%),
+    radial-gradient(circle at 10% 104%, #1a56c488, transparent 48%), var(--bg);
+  background-attachment: fixed;
+}
+main {
+  text-align: center;
+  padding-top: 40px;
+}
+main > img {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+}
+h1 {
+  margin: 20px 0 12px;
+  font-size: 34px;
+}
+b {
+  overflow-wrap: anywhere;
+}
+.card {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--box);
+  text-align: left;
+}
+label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: 700;
+}
+label:first-of-type {
+  margin-top: 0;
+}
+input {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 14px;
+  padding: 0 16px;
+  background: #0f2448;
+}
+.pw {
+  position: relative;
+}
+.pw input {
+  padding-right: 84px;
+}
+.pw button {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  min-height: 0;
+  padding: 0 14px;
+  background: var(--in);
+  font-size: 14px;
+}
+.hint {
+  margin: 6px 0 0;
+  color: #a9c2ee;
+  font-size: 14px;
+}
+.wrong {
+  color: #ff8fa0;
+}
+.wrong:empty {
+  display: none;
+}
+a.go {
+  display: grid;
+  place-items: center;
+  min-height: 60px;
+  margin-top: 24px;
+  border-radius: 14px;
+  background: var(--good);
+  box-shadow: 0 5px 0 #1f9c6b;
+  color: var(--dark);
+  font:
+    400 24px/1.1 'Lilita One',
+    Rubik,
+    sans-serif;
+  text-decoration: none;
+}

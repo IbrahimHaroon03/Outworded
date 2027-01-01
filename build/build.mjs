@@ -72,6 +72,21 @@ const {
   logLevel: 'warning',
 });
 
+// The page that links in emails open, which is separate from the game.
+const {
+  outputFiles: [{ text: linkScript }],
+} = await build({
+  entryPoints: [path.join(src, 'js/emailLinks/main.js')],
+  bundle: true,
+  write: false,
+  format: 'iife',
+  target: OLDEST_BROWSERS,
+  charset: 'utf8',
+  minify: !args.includes('--readable'),
+  plugins: [changeConfig],
+  logLevel: 'warning',
+});
+
 // The numbers in the CSS files' names are their order. Later rules win over earlier ones, so it matters.
 const styles = fs
   .readdirSync(path.join(src, 'css'))
@@ -127,6 +142,14 @@ if (out !== top)
   for (const file of OTHER_FILES) fs.cpSync(path.join(top, file), path.join(out, file), { recursive: true });
 if (isTestPage) makeSeparate(out);
 fs.writeFileSync(path.join(out, 'index.html'), page);
+const { code: linkStyles } = await transform(read('css', '01-base.css') + read('emailLinks', 'page.css'), {
+  loader: 'css',
+  minify: true,
+  charset: 'utf8',
+});
+const linkPage = tidyHtml(read('emailLinks', 'page.html')).replace(/\{\{(\w+)\}\}/g, (_, name) => ({ styles: linkStyles.trim(), script: linkScript.trim() })[name]);
+fs.mkdirSync(path.join(out, 'email'), { recursive: true });
+fs.writeFileSync(path.join(out, 'email', 'index.html'), linkPage);
 fs.writeFileSync(path.join(out, 'version.txt'), `${version}\n`);
 console.log(`Version ${version}: ${Math.round(page.length / 1024)} KB in ${path.relative(process.cwd(), out) || '.'}`);
 

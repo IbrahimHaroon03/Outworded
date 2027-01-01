@@ -112,7 +112,7 @@ export function makeDatabase(now) {
     mail: (uid, kind, email, back) => {
       if (set.badAddress && back) fail('auth/unauthorized-continue-uri');
       const isPointless = kind === 'change' ? !!users[email] : kind === 'reset' && !users[email];
-      if (!isPointless) mails.push({ kind, email, uid: uid || users[email].uid }); // the real one doesn't say either
+      if (!isPointless) mails.push({ kind, email, uid: uid || users[email].uid, code: `code${mails.length}` }); // the real one doesn't say either
       return null;
     },
     deleteUser: uid => {
@@ -126,6 +126,31 @@ export function makeDatabase(now) {
     docs,
     set,
     mails,
+    /** The same things the links do, when they're opened on Outworded's own page. */
+    ask(what, { oobCode, newPassword, email, password }) {
+      const wrong = message => ({ error: { message } });
+      if (what === 'signInWithPassword') {
+        return users[email]?.pw === password ? { idToken: users[email].uid } : wrong('INVALID_LOGIN_CREDENTIALS');
+      }
+      if (what === 'sendOobCode') {
+        ops.mail(null, 'reset', email);
+        return { email };
+      }
+      const mail = mails.find(({ code }) => code === oobCode);
+      if (!mail || mail.isUsed) return wrong('INVALID_OOB_CODE');
+      const user = byId(mail.uid);
+      if (what === 'resetPassword' && !newPassword) return { email: mail.email };
+      if (newPassword === 'password') return wrong('WEAK_PASSWORD : Password should be stronger');
+      mail.isUsed = true;
+      if (newPassword) user.pw = newPassword;
+      else if (mail.email !== user.email) {
+        delete users[user.email];
+        users[mail.email] = user;
+      }
+      if (mail.kind !== 'confirm') user.session = (user.session || 0) + 1;
+      Object.assign(user, { email: mail.email, verified: true });
+      return { email: mail.email };
+    },
     /** Taps the link in the newest email. `newPassword` is what they choose, if it's that kind. */
     tapLink(newPassword) {
       const { kind, email, uid } = mails.at(-1);
