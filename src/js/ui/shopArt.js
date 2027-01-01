@@ -1,4 +1,4 @@
-// Pictures for the shop: the coin, a small still of each win effect, a record for each music pack, and putting a name card behind a row.
+// Pictures for the shop: the coin, a small still of each win effect, and putting a name card behind a row.
 import { make } from './dom.js';
 
 export const coinIcon = size =>
@@ -76,60 +76,6 @@ export function wearCard(element, card) {
   element.classList.add('moving');
   element.append(layers);
   return element;
-}
-
-const DISC = (label, detail) =>
-  `<circle cx="60" cy="40" r="31" fill="#0a1226"/><circle cx="60" cy="40" r="25" fill="none" stroke="#24355e" stroke-width="1.500"/><circle cx="60" cy="40" r="20" fill="none" stroke="#24355e" stroke-width="1.500"/><circle cx="60" cy="40" r="15" fill="${label}"/>${detail}`;
-/** A record for each music pack. */
-const RECORDS = {
-  '': [
-    '#7f93b8',
-    '<path d="M57 47V32l10-3v14" stroke="#fff" stroke-width="2.200" fill="none" stroke-linejoin="round"/><circle cx="54.500" cy="47" r="3" fill="#fff"/><circle cx="64.500" cy="43.500" r="3" fill="#fff"/>',
-  ],
-  fiddle: [
-    '#a5522d',
-    '<path d="M60 28v20" stroke="#ffe0b0" stroke-width="2"/><path d="M60 34c-5 0-5 4-3 6-3 2-3 9 3 9s6-7 3-9c2-2 2-6-3-6z" fill="#ffb45c"/><path d="M69 31L55 49" stroke="#fff" stroke-width="1.500"/>',
-  ],
-  whistle: [
-    '#5a86c4',
-    '<path d="M48 42l22-9 2 4-22 9z" fill="#ffe07a"/><path d="M56 39.500l.1 0M61 37.500l.1 0M66 35.500l.1 0" stroke="#5a3a10" stroke-width="2.400" stroke-linecap="round"/>',
-  ],
-  steelduo: [
-    '#ffb45c',
-    '<path d="M49 36v5q0 7 11 7t11-7v-5z" fill="#7f93b5"/><ellipse cx="60" cy="36" rx="11" ry="4.500" fill="#dfe9fa"/><path d="M56 35.500h2M62 36.500h2" stroke="#7f93b5" stroke-width="1.800"/>',
-  ],
-  synthduo: [
-    '#8a4fd0',
-    '<path d="M48 34h24v13H48z" fill="#fff"/><path d="M54 34v13M60 34v13M66 34v13" stroke="#8a4fd0" stroke-width="1"/><path d="M52.500 34h3v7h-3zM58.500 34h3v7h-3zM64.500 34h3v7h-3z" fill="#1a1040"/>',
-  ],
-  arcade: [
-    '#ff6f91',
-    '<path d="M50 46h20v5H50z" fill="#fff"/><path d="M60 46V36" stroke="#fff" stroke-width="3"/><circle cx="60" cy="34" r="4.500" fill="#ffe07a"/>',
-  ],
-  west: [
-    '#d98a45',
-    '<path d="M46 45q14 5 28 0-2-3-7-3-1-10-4-10-2 0-3 1-1-1-3-1-3 0-4 10-5 0-7 3z" fill="#5a2f16"/><path d="M53 41q7 2 14 0" stroke="#ffe0a0" stroke-width="1.800" fill="none"/>',
-  ],
-  medieval: [
-    '#4e8f5b',
-    '<path d="M52 31h16v9c0 5-4 8-8 10-4-2-8-5-8-10z" fill="#f3e7c4"/><path d="M60 32v16M53 38h14" stroke="#4e8f5b" stroke-width="2.200"/>',
-  ],
-  synth: [
-    '#2b2f7a',
-    '<circle cx="60" cy="39" r="9" fill="#ff9d42"/><path d="M50 40h20M50 43.500h20M51 47h18" stroke="#2b2f7a" stroke-width="1.600"/>',
-  ],
-  island: [
-    '#5cc8ff',
-    '<path d="M59 50q0-8 3-13" stroke="#7a4a1e" stroke-width="2.600" fill="none"/><path d="M62 37q-9-6-13 1 7-2 13-1zq-3-8-9-8 4 4 9 8zq4-8 9-6-5 2-9 6zq8-4 11 3-5-4-11-3z" fill="#1f8f4e"/>',
-  ],
-};
-/** The ones that rise look like the pack they came from, with a gold edge that glows. */
-const RISES_FROM = { medievalrising: 'medieval', islandrising: 'island' };
-const GOLD_EDGE =
-  '<circle cx="60" cy="40" r="35" fill="none" stroke="#ffb42a" stroke-width="6" opacity=".3"/><circle cx="60" cy="40" r="32" fill="none" stroke="#ffc93a" stroke-width="2.500"/><path d="M36 12l1.800 4.200 4.200 1.800-4.200 1.800L36 24l-1.800-4.200L30 18l4.200-1.800zM86 56l1.500 3.500L91 61l-3.500 1.500L86 66l-1.500-3.500L81 61l3.500-1.500z" fill="#fff3b0"/>';
-export function recordPicture(id) {
-  const from = RISES_FROM[id];
-  return `<svg viewBox="0 0 120 80" aria-hidden="true">${DISC(...RECORDS[from || id])}${from ? GOLD_EDGE : ''}</svg>`;
 }
 
 function burst(x, y, radius, colour) {

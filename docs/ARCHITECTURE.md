@@ -101,7 +101,6 @@ Two things keep this tidy:
 | Coins on this phone, and the rules for them on Cloudflare | `account/coins.js`, `cloudflare/ledger.js` and `cloudflare/wallet.js` |
 | Lines from the shop | `ui/lines.js` |
 | Name cards that move | `wearCard` in `ui/shopArt.js`, and `15-moving-cards.css` |
-| Music packs | Tunes in `audio/packs.js`, instruments in `audio/instruments.js` |
 | Win effects | `ui/winEffects.js` and `ui/confetti.js` |
 | Borders that move | `ui/movingBorders.js`, `16-moving-borders.css` and the layers in `pics/` |
 | Titles | `TITLES` in `core/shopItems.js`, and `titleTag` in `ui/playerColours.js` |

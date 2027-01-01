@@ -20,7 +20,7 @@ const BACK_ARROW =
   '<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>';
 const PADLOCK =
   '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-const KIND_ORDER = ['avatar', 'border', 'title', 'card', 'tiles', 'line', 'effect', 'music'];
+const KIND_ORDER = ['avatar', 'border', 'title', 'card', 'tiles', 'line', 'effect'];
 /** What everyone has to start with. */
 const USUAL = {
   title: 'No title',
@@ -28,7 +28,6 @@ const USUAL = {
   tiles: 'Plain',
   line: 'Plain',
   effect: 'Confetti',
-  music: 'Usual',
 };
 
 const A_WORD = [8, 5, 6, 11]; // squares with the line through them, to show both together
@@ -169,7 +168,7 @@ function use() {
   }
   showButton();
   markInUse();
-  if (kind !== 'music') drawPreview(); // music carries on
+  drawPreview();
 }
 
 const ownsMoving = border => owns(borderItem(border));
@@ -269,7 +268,6 @@ const LISTS = {
   tiles: plainList,
   line: plainList,
   effect: plainList,
-  music: plainList,
 };
 
 // ---------- borders ----------

@@ -1,5 +1,4 @@
 // The panel for one thing: a big picture to try it with, its tier, and a button to buy it or use it. The shop and achievements share it.
-import { tryMusic } from '../audio/music.js';
 import { buyItem } from '../account/coins.js';
 import { comesBothWays, KINDS, levelNeeded, priceOf } from '../core/shopItems.js';
 import { withCommas } from '../core/text.js';
@@ -58,7 +57,6 @@ export function startPreview({ id, kind }, place = $('shb')) {
   stopPreview();
   stopPreview = () => {};
   if (kind === 'effect') stopPreview = previewEffect(place.querySelector('canvas'), id);
-  if (kind === 'music') stopPreview = () => tryMusic();
 }
 
 /** Picks which one to look at. It's only worn once they use it. */

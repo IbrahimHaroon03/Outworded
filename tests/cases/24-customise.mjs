@@ -1,7 +1,7 @@
 // Customise: every kind, on a normal and a very small phone.
 import { saved } from '../lib/players.mjs';
 
-const OWNED = ['wood', 'galaxy', 'crystal', 'rainbow', 'rainbow+', 'line-pink', 'vowel-thief', 'golden-touch', 'reef', 'tide', 'bubbles', 'hearts', 'fiddle', 'island', 'n1', 'r1', 'border-30'];
+const OWNED = ['wood', 'galaxy', 'crystal', 'rainbow', 'rainbow+', 'line-pink', 'vowel-thief', 'golden-touch', 'reef', 'tide', 'bubbles', 'hearts', 'n1', 'r1', 'border-30'];
 const make = async (t, p, name) => {
   await p.tap('#nav [data-t=account]');
   await p.fill('#acmail', `${name.toLowerCase()}@mail.com`);  await p.fill('#acname', name);
@@ -24,12 +24,12 @@ export default {
       t.check.that('nothing at first', !(await p.sees('#cust b')));
       t.world.wallets[uid].owned = OWNED;
       await p.tap('#nav [data-t=shop]'); await t.pass(65000); await p.tap('#nav [data-t=home]'); await p.tap('#nav [data-t=shop]'); await t.pass(3000); await p.tap('#nav [data-t=account]'); await t.pass(3000);
-      t.check.is('number', await p.text('#cust b'), '16');
+      t.check.is('number', await p.text('#cust b'), '14');
     }, { picture: true });
     await t.step('CUST-02', 'Tap Customise', 'It opens on Avatars, with the new ones first and dots on the other kinds', async () => {
       await p.tap('#cust'); await t.pass(300);
       t.check.is('kind', await p.text('#pick .chs [aria-pressed=true]'), 'Avatars');
-      t.check.is('dots', await p.texts('#pick .custnew'), ['Borders', 'Titles', 'Name cards', 'Tiles', 'Lines', 'Win effects', 'Music']);
+      t.check.is('dots', await p.texts('#pick .custnew'), ['Borders', 'Titles', 'Name cards', 'Tiles', 'Lines', 'Win effects']);
       t.check.is('new', await p.count('.custall .newtag'), 2);
     }, { picture: true });
     const lists = {
@@ -39,9 +39,8 @@ export default {
       Tiles: ['Plain', 'Wood, new', 'Galaxy, new', 'Crystal, new'],
       Lines: ['Plain', 'Pink, new', 'Rainbow, new', 'Rainbow, animated, new'],
       'Win effects': ['Confetti', 'Hearts, new', 'Bubbles, new'],
-      Music: ['Usual', 'Fiddle, new', 'Island, new'],
     };
-    const wear = { Borders: 'Ocean border, new', Titles: 'Golden Touch, new', 'Name cards': 'Under the sea, new', Tiles: 'Galaxy, new', Lines: 'Rainbow, animated, new', 'Win effects': 'Hearts, new', Music: 'Island, new' };
+    const wear = { Borders: 'Ocean border, new', Titles: 'Golden Touch, new', 'Name cards': 'Under the sea, new', Tiles: 'Galaxy, new', Lines: 'Rainbow, animated, new', 'Win effects': 'Hearts, new' };
     for (const [i, kind] of Object.keys(lists).entries()) {
       await t.step(`CUST-1${i}`, `Open ${kind}, pick one and tap Use it`, 'It shows at the top, then has the tick', async () => {
         await go(p, kind); await t.pass(300);
@@ -65,19 +64,19 @@ export default {
     }, { picture: true });
     await t.step('CUST-20', 'Look at what’s saved', 'All of them are on', async () => {
       const s = await p.saved_();
-      t.check.is('on', [s.bdr, s.bds, s.ttl, s.crd, s.skin, s.lin, s.lis, s.eff, s.mpk], [30, 0, 'golden-touch', 'reef', 'galaxy', 'rainbow', 0, 'hearts', 'island']);
+      t.check.is('on', [s.bdr, s.bds, s.ttl, s.crd, s.skin, s.lin, s.lis, s.eff], [30, 0, 'golden-touch', 'reef', 'galaxy', 'rainbow', 0, 'hearts']);
     });
     await t.step('CUST-21', 'Pick the still Rainbow and use it, then go back to Plain', 'The tick moves', async () => {
       await go(p, 'Lines'); await p.tap('.custall [data-is="rainbow"]'); await p.tap('#pick .sure button'); t.check.is('still', (await p.saved_()).lis, 1); t.check.is('tick', await p.count('.custall [data-is="rainbow"] .owntick'), 1);
       await p.tap('.custall [data-is=""]'); await p.tap('#pick .sure button'); t.check.is('off', (await p.saved_()).lin, '');
     });
-    await t.step('CUST-22', 'Listen to some music, then open Home', 'It goes back to the usual tune', async () => {
-      await go(p, 'Music'); await p.tap('.custsee .hear button >> nth=1'); t.check.is('listening', await p.count('.custsee .hear [aria-pressed=true]'), 1); await p.tap('#nav [data-t=home]'); await p.tap('#nav [data-t=account]'); t.check.that('Profile again', await p.sees('#mecard')); t.check.that('nothing new', !(await p.sees('#cust b')));
+    await t.step('CUST-22', 'Open Home, then Profile again', 'Customise is closed and nothing is new', async () => {
+      await p.tap('#nav [data-t=home]'); await p.tap('#nav [data-t=account]'); t.check.that('Profile again', await p.sees('#mecard')); t.check.that('nothing new', !(await p.sees('#cust b')));
     });
     await t.step('CUST-23', 'Sign in on another phone', 'Nothing is marked as new there', async () => {
       const q = await t.phone('Other', { size: [320, 568], saved: saved(1, {}, { name: '' }), push: { phone: 'Ib2' } }); await q.tap('#nav [data-t=account]'); await q.tap('#tin'); await q.fill('#acmail', 'ibrahim@mail.com'); await q.fill('#acpass', 'password1'); await q.tap('#acgo'); await t.pass(9000);
       t.check.that('no number', !(await q.sees('#cust b'))); await q.tap('#cust'); await go(q, 'Name cards'); t.check.is('cards', (await names(q)).length, 3); t.check.that('fits', await q.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      if (process.env.SHOTS) for (const kind of ['Avatars', 'Borders', 'Titles', 'Name cards', 'Tiles', 'Win effects', 'Music']) { await go(q, kind); await q.page.waitForTimeout(600); await q.page.screenshot({ path: `${process.env.SHOTS}/small-${kind.split(' ')[0]}.png` }); }
+      if (process.env.SHOTS) for (const kind of ['Avatars', 'Borders', 'Titles', 'Name cards', 'Tiles', 'Win effects']) { await go(q, kind); await q.page.waitForTimeout(600); await q.page.screenshot({ path: `${process.env.SHOTS}/small-${kind.split(' ')[0]}.png` }); }
     }, { picture: true });
   },
 };

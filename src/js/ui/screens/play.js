@@ -140,8 +140,6 @@ function drawFinishButton(withOthers) {
   if (button.dataset.sure !== '1') button.textContent = withOthers ? 'End round for everyone' : 'Finish early';
 }
 
-let shareGone = 0;
-export const shareOfRoundGone = () => shareGone;
 /** The clock, its bar, and the countdown over the grid. */
 export function showClock({ left, length, untilStart, seconds }) {
   const countdown = $('count');
@@ -149,7 +147,6 @@ export function showClock({ left, length, untilStart, seconds }) {
   countdown.textContent = dictionary ? Math.max(1, Math.ceil(untilStart / 1000)) : '…';
   $('turn').disabled = !countdown.hidden;
   $('clock').textContent = `${Math.trunc(seconds / 60)}:${twoDigits(seconds % 60)}`;
-  shareGone = Math.min(1, Math.max(0, 1 - left / length));
   $('fill').style.width = `${Math.min(100, (left / length) * 100)}%`;
   $('low').className = seconds <= 10 ? 'low' : left <= length / 2 ? 'half' : '';
 }

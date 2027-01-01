@@ -13,7 +13,6 @@ import { isInUse } from '../wearing.js';
 
 const BACK_ARROW =
   '<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>';
-const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>';
 const ON_A_SHELF = 9;
 const ON_SCREEN = 4; // shelves
 
@@ -194,7 +193,6 @@ function box(ware) {
   button.append(make('span', 'ph', smallPicture(ware, !isAnimated)));
   if (!['title', 'card', 'avatar'].includes(kind)) button.append(make('b', '', name));
   if (levelNeeded(id)) button.append(make('small', '', `Lvl ${levelNeeded(id)}`));
-  if (kind === 'music') button.insertAdjacentHTML('beforeend', `<i class="musicdot">${PLAY}</i>`);
   if (isMine) button.insertAdjacentHTML('beforeend', `<i class="owntick">${TICK}</i>`);
   const about = [name, isAnimated && 'animated', TIERS[tier].name, isOn ? 'in use' : isMine && 'owned'];
   return labelled(button, about.filter(Boolean).join(', '));

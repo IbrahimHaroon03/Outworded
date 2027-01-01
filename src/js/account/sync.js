@@ -124,7 +124,6 @@ export const statsText = () =>
       i: state.lineStill,
       n: state.title,
       q: state.borderStill,
-      m: state.musicPack,
     },
   });
 
@@ -154,7 +153,6 @@ function mergeStats({ hist, best, days, kwon, look, xp, rwd, rwn, sen }) {
       lineStill: look.i || 0,
       title: look.n || '',
       borderStill: look.q ?? 1,
-      musicPack: look.m || '',
     });
   }
   takeOffUnclaimed();

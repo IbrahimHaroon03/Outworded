@@ -61,7 +61,7 @@ import { drawFriends, setUpFriends, showFriendsMessage } from './ui/screens/frie
 import { refreshDaily, setUpHome } from './ui/screens/home.js';
 import { drawLeaderboard, setUpLeaderboard } from './ui/screens/leaderboard.js';
 import { setUpLobby } from './ui/screens/lobby.js';
-import { isLastTenSeconds, setUpPlay, shareOfRoundGone } from './ui/screens/play.js';
+import { isLastTenSeconds, setUpPlay } from './ui/screens/play.js';
 import { setUpAchievements, tellCompleted } from './ui/screens/achievements.js';
 import { drawShop, setUpShop, showInShop } from './ui/screens/shop.js';
 import { drawProfile, setUpProfile } from './ui/screens/profile.js';
@@ -88,7 +88,7 @@ function setUpEverything() {
   setUpTvLink(() => !!room);
   setUpAway();
   setUpPlay({ sitOut, leave: () => leaveGame() });
-  setUpMusic(isLastTenSeconds, shareOfRoundGone);
+  setUpMusic(isLastTenSeconds);
   setUpAudio();
   setUpSheet();
   setUpItemPanel();

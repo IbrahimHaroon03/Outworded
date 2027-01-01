@@ -7,8 +7,8 @@ import { isMyLineStill, linePicture } from './lines.js';
 import { avatarPicture } from './pictures.js';
 import { accountBadge, nameAndLevel, titleTag, tryOn } from './playerColours.js';
 import { drawExamplePodium } from './screens/examplePodium.js';
-import { effectPicture, recordPicture, wearCard } from './shopArt.js';
-import { board, listenTo, tryBoard } from './tryItem.js';
+import { effectPicture, wearCard } from './shopArt.js';
+import { board, tryBoard } from './tryItem.js';
 
 /** What a border goes by in someone's look: its level, or a name for one from an achievement. */
 export const borderOf = ({ id }) => levelNeeded(id) || id.slice('border-'.length);
@@ -28,7 +28,7 @@ export function smallPicture(item, isStill) {
   if (kind === 'title') return titleTag(id);
   if (kind === 'border') return tryOn({ border: borderOf(item), moving: true });
   if (kind === 'card') return wearCard(make('span', 'pr ncard', make('b', '', name)), id);
-  return drawing(kind === 'music' ? recordPicture(id) : effectPicture(id));
+  return drawing(effectPicture(id));
 }
 
 /** The one everyone starts with. @param {string} kind  @param {string} name */
@@ -37,7 +37,7 @@ export function usualPicture(kind, name) {
   if (kind === 'line') return make('span', 'efp', linePicture('', true));
   if (kind === 'title') return make('span', '', name);
   if (kind === 'card') return make('span', 'pr ncard', make('b', '', name));
-  return drawing(kind === 'music' ? recordPicture('') : effectPicture('confetti'));
+  return drawing(effectPicture('confetti'));
 }
 
 /** Your row in the lobby, with a name card you may not be wearing. @param {{ title?: string, avatar?: string, border?: number, moving?: boolean }} [change] */
@@ -57,7 +57,6 @@ export function bigPicture(item, isStill, trail) {
   const { id, kind } = item;
   if (kind === 'tiles') return [tryBoard(id, itemOf('line', state.line), isMyLineStill(), trail)];
   if (kind === 'line') return [tryBoard(itemOf('tiles', state.tiles), id, isStill, trail)];
-  if (kind === 'music') return listenTo(id);
   if (kind === 'card') return [myRow(id)];
   if (kind === 'title') return [myRow(itemOf('card', state.card), { title: id })];
   if (kind === 'avatar') return [tryOn({ avatar: id })];

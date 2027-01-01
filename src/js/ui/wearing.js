@@ -13,7 +13,6 @@ export const SLOTS = {
   card: 'card',
   effect: 'winEffect',
   line: 'line',
-  music: 'musicPack',
   avatar: 'avatar',
   title: 'title',
 };

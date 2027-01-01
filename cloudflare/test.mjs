@@ -274,6 +274,11 @@ const jazz = { ...newWallet(), coins: 5, owned: ['jazz', 'wood'] };
 refundGone(jazz);
 refundGone(jazz);
 is('coins back for something that’s gone, once', [jazz.coins, jazz.owned], [805, ['wood']]);
+const listener = { ...newWallet(), coins: 0, owned: ['fiddle', 'synthduo', 'synth', 'islandrising', 'wood'] };
+refundGone(listener);
+refundGone(listener);
+is('coins back for music, once', [listener.coins, listener.owned], [200 + 400 + 800 + 1500, ['wood']]);
+is('it can’t be bought', [buy(listener, 'fiddle'), listener.coins], [false, 2900]);
 const paid = {
   ...newWallet(),
   paidBack: false,

@@ -40,24 +40,6 @@ const changeConfig = {
   },
 };
 
-/** Imports a file that runs in the background as text, joined with everything it needs. */
-const backgroundFiles = {
-  name: 'background-files',
-  setup(b) {
-    b.onLoad({ filter: /\.worker\.js$/ }, async ({ path: file }) => {
-      const { outputFiles } = await build({
-        entryPoints: [file],
-        bundle: true,
-        write: false,
-        format: 'iife',
-        target: OLDEST_BROWSERS,
-        minify: true,
-      });
-      return { contents: outputFiles[0].text, loader: 'text' };
-    });
-  },
-};
-
 const {
   outputFiles: [{ text: game }],
 } = await build({
@@ -68,7 +50,7 @@ const {
   target: OLDEST_BROWSERS,
   charset: 'utf8',
   minify: !args.includes('--readable'),
-  plugins: [changeConfig, backgroundFiles],
+  plugins: [changeConfig],
   logLevel: 'warning',
 });
 

@@ -42,7 +42,6 @@ export const STATE_NAMES = {
   title: 'ttl',
   borderStill: 'bds', // 1 for the version that doesn't move
   lineStill: 'lis', // 1 for the version that doesn't move
-  musicPack: 'mpk',
 
   // Coins (see account/coins.js)
   coins: 'coin', // as last heard from Cloudflare

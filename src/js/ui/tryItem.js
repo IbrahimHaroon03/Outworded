@@ -1,11 +1,8 @@
-// Trying something from the shop before it's worn: a grid to swipe on, and a record to listen to.
-import { tryMusic } from '../audio/music.js';
-import { MOMENTS } from '../audio/packs.js';
+// Trying something from the shop before it's worn: a grid to swipe on.
 import { neighbours } from '../core/grid.js';
-import { make, makeButton } from './dom.js';
+import { make } from './dom.js';
 import { middleOf, moveLine, setUpLine } from './lines.js';
 import { inOrder } from './tileOrder.js';
-import { recordPicture } from './shopArt.js';
 import { boxOnScreen } from './fitScreen.js';
 
 const BIG_WORD = 'PLANSOTERIDGEAMK';
@@ -19,24 +16,6 @@ export function board(skin, letters, size) {
   );
   grid.style.gridTemplateColumns = `repeat(${size},1fr)`;
   return grid;
-}
-
-/** A record, and a button for each part of the game to hear its tune. */
-export function listenTo(pack) {
-  const record = make('div', 'record');
-  record.innerHTML = recordPicture(pack);
-  const buttons = Object.entries(MOMENTS).map(([moment, name]) => {
-    const button = makeButton(name, '', () => {
-      const isOn = button.getAttribute('aria-pressed') === 'true';
-      for (const other of buttons) other.setAttribute('aria-pressed', !isOn && other === button);
-      record.classList.toggle('on', !isOn);
-      if (isOn) tryMusic();
-      else tryMusic(pack || 'usual', moment); // a name it doesn't know plays the usual music
-    });
-    button.setAttribute('aria-pressed', false);
-    return button;
-  });
-  return [record, make('div', 'hear', ...buttons)];
 }
 
 /** A grid to swipe on, with the line joining the letters as in a round. Words don't count for anything. */

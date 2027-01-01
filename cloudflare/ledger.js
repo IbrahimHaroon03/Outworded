@@ -120,10 +120,20 @@ export function keepBothWays(wallet) {
 }
 
 /** Things that aren't in the shop any more, and what they cost. */
-const GONE = { jazz: 800, grandmaster: 800 };
+const GONE = {
+  jazz: 800,
+  grandmaster: 800,
+  // Music stopped being something to buy in version 127
+  ...Object.fromEntries('fiddle whistle'.split(' ').map(id => [id, 200])),
+  ...Object.fromEntries('steelduo synthduo'.split(' ').map(id => [id, 400])),
+  ...Object.fromEntries('arcade medieval island west synth'.split(' ').map(id => [id, 800])),
+  ...Object.fromEntries('medievalrising islandrising'.split(' ').map(id => [id, 1500])),
+};
 /** Gives the coins back for anything that's gone. */
 export function refundGone(wallet) {
-  for (const id of wallet.owned) wallet.coins += GONE[id] || 0;
+  // whoever hasn't had the difference back yet (see payBack) gets the whole of an older price
+  const wasPaid = id => (!wallet.paidBack && USED_TO_COST[id]) || GONE[id];
+  for (const id of wallet.owned) if (GONE[id]) wallet.coins += wasPaid(id);
   wallet.owned = wallet.owned.filter(id => !GONE[id]);
 }
 

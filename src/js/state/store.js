@@ -34,7 +34,6 @@ export const state = {
   lineStill: 0,
   title: '',
   borderStill: 1,
-  musicPack: '',
   coins: 0,
   ownedItems: [],
   seenItems: null,

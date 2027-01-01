@@ -216,7 +216,7 @@ p.none {
 .shelf.k-avatar {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.shelf:is(.k-title, .k-card, .k-music) {
+.shelf:is(.k-title, .k-card) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .shelf.side {
@@ -236,7 +236,7 @@ p.none {
 .shelf.side.k-avatar {
   grid-auto-columns: 86px;
 }
-.shelf.side:is(.k-title, .k-card, .k-music) {
+.shelf.side:is(.k-title, .k-card) {
   grid-auto-columns: 172px;
   grid-template-rows: auto auto;
 }
@@ -272,7 +272,7 @@ p.none {
 .shelf.k-title .it {
   contain-intrinsic-height: auto 46px;
 }
-.shelf:is(.k-card, .k-music) .it {
+.shelf.k-card .it {
   contain-intrinsic-height: auto 60px;
 }
 /* Its outline, over whatever's inside */
@@ -355,47 +355,6 @@ p.none {
 }
 .k-card .ph {
   height: 58px;
-}
-.shelf.k-music .it {
-  flex-direction: row;
-  justify-content: flex-start;
-  height: 62px;
-}
-.k-music .ph {
-  flex: none;
-  width: 66px;
-  height: 54px;
-}
-.k-music .ph svg {
-  width: 81px;
-  margin-left: -7px;
-}
-.k-music .it > b {
-  flex: 1;
-  padding: 0;
-  text-align: left;
-  font-size: 13px;
-  letter-spacing: -0.01em;
-}
-.musicdot {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 27px;
-  height: 27px;
-  margin-right: 9px;
-  border-radius: 50%;
-  background: #ffd84a;
-  color: var(--dark);
-}
-.musicdot svg {
-  width: 14px;
-}
-.k-music .it > .owntick {
-  right: 5px;
-  top: 3px;
-  width: 17px;
-  height: 17px;
 }
 
 /* The small pictures, in the shop and beside an achievement */
@@ -554,8 +513,7 @@ p.none {
 #shbox .pickof {
   margin: 12px 0 0;
 }
-#shbox .pickof button,
-#shbox .hear button {
+#shbox .pickof button {
   width: auto;
   margin: 0;
 }
@@ -896,44 +854,8 @@ h2 + .rw {
   }
 }
 
-/* Listening to a music pack */
-.record svg {
-  display: block;
-  width: 100%;
-  height: 150px;
-}
-.record.on svg {
-  animation: record-turns 0.9s ease-in-out infinite alternate;
-}
-@keyframes record-turns {
-  from {
-    transform: rotate(-5deg) scale(0.98);
-  }
-  to {
-    transform: rotate(5deg) scale(1.03);
-  }
-}
-.hear {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-.hear button {
-  min-height: 46px;
-  padding: 0 17px;
-  font-size: 15.5px;
-  border-radius: 14px;
-  background: var(--in);
-}
-.hear [aria-pressed='true'] {
-  background: #ffd84a;
-  color: var(--dark);
-}
 @media (prefers-reduced-motion: reduce) {
-  .line.bought .moves,
-  .record.on svg {
+  .line.bought .moves {
     animation: none;
   }
 }

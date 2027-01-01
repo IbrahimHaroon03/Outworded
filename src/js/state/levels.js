@@ -13,7 +13,7 @@ export function keepOldLevel(isNew) {
   if (state.extraXp === null) state.extraXp = isNew ? 0 : xpToKeepLevel(pointsScored());
 }
 
-/** { avatar, border, level, card, effect, music, title, moving: whether the border does }, or null without an account. */
+/** { avatar, border, level, card, effect, title, moving: whether the border does }, or null without an account. */
 export function myLook() {
   if (!state.accountId) return null;
   const { level } = levelFor(myXp());
@@ -26,7 +26,6 @@ export function myLook() {
     level,
     card: itemOf('card', state.card),
     effect: itemOf('effect', state.winEffect),
-    music: itemOf('music', state.musicPack),
     title: itemOf('title', state.title),
     moving: !state.borderStill && owns(borderItem(worn)),
   };
