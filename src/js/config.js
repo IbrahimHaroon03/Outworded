@@ -1,7 +1,7 @@
 // Fixed values used across the app. Nothing here changes while it runs.
 
 // Raise this with every update. The build writes it into version.txt too, and phones only play together on the same version.
-export const VERSION = 136;
+export const VERSION = 137;
 
 export const HOME_URL = location.origin + location.pathname;
 export const INVITE_URL = `${HOME_URL}?v=${VERSION}`;
