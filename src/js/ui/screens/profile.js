@@ -28,6 +28,7 @@ import { showVibration } from '../mySettings.js';
 import { accountBadge, titleTag } from '../playerColours.js';
 import { showChoices } from '../segments.js';
 import { closeSheet, openSheet } from '../sheet.js';
+import { openChangeEmail, setUpChangeEmail } from '../changeEmail.js';
 import { openReset } from '../resetPassword.js';
 import {
   areAchievementsOpen,
@@ -399,6 +400,8 @@ export function setUpProfile(go, openShopAt) {
   $('acpass2').onblur = () => comparePasswords(true);
   $('acform').onsubmit = submitForm;
   $('acren').onclick = openRename;
+  $('acmailch').onclick = openChangeEmail;
+  setUpChangeEmail(() => state.view === 'account' && drawProfile());
   $('acach').onclick = () => openAchievements(drawProfile);
   $('cust').onclick = () => openCustomise(drawProfile);
   setUpCustomise(openShopAt);

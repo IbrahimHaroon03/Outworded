@@ -110,3 +110,13 @@ button.wide.google {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Changing it, in a panel */
+.chmail label {
+  display: block;
+  margin: 12px 0 5px;
+}
+#shbox .chmail .pw button {
+  width: auto;
+  margin: 0;
+}
