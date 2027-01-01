@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 761 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 759 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -1169,7 +1169,7 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SHOP-35 | Start the round | Only Ibrahim’s grid is wood |
 | SHOP-36 | Reopen the app on another phone | Everything bought is there and in use |
 
-### Lines, moving cards and music
+### Lines and moving cards
 
 | Case | Do this | This should happen |
 |---|---|---|
@@ -1179,12 +1179,11 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SHOP-57 | Open Lightning and swipe, then choose Still and swipe again | It changes shape by itself, then it doesn’t. The animated one is in a higher tier |
 | SHOP-59 | Buy the still Dots, look at Animated, buy that too, then swap back | The rest of the price, and each can be used |
 | SHOP-58 | Tap Lines, then each tier | Still and animated ones are apart, each in its own tier |
-| SHOP-53 | Open a music pack and tap each part, with Music off in My settings | You hear it anyway, and tapping again stops it |
+| SHOP-53 | Look for music, and come back owning some from before | None is sold, the coins are back, and the rest is still owned |
 | SHOP-80 | Buy the Knights pack with one of them bought already | 20% off the rest, and all ten are theirs |
 | SHOP-62 | Buy and use Inferno, Ghost, Thunderstruck and Rocket launch | All on |
-| SHOP-54 | Buy and use Laser, Fish tank and Wild West, then make a lobby with Sam | Sam sees the card move, and Ibrahim hears the Wild West lobby music |
+| SHOP-54 | Buy and use Laser and Fish tank, then make a lobby with Sam | Sam sees the card move |
 | SHOP-55 | Start the round | Only Ibrahim has the laser line |
-| SHOP-56 | Read every music pack | A tune for each moment, eight whole bars, and no instrument in two packs |
 
 ### Shop sizes
 
@@ -1239,11 +1238,10 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | CUST-13 | Open Tiles, pick one and tap Use it | It shows at the top, then has the tick |
 | CUST-14 | Open Lines, pick one and tap Use it | It shows at the top, then has the tick |
 | CUST-15 | Open Win effects, pick one and tap Use it | It shows at the top, then has the tick |
-| CUST-16 | Open Music, pick one and tap Use it | It shows at the top, then has the tick |
 | CUST-19 | Scroll down Avatars and pick one near the end | The picture at the top stays on the screen and changes |
 | CUST-20 | Look at what’s saved | All of them are on |
 | CUST-21 | Pick the still Rainbow and use it, then go back to Plain | The tick moves |
-| CUST-22 | Listen to some music, then open Home | It goes back to the usual tune |
+| CUST-22 | Open Home, then Profile again | Customise is closed and nothing is new |
 | CUST-23 | Sign in on another phone | Nothing is marked as new there |
 
 ## Long lists

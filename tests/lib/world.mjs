@@ -1,5 +1,5 @@
 // One sealed test world: some phones and TVs, one clock that only moves when told to, and one set of messages between them.
-import { buy, earn, newWallet, summary } from '../../cloudflare/ledger.js';
+import { buy, earn, newWallet, refundGone, summary } from '../../cloudflare/ledger.js';
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -148,6 +148,7 @@ export class World {
         const [what, body] = [u.pathname.slice(1), r.request().postDataJSON()];
         (this.pushed ||= []).push([what, from, body]);
         const wallet = ((this.wallets ||= {})[from] ||= newWallet());
+        refundGone(wallet);
         if (what === 'coins') earn(wallet, body.events, body.level, new Date(this.now).toISOString().slice(0, 10));
         const bought = what === 'buy' ? { bought: buy(wallet, body.item) } : {};
         if (what === 'coins' || what === 'buy') {

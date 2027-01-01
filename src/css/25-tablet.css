@@ -339,7 +339,7 @@
   .shelf.k-avatar {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
-  .shelf:is(.k-title, .k-card, .k-music) {
+  .shelf:is(.k-title, .k-card) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .shelf.side {
@@ -352,7 +352,7 @@
   .shelf.side.k-avatar {
     grid-auto-columns: 106px;
   }
-  .shelf.side:is(.k-title, .k-card, .k-music) {
+  .shelf.side:is(.k-title, .k-card) {
     grid-template-columns: none;
     grid-auto-columns: 216px;
   }
@@ -760,7 +760,7 @@
   .shelf.k-avatar {
     grid-template-columns: repeat(10, minmax(0, 1fr));
   }
-  .shelf:is(.k-title, .k-card, .k-music) {
+  .shelf:is(.k-title, .k-card) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .thms {

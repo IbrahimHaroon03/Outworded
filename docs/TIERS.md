@@ -20,7 +20,6 @@ What each kind needs:
 | Borders | Plain metal | Detailed, but still | Small things move around its edge | The whole outline moves and glows |
 | Name cards | A solid colour or a fade | A picture or a pattern | The picture moves | Something happens in it, and its edge is animated |
 | Win effects | A few plain shapes fall | One detailed thing falls | Things fly or glow, each going its own way | It lights up the whole screen |
-| Music | One instrument | Two instruments | A full band | A full band that builds up as the round goes on |
 
 Titles never have small pictures.
 

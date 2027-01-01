@@ -92,10 +92,10 @@ export function xpToKeepLevel(xp) {
   return Math.max(0, Math.floor(same) - xp);
 }
 
-/** How someone looks to others, as [avatar or '', border, level, name card, win effect, music pack, title, whether the border moves], with '' for none. It came from another phone, so gives null if it's not right. */
+/** How someone looks to others, as [avatar or '', border, level, name card, win effect, always '', title, whether the border moves], with '' for none. It came from another phone, so gives null if it's not right. */
 export function readLook(look) {
   if (!Array.isArray(look)) return null;
-  const [avatar, border, level, card, effect, music, title, moving] = look;
+  const [avatar, border, level, card, effect, , title, moving] = look;
   if (!Number.isInteger(level) || level < 1 || level > TOP_LEVEL) return null;
   return {
     avatar: isAvatar(avatar) ? avatar : '',
@@ -103,10 +103,9 @@ export function readLook(look) {
     level,
     card: itemOf('card', card),
     effect: itemOf('effect', effect),
-    music: itemOf('music', music),
     title: itemOf('title', title),
     moving: !!moving,
   };
 }
 export const packLook = look =>
-  look && [look.avatar, look.border, look.level, look.card, look.effect, look.music, look.title, look.moving ? 1 : 0];
+  look && [look.avatar, look.border, look.level, look.card, look.effect, '', look.title, look.moving ? 1 : 0];

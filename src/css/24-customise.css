@@ -90,20 +90,6 @@
 .custsee .podex {
   zoom: 0.72;
 }
-.custsee .record svg {
-  height: 96px;
-}
-.custsee .hear {
-  gap: 6px;
-  margin-top: 8px;
-}
-.custsee .hear button {
-  width: auto;
-  min-height: 42px;
-  margin: 0;
-  padding: 0 13px;
-  font-size: 14.5px;
-}
 #pick .chs button {
   position: relative;
 }
@@ -160,7 +146,7 @@
 }
 /* On a very short screen the tall ones would leave no room for the rest */
 @media (max-height: 620px) {
-  .custsee:is(.see-tiles, .see-line, .see-effect, .see-music) {
+  .custsee:is(.see-tiles, .see-line, .see-effect) {
     position: relative;
     top: 0;
   }

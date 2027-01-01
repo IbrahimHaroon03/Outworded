@@ -11,7 +11,6 @@ export const KINDS = {
   border: 'Border',
   card: 'Name card',
   effect: 'Win effect',
-  music: 'Music pack',
 };
 export const KIND_NAMES = {
   tiles: 'Tiles',
@@ -21,7 +20,6 @@ export const KIND_NAMES = {
   border: 'Borders',
   card: 'Name cards',
   effect: 'Win effects',
-  music: 'Music',
 };
 
 const ASSASSINS =
@@ -208,17 +206,6 @@ export const ITEMS = [
   ['meteors', 'effect', 'Meteor shower', 'legendary'],
   ['lights', 'effect', 'Disco lights', 'legendary'],
   ['jackpot', 'effect', 'Jackpot', 'legendary'],
-  ['fiddle', 'music', 'Fiddle', 'common'],
-  ['whistle', 'music', 'Whistle', 'common'],
-  ['steelduo', 'music', 'Steel drum and bass', 'rare'],
-  ['synthduo', 'music', 'Synth duo', 'rare'],
-  ['arcade', 'music', 'Arcade', 'epic'],
-  ['medieval', 'music', 'Medieval', 'epic'],
-  ['island', 'music', 'Island', 'epic'],
-  ['west', 'music', 'Wild West', 'epic'],
-  ['synth', 'music', 'Night synth', 'epic'],
-  ['medievalrising', 'music', 'Medieval Rising', 'legendary'],
-  ['islandrising', 'music', 'Island Rising', 'legendary'],
   ...forSale('a', ASSASSINS, 9),
   ...forSale('k', KNIGHTS, 10),
   ...forSale('n', NINJAS, 10),
