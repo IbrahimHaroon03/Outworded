@@ -14,6 +14,7 @@ const MOST_WAITING = 10; // for room in the stack
 const POP_HEIGHT = 6;
 const POPS_FOR = 400;
 const GAP = 10; // above a panel
+const OVER_ROW = 8; // how much taller than a row it can be before it reaches the next one's
 
 let taunts = []; // the oldest first: { id, isLine, left: milliseconds, endsAt, timer, bubble, chip, showing: either of those, or null }
 
@@ -87,6 +88,7 @@ function putInRow(taunt, row) {
     }
     row.classList.add('says');
     row.classList.toggle('sayline', isLine);
+    bubble.classList.toggle('tight', bubble.offsetHeight > row.offsetHeight + OVER_ROW);
   }
   start(taunt, bubble);
 }
