@@ -3,14 +3,14 @@
   display: none;
   position: relative;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   flex: none;
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: 12px;
+  min-height: 27px;
+  padding: 0 9px;
+  border-radius: 9px;
   background: var(--sun);
   color: var(--dark);
-  font-size: 15px;
+  font-size: 13px;
 }
 body.hastaunts .tbtn {
   display: inline-flex;
@@ -19,11 +19,11 @@ body.hastaunts .tbtn {
 .tbtn::after {
   content: "";
   position: absolute;
-  inset: -7px -8px;
+  inset: -10px -8px;
 }
 .tbtn svg {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   fill: none;
   stroke: currentColor;
   stroke-width: 3;
@@ -50,13 +50,9 @@ body.hastaunts #lobby:not(.editing) #start:not(:disabled) {
   position: sticky;
   bottom: calc(20px + env(safe-area-inset-bottom));
   z-index: 6;
-}
-body.hastaunts #lobby:not(.editing) #start:not(:disabled)::before {
-  content: ""; /* what's behind fades out as it goes under */
-  position: absolute;
-  inset: -18px 0 100%;
-  z-index: -1;
-  background: linear-gradient(transparent, #0b1f47 80%);
+  box-shadow:
+    0 7px 0 #1f9c6b,
+    0 -2px 22px 8px #0b1f47b0; /* what's behind fades out as it goes under */
 }
 
 /* A speech bubble beside someone's name. The name gets shorter if it has to, and nothing else moves */
@@ -65,9 +61,9 @@ body.hastaunts #lobby:not(.editing) #start:not(:disabled)::before {
   z-index: 2;
   flex: 1 1 130px;
   max-width: max-content;
-  margin: -8px auto -8px 0;
+  margin: -24px auto -24px 0; /* so it never makes the row taller */
   padding: 5px 10px;
-  border-radius: 14px;
+  border-radius: 11px;
   background: #eaf2ff;
   color: var(--dark);
   box-shadow: 0 4px 14px #0008;
@@ -157,9 +153,14 @@ body.hastaunts #lobby:not(.editing) #start:not(:disabled)::before {
 }
 #peers.two .says > .tbub {
   flex: 1 1 0;
-  margin: -6px auto -6px 3px;
-  padding: 4px 8px;
+  margin: -24px auto -24px 3px;
+  padding: 4px 7px;
   font-size: 12px;
+}
+#peers.two .says > .tbub.tight {
+  padding: 3px 7px;
+  font-size: 11px;
+  line-height: 1.13;
 }
 #peers.two .says > .tbub.emoji {
   flex: none;
