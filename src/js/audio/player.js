@@ -1,4 +1,5 @@
 // The sound engine. Every sound is made in code, so there is nothing to download.
+import { IS_TV } from '../device.js';
 import { state } from '../state/store.js';
 
 /** The browser's sound engine, or null until sound is allowed. Effects and music each have their own volume. */
@@ -21,12 +22,34 @@ export function unlockAudio() {
     try {
       if (navigator.audioSession) navigator.audioSession.type = 'ambient';
     } catch {} // iPhones: don't stop other music
-    audio = new Engine();
+    // A TV's slow, so its sound is made further ahead to keep it from breaking up
+    audio = new Engine(IS_TV ? { latencyHint: 'playback' } : undefined);
     connectVolumes();
-    audio.onstatechange = () => whenChanged();
+    const mine = audio;
+    audio.onstatechange = () => {
+      if (audio === mine) whenChanged();
+    };
   }
   if (audio.state !== 'running') audio.resume().then(whenChanged, () => {});
   else whenChanged();
+}
+
+let lastTime = -1;
+let silentFor = 0; // checks in a row
+/** Chromecasts sometimes stop the sound by themselves. Call this every second: it starts it again, with a new engine if that doesn't
+ * work. Gives true if it needed one. */
+export function keepSoundGoing() {
+  const isGoing = isAudioRunning() && audio.currentTime !== lastTime;
+  lastTime = audio?.currentTime ?? -1;
+  silentFor = isGoing ? 0 : silentFor + 1;
+  if (!isGoing) unlockAudio();
+  if (!audio || silentFor < 4) return false;
+  silentFor = -6; // give it longer next time
+  const old = audio;
+  audio = null;
+  old.close().catch(() => {});
+  unlockAudio();
+  return true;
 }
 
 function connectVolumes() {

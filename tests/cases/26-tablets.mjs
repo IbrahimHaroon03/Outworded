@@ -54,8 +54,16 @@ export default {
         await p.tap('#nav [data-t=home]'); await t.pass(700); t.check.is(`two columns at ${size}`, await isLeftOf(p, '#logo', '#create'), size[0] > size[1]);
       }
     }, { picture: true });
-    await t.step('TAB-06', 'Turn a phone on its side', 'It isn’t a tablet, so it keeps the phone’s layout', async () => {
-      await turn(t, p, [915, 412]); t.check.that('one column', await isAbove(p, '#logo', '#create'));
+    await t.step('TAB-06', 'Turn phones on their side, and open it on folding phones and small tablets', 'Two columns whenever it’s wider than it’s tall, filling the screen, with nothing off the edge', async () => {
+      for (const size of [[568, 320], [740, 360], [915, 412], [717, 512], [841, 673], [960, 600], [280, 653], [320, 568], [540, 720], [600, 960], [673, 841]]) {
+        await turn(t, p, size);
+        for (const tab of TABS) { await p.tap(`#nav [data-t=${tab}]`); await t.pass(700); t.check.is(`${tab} at ${size}`, await sideways(p), 0); }
+        const { left, right } = await place(p, '#account > h1'); t.check.that(`fills ${size} (${Math.round(((right - left) / size[0]) * 100)}%)`, (right - left) / size[0] > 0.8);
+        await p.tap('#nav [data-t=home]'); await t.pass(700); t.check.is(`two columns at ${size}`, await isLeftOf(p, '#logo', '#create'), size[0] > size[1]);
+      }
     });
+    await t.step('TAB-08', 'Play on a phone on its side', 'The whole grid is on the screen, and swiping picks the right letters', async () => {
+      await turn(t, p, [740, 360]); await p.tap('.ms [data-v="1"]'); await p.fill('#name', 'Ib'); await p.press('Enter'); await p.tap('#create'); await t.pass(3700); const { top, bottom } = await place(p, '#tray'); t.check.that(`grid from ${Math.round(top)} to ${Math.round(bottom)}`, top >= 0 && bottom <= 360 && bottom - top > 240); await findWords(t, [p], [[0, 1, 2]]); t.check.is('found', await p.count('#found span'), 3);
+    }, { picture: true });
   },
 };

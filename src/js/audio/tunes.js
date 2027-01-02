@@ -1,6 +1,6 @@
 // The music: three short loops of our own. A quick one for rounds, a tense one for counting the words, and a calm one for everywhere
 // else. Each is four bars of 16 steps. `chords` has one chord for each bar, bass first. In `melody`, 0 is a rest.
-import { musicVolume, pitch, playHiss, playTone } from './player.js';
+import { pitch, playHiss, playTone } from './player.js';
 
 const TUNES = {
   count: {
@@ -53,13 +53,15 @@ export const TUNE_FOR = {
 };
 const nameOf = tune => Object.keys(TUNES).find(name => TUNES[name] === tune);
 
+let output = null; // where the notes being written go
 const tone = (frequency, at, length, shape, volume, slideTo) =>
-  playTone(frequency, at, length, shape, volume, musicVolume, slideTo);
+  playTone(frequency, at, length, shape, volume, output, slideTo);
 const note = (key, ...rest) => tone(pitch(key), ...rest);
-const hiss = (at, length, volume, above) => playHiss(at, length, volume, musicVolume, above);
+const hiss = (at, length, volume, above) => playHiss(at, length, volume, output, above);
 
 /** Plays one step of a tune. `stepLength` is in seconds. `isTense` is true once the count gets to the unique words. */
-export function playStep(tune, step, at, stepLength, isTense) {
+export function playStep(tune, step, at, stepLength, isTense, goesTo) {
+  output = goesTo;
   const { chords, melody } = tune;
   const bar = (step >> 4) % 4;
   const [bass, ...chord] = chords[bar];

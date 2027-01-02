@@ -1,6 +1,6 @@
 /* Tablets and iPads. Each page's HTML is in parts (class `part`): on a phone they do nothing, and here they become columns.
    Everything then grows to fill the screen (ui/fitScreen.js), so sizes here are for the smallest tablets.
-   Upright, a page is one wide column. On its side, it's two. A phone on its side isn't tall enough to count as a tablet. */
+   Upright, a page is one wide column. On its side, it's two, which suits a phone on its side as well. */
 .part {
   display: contents;
 }
@@ -8,7 +8,7 @@
   display: none;
 }
 
-@media (min-width: 700px) and (min-height: 600px) {
+@media (min-width: 600px) and (orientation: portrait), (min-width: 560px) and (orientation: landscape) {
   body:not(.tv) {
     font-size: 17px;
   }
@@ -413,7 +413,7 @@
   }
 }
 
-@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
+@media (min-width: 560px) and (orientation: landscape) {
   body:not(.tv) main {
     --side-gap: calc((100 * var(--vw) - min(1240px, 100 * var(--vw))) / 2 + 36px);
     max-width: 1240px;
@@ -838,5 +838,69 @@
   }
   #pick .bords {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* A phone on its side, which is very short */
+@media (min-width: 560px) and (orientation: landscape) and (max-height: 520px) {
+  body:not(.tv) main {
+    padding-top: 14px;
+  }
+  /* The grid takes up the whole height, with its buttons beside it */
+  #play:not([hidden]) {
+    min-height: calc(100 * var(--vh) - 30px);
+  }
+  body:not(.hasnav):not(.tv) main {
+    padding-bottom: 14px;
+  }
+  #play .pa {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    column-gap: 16px;
+  }
+  #word {
+    grid-area: 1 / 1;
+    height: 56px;
+    font-size: 36px;
+  }
+  #tray {
+    grid-area: 2 / 1;
+    width: 100%;
+    max-width: calc(100 * var(--vh) - 96px);
+    margin-bottom: 0;
+  }
+  #pbtns {
+    grid-area: 1 / 2 / span 2;
+    flex-direction: column;
+    align-self: center;
+    margin: 0;
+  }
+  #turn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    width: 62px;
+    padding: 0;
+    font-size: 0;
+  }
+  #turn svg {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+  #riv div {
+    padding: 5px 12px;
+  }
+  #counting:not([hidden]) {
+    margin-top: 4px;
+  }
+  #rtray {
+    max-width: calc(100 * var(--vh) - 230px);
+  }
+  #cols {
+    height: 230px;
+    zoom: 1.15;
   }
 }

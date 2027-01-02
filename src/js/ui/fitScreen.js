@@ -1,13 +1,16 @@
-// Tablets come in many sizes, so everything on them grows or shrinks to fit the screen. Phones are left alone.
+// Screens come in many sizes, so everything grows or shrinks to fit. Ordinary phones held upright are left alone.
 import { IS_TV } from '../device.js';
 import { isTyping } from './bottomBar.js';
 import { make } from './dom.js';
 
-const TABLET = '(min-width: 700px) and (min-height: 600px)'; // as in css/25-tablet.css
+const IS_WIDE = '(min-width: 600px) and (orientation: portrait), (min-width: 560px) and (orientation: landscape)'; // as in css/25-tablet.css
 // The room the layouts need, across and down
 const UPRIGHT = [760, 1050];
 const ON_ITS_SIDE = [1120, 740];
-const SMALLEST = 0.85;
+const PHONE = [440, 760];
+const NARROWEST = 320; // phones thinner than this, such as the outside of a folding one, shrink a little
+const SMALLEST = 0.72; // a page can always scroll, but the writing has to be big enough to read
+const TWO_COLUMNS = 1020; // less than this across is too squashed, whatever the height
 const BIGGEST = 3;
 const BAR = 130; // a browser's own bar, coming and going as the page scrolls, is no taller than this
 
@@ -19,9 +22,16 @@ function fit() {
   const isOnlyBar = width === fitted[0] && Math.abs(height - fitted[1]) < BAR;
   if (isOnlyBar || (width === fitted[0] && isTyping())) return; // or only the keyboard
   fitted = [width, height];
-  const [across, down] = width > height ? ON_ITS_SIDE : UPRIGHT;
+  const isWide = matchMedia(IS_WIDE).matches;
+  const isOnItsSide = width > height;
+  const [across, down] = !isWide ? PHONE : isOnItsSide ? ON_ITS_SIDE : UPRIGHT;
   const room = Math.min(width / across, height / down);
-  zoom = matchMedia(TABLET).matches ? Math.min(BIGGEST, Math.max(SMALLEST, room)) : 1;
+  const smallest = !isWide
+    ? Math.min(1, width / NARROWEST)
+    : isOnItsSide
+      ? Math.min(SMALLEST, width / TWO_COLUMNS)
+      : SMALLEST;
+  zoom = Math.min(BIGGEST, Math.max(smallest, room));
   const { style } = document.documentElement;
   if (zoom === 1) {
     for (const name of ['--grow', '--vh', '--vw', '--cq']) style.removeProperty(name);

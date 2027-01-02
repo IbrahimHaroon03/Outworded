@@ -128,6 +128,7 @@
       const on = {},
         topics = new Set();
       const c = {
+        url,
         connected: false,
         dead: false,
         topics,
@@ -143,7 +144,7 @@
           setTimeout(() => cb?.(), 5);
         },
         publish(t, m) {
-          if (c.connected) window.__out.push([t, String(m)]);
+          if (c.connected && !c.isDeaf) window.__out.push([t, String(m), url]);
         },
         reconnect() {
           if (!c.dead && !c.connected && !window.__offline) open();
@@ -156,6 +157,7 @@
       const open = () =>
         setTimeout(() => {
           if (c.dead || c.connected) return;
+          c.isDeaf = false;
           if (window.__offline) {
             open2();
             return;
@@ -172,12 +174,16 @@
   };
   Object.defineProperty(window, 'mqtt', { get: () => fakeMqtt, set() {}, configurable: false });
   window.__deliver = async list => {
-    for (const [t, m] of list)
+    for (const [t, m, url] of list)
       for (const c of clients)
-        if (c.connected && c.topics.has(t)) {
+        if (c.connected && !c.isDeaf && (!url || c.url === url) && c.topics.has(t)) {
           c.fire('message', t, { length: m.length, toString: () => m });
           await breathe();
         }
+  };
+  // The connections look fine but nothing gets through, as after a phone's been asleep
+  window.__goDeaf = () => {
+    for (const c of clients) c.isDeaf = true;
   };
   window.__setOffline = off => {
     window.__offline = off;
@@ -229,6 +235,7 @@
     constructor(k) {
       this.kind = k;
     }
+    disconnect() {}
     connect(o) {
       this.to = o;
       return o;
@@ -266,6 +273,11 @@
         note('resume');
         this.onstatechange?.();
       }
+      return Promise.resolve();
+    }
+    close() {
+      this.state = 'closed';
+      note('close');
       return Promise.resolve();
     }
     suspend() {
