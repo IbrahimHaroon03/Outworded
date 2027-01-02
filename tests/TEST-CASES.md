@@ -1,6 +1,6 @@
 # Everything the app should do
 
-Made from the files in `cases/` by `list-cases.mjs`. 776 steps. After each one the tests also check that nothing else on the
+Made from the files in `cases/` by `list-cases.mjs`. 812 steps. After each one the tests also check that nothing else on the
 page, in the sounds, in the saved data or in the messages between phones is different from the recording being compared.
 
 ## Home
@@ -69,6 +69,12 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | LINK-03 | Add a name and tap Join game | Goes into that lobby |
 | LINK-04 | Open a different invite link while in a lobby | Moves to the new lobby |
 | LINK-05 | Open a broken link | Stays where it is |
+
+### Names without an account
+
+| Case | Do this | This should happen |
+|---|---|---|
+| GUEST-01 | Play without an account, then open the app a month later | The name is still there |
 
 ### Installing the app
 
@@ -1147,6 +1153,20 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | SWIPE-10 | Swipe from close to the edge, then in a curve as a thumb does, then short and slow | Changes page each time |
 | SWIPE-09 | Swipe with a panel open, and in the lobby | Nothing happens |
 
+### Swiping on a tablet
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SWIPE-20-Upright | Swipe no further than on a phone, slowly, then quickly enough to be noticed only once | Changes page each time |
+| SWIPE-21-Upright | Swipe with a thumb holding the side of the tablet | Changes page |
+| SWIPE-22-Upright | Move one of two fingers that are both in the middle | Nothing, as they’re zooming in |
+| SWIPE-20-Sideways | Swipe no further than on a phone, slowly, then quickly enough to be noticed only once | Changes page each time |
+| SWIPE-21-Sideways | Swipe with a thumb holding the side of the tablet | Changes page |
+| SWIPE-22-Sideways | Move one of two fingers that are both in the middle | Nothing, as they’re zooming in |
+| SWIPE-20-Small | Swipe no further than on a phone, slowly, then quickly enough to be noticed only once | Changes page each time |
+| SWIPE-21-Small | Swipe with a thumb holding the side of the tablet | Changes page |
+| SWIPE-22-Small | Move one of two fingers that are both in the middle | Nothing, as they’re zooming in |
+
 ## Shop
 
 ### Looking round the shop
@@ -1305,7 +1325,8 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | TAB-05 | Open every page on small and large tablets, both ways up | Nothing goes off the edge, and the bar names every page |
-| TAB-06 | Turn a phone on its side | It isn’t a tablet, so it keeps the phone’s layout |
+| TAB-06 | Turn phones on their side, and open it on folding phones and small tablets | Two columns whenever it’s wider than it’s tall, filling the screen, with nothing off the edge |
+| TAB-08 | Play on a phone on its side | The whole grid is on the screen, and swiping picks the right letters |
 
 ## Steady count
 
@@ -1412,6 +1433,40 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | MAIL-33 | Do it again and pick a username | Straight in with no email to confirm, and the stats are kept |
 | MAIL-34 | Sign out and back in with Google | No username asked, and everything comes back |
 | MAIL-35 | Delete the account | Google checks it’s them, with no password box |
+
+### Changing an email
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SWAP-01 | Tap Change email in Profile | It shows the email now, and asks for the new one and the password |
+| SWAP-02 | Send it empty, misspelt, the same, without a password and with the wrong one | Each says what’s wrong, and nothing is sent |
+| SWAP-03 | Type the right password | A link goes to the new one. The old one still works, and the game isn’t covered |
+| SWAP-04 | Close it and tap Change email again | It remembers the link that was sent |
+| SWAP-05 | Tap the link | The panel says it’s changed, and they’re still signed in with everything the same |
+| SWAP-06 | Ask to change it, close the app, tap the link and open the app again | It asks for the password, with the new email filled in |
+| SWAP-07 | Ask to change it, then use a different email instead | The form again, and a link to the one after |
+
+### Changing from a Google account
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SWAP-10 | Tap Change email | It says which Google account it is, and gives two choices |
+| SWAP-11 | Tap Use a different Google account | It checks it’s them first |
+| SWAP-12 | Close Google’s page, then pick the wrong one | It doesn’t go on |
+| SWAP-13 | Pick the right one, then the same one again, then one with its own account | The next step, then each is turned down |
+| SWAP-14 | Pick a new one before the script has been updated | It says it didn’t work, and nothing’s left behind |
+| SWAP-15 | Pick it again | It’s swapped, and they’re still in the same account |
+| SWAP-16 | Reopen, sign out, and sign in with the new one | The same account |
+| SWAP-17 | Tap Use another email, with a short password | It asks for a longer one |
+| SWAP-18 | Choose a longer one | A link is sent, and Google still works until it’s tapped |
+| SWAP-19 | Tap the link | The new email is in use, and the Google account has gone |
+| SWAP-20 | Tap Change email again | The ordinary form, with a password |
+
+### Changing from Google on an account from before emails
+
+| Case | Do this | This should happen |
+|---|---|---|
+| SWAP-21 | Use another email, close the app, tap the link and sign in with it | Everything’s the same, and the Google account has gone |
 
 ### Accounts from before emails
 
@@ -1566,3 +1621,31 @@ page, in the sounds, in the saved data or in the messages between phones is diff
 | Case | Do this | This should happen |
 |---|---|---|
 | PIC-10 | Finish a round with the podium on the TV, and tap Share on the phone | The same picture |
+
+## Connections
+
+### A phone whose connection has died
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LINK-01 | The host’s connection dies for three minutes while they look at the podium, then they go back to the lobby | Everyone’s still there, and Start works |
+
+### A phone that’s just been woken up
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LINK-02 | The screen goes off for five minutes, which cuts the connection, then comes back on | The other player’s back within seconds |
+
+### Relays that not everyone can reach
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LINK-03 | Two phones with no relay in common | They can’t see each other |
+| LINK-04 | A TV that can reach both joins | It passes messages on, so they see each other and can play |
+| LINK-05 | The friend leaves | They go, and don’t come back |
+
+### Music on a TV
+
+| Case | Do this | This should happen |
+|---|---|---|
+| LINK-06 | The TV’s too busy to do anything for two seconds | The music was already written further ahead than that |

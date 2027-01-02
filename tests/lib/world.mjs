@@ -89,7 +89,7 @@ export class World {
     phone.options = options;
     phone.saved = saved;
     await page.addInitScript({
-      content: `(()=>{try{const go=${stubs};go({seed:${phone.seed * 1000},start:${this.now},storage:${JSON.stringify(saved || null)},relays:['wss://relay.test/mqtt'],options:${JSON.stringify(options)}})}catch(e){window.__stubError=String(e.stack)}})()`,
+      content: `(()=>{try{const go=${stubs};go({seed:${phone.seed * 1000},start:${this.now},storage:${JSON.stringify(saved || null)},relays:${JSON.stringify(options.relays || ['wss://relay.test/mqtt'])},options:${JSON.stringify(options)}})}catch(e){window.__stubError=String(e.stack)}})()`,
     });
     this.phones.push(phone);
     await page.goto(HOME + at);
@@ -188,8 +188,8 @@ export class World {
         if (!p.closed && !p.frozen) {
           const out = await p.page.evaluate(ms => window.__advance(ms), by + (p.behind || 0));
           p.behind = 0;
-          for (const [t, m] of out) {
-            sent.push([t, m]);
+          for (const [t, m, url] of out) {
+            sent.push([t, m, url]);
             this.messages.push([p.name, t, sorted(JSON.parse(m))]);
           }
         } else if (p.frozen) p.behind = (p.behind || 0) + by;
